@@ -28,6 +28,15 @@ export default NextAuth({
       // Purpose: added 'guilds' scope for dashboard server list
       authorization: {params: {scope: 'identify email guilds'}},
       // --- END AI-MODIFIED ---
+      // --- AI-MODIFIED (2026-10-10) ---
+      // Purpose: Discord now appends `iss=https://discord.com` to the OAuth
+      // redirect (RFC 9207; its openid-configuration advertises
+      // authorization_response_iss_parameter_supported). openid-client rejects
+      // any callback carrying `iss` when the provider has no issuer
+      // ("issuer must be configured on the issuer"), which broke every sign-in.
+      // With the issuer set, `iss` is validated and callbacks without it still work.
+      issuer: 'https://discord.com',
+      // --- END AI-MODIFIED ---
       // --- AI-MODIFIED (2026-09-10) ---
       // Purpose: events.signIn receives NextAuth's normalized profile, which
       // otherwise drops Discord's verified field. Reuse the stock mapping for

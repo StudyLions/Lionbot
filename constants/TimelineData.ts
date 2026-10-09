@@ -23,6 +23,17 @@ export interface TimelineEntry {
 }
 
 export const TIMELINE_ENTRIES: TimelineEntry[] = [
+  // --- AI-MODIFIED (2026-10-10) ---
+  // Purpose: changelog entry for the Discord sign-in fix.
+  {
+    date: "2026-10-10",
+    title: "Fixed signing in to the website with Discord",
+    description:
+      "A change on Discord's side made every website sign-in bounce back without logging you in. Signing in with Discord works again.",
+    category: "bugfix",
+    area: "website",
+  },
+  // --- END AI-MODIFIED ---
   // --- AI-MODIFIED (2026-09-16) ---
   // Purpose: changelog entries for the timer-deletion and Harvest All fixes.
   {
