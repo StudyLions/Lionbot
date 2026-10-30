@@ -14,6 +14,10 @@ import { requireAuth } from "@/utils/adminAuth";
 // --- END AI-MODIFIED ---
 import { prisma } from "@/utils/prisma";
 import { SUBSCRIPTION_TIERS, SubscriptionTier } from "@/constants/SubscriptionData";
+// --- AI-MODIFIED (2026-10-30) ---
+// Purpose: shared LionHeart entitlement rule (CANCELLING until period end)
+import { isSubscriptionEntitled } from "@/utils/subscriptionEntitlement";
+// --- END AI-MODIFIED ---
 
 const stripe = new Stripe(`${process.env.STRIPE_SECRET_KEY}`, {
   apiVersion: "2020-08-27",
@@ -49,6 +53,10 @@ export default async function handler(
         tierColor: null,
         currentPeriodEnd: null,
         cancelAtPeriodEnd: false,
+        // --- AI-MODIFIED (2026-10-30) ---
+        // Purpose: entitlement decided on the server from the DB row
+        isEntitled: false,
+        // --- END AI-MODIFIED ---
       });
     }
 
@@ -83,6 +91,12 @@ export default async function handler(
       currentPeriodStart: row.current_period_start?.toISOString() ?? null,
       currentPeriodEnd: row.current_period_end?.toISOString() ?? null,
       cancelAtPeriodEnd,
+      // --- AI-MODIFIED (2026-10-30) ---
+      // Purpose: "status" above can say CANCELLING (from Stripe) while the DB
+      //          row still says ACTIVE. Send the DB-based answer from the
+      //          shared entitlement rule so /donate agrees with the APIs.
+      isEntitled: isSubscriptionEntitled(row.status, row.current_period_end),
+      // --- END AI-MODIFIED ---
     });
   } catch (err: unknown) {
     console.error("Subscription status error:", err);

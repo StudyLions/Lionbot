@@ -139,6 +139,10 @@ import {
 import { getMarketplaceFeePercent, type LionHeartTier } from "@/utils/subscription"
 // --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
+// --- AI-MODIFIED (2026-10-30) ---
+// Purpose: shared LionHeart entitlement rule (CANCELLING until period end)
+import { isSubscriptionEntitled } from "@/utils/subscriptionEntitlement"
+// --- END AI-MODIFIED ---
 import { checkRateLimit } from "@/utils/rateLimit"
 // --- AI-MODIFIED (2026-03-23) ---
 // Purpose: Gem audit log for marketplace gem transactions
@@ -203,20 +207,42 @@ export default apiHandler({
         // tier and use it to compute their fee%. Free sellers stay at 5% so
         // existing listings are unaffected. The lookup happens INSIDE the
         // transaction so we always read the most-up-to-date subscription state.
+        // --- AI-REPLACED (2026-10-30) ---
+        // Reason: inline ACTIVE/CANCELLING check had no end date; now the one
+        //         shared entitlement rule (CANCELLING until current_period_end).
+        // What the new code does better: same rule as every other LionHeart
+        //         check; ACTIVE sellers are unchanged.
+        // --- Original code (commented out for rollback) ---
+        // const sellerSubRow = await tx.user_subscriptions.findUnique({
+        //   where: { userid: sellerUserId },
+        //   select: { tier: true, status: true },
+        // })
+        // let sellerTier: LionHeartTier = "FREE"
+        // if (
+        //   sellerSubRow &&
+        //   (sellerSubRow.status === "ACTIVE" || sellerSubRow.status === "CANCELLING") &&
+        //   (sellerSubRow.tier === "LIONHEART" ||
+        //     sellerSubRow.tier === "LIONHEART_PLUS" ||
+        //     sellerSubRow.tier === "LIONHEART_PLUS_PLUS")
+        // ) {
+        //   sellerTier = sellerSubRow.tier
+        // }
+        // --- End original code ---
         const sellerSubRow = await tx.user_subscriptions.findUnique({
           where: { userid: sellerUserId },
-          select: { tier: true, status: true },
+          select: { tier: true, status: true, current_period_end: true },
         })
         let sellerTier: LionHeartTier = "FREE"
         if (
           sellerSubRow &&
-          (sellerSubRow.status === "ACTIVE" || sellerSubRow.status === "CANCELLING") &&
+          isSubscriptionEntitled(sellerSubRow.status, sellerSubRow.current_period_end) &&
           (sellerSubRow.tier === "LIONHEART" ||
             sellerSubRow.tier === "LIONHEART_PLUS" ||
             sellerSubRow.tier === "LIONHEART_PLUS_PLUS")
         ) {
           sellerTier = sellerSubRow.tier
         }
+        // --- END AI-REPLACED ---
         const feePercent = getMarketplaceFeePercent(sellerTier)
         const fee = Math.floor((totalPrice * feePercent) / 100)
         const sellerReceives = totalPrice - fee

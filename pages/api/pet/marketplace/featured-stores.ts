@@ -26,6 +26,10 @@
 // ============================================================
 import { apiHandler } from "@/utils/apiHandler"
 import { prisma } from "@/utils/prisma"
+// --- AI-MODIFIED (2026-10-30) ---
+// Purpose: shared LionHeart entitlement rule (CANCELLING until period end)
+import { isSubscriptionEntitled } from "@/utils/subscriptionEntitlement"
+// --- END AI-MODIFIED ---
 import { fetchPetVisualData } from "@/utils/petProfile"
 import { getAuthContext } from "@/utils/adminAuth"
 import {
@@ -96,7 +100,11 @@ export default apiHandler({
       }),
       prisma.user_subscriptions.findMany({
         where: { userid: { in: candidateIds } },
-        select: { userid: true, tier: true, status: true },
+        // --- AI-MODIFIED (2026-10-30) ---
+        // Purpose: current_period_end for the shared entitlement rule
+        // Original: select: { userid: true, tier: true, status: true },
+        select: { userid: true, tier: true, status: true, current_period_end: true },
+        // --- END AI-MODIFIED ---
       }),
       prisma.user_config.findMany({
         where: { userid: { in: candidateIds } },
@@ -111,7 +119,13 @@ export default apiHandler({
 
     const tierMap = new Map<string, LionHeartTier>()
     for (const row of subRows) {
-      const isActive = row.status === "ACTIVE" || row.status === "CANCELLING"
+      // --- AI-REPLACED (2026-10-30) ---
+      // Reason: inline check had no end date; now the one shared rule.
+      // --- Original code (commented out for rollback) ---
+      // const isActive = row.status === "ACTIVE" || row.status === "CANCELLING"
+      // --- End original code ---
+      const isActive = isSubscriptionEntitled(row.status, row.current_period_end)
+      // --- END AI-REPLACED ---
       const tier = isActive && row.tier && isCustomTier(row.tier) ? row.tier : "FREE"
       tierMap.set(row.userid.toString(), tier)
     }

@@ -416,7 +416,15 @@ export default function StatsPage() {
                   )}
 
                   {/* 18. Retention */}
+                  {/* --- AI-REPLACED (2026-10-30) ---
+                      Reason: the API sends totalJoined 0 when the real retention is unknown
+                        (no live server count and guild_config.left_at not yet backfilled).
+                      What the new code does better: hides the box instead of showing 0%.
+                      --- Original code (commented out for rollback) ---
                   {data.retention && (
+                      --- End original code --- */}
+                  {data.retention && data.retention.totalJoined > 0 && (
+                    /* --- END AI-REPLACED --- */
                     <>
                       <TerminalSection>
                         <h2

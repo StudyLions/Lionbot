@@ -24,6 +24,10 @@ import { prisma } from "@/utils/prisma"
 import { mintIosBearer } from "@/lib/ios/auth"
 import { notifyLogin } from "@/utils/surveyWebhook"
 import { maybeSendWelcomeEmail } from "@/utils/email/triggers/welcome"
+// --- AI-MODIFIED (2026-10-30) ---
+// Purpose: shared LionHeart entitlement rule (CANCELLING until period end)
+import { isSubscriptionEntitled } from "@/utils/subscriptionEntitlement"
+// --- END AI-MODIFIED ---
 
 interface ExchangeRequestBody {
   code?: string
@@ -201,13 +205,28 @@ export default async function handler(
 
 export async function isLionheartActive(discordId: string): Promise<boolean> {
   try {
+    // --- AI-REPLACED (2026-10-30) ---
+    // Reason: inline ACTIVE/CANCELLING check had no end date, unlike the rest
+    //         of the site. Now the one shared rule.
+    // What the new code does better: CANCELLING keeps premium until
+    //         current_period_end and not after; ACTIVE is unchanged.
+    // --- Original code (commented out for rollback) ---
+    // const row = await prisma.user_subscriptions.findUnique({
+    //   where: { userid: BigInt(discordId) },
+    //   select: { tier: true, status: true },
+    // })
+    // if (!row) return false
+    // if (!LIONHEART_TIERS.has(row.tier)) return false
+    // return row.status === "ACTIVE" || row.status === "CANCELLING"
+    // --- End original code ---
     const row = await prisma.user_subscriptions.findUnique({
       where: { userid: BigInt(discordId) },
-      select: { tier: true, status: true },
+      select: { tier: true, status: true, current_period_end: true },
     })
     if (!row) return false
     if (!LIONHEART_TIERS.has(row.tier)) return false
-    return row.status === "ACTIVE" || row.status === "CANCELLING"
+    return isSubscriptionEntitled(row.status, row.current_period_end)
+    // --- END AI-REPLACED ---
   } catch (err) {
     console.error("[ios/exchange] isLionheartActive failed:", err)
     return false

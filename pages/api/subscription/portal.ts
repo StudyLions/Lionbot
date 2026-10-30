@@ -29,6 +29,27 @@ async function findStripeCustomerByDiscordId(
   });
   if (sub?.stripe_customer_id) return sub.stripe_customer_id;
 
+  // --- AI-MODIFIED (2026-10-30) ---
+  // Purpose: "Manage" on /dashboard/subscriptions answered 404 "No
+  //          subscription found" for paying members whose DB row has no
+  //          stripe_customer_id, because the fallback below only looks at
+  //          the newest 100 Stripe customers. Ask Stripe's search API for
+  //          the exact discordId first (checkout stores it in metadata).
+  //          discordId comes from the session and is digits only; anything
+  //          else skips the search. If search fails, the old lookup runs.
+  if (/^\d+$/.test(discordId)) {
+    try {
+      const found = await stripe.customers.search({
+        query: `metadata['discordId']:'${discordId}'`,
+        limit: 1,
+      });
+      if (found.data[0]?.id) return found.data[0].id;
+    } catch (err) {
+      console.error("Stripe customer search failed, using list fallback:", err);
+    }
+  }
+  // --- END AI-MODIFIED ---
+
   const customers = await stripe.customers.list({ limit: 100 });
   const match = customers.data.find(
     (c) => c.metadata?.discordId === discordId

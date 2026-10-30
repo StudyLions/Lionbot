@@ -63,7 +63,15 @@ const TIER_META: Record<
   LIONHEART_PLUS_PLUS: {
     displayName: "LionHeart++",
     monthlyGems: 3000,
-    perkLine: "3,000 LionGems/month and a free Server Premium slot of your choice.",
+    // --- AI-REPLACED (2026-10-30) ---
+    // Reason: say "includes Server Premium" the same way as /donate and the bot
+    //         (makeover plan D.1).
+    // What the new code does better: one wording for the promise everywhere.
+    // --- Original code (commented out for rollback) ---
+    // perkLine: "3,000 LionGems/month and a free Server Premium slot of your choice.",
+    // --- End original code ---
+    perkLine: "3,000 LionGems/month. Includes Server Premium for one server of your choice.",
+    // --- END AI-REPLACED ---
   },
 }
 

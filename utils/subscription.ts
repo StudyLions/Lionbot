@@ -16,6 +16,10 @@
 //          StudyLion/src/modules/liongotchi/marketplace_perks.py.
 // ============================================================
 import { prisma } from "@/utils/prisma"
+// --- AI-MODIFIED (2026-10-30) ---
+// Purpose: shared LionHeart entitlement rule (CANCELLING until period end)
+import { isSubscriptionEntitled } from "@/utils/subscriptionEntitlement"
+// --- END AI-MODIFIED ---
 
 export type LionHeartTier =
   | "FREE"
@@ -43,12 +47,26 @@ export const LION_HEART_TIER_RANK: Record<LionHeartTier, number> = {
  * so callers can always treat the result as a non-null tier.
  */
 export async function getUserTier(userid: bigint): Promise<LionHeartTier> {
+  // --- AI-REPLACED (2026-10-30) ---
+  // Reason: CANCELLING was accepted with no end date check, while other pages
+  //         accepted ACTIVE only. Both now use the one shared rule.
+  // What the new code does better: CANCELLING keeps perks until
+  //         current_period_end (and not after it); ACTIVE is unchanged.
+  // --- Original code (commented out for rollback) ---
+  // const row = await prisma.user_subscriptions.findUnique({
+  //   where: { userid },
+  //   select: { tier: true, status: true },
+  // })
+  // if (!row) return "FREE"
+  // if (row.status !== "ACTIVE" && row.status !== "CANCELLING") return "FREE"
+  // --- End original code ---
   const row = await prisma.user_subscriptions.findUnique({
     where: { userid },
-    select: { tier: true, status: true },
+    select: { tier: true, status: true, current_period_end: true },
   })
   if (!row) return "FREE"
-  if (row.status !== "ACTIVE" && row.status !== "CANCELLING") return "FREE"
+  if (!isSubscriptionEntitled(row.status, row.current_period_end)) return "FREE"
+  // --- END AI-REPLACED ---
   if (
     row.tier === "LIONHEART" ||
     row.tier === "LIONHEART_PLUS" ||

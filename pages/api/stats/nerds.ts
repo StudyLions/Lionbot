@@ -8,6 +8,10 @@
 // ============================================================
 import type { NextApiRequest, NextApiResponse } from "next"
 import { prisma } from "@/utils/prisma"
+// --- AI-MODIFIED (2026-10-30) ---
+// Purpose: real server count (left_at was never written; see utils/guildCounts.ts)
+import { getGuildCounts } from "@/utils/guildCounts"
+// --- END AI-MODIFIED ---
 
 interface RowEstimate {
   relname: string
@@ -121,6 +125,11 @@ export default async function handler(
   const startTime = Date.now()
 
   try {
+    // --- AI-MODIFIED (2026-10-30) ---
+    // Purpose: one shared server-count lookup for the live counts and retention blocks below.
+    //   Both safeQuery callbacks await it in this same tick, so a rejection is always handled.
+    const guildCountsPromise = getGuildCounts()
+    // --- END AI-MODIFIED ---
     const [
       liveResult,
       shardsResult,
@@ -147,14 +156,28 @@ export default async function handler(
       totalVotesResult,
     ] = await Promise.allSettled([
       // 1. Live counts
+      // --- AI-REPLACED (2026-10-30) ---
+      // Reason: the left_at count included every server Leo ever left (left_at was never written).
+      // What the new code does better: bot snapshot first, left_at count only as a fallback.
+      // --- Original code (commented out for rollback) ---
+      // safeQuery(async () => {
+      //   const [studyingNow, activeTimers, guildCount] = await Promise.all([
+      //     prisma.voice_sessions_ongoing.count(),
+      //     prisma.timers.count(),
+      //     prisma.guild_config.count({ where: { left_at: null } }),
+      //   ])
+      //   return { studyingNow, activeTimers, totalServers: guildCount }
+      // }),
+      // --- End original code ---
       safeQuery(async () => {
-        const [studyingNow, activeTimers, guildCount] = await Promise.all([
+        const [studyingNow, activeTimers, guildCounts] = await Promise.all([
           prisma.voice_sessions_ongoing.count(),
           prisma.timers.count(),
-          prisma.guild_config.count({ where: { left_at: null } }),
+          guildCountsPromise,
         ])
-        return { studyingNow, activeTimers, totalServers: guildCount }
+        return { studyingNow, activeTimers, totalServers: guildCounts.servers }
       }),
+      // --- END AI-REPLACED ---
 
       // 2. Shard grid
       safeQuery(() =>
@@ -280,17 +303,37 @@ export default async function handler(
       ),
 
       // 12. Retention
+      // --- AI-REPLACED (2026-10-30) ---
+      // Reason: "still active" was the left_at count, which was 100% because left_at was never written.
+      // What the new code does better: uses the left_at count once it is trustworthy, otherwise
+      //   the bot's live server count (capped at the total) until the backfill has run. When there
+      //   is no live count at all and left_at cannot be trusted, it returns null (the page hides
+      //   the retention box) instead of a fake ~100%.
+      // --- Original code (commented out for rollback) ---
+      // safeQuery(async () => {
+      //   const [total, active] = await Promise.all([
+      //     prisma.guild_config.count(),
+      //     prisma.guild_config.count({ where: { left_at: null } }),
+      //   ])
+      //   return {
+      //     totalJoined: total,
+      //     stillActive: active,
+      //     rate: total > 0 ? Math.round((active / total) * 1000) / 10 : 0,
+      //   }
+      // }),
+      // --- End original code ---
       safeQuery(async () => {
-        const [total, active] = await Promise.all([
-          prisma.guild_config.count(),
-          prisma.guild_config.count({ where: { left_at: null } }),
-        ])
+        const counts = await guildCountsPromise
+        if (counts.source === "guild_config" && !counts.leftAtReliable) return null
+        const total = counts.configTotal
+        const active = counts.configStillActive
         return {
           totalJoined: total,
           stillActive: active,
           rate: total > 0 ? Math.round((active / total) * 1000) / 10 : 0,
         }
       }),
+      // --- END AI-REPLACED ---
 
       // 13. Server size distribution
       safeQuery(() =>

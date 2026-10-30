@@ -30,6 +30,10 @@ export interface SubscriptionData {
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
   stripeCustomerId: string | null;
+  // --- AI-MODIFIED (2026-10-30) ---
+  // Purpose: server-side entitlement from the DB row (shared rule)
+  isEntitled?: boolean;
+  // --- END AI-MODIFIED ---
 }
 
 export interface TimerPreferences {

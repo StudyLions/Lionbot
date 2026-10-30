@@ -8,6 +8,10 @@
 import type { NextApiRequest, NextApiResponse } from "next"
 import { requireAuth } from "@/utils/adminAuth"
 import { prisma } from "@/utils/prisma"
+// --- AI-MODIFIED (2026-10-30) ---
+// Purpose: shared LionHeart entitlement rule (CANCELLING until period end)
+import { isSubscriptionEntitled } from "@/utils/subscriptionEntitlement"
+// --- END AI-MODIFIED ---
 
 const TRANSFER_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
 
@@ -40,9 +44,20 @@ export default async function handler(
       }),
     ])
 
+    // --- AI-REPLACED (2026-10-30) ---
+    // Reason: accepted CANCELLING with no end date check.
+    // What the new code does better: the one shared rule
+    //         (utils/subscriptionEntitlement.ts): CANCELLING counts until
+    //         current_period_end, ACTIVE is unchanged.
+    // --- Original code (commented out for rollback) ---
+    // const isLhPlusPlus =
+    //   userSub?.tier === "LIONHEART_PLUS_PLUS" &&
+    //   (userSub.status === "ACTIVE" || userSub.status === "CANCELLING")
+    // --- End original code ---
     const isLhPlusPlus =
       userSub?.tier === "LIONHEART_PLUS_PLUS" &&
-      (userSub.status === "ACTIVE" || userSub.status === "CANCELLING")
+      isSubscriptionEntitled(userSub.status, userSub.current_period_end)
+    // --- END AI-REPLACED ---
 
     const now = new Date()
 

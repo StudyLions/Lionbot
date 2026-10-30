@@ -34,10 +34,22 @@ const ROWS: LossRow[] = [
     loss: "Slow farm growth (1×)",
     gain: "Up to 2× growth speed and harvest gold",
   },
+  // --- AI-REPLACED (2026-10-30) ---
+  // Reason: named the wrong tier (LionHeart+) and contradicted the
+  //         "LionHeart++ includes Server Premium" line on the same page.
+  // What the new code does better: one wording for the promise everywhere
+  //         (makeover plan D.1).
+  // --- Original code (commented out for rollback) ---
+  // {
+  //   loss: "No Server Premium for your community",
+  //   gain: "1 free Server Premium on LionHeart+",
+  // },
+  // --- End original code ---
   {
     loss: "No Server Premium for your community",
-    gain: "1 free Server Premium on LionHeart+",
+    gain: "LionHeart++ includes Server Premium for one server",
   },
+  // --- END AI-REPLACED ---
 ];
 
 export default function LossAversionStrip() {

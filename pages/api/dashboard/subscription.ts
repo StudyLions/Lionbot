@@ -10,6 +10,10 @@ import Stripe from "stripe";
 import { requireAuth } from "@/utils/adminAuth";
 import { prisma } from "@/utils/prisma";
 import { SUBSCRIPTION_TIERS, SubscriptionTier } from "@/constants/SubscriptionData";
+// --- AI-MODIFIED (2026-10-30) ---
+// Purpose: shared LionHeart entitlement rule (CANCELLING until period end)
+import { isSubscriptionEntitled } from "@/utils/subscriptionEntitlement";
+// --- END AI-MODIFIED ---
 
 const stripe = new Stripe(`${process.env.STRIPE_SECRET_KEY}`, {
   apiVersion: "2020-08-27",
@@ -42,6 +46,10 @@ export default async function handler(
         currentPeriodStart: null,
         currentPeriodEnd: null,
         cancelAtPeriodEnd: false,
+        // --- AI-MODIFIED (2026-10-30) ---
+        // Purpose: entitlement decided on the server from the DB row
+        isEntitled: false,
+        // --- END AI-MODIFIED ---
         stripeCustomerId: row?.stripe_customer_id ?? null,
       });
     }
@@ -91,6 +99,14 @@ export default async function handler(
       currentPeriodEnd: row.current_period_end?.toISOString() ?? null,
       cancelAtPeriodEnd,
       stripeCustomerId: row.stripe_customer_id ?? null,
+      // --- AI-MODIFIED (2026-10-30) ---
+      // Purpose: "status" above can say CANCELLING (from Stripe) while the DB
+      //          row still says ACTIVE. Pages must not run the entitlement
+      //          rule on that display status, or they disagree with the APIs
+      //          that read the DB (card-preferences, supporter-preview). Send
+      //          the DB-based answer from the shared rule instead.
+      isEntitled: isSubscriptionEntitled(row.status, row.current_period_end),
+      // --- END AI-MODIFIED ---
     });
   } catch (err: unknown) {
     console.error("Dashboard subscription error:", err);

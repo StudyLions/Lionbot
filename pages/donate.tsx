@@ -101,6 +101,16 @@ import { Gift } from "lucide-react";
 // --- END AI-MODIFIED ---
 import StickyPricingBar from "@/components/donate/StickyPricingBar";
 // --- END AI-MODIFIED ---
+// --- AI-MODIFIED (2026-10-30) ---
+// Purpose: shared LionHeart entitlement rule (CANCELLING until period end)
+import { isSubscriptionEntitled } from "@/utils/subscriptionEntitlement";
+
+// The server's DB-based answer when present (the status API sends it);
+// otherwise the same rule run on the display status.
+function subStatusEntitled(s: { status: string; currentPeriodEnd: string | null; isEntitled?: boolean }): boolean {
+  return s.isEntitled ?? isSubscriptionEntitled(s.status, s.currentPeriodEnd);
+}
+// --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-20) ---
 // Purpose: LionGems icon from blob storage, replacing generic lucide Diamond
@@ -187,6 +197,10 @@ interface SubscriptionStatus {
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
   stripeCustomerId: string | null;
+  // --- AI-MODIFIED (2026-10-30) ---
+  // Purpose: server-side entitlement from the DB row (shared rule)
+  isEntitled?: boolean;
+  // --- END AI-MODIFIED ---
 }
 
 // --- AI-MODIFIED (2026-03-24) ---
@@ -325,8 +339,17 @@ function SubscriptionManagementBanner({
   symbol: string;
 }) {
 // --- END AI-MODIFIED ---
-  const isActive =
-    subStatus.status === "ACTIVE" || subStatus.status === "CANCELLING";
+  // --- AI-REPLACED (2026-10-30) ---
+  // Reason: accepted CANCELLING with no end date check.
+  // What the new code does better: the one shared rule
+  //         (utils/subscriptionEntitlement.ts). No visible change today:
+  //         CANCELLING rows take the isCancelling branch below first.
+  // --- Original code (commented out for rollback) ---
+  // const isActive =
+  //   subStatus.status === "ACTIVE" || subStatus.status === "CANCELLING";
+  // --- End original code ---
+  const isActive = subStatusEntitled(subStatus);
+  // --- END AI-REPLACED ---
   const isCancelling = subStatus.status === "CANCELLING" || subStatus.cancelAtPeriodEnd;
   const isPastDue = subStatus.status === "PAST_DUE";
   const tierConfig =
@@ -548,7 +571,11 @@ function getDeltaPerks(
   return [
     { label: "6x more gems (3,000/month)", icon: Sparkles, highlight: true },
     { label: "Plants never die. Period.", icon: Shield, highlight: true },
-    { label: "1 free Server Premium slot", icon: Server, highlight: true },
+    // --- AI-MODIFIED (2026-10-30) ---
+    // Purpose: say plainly that LionHeart++ includes Server Premium.
+    // Original: { label: "1 free Server Premium slot", icon: Server, highlight: true },
+    { label: "Includes Server Premium for one server", icon: Server, highlight: true },
+    // --- END AI-MODIFIED ---
     { label: "Marketplace fee just 2% and 30-day listings", icon: Coins, highlight: true },
     { label: "Up to 100 active listings + 10 featured listing slots", icon: Store, highlight: true },
     { label: "2x vote boost (max tier)", icon: TrendingUp },
@@ -684,11 +711,21 @@ function SubscriptionCard({
   const tier = SUBSCRIPTION_TIERS[tierId];
   const { data: session } = useSession();
 
+  // --- AI-REPLACED (2026-10-30) ---
+  // Reason: accepted CANCELLING with no end date check, so a cancelled tier
+  //         whose period had ended still showed as "current".
+  // What the new code does better: the one shared rule
+  //         (utils/subscriptionEntitlement.ts), same as the APIs.
+  // --- Original code (commented out for rollback) ---
+  // const currentTier =
+  //   subStatus &&
+  //   (subStatus.status === "ACTIVE" || subStatus.status === "CANCELLING")
+  //     ? subStatus.tier
+  //     : "NONE";
+  // --- End original code ---
   const currentTier =
-    subStatus &&
-    (subStatus.status === "ACTIVE" || subStatus.status === "CANCELLING")
-      ? subStatus.tier
-      : "NONE";
+    subStatus && subStatusEntitled(subStatus) ? subStatus.tier : "NONE";
+  // --- END AI-REPLACED ---
 
   const isCurrentTier = currentTier === tierId;
   const hasActiveSub = currentTier !== "NONE";
@@ -1492,6 +1529,13 @@ function ServerPremiumShowcase({
             10+ premium features that transform how your community studies,
             competes, and grows together.
           </p>
+          {/* --- AI-MODIFIED (2026-10-30) ---
+              Purpose: LionHeart++ includes Server Premium; say so where
+              Server Premium is sold (makeover plan D.1). */}
+          <p className="text-sm text-muted-foreground/80 mt-2 max-w-2xl mx-auto">
+            LionHeart++ includes Server Premium for one server.
+          </p>
+          {/* --- END AI-MODIFIED --- */}
         </div>
         {/* --- END AI-MODIFIED --- */}
 
@@ -2572,11 +2616,22 @@ export default function Donate() {
     }
   }, [portalLoading]);
 
+  // --- AI-REPLACED (2026-10-30) ---
+  // Reason: accepted CANCELLING with no end date check.
+  // What the new code does better: the one shared rule for ACTIVE and
+  //         CANCELLING; PAST_DUE still shows the banner (it asks the
+  //         member to fix their payment), exactly as before.
+  // --- Original code (commented out for rollback) ---
+  // const hasActiveSub =
+  //   subStatus &&
+  //   (subStatus.status === "ACTIVE" ||
+  //     subStatus.status === "CANCELLING" ||
+  //     subStatus.status === "PAST_DUE");
+  // --- End original code ---
   const hasActiveSub =
     subStatus &&
-    (subStatus.status === "ACTIVE" ||
-      subStatus.status === "CANCELLING" ||
-      subStatus.status === "PAST_DUE");
+    (subStatusEntitled(subStatus) || subStatus.status === "PAST_DUE");
+  // --- END AI-REPLACED ---
 
   return (
     <Layout SEO={DonationSEO}>

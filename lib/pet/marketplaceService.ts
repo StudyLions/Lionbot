@@ -28,6 +28,10 @@ import {
 } from "@/utils/marketplace"
 import { getUserTier, getMaxActiveListings, getMarketplaceFeePercent, type LionHeartTier } from "@/utils/subscription"
 import { sendGemAuditLog } from "@/utils/discordAudit"
+// --- AI-MODIFIED (2026-10-30) ---
+// Purpose: shared LionHeart entitlement rule (CANCELLING until period end)
+import { isSubscriptionEntitled } from "@/utils/subscriptionEntitlement"
+// --- END AI-MODIFIED ---
 
 const SAFE_TOTAL = 2_000_000_000
 
@@ -210,12 +214,26 @@ export async function buyListing(userId: bigint, listingIdRaw: unknown, quantity
     const totalPrice = listing.price_per_unit * quantity
     if (totalPrice > SAFE_TOTAL) throw new PetServiceError(400, "total_too_high", "Total price exceeds maximum safe value")
 
-    const sellerSubRow = await tx.user_subscriptions.findUnique({ where: { userid: sellerUserId }, select: { tier: true, status: true } })
+    // --- AI-REPLACED (2026-10-30) ---
+    // Reason: inline ACTIVE/CANCELLING check had no end date; now the one
+    //         shared entitlement rule (CANCELLING until current_period_end).
+    // What the new code does better: same rule as every other LionHeart
+    //         check; ACTIVE sellers are unchanged.
+    // --- Original code (commented out for rollback) ---
+    // const sellerSubRow = await tx.user_subscriptions.findUnique({ where: { userid: sellerUserId }, select: { tier: true, status: true } })
+    // let sellerTier: LionHeartTier = "FREE"
+    // if (sellerSubRow && (sellerSubRow.status === "ACTIVE" || sellerSubRow.status === "CANCELLING") &&
+    //     (sellerSubRow.tier === "LIONHEART" || sellerSubRow.tier === "LIONHEART_PLUS" || sellerSubRow.tier === "LIONHEART_PLUS_PLUS")) {
+    //   sellerTier = sellerSubRow.tier
+    // }
+    // --- End original code ---
+    const sellerSubRow = await tx.user_subscriptions.findUnique({ where: { userid: sellerUserId }, select: { tier: true, status: true, current_period_end: true } })
     let sellerTier: LionHeartTier = "FREE"
-    if (sellerSubRow && (sellerSubRow.status === "ACTIVE" || sellerSubRow.status === "CANCELLING") &&
+    if (sellerSubRow && isSubscriptionEntitled(sellerSubRow.status, sellerSubRow.current_period_end) &&
         (sellerSubRow.tier === "LIONHEART" || sellerSubRow.tier === "LIONHEART_PLUS" || sellerSubRow.tier === "LIONHEART_PLUS_PLUS")) {
       sellerTier = sellerSubRow.tier
     }
+    // --- END AI-REPLACED ---
     const fee = Math.floor((totalPrice * getMarketplaceFeePercent(sellerTier)) / 100)
     const sellerReceives = totalPrice - fee
 

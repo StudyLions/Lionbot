@@ -9,6 +9,10 @@ import type { NextApiRequest, NextApiResponse } from "next"
 import { requireAuth } from "@/utils/adminAuth"
 import { prisma } from "@/utils/prisma"
 import { recalculateGuildPremium } from "@/utils/premiumUtils"
+// --- AI-MODIFIED (2026-10-30) ---
+// Purpose: shared LionHeart entitlement rule (CANCELLING until period end)
+import { isSubscriptionEntitled } from "@/utils/subscriptionEntitlement"
+// --- END AI-MODIFIED ---
 
 const TRANSFER_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
 
@@ -44,11 +48,25 @@ export default async function handler(
       where: { userid: userIdBig },
     })
 
+    // --- AI-REPLACED (2026-10-30) ---
+    // Reason: accepted CANCELLING with no end date check, so a cancelled
+    //         LionHeart++ whose period had ended still passed this gate.
+    // What the new code does better: the one shared rule
+    //         (utils/subscriptionEntitlement.ts): CANCELLING counts until
+    //         current_period_end, ACTIVE is unchanged.
+    // --- Original code (commented out for rollback) ---
+    // if (
+    //   !userSub ||
+    //   userSub.tier !== "LIONHEART_PLUS_PLUS" ||
+    //   (userSub.status !== "ACTIVE" && userSub.status !== "CANCELLING")
+    // ) {
+    // --- End original code ---
     if (
       !userSub ||
       userSub.tier !== "LIONHEART_PLUS_PLUS" ||
-      (userSub.status !== "ACTIVE" && userSub.status !== "CANCELLING")
+      !isSubscriptionEntitled(userSub.status, userSub.current_period_end)
     ) {
+    // --- END AI-REPLACED ---
       return res.status(403).json({
         error: "You need an active LionHeart++ subscription to use this feature",
         code: "NOT_LIONHEART_PLUS_PLUS",

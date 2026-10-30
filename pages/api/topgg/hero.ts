@@ -7,6 +7,10 @@
 // ============================================================
 import type { NextApiRequest, NextApiResponse } from "next"
 import { prisma } from "@/utils/prisma"
+// --- AI-MODIFIED (2026-10-30) ---
+// Purpose: real server count (left_at was never written; see utils/guildCounts.ts)
+import { getGuildCounts } from "@/utils/guildCounts"
+// --- END AI-MODIFIED ---
 
 interface RowEstimate {
   relname: string
@@ -27,17 +31,26 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   let sessions = 8100000
 
   try {
-    const [estimates, guildCount] = await Promise.all([
+    // --- AI-REPLACED (2026-10-30) ---
+    // Reason: the left_at count included every server Leo ever left (left_at was never written).
+    // What the new code does better: bot snapshot first, left_at count only as a fallback.
+    // --- Original code (commented out for rollback) ---
+    // const [estimates, guildCount] = await Promise.all([
+    // prisma.guild_config.count({ where: { left_at: null } }),
+    // guilds = guildCount
+    // --- End original code ---
+    const [estimates, guildCounts] = await Promise.all([
       prisma.$queryRaw<RowEstimate[]>`
         SELECT relname, reltuples::bigint AS estimate
         FROM pg_class
         WHERE relname IN ('voice_sessions', 'text_sessions', 'user_config')
       `,
-      prisma.guild_config.count({ where: { left_at: null } }),
+      getGuildCounts(),
     ])
     const m: Record<string, number> = {}
     for (const r of estimates) m[r.relname] = Number(r.estimate)
-    guilds = guildCount
+    guilds = guildCounts.servers || guilds
+    // --- END AI-REPLACED ---
     users = Math.max(m["user_config"] || 0, 0) || users
     const rawSessions = (Math.max(m["voice_sessions"] || 0, 0)) + (Math.max(m["text_sessions"] || 0, 0))
     sessions = rawSessions > 0 ? rawSessions : sessions

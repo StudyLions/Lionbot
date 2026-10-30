@@ -19,6 +19,10 @@ import type { NextApiRequest, NextApiResponse } from "next"
 import * as React from "react"
 import { requireAuth } from "@/utils/adminAuth"
 import { prisma } from "@/utils/prisma"
+// --- AI-MODIFIED (2026-10-30) ---
+// Purpose: shared LionHeart entitlement rule (CANCELLING until period end)
+import { isSubscriptionEntitled } from "@/utils/subscriptionEntitlement"
+// --- END AI-MODIFIED ---
 import { notifyUser } from "@/utils/notifyQueue"
 import { sendEmail } from "@/utils/email/send"
 import GiftReceived from "../../../emails/GiftReceived"
@@ -34,7 +38,15 @@ const TIER_PERK_LINE: Record<string, { label: string; perks: string }> = {
   },
   LIONHEART_PLUS_PLUS: {
     label: "LionHeart++",
-    perks: "3,000 LionGems per month and a free Server Premium slot of your choice.",
+    // --- AI-REPLACED (2026-10-30) ---
+    // Reason: say "includes Server Premium" the same way as /donate and the
+    //         bot (makeover plan D.1).
+    // What the new code does better: one wording for the promise everywhere.
+    // --- Original code (commented out for rollback) ---
+    // perks: "3,000 LionGems per month and a free Server Premium slot of your choice.",
+    // --- End original code ---
+    perks: "3,000 LionGems per month. Includes Server Premium for one server of your choice.",
+    // --- END AI-REPLACED ---
   },
 }
 
@@ -108,11 +120,25 @@ export default async function handler(
     const existingSub = await prisma.user_subscriptions.findUnique({
       where: { userid: claimantIdBig },
     })
+    // --- AI-REPLACED (2026-10-30) ---
+    // Reason: a CANCELLING row whose period had already ended still blocked
+    //         the claim as "already subscribed".
+    // What the new code does better: the one shared rule
+    //         (utils/subscriptionEntitlement.ts): CANCELLING counts until
+    //         current_period_end, ACTIVE is unchanged.
+    // --- Original code (commented out for rollback) ---
+    // if (
+    //   existingSub &&
+    //   existingSub.tier !== "NONE" &&
+    //   (existingSub.status === "ACTIVE" || existingSub.status === "CANCELLING")
+    // ) {
+    // --- End original code ---
     if (
       existingSub &&
       existingSub.tier !== "NONE" &&
-      (existingSub.status === "ACTIVE" || existingSub.status === "CANCELLING")
+      isSubscriptionEntitled(existingSub.status, existingSub.current_period_end)
     ) {
+    // --- END AI-REPLACED ---
       return res.status(409).json({
         error: `You already have an active ${existingSub.tier} subscription. Forward this link to a friend, or hold onto it until your current subscription ends.`,
         code: "ALREADY_SUBSCRIBED",

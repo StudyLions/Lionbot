@@ -51,6 +51,10 @@ import {
   tierPalette,
 } from "@/components/dashboard/supporter/types";
 import { CARD_LOOKS, randomLook, type CardLook } from "@/constants/CardLookPresets";
+// --- AI-MODIFIED (2026-10-30) ---
+// Purpose: shared LionHeart entitlement rule (CANCELLING until period end)
+import { isSubscriptionEntitled } from "@/utils/subscriptionEntitlement";
+// --- END AI-MODIFIED ---
 // --- AI-MODIFIED (2026-04-25) ---
 // Purpose: Use shared Skeleton primitive for consistent loading states
 import { Skeleton } from "@/components/ui/skeleton";
@@ -172,7 +176,27 @@ export default function SupporterPage() {
   const initialPreviewDone = useRef(false);
   const initialSavedPreviewDone = useRef(false);
 
-  const isSupporter = sub?.status === "ACTIVE" && sub?.tier !== "NONE";
+  // --- AI-REPLACED (2026-10-30) ---
+  // Reason: ACTIVE-only check locked the Studio for CANCELLING members who
+  //         have paid until current_period_end.
+  // What the new code does better: shared entitlement rule (same as the API).
+  // --- Original code (commented out for rollback) ---
+  // const isSupporter = sub?.status === "ACTIVE" && sub?.tier !== "NONE";
+  // --- End original code ---
+  // --- AI-MODIFIED (2026-10-30, review round) ---
+  // Purpose: prefer the server's DB-based answer (sub.isEntitled). "status"
+  //          is a display status that says CANCELLING whenever Stripe has
+  //          cancel_at_period_end, even if the DB row is still ACTIVE; the
+  //          save API reads the DB, so the page must too. Falls back to the
+  //          old client-side check if the field is missing.
+  // const isSupporter =
+  //   !!sub && isSubscriptionEntitled(sub.status, sub.currentPeriodEnd) && sub.tier !== "NONE";
+  const isSupporter =
+    !!sub &&
+    (sub.isEntitled ?? isSubscriptionEntitled(sub.status, sub.currentPeriodEnd)) &&
+    sub.tier !== "NONE";
+  // --- END AI-MODIFIED ---
+  // --- END AI-REPLACED ---
   const palette = tierPalette(sub?.tier);
   const defaultEffectColor = palette.hex;
   const activeLookId = useMemo(() => detectActiveLook(prefs), [prefs]);

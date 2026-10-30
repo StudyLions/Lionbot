@@ -11,6 +11,10 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { requireAuth, forbidden } from "@/utils/adminAuth";
 import { prisma } from "@/utils/prisma";
 import { isValidHexColor } from "@/constants/CardEffectPresets";
+// --- AI-MODIFIED (2026-10-30) ---
+// Purpose: shared LionHeart entitlement rule (CANCELLING until period end)
+import { isSubscriptionEntitled } from "@/utils/subscriptionEntitlement";
+// --- END AI-MODIFIED ---
 
 const VALID_PARTICLE_STYLES = new Set(["stars", "hearts", "diamonds", "circles", "snowflakes", "lightning"]);
 const VALID_INTENSITIES = new Set(["subtle", "normal", "dense", "maximum"]);
@@ -68,14 +72,29 @@ export default async function handler(
 
   if (req.method === "PATCH") {
     try {
+      // --- AI-REPLACED (2026-10-30) ---
+      // Reason: ACTIVE-only check stopped CANCELLING members (paid until
+      //         current_period_end) from saving their LionHeart Studio looks.
+      // What the new code does better: shared entitlement rule.
+      // --- Original code (commented out for rollback) ---
+      // const sub = await prisma.user_subscriptions.findUnique({
+      //   where: { userid: auth.userId },
+      //   select: { status: true, tier: true },
+      // });
+      //
+      // if (!sub || sub.status !== "ACTIVE" || sub.tier === "NONE") {
+      //   return forbidden(res);
+      // }
+      // --- End original code ---
       const sub = await prisma.user_subscriptions.findUnique({
         where: { userid: auth.userId },
-        select: { status: true, tier: true },
+        select: { status: true, tier: true, current_period_end: true },
       });
 
-      if (!sub || sub.status !== "ACTIVE" || sub.tier === "NONE") {
+      if (!sub || !isSubscriptionEntitled(sub.status, sub.current_period_end) || sub.tier === "NONE") {
         return forbidden(res);
       }
+      // --- END AI-REPLACED ---
 
       const body = req.body;
 

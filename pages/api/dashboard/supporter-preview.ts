@@ -14,6 +14,10 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { requireAuth } from "@/utils/adminAuth";
 import { prisma } from "@/utils/prisma";
 import { isValidHexColor } from "@/constants/CardEffectPresets";
+// --- AI-MODIFIED (2026-10-30) ---
+// Purpose: shared LionHeart entitlement rule (CANCELLING until period end)
+import { isSubscriptionEntitled } from "@/utils/subscriptionEntitlement";
+// --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-20) ---
 // Purpose: Remove hardcoded IP fallback -- staging and production use different ports
@@ -59,15 +63,31 @@ export default async function handler(
   if (!auth) return;
 
   try {
+    // --- AI-REPLACED (2026-10-30) ---
+    // Reason: ACTIVE-only check rendered CANCELLING members (paid until
+    //         current_period_end) as non-supporters in the Studio preview.
+    // What the new code does better: shared entitlement rule.
+    // --- Original code (commented out for rollback) ---
+    // const sub = await prisma.user_subscriptions.findUnique({
+    //   where: { userid: auth.userId },
+    //   select: { tier: true, status: true },
+    // });
+    //
+    // const supporterTier =
+    //   sub && sub.status === "ACTIVE" && sub.tier !== "NONE"
+    //     ? sub.tier
+    //     : null;
+    // --- End original code ---
     const sub = await prisma.user_subscriptions.findUnique({
       where: { userid: auth.userId },
-      select: { tier: true, status: true },
+      select: { tier: true, status: true, current_period_end: true },
     });
 
     const supporterTier =
-      sub && sub.status === "ACTIVE" && sub.tier !== "NONE"
+      sub && isSubscriptionEntitled(sub.status, sub.current_period_end) && sub.tier !== "NONE"
         ? sub.tier
         : null;
+    // --- END AI-REPLACED ---
 
     // --- AI-MODIFIED (2026-04-25) ---
     // Purpose: Apply a tighter (1.5s) rate limit window for active supporters

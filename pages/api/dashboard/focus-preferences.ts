@@ -16,6 +16,10 @@ import { requireAuth } from "@/utils/adminAuth"
 // --- END AI-MODIFIED ---
 import { canAccessTheme, userTierFromSub, TIMER_THEMES } from "@/constants/TimerThemes"
 import { isValidHexColor } from "@/constants/CardEffectPresets"
+// --- AI-MODIFIED (2026-10-30) ---
+// Purpose: shared LionHeart entitlement rule (CANCELLING until period end)
+import { entitledTier } from "@/utils/subscriptionEntitlement"
+// --- END AI-MODIFIED ---
 
 const MAX_LABEL_LEN = 20
 
@@ -35,7 +39,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       prisma.user_subscriptions.findUnique({ where: { userid: uid } }),
     ])
 
-    const subTier = sub?.status === "ACTIVE" ? sub.tier : "NONE"
+    // --- AI-REPLACED (2026-10-30) ---
+    // Reason: ACTIVE-only check took themes away from CANCELLING members who
+    //         have paid until current_period_end.
+    // What the new code does better: shared entitlement rule.
+    // --- Original code (commented out for rollback) ---
+    // const subTier = sub?.status === "ACTIVE" ? sub.tier : "NONE"
+    // --- End original code ---
+    const subTier = entitledTier(sub)
+    // --- END AI-REPLACED ---
     const themeTier = userTierFromSub(subTier)
     const savedTheme = prefs?.theme ?? "classic"
     const effectiveTheme = canAccessTheme(savedTheme, themeTier) ? savedTheme : "classic"
@@ -56,7 +68,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const { theme, custom_accent_color, focus_label, break_label, session_label } = req.body
 
     const sub = await prisma.user_subscriptions.findUnique({ where: { userid: uid } })
-    const subTier = sub?.status === "ACTIVE" ? sub.tier : "NONE"
+    // --- AI-REPLACED (2026-10-30) ---
+    // Reason: ACTIVE-only check rejected CANCELLING members who have paid
+    //         until current_period_end ("LionHeart subscription required").
+    // What the new code does better: shared entitlement rule.
+    // --- Original code (commented out for rollback) ---
+    // const subTier = sub?.status === "ACTIVE" ? sub.tier : "NONE"
+    // --- End original code ---
+    const subTier = entitledTier(sub)
+    // --- END AI-REPLACED ---
     const themeTier = userTierFromSub(subTier)
 
     if (themeTier === "FREE") {
