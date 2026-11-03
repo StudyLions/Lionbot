@@ -1,0 +1,21 @@
+{
+  "ServerCard": {
+    "botActive": "Bot Active",
+    "noBot": "No Bot",
+    "as": "as {{displayName}}",
+    "study": "Study",
+    "h": "{{trackedTimeHours}}h",
+    "coins": "Coins",
+    "joined": "Joined",
+    "manage": "Manage",
+    "view": "View",
+    "addBot": "Add Bot"
+  },
+  "Servers": {
+    "myServersLionbotDashboard": "My Servers - LionBot Dashboard",
+    "yourLionbotServers": "Your LionBot servers",
+    "myServers": "My Servers",
+    "noServersFound": "No servers found",
+    "makeSureLionbotIsIn": "Make sure LionBot is in your Discord server and you have some tracked activity."
+  }
+}

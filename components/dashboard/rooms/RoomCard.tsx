@@ -9,6 +9,9 @@ import { cn } from "@/lib/utils"
 import { DoorOpen, Crown, Coins, Users, Mic, Snowflake } from "lucide-react"
 import { healthColor } from "./types"
 import type { RoomCard as RoomCardType } from "./types"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-rooms.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export default function RoomCard({
   room,
@@ -19,6 +22,8 @@ export default function RoomCard({
   selected: boolean
   onClick: () => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-rooms")
   const colors = healthColor(room.daysRemaining, room.frozenAt)
   const maxDays = 30
   const pct = Math.min(100, Math.max(0, (room.daysRemaining / maxDays) * 100))
@@ -38,7 +43,7 @@ export default function RoomCard({
         <div className="flex items-center gap-2 min-w-0">
           <DoorOpen size={14} className="text-blue-400 flex-shrink-0" />
           <span className="font-medium text-sm text-foreground truncate">
-            {room.name || "Unnamed Room"}
+            {room.name || t("RoomCard.unnamedRoom")}
           </span>
           {room.isOwner && (
             <Crown size={11} className="text-amber-400 flex-shrink-0" />
@@ -58,21 +63,18 @@ export default function RoomCard({
         </span>
         {room.voiceOccupants > 0 && (
           <span className="flex items-center gap-1 text-emerald-400">
-            <Mic size={11} /> {room.voiceOccupants} in voice
+            <Mic size={11} /> {t("RoomCard.inVoice", { voiceOccupants: room.voiceOccupants })}
           </span>
         )}
       </div>
 
       <div>
         <div className="flex items-center justify-between text-[11px] mb-0.5">
-          <span className={cn("font-medium", colors.text)}>
-            {room.frozenAt
-              ? "Frozen"
+          <Trans t={t} i18nKey="RoomCard.day" components={{ c0: <span className={cn("font-medium", colors.text)} />, c1: <span className="text-muted-foreground" /> }} values={{ value: room.frozenAt
+              ? t("RoomCard.frozen")
               : room.daysRemaining <= 0
-                ? "Expires next tick!"
-                : `${room.daysRemaining}d remaining`}
-          </span>
-          <span className="text-muted-foreground">{room.rentPrice}/day</span>
+                ? t("RoomCard.expiresNextTick")
+                : `${room.daysRemaining}d remaining`, rentPrice: room.rentPrice }} />
         </div>
         <div className={cn("h-1.5 rounded-full overflow-hidden", colors.barBg)}>
           <div

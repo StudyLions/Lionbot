@@ -9,6 +9,9 @@ import { useState, useCallback, useMemo } from "react"
 import { Coins, Wallet, ArrowRight } from "lucide-react"
 import { dashboardMutate } from "@/hooks/useDashboard"
 import { toast } from "@/components/dashboard/ui"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-rooms.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export default function DepositPanel({
   channelId,
@@ -23,6 +26,8 @@ export default function DepositPanel({
   coinBalance: number
   onDeposit: () => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-rooms")
   const [customAmount, setCustomAmount] = useState("")
   const [loading, setLoading] = useState(false)
 
@@ -47,7 +52,7 @@ export default function DepositPanel({
         setCustomAmount("")
         onDeposit()
       } catch (err: any) {
-        toast.error(err.message || "Deposit failed")
+        toast.error(err.message || t("DepositPanel.depositFailed"))
       } finally {
         setLoading(false)
       }
@@ -64,15 +69,12 @@ export default function DepositPanel({
   return (
     <div className="space-y-3">
       <h4 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-        <Coins size={14} className="text-amber-400" /> Deposit Coins
+        <Coins size={14} className="text-amber-400" />{" "}{t("DepositPanel.depositCoins")}
       </h4>
 
       <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500/5 border border-amber-500/15 text-xs">
         <Wallet size={14} className="text-amber-400 flex-shrink-0" />
-        <span className="text-muted-foreground">Your wallet:</span>
-        <span className="text-amber-300 font-semibold">
-          {walletBalance.toLocaleString()} coins
-        </span>
+        <Trans t={t} i18nKey="DepositPanel.yourWalletCoins" components={{ c0: <span className="text-muted-foreground" />, c1: <span className="text-amber-300 font-semibold" /> }} values={{ walletBalance: walletBalance.toLocaleString() }} />
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -98,7 +100,7 @@ export default function DepositPanel({
         <input
           type="number"
           min="1"
-          placeholder="Custom amount"
+          placeholder={t("DepositPanel.customAmount")}
           value={customAmount}
           onChange={(e) => setCustomAmount(e.target.value)}
           className="flex-1 px-3 py-2 text-sm rounded-lg bg-muted border border-border text-foreground placeholder:text-muted-foreground focus:border-amber-500/50 focus:outline-none"
@@ -108,20 +110,20 @@ export default function DepositPanel({
           onClick={() => doDeposit({ amount: customNum })}
           className="px-4 py-2 text-sm font-medium rounded-lg bg-amber-600 text-white hover:bg-amber-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
-          Deposit
+          {t("DepositPanel.deposit")}
         </button>
       </div>
 
       {previewDays !== null && customNum > 0 && customNum <= walletBalance && (
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <ArrowRight size={12} className="text-amber-400 rtl:-scale-x-100" />
-          After deposit: ~{previewDays} days of rent
+          {t("DepositPanel.afterDepositDaysOfRent", { previewDays })}
         </div>
       )}
 
       {customNum > walletBalance && customNum > 0 && (
         <p className="text-xs text-red-400">
-          Not enough coins (need {customNum.toLocaleString()}, have {walletBalance.toLocaleString()})
+          {t("DepositPanel.notEnoughCoinsNeedHave", { customNum: customNum.toLocaleString(), walletBalance: walletBalance.toLocaleString() })}
         </p>
       )}
     </div>

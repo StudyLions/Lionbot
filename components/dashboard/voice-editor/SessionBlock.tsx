@@ -13,6 +13,9 @@ import { cn } from "@/lib/utils"
 import type { BarLayout, VoiceEditorSession } from "@/lib/voiceEditorTimeline"
 import { sessionType, VIEW_RANGE_MIN, formatTimeShort, formatDuration, sessionEndISO } from "@/lib/voiceEditorTimeline"
 import { Camera, Headphones, Radio } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-voice-editor.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 const TYPE_STYLES = {
   voice: { bg: "bg-blue-500/70", border: "border-blue-400/50", label: "Voice", icon: Headphones },
@@ -41,6 +44,8 @@ export default function SessionBlock({
   onSelect,
   onResizeCommit,
 }: SessionBlockProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-voice-editor")
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: `session-${session.id}`,
     data: { session, dayKey },
@@ -118,8 +123,8 @@ export default function SessionBlock({
           <div className="font-medium text-foreground">{startLabel} – {endLabel}</div>
           <div className="text-muted-foreground">
             {durLabel} · {TS.label}
-            {session.isManual ? " · Manual" : ""}
-            {isPending ? " · Unsaved" : ""}
+            {session.isManual ? " " + t("SessionBlock.manual") + "" : ""}
+            {isPending ? " " + t("SessionBlock.unsaved") + "" : ""}
           </div>
         </div>
       </div>
@@ -139,7 +144,7 @@ export default function SessionBlock({
       >
         <Icon size={12} className="flex-shrink-0 opacity-90" />
         {session.isManual && (
-          <span className="text-[9px] font-bold uppercase tracking-tight opacity-80 flex-shrink-0">M</span>
+          <span className="text-[9px] font-bold uppercase tracking-tight opacity-80 flex-shrink-0">{t("SessionBlock.m")}</span>
         )}
         {showStartLabel && (
           <span className="text-[10px] font-medium tabular-nums truncate opacity-90">
@@ -150,7 +155,7 @@ export default function SessionBlock({
       {!disabled && allowDragResize && onResizeCommit && (
         <div
           role="slider"
-          aria-label="Resize duration"
+          aria-label={t("SessionBlock.resizeDuration")}
           className="w-2 flex-shrink-0 cursor-ew-resize bg-white/20 hover:bg-white/40 border-s border-white/20 touch-none"
           onPointerDown={onResizePointerDown}
         />

@@ -50,6 +50,9 @@ import { getServerPremiumPrice } from "@/constants/SubscriptionData"
 // --- END AI-MODIFIED ---
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-branding.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // ── Card type definitions ──
 
@@ -438,6 +441,8 @@ function generatePalette(accent: string): Record<string, string> {
 }
 
 export default function BrandingPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-branding")
   const { data: session } = useSession()
   const router = useRouter()
   const { id } = router.query
@@ -526,7 +531,7 @@ export default function BrandingPage() {
           { baseSkinName: draft.baseSkinName, properties: draft.properties },
         ])
         setHistoryIndex(1)
-        toast.success("Restored your unsaved design from last visit")
+        toast.success(t("BrandingPage.restoredYourUnsavedDesignFrom"))
       } else {
         setBaseSkinName(serverBase)
         setProperties(serverProps)
@@ -737,9 +742,9 @@ export default function BrandingPage() {
       mutate()
       // --- AI-MODIFIED (2026-04-01) ---
       // Purpose: Rename "Branding" to "Visual Branding" for text branding feature
-      toast.success("Visual branding saved! Changes will apply to new card renders.")
+      toast.success(t("BrandingPage.visualBrandingSavedChangesWill"))
     } catch {
-      toast.error("Failed to save visual branding")
+      toast.error(t("BrandingPage.failedToSaveVisualBranding"))
       // --- END AI-MODIFIED ---
     }
     setSaving(false)
@@ -769,7 +774,7 @@ export default function BrandingPage() {
     }))
     pushHistory({ baseSkinName, properties: { ...properties, [activeCardType]: { ...sourceProps } } })
     setCopyFrom("")
-    toast.success(`Copied colors from ${CARD_TYPES.find((c) => c.id === sourceCardId)?.label}`)
+    toast.success(t("BrandingPage.copiedColorsFrom", { label: CARD_TYPES.find((c) => c.id === sourceCardId)?.label }))
   }
 
   const handleApplyPalette = (palette: Record<string, string>) => {
@@ -791,7 +796,7 @@ export default function BrandingPage() {
     setProperties((prev) => ({ ...prev, [activeCardType]: newProps }))
     pushHistory({ baseSkinName, properties: { ...properties, [activeCardType]: newProps } })
     setPaletteOpen(false)
-    toast.success("Palette applied!")
+    toast.success(t("BrandingPage.paletteApplied"))
   }
 
   // --- AI-MODIFIED (2026-03-25) ---
@@ -810,7 +815,7 @@ export default function BrandingPage() {
         window.location.href = data.url
       }
     } catch (err: unknown) {
-      toast.error((err as { message?: string })?.message || "Failed to start checkout")
+      toast.error((err as { message?: string })?.message || t("BrandingPage.failedToStartCheckout"))
     } finally {
       setPurchasing(false)
     }
@@ -830,7 +835,7 @@ export default function BrandingPage() {
 
   if (brandingLoading && !brandingData) {
     return (
-      <Layout SEO={{ title: "Visual Branding - LionBot", description: "Server visual branding editor" }}>
+      <Layout SEO={{ title: t("BrandingPage.visualBrandingLionbot"), description: t("BrandingPage.serverVisualBrandingEditor") }}>
         <AdminGuard>
           <ServerGuard requiredLevel="admin">
           {/* --- AI-REPLACED (2026-03-24) ---
@@ -866,9 +871,9 @@ export default function BrandingPage() {
       SEO={{
         // --- AI-MODIFIED (2026-04-01) ---
         // Purpose: Rename "Branding" to "Visual Branding" for text branding feature
-        title: `Visual Branding - ${serverName} - LionBot`,
+        title: t("BrandingPage.visualBrandingLionbot2", { serverName }),
         // --- END AI-MODIFIED ---
-        description: "Customize your server's card colors and themes",
+        description: t("BrandingPage.customizeYourServerSCard"),
       }}
     >
       <AdminGuard>
@@ -884,8 +889,8 @@ export default function BrandingPage() {
         <DashboardShell wide nav={<ServerNav serverId={guildId} serverName={serverName} isAdmin={isAdmin} isMod />}>
         {/* --- END AI-REPLACED --- */}
               <PageHeader
-                title="Visual Branding"
-                description="Customize all card types your members see -- profile, stats, leaderboards, and more."
+                title={t("BrandingPage.visualBranding")}
+                description={t("BrandingPage.customizeAllCardTypesYour")}
               />
 
               {/* Supporter status banner */}
@@ -904,12 +909,12 @@ export default function BrandingPage() {
                     </div>
                     <div>
                       <p className="text-sm font-medium text-foreground">
-                        Thank you for supporting LionBot!
+                        {t("BrandingPage.thankYouForSupportingLionbot")}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {/* --- AI-MODIFIED (2026-04-01) --- */}
                         {/* Purpose: Rename "Branding" to "Visual Branding" for text branding feature */}
-                        Your custom visual branding is active until
+                        {t("BrandingPage.yourCustomVisualBrandingIs")}
                         {/* --- END AI-MODIFIED --- */} {brandingData.premiumUntil ? new Date(brandingData.premiumUntil).toLocaleDateString() : "—"}
                       </p>
                     </div>
@@ -922,12 +927,12 @@ export default function BrandingPage() {
                       </div>
                       <div>
                         <p className="text-sm font-medium text-foreground">
-                          Design your custom look freely below
+                          {t("BrandingPage.designYourCustomLookFreely")}
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {/* --- AI-MODIFIED (2026-04-01) --- */}
                           {/* Purpose: Rename "Branding" to "Visual Branding" for text branding feature */}
-                          Custom visual branding is a supporter perk that helps keep LionBot free for everyone. All bot features are free forever.
+                          {t("BrandingPage.customVisualBrandingIsA")}
                           {/* --- END AI-MODIFIED --- */}
                         </p>
                       </div>
@@ -935,7 +940,7 @@ export default function BrandingPage() {
                     <Link href="/dashboard/gems">
                       <Button variant="outline" size="sm" className="border-amber-500/30 text-amber-400 hover:bg-amber-500/10">
                         <Heart size={14} className="me-1.5" />
-                        Support LionBot
+                        {t("BrandingPage.supportLionbot")}
                       </Button>
                     </Link>
                   </div>
@@ -982,30 +987,30 @@ export default function BrandingPage() {
                       size="sm"
                       onClick={undo}
                       disabled={historyIndex <= 0}
-                      title="Undo (Ctrl+Z)"
+                      title={t("BrandingPage.undoCtrlZ")}
                       className="h-7 px-2 text-xs"
                     >
-                      <Undo2 size={12} className="me-1" /> Undo
+                      <Undo2 size={12} className="me-1" />{" "}{t("BrandingPage.undo")}
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={redo}
                       disabled={historyIndex >= history.length - 1}
-                      title="Redo (Ctrl+Y)"
+                      title={t("BrandingPage.redoCtrlY")}
                       className="h-7 px-2 text-xs"
                     >
-                      <Redo2 size={12} className="me-1" /> Redo
+                      <Redo2 size={12} className="me-1" />{" "}{t("BrandingPage.redo")}
                     </Button>
                     <div className="w-px h-4 bg-border" />
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={handleResetCardType}
-                      title="Reset this card type to defaults"
+                      title={t("BrandingPage.resetThisCardTypeTo")}
                       className="h-7 px-2 text-xs"
                     >
-                      <RotateCcw size={12} className="me-1" /> Reset Card
+                      <RotateCcw size={12} className="me-1" />{" "}{t("BrandingPage.resetCard")}
                     </Button>
 
                     {/* Copy from dropdown */}
@@ -1016,7 +1021,7 @@ export default function BrandingPage() {
                         onClick={() => setCopyFrom(copyFrom ? "" : "open")}
                         className="h-7 px-2 text-xs"
                       >
-                        <Copy size={12} className="me-1" /> Copy from...
+                        <Copy size={12} className="me-1" />{" "}{t("BrandingPage.copyFrom")}
                       </Button>
                       {copyFrom === "open" && (
                         <>
@@ -1046,15 +1051,15 @@ export default function BrandingPage() {
                       onClick={() => setPaletteOpen(!paletteOpen)}
                       className="h-7 px-2 text-xs"
                     >
-                      <Palette size={12} className="me-1" /> Palette
+                      <Palette size={12} className="me-1" />{" "}{t("BrandingPage.palette")}
                     </Button>
                   </div>
 
                   {/* Palette generator panel */}
                   {paletteOpen && (
                     <div className="rounded-xl border border-border bg-card/50 p-4">
-                      <p className="text-sm font-medium text-foreground mb-2">Color Harmony Generator</p>
-                      <p className="text-xs text-muted-foreground mb-3">Pick an accent color and apply a generated palette to all properties on this card.</p>
+                      <p className="text-sm font-medium text-foreground mb-2">{t("BrandingPage.colorHarmonyGenerator")}</p>
+                      <p className="text-xs text-muted-foreground mb-3">{t("BrandingPage.pickAnAccentColorAnd")}</p>
                       <div className="flex items-center gap-3 flex-wrap">
                         <ColorPicker
                           value={paletteAccent || "#6366f1"}
@@ -1065,10 +1070,10 @@ export default function BrandingPage() {
                           size="sm"
                           onClick={() => handleApplyPalette(generatePalette(paletteAccent || "#6366f1"))}
                         >
-                          Apply to {activeCard.label}
+                          {t("BrandingPage.applyTo", { label: activeCard.label })}
                         </Button>
                         <Button variant="ghost" size="sm" onClick={() => setPaletteOpen(false)}>
-                          Cancel
+                          {t("BrandingPage.cancel")}
                         </Button>
                       </div>
                       {paletteAccent && (
@@ -1086,7 +1091,7 @@ export default function BrandingPage() {
 
                   {/* Base skin selector */}
                   <div className="rounded-xl border border-border bg-card/50 p-3">
-                    <p className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wider">Base Skin</p>
+                    <p className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wider">{t("BrandingPage.baseSkin")}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {AVAILABLE_SKINS.map((skinId) => {
                         const colors = SKIN_COLORS[skinId] || ["#444", "#222"]
@@ -1133,7 +1138,7 @@ export default function BrandingPage() {
                           <span className="ms-auto flex items-center gap-2">
                             {editedCount > 0 && (
                               <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-medium">
-                                {editedCount} edited
+                                {t("BrandingPage.edited", { editedCount })}
                               </span>
                             )}
                             <span className="text-[11px] text-muted-foreground">
@@ -1163,7 +1168,7 @@ export default function BrandingPage() {
                                       type="button"
                                       onClick={() => resetProp(activeCardType, prop.key, prop.compound)}
                                       className="w-5 h-5 rounded flex items-center justify-center text-muted-foreground/50 hover:text-foreground hover:bg-destructive/20 transition-all opacity-0 group-hover/prop:opacity-100"
-                                      title="Reset to default"
+                                      title={t("BrandingPage.resetToDefault")}
                                     >
                                       <X size={10} />
                                     </button>
@@ -1186,7 +1191,7 @@ export default function BrandingPage() {
                     {/* Preview header */}
                     <div className="flex items-center justify-between px-4 py-3 border-b border-border">
                       <p className="text-sm font-medium text-foreground">
-                        Live Preview
+                        {t("BrandingPage.livePreview")}
                       </p>
                       <button
                         type="button"
@@ -1197,10 +1202,10 @@ export default function BrandingPage() {
                             ? "bg-amber-500/15 text-amber-400"
                             : "text-muted-foreground hover:text-foreground hover:bg-accent"
                         )}
-                        title={showBefore ? "Showing default (base skin only)" : "Showing your custom colors"}
+                        title={showBefore ? t("BrandingPage.showingDefaultBaseSkinOnly") : t("BrandingPage.showingYourCustomColors")}
                       >
                         {showBefore ? <EyeOff size={12} /> : <Eye size={12} />}
-                        {showBefore ? "Default" : "Custom"}
+                        {showBefore ? t("BrandingPage.default") : t("BrandingPage.custom")}
                       </button>
                     </div>
 
@@ -1214,14 +1219,14 @@ export default function BrandingPage() {
                       {previewError && !previewLoading && (
                         <div className="flex flex-col items-center gap-2 text-muted-foreground">
                           <AlertTriangle size={24} />
-                          <p className="text-sm">Preview unavailable</p>
-                          <p className="text-xs text-muted-foreground/60">The render service may be temporarily down</p>
+                          <p className="text-sm">{t("BrandingPage.previewUnavailable")}</p>
+                          <p className="text-xs text-muted-foreground/60">{t("BrandingPage.theRenderServiceMayBe")}</p>
                         </div>
                       )}
                       {previewUrl && !previewError && (
                         <img
                           src={previewUrl}
-                          alt={`${activeCard.label} card preview`}
+                          alt={t("BrandingPage.cardPreview", { label: activeCard.label })}
                           className="max-w-full h-auto rounded-lg shadow-lg"
                           style={{ maxHeight: "600px" }}
                         />
@@ -1229,7 +1234,7 @@ export default function BrandingPage() {
                       {!previewUrl && !previewError && !previewLoading && (
                         <div className="flex items-center justify-center text-muted-foreground">
                           <Loader2 size={20} className="animate-spin me-2" />
-                          Loading preview...
+                          {t("BrandingPage.loadingPreview")}
                         </div>
                       )}
                     </div>
@@ -1237,15 +1242,13 @@ export default function BrandingPage() {
                     {/* Preview footer */}
                     <div className="px-4 py-2 border-t border-border">
                       <p className="text-[11px] text-muted-foreground text-center">
-                        {showBefore
+                        {t("BrandingPage.renderedByTheActualBot", { value: showBefore
                           ? `Default ${activeCard.label} card with ${baseSkinName.replace(/_/g, " ")} skin`
-                          : `Your custom ${activeCard.label} card`
-                        }
-                        {" "}· Rendered by the actual bot engine
+                          : `Your custom ${activeCard.label} card` })}
                       </p>
                       {hasChanges && (
                         <p className="text-[10px] text-emerald-400/60 text-center mt-0.5">
-                          Your design progress is auto-saved
+                          {t("BrandingPage.yourDesignProgressIsAuto")}
                         </p>
                       )}
                     </div>
@@ -1259,8 +1262,8 @@ export default function BrandingPage() {
                 onReset={handleReset}
                 saving={saving}
                 label={brandingData?.isPremium
-                  ? "You have unsaved branding changes"
-                  : "Design complete! Support LionBot to apply"
+                  ? t("BrandingPage.youHaveUnsavedBrandingChanges")
+                  : t("BrandingPage.designCompleteSupportLionbotTo")
                 }
               />
         {/* --- AI-REPLACED (2026-03-24) --- Original: </div></div></div> --- */}
@@ -1273,11 +1276,10 @@ export default function BrandingPage() {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Heart size={18} className="text-rose-400" />
-                Apply Your Custom Branding
+                {t("BrandingPage.applyYourCustomBranding")}
               </DialogTitle>
               <DialogDescription>
-                Supporting LionBot unlocks cosmetic customization for your server.
-                Your support helps keep all bot features free for everyone.
+                {t("BrandingPage.supportingLionbotUnlocksCosmeticCustomiz")}
               </DialogDescription>
             </DialogHeader>
             {/* --- AI-MODIFIED (2026-03-22) --- */}
@@ -1297,10 +1299,10 @@ export default function BrandingPage() {
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-foreground">{plan.name}</span>
                       {plan.save && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-medium">Save {plan.save}</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-medium">{t("BrandingPage.save", { save: plan.save })}</span>
                       )}
                     </div>
-                    <p className="text-sm text-muted-foreground">Auto-renews, cancel anytime</p>
+                    <p className="text-sm text-muted-foreground">{t("BrandingPage.autoRenewsCancelAnytime")}</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="font-semibold text-amber-400">{symbol}{getServerPremiumPrice(plan.id, currency)}<span className="text-xs text-muted-foreground">{plan.period}</span></span>
@@ -1309,7 +1311,7 @@ export default function BrandingPage() {
                       onClick={() => handlePurchase(plan.id)}
                       disabled={purchasing}
                     >
-                      {purchasing ? "..." : "Subscribe"}
+                      {purchasing ? "..." : t("BrandingPage.subscribe")}
                     </Button>
                   </div>
                 </div>
@@ -1318,7 +1320,7 @@ export default function BrandingPage() {
             {/* --- END AI-MODIFIED --- */}
             <DialogFooter className="flex-col gap-2 sm:flex-col">
               <Button variant="ghost" onClick={() => setUpsellOpen(false)} className="w-full">
-                Maybe later
+                {t("BrandingPage.maybeLater")}
               </Button>
             </DialogFooter>
             {/* --- END AI-MODIFIED --- */}
@@ -1332,6 +1334,6 @@ export default function BrandingPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-branding"])),
   },
 })

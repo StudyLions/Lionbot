@@ -32,6 +32,9 @@ import {
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { cn } from "@/lib/utils"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-settings.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface ThemeOption {
   id: string
@@ -100,13 +103,15 @@ function SettingCard({
 }
 
 function SoundCard() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-settings")
   const { soundEnabled, setSoundEnabled, playSound } = useUISound()
 
   return (
     <SettingCard
       icon={soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
-      title="UI sounds"
-      description="Tiny 8-bit clicks and feedback chimes when you toggle, save, or interact with buttons. Stored locally in your browser."
+      title={t("SoundCard.uiSounds")}
+      description={t("SoundCard.tiny8BitClicksAnd")}
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pt-3">
         <div className="flex items-center gap-3">
@@ -118,7 +123,7 @@ function SoundCard() {
                 setTimeout(() => playSound("toggleOn"), 50)
               }
             }}
-            label={soundEnabled ? "Sounds are on" : "Sounds are off"}
+            label={soundEnabled ? t("SoundCard.soundsAreOn") : t("SoundCard.soundsAreOff")}
             silent
           />
         </div>
@@ -136,7 +141,7 @@ function SoundCard() {
           )}
         >
           <Play size={12} />
-          Test sound
+          {t("SoundCard.testSound")}
         </button>
       </div>
     </SettingCard>
@@ -144,6 +149,8 @@ function SoundCard() {
 }
 
 function ThemeCard() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("dashboard-settings")
   const { theme, setTheme } = useTheme()
   const { playSound } = useUISound()
   const [mounted, setMounted] = useState(false)
@@ -153,8 +160,8 @@ function ThemeCard() {
   return (
     <SettingCard
       icon={<Palette size={18} />}
-      title="Theme"
-      description="Pick a color palette for the dashboard. Your choice is saved to this browser."
+      title={tr("ThemeCard.theme")}
+      description={tr("ThemeCard.pickAColorPaletteFor")}
     >
       <div className="grid grid-cols-2 gap-2 pt-3 sm:grid-cols-3">
         {themes.map((t) => {
@@ -228,6 +235,8 @@ const EMAIL_PREF_KEYS = [
 ] as const
 
 function EmailNotificationsCard() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-settings")
   const [data, setData] = useState<EmailPrefsResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [savingKey, setSavingKey] = useState<string | null>(null)
@@ -241,7 +250,7 @@ function EmailNotificationsCard() {
         if (alive) setData(d)
       })
       .catch(() => {
-        if (alive) toast.error("Could not load email preferences")
+        if (alive) toast.error(t("EmailNotificationsCard.couldNotLoadEmailPreferences"))
       })
       .finally(() => alive && setLoading(false))
     return () => {
@@ -272,9 +281,9 @@ function EmailNotificationsCard() {
             }
           : prev
       )
-      toast.success("Preferences saved")
+      toast.success(t("EmailNotificationsCard.preferencesSaved"))
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not save your preferences")
+      toast.error(error instanceof Error ? error.message : t("EmailNotificationsCard.couldNotSaveYourPreferences"))
     } finally {
       setSavingKey(null)
     }
@@ -283,17 +292,17 @@ function EmailNotificationsCard() {
   return (
     <SettingCard
       icon={<Mail size={18} />}
-      title="Email notifications"
-      description="Choose what we email you about. Each kind has its own switch — and there is always an unsubscribe link in every message."
+      title={t("EmailNotificationsCard.emailNotifications")}
+      description={t("EmailNotificationsCard.chooseWhatWeEmailYou")}
     >
       <div id="email" className="pt-3 space-y-3">
         {loading ? (
           <div className="text-xs text-muted-foreground py-3">
-            Loading your preferences…
+            {t("EmailNotificationsCard.loadingYourPreferences")}
           </div>
         ) : !data ? (
           <div className="text-xs text-destructive py-3">
-            Could not load preferences. Please refresh the page.
+            {t("EmailNotificationsCard.couldNotLoadPreferencesPlease")}
           </div>
         ) : (
           <>
@@ -301,30 +310,23 @@ function EmailNotificationsCard() {
               <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-amber-200">
                 <AlertTriangle size={14} className="mt-0.5 flex-shrink-0" />
                 <div className="text-xs leading-relaxed">
-                  Automatic reminders and digests are currently paused. Your
-                  preferences are saved. Community updates below have their
-                  own optional subscription. Security emails can still be sent
-                  when you request them.
+                  {t("EmailNotificationsCard.automaticRemindersAndDigestsAre")}
                 </div>
               </div>
             ) : null}
 
             <div className="flex flex-col gap-1 rounded-lg border border-border/60 bg-background/40 px-3 py-2.5">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                Sending to
-              </span>
+              <Trans t={t} i18nKey="EmailNotificationsCard.sendingTo" components={{ c0: <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground" /> }} />
               <span className="text-sm text-foreground break-all">
                 {data.email ?? (
                   <span className="text-muted-foreground">
-                    No email on file. Sign in with Discord again to share it.
+                    {t("EmailNotificationsCard.noEmailOnFileSign")}
                   </span>
                 )}
               </span>
               {data.email && data.emailVerified !== true ? (
                 <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-amber-500">
-                  <AlertTriangle size={11} /> Email verification is not yet
-                  confirmed here. Check your address in Discord, then sign in
-                  again.
+                  <AlertTriangle size={11} />{" "}{t("EmailNotificationsCard.emailVerificationIsNotYet")}
                 </span>
               ) : null}
             </div>
@@ -373,24 +375,19 @@ function EmailNotificationsCard() {
                   onChange={(event) => patch({ campaignOptIn: event.target.checked }, "campaign")}
                 />
                 <span>
-                  <span className="block text-sm font-medium text-foreground">Community updates from Ari and Leo</span>
-                  <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
-                    Yes, email me occasional LionBot news, project updates, and
-                    fundraising appeals. This is optional, and I can unsubscribe
-                    in any email or here at any time.
-                  </span>
+                  <Trans t={t} i18nKey="EmailNotificationsCard.communityUpdatesFromAriAnd" components={{ c0: <span className="block text-sm font-medium text-foreground" />, c1: <span className="mt-1 block text-xs leading-relaxed text-muted-foreground" /> }} />
                 </span>
               </label>
               {data.unsubscribedAll ? (
-                <p className="mt-2 text-xs text-muted-foreground">Enable LionBot emails below first, then choose whether to subscribe to community updates.</p>
+                <p className="mt-2 text-xs text-muted-foreground">{t("EmailNotificationsCard.enableLionbotEmailsBelowFirst")}</p>
               ) : data.campaignOptIn && data.campaignSuppressed ? (
-                <p className="mt-2 text-xs text-amber-500">Your choice is saved, but delivery to this address is blocked. Contact support if you would like us to review it.</p>
+                <p className="mt-2 text-xs text-amber-500">{t("EmailNotificationsCard.yourChoiceIsSavedBut")}</p>
               ) : data.campaignOptIn && data.emailVerified !== true && !(data.emailVerified === null && data.campaignConsentSource === "founder_attested_external") ? (
-                <p className="mt-2 text-xs text-amber-500">Your choice is saved. We will wait for email verification before sending community updates.</p>
+                <p className="mt-2 text-xs text-amber-500">{t("EmailNotificationsCard.yourChoiceIsSavedWe")}</p>
               ) : data.campaignOptIn && data.campaignConsentSource === "founder_attested_external" ? (
-                <p className="mt-2 text-xs text-muted-foreground">Your existing LionBot mailing-list subscription is active for this address. You can unsubscribe here at any time.</p>
+                <p className="mt-2 text-xs text-muted-foreground">{t("EmailNotificationsCard.yourExistingLionbotMailingList")}</p>
               ) : data.campaignOptIn ? (
-                <p className="mt-2 text-xs text-muted-foreground">You are subscribed with this email address. Signing in with a different address requires a new opt-in.</p>
+                <p className="mt-2 text-xs text-muted-foreground">{t("EmailNotificationsCard.youAreSubscribedWithThis")}</p>
               ) : null}
             </div>
             {/* --- END AI-MODIFIED --- */}
@@ -415,21 +412,18 @@ function EmailNotificationsCard() {
                   }
                   className="w-full sm:w-auto px-4 py-2 rounded-md text-sm font-medium bg-primary/15 text-primary hover:bg-primary/25 disabled:opacity-50 transition-colors"
                 >
-                  Resubscribe to LionBot emails
+                  {t("EmailNotificationsCard.resubscribeToLionbotEmails")}
                 </button>
               ) : confirmingUnsubAll ? (
                 <div className="flex flex-col sm:flex-row gap-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3">
-                  <span className="flex-1 text-xs text-foreground">
-                    Stop sending you any LionBot email? You can resubscribe at
-                    any time from this page.
-                  </span>
+                  <Trans t={t} i18nKey="EmailNotificationsCard.stopSendingYouAnyLionbot" components={{ c0: <span className="flex-1 text-xs text-foreground" /> }} />
                   <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={() => setConfirmingUnsubAll(false)}
                       className="px-3 py-1.5 rounded-md text-xs font-medium bg-muted text-muted-foreground hover:bg-muted/80"
                     >
-                      Cancel
+                      {t("EmailNotificationsCard.cancel")}
                     </button>
                     <button
                       type="button"
@@ -440,7 +434,7 @@ function EmailNotificationsCard() {
                       }}
                       className="px-3 py-1.5 rounded-md text-xs font-medium bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
                     >
-                      Yes, unsubscribe from all
+                      {t("EmailNotificationsCard.yesUnsubscribeFromAll")}
                     </button>
                   </div>
                 </div>
@@ -450,7 +444,7 @@ function EmailNotificationsCard() {
                   onClick={() => setConfirmingUnsubAll(true)}
                   className="text-xs font-medium text-destructive hover:underline"
                 >
-                  Unsubscribe from all LionBot emails
+                  {t("EmailNotificationsCard.unsubscribeFromAllLionbotEmails")}
                 </button>
               )}
             </div>
@@ -463,18 +457,20 @@ function EmailNotificationsCard() {
 // --- END AI-MODIFIED ---
 
 export default function SettingsPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-settings")
   return (
     <Layout
       SEO={{
-        title: "Settings - LionBot Dashboard",
-        description: "Manage your UI preferences, theme, and email settings.",
+        title: t("SettingsPage.settingsLionbotDashboard"),
+        description: t("SettingsPage.manageYourUiPreferencesTheme"),
       }}
     >
       <AdminGuard>
         <DashboardShell nav={<DashboardNav />}>
           <PageHeader
-            title="Settings"
-            description="Personalize the dashboard. UI preferences are saved to your browser; email preferences are saved to your account."
+            title={t("SettingsPage.settings")}
+            description={t("SettingsPage.personalizeTheDashboardUiPreferences")}
             breadcrumbs={[
               { label: "Dashboard", href: "/dashboard" },
               { label: "Settings" },
@@ -491,18 +487,10 @@ export default function SettingsPage() {
             <div className="bg-muted/30 border border-dashed border-border rounded-xl px-4 py-3 flex items-start gap-3 text-xs text-muted-foreground">
               <SettingsIcon size={14} className="mt-0.5 flex-shrink-0" />
               <span>
-                More preferences coming soon: notification rules, language,
-                and per-module display options. Want something specific?
-                Let us know on{" "}
-                <a
-                  href="https://discord.gg/studylions"
+                <Trans t={t} i18nKey="SettingsPage.morePreferencesComingSoonNotification" components={{ c0: <a href="https://discord.gg/studylions"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary hover:underline"
-                >
-                  Discord
-                </a>
-                .
+                  className="text-primary hover:underline" /> }} />
               </span>
             </div>
           </div>
@@ -514,6 +502,6 @@ export default function SettingsPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-settings"])),
   },
 })

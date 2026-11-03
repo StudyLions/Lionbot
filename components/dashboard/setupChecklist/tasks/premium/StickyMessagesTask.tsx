@@ -11,16 +11,21 @@ import { Pin, ExternalLink, MessageSquare, Image, Repeat } from "lucide-react"
 import TaskDrawer from "../../TaskDrawer"
 import DrawerFooter from "../../DrawerFooter"
 import type { TaskComponentProps } from "../../SetupChecklist"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export default function StickyMessagesTask({ guildId, open, onClose, onComplete, onSkip }: TaskComponentProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   const editorUrl = `/dashboard/servers/${guildId}/sticky-messages`
 
   return (
     <TaskDrawer
       open={open}
       onClose={onClose}
-      title="Sticky messages"
-      subtitle="A message that auto-reposts at the bottom of busy channels."
+      title={t("StickyMessagesTask.stickyMessages")}
+      subtitle={t("StickyMessagesTask.aMessageThatAutoReposts")}
       icon={Pin}
       returnFocusTo="setup-task-trigger-sticky_messages"
       footer={
@@ -36,32 +41,26 @@ export default function StickyMessagesTask({ guildId, open, onClose, onComplete,
       }
     >
       <p className="text-sm text-muted-foreground mb-4">
-        Pin a permanent embed to the bottom of a channel — Leo deletes the
-        old copy and reposts a fresh one whenever the channel gets active.
-        Great for channel rules, tips, or important announcements
-        that always need to be visible.
+        {t("StickyMessagesTask.pinAPermanentEmbedTo")}
       </p>
 
       <ul className="space-y-2.5 mb-5 text-sm">
         <li className="flex items-start gap-2.5">
           <MessageSquare size={16} className="shrink-0 mt-0.5 text-amber-400/85" aria-hidden="true" />
           <span className="text-foreground/90">
-            <strong className="font-medium text-foreground">Rich embed content.</strong>
-            <span className="text-muted-foreground"> Title, body, custom color, and footer text.</span>
+            <Trans t={t} i18nKey="StickyMessagesTask.richEmbedContentTitleBody" components={{ c0: <strong className="font-medium text-foreground" />, c1: <span className="text-muted-foreground" /> }} />
           </span>
         </li>
         <li className="flex items-start gap-2.5">
           <Image size={16} className="shrink-0 mt-0.5 text-amber-400/85" aria-hidden="true" />
           <span className="text-foreground/90">
-            <strong className="font-medium text-foreground">Optional image.</strong>
-            <span className="text-muted-foreground"> Drop in a link to a banner or graphic.</span>
+            <Trans t={t} i18nKey="StickyMessagesTask.optionalImageDropInA" components={{ c0: <strong className="font-medium text-foreground" />, c1: <span className="text-muted-foreground" /> }} />
           </span>
         </li>
         <li className="flex items-start gap-2.5">
           <Repeat size={16} className="shrink-0 mt-0.5 text-amber-400/85" aria-hidden="true" />
           <span className="text-foreground/90">
-            <strong className="font-medium text-foreground">Smart re-post interval.</strong>
-            <span className="text-muted-foreground"> Configure how often a busy channel triggers a re-post.</span>
+            <Trans t={t} i18nKey="StickyMessagesTask.smartRePostIntervalConfigure" components={{ c0: <strong className="font-medium text-foreground" />, c1: <span className="text-muted-foreground" /> }} />
           </span>
         </li>
       </ul>
@@ -72,13 +71,12 @@ export default function StickyMessagesTask({ guildId, open, onClose, onComplete,
         rel="noopener noreferrer"
         className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-md bg-primary/10 text-primary hover:bg-primary/15 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        Manage sticky messages
+        {t("StickyMessagesTask.manageStickyMessages")}
         <ExternalLink size={14} aria-hidden="true" />
       </a>
 
       <p className="mt-4 text-[12px] text-muted-foreground/80">
-        You can have one sticky message per channel. Add as many channels
-        as you like.
+        {t("StickyMessagesTask.youCanHaveOneSticky")}
       </p>
     </TaskDrawer>
   )

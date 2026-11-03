@@ -24,6 +24,9 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { tierPalette, mockChatTimestamp } from "./types";
 import type { SubscriptionData } from "./types";
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-supporter.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
 
@@ -60,6 +63,8 @@ function DiscordChatFrame({
   isSupporter: boolean;
   children: React.ReactNode;
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-supporter")
   return (
     <div
       className="rounded-2xl overflow-hidden shadow-2xl ring-1 ring-black/40"
@@ -90,8 +95,7 @@ function DiscordChatFrame({
             <span className="text-[11px] text-[#949BA4]">{mockChatTimestamp()}</span>
           </div>
           <div className="text-[13px] text-[#DBDEE1] mt-0.5 leading-snug">
-            Just hit <span className="font-semibold text-white">2h 14m</span> of focused
-            study today — here&apos;s my profile
+            <Trans t={t} i18nKey="DiscordChatFrame.justHit2h14mOf" components={{ c0: <span className="font-semibold text-white" /> }} />
           </div>
         </div>
       </div>
@@ -107,11 +111,13 @@ function StatusPill({
   saveStatus: SaveStatus;
   loading: boolean;
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-supporter")
   if (loading) {
     return (
       <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-[11px] font-medium text-blue-300">
         <RefreshCw size={11} className="animate-spin" />
-        Rendering…
+        {t("StatusPill.rendering")}
       </div>
     );
   }
@@ -119,7 +125,7 @@ function StatusPill({
     return (
       <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-[11px] font-medium text-amber-300">
         <RefreshCw size={11} className="animate-spin" />
-        Saving…
+        {t("StatusPill.saving")}
       </div>
     );
   }
@@ -127,7 +133,7 @@ function StatusPill({
     return (
       <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-medium text-emerald-300">
         <Check size={11} />
-        Saved
+        {t("StatusPill.saved")}
       </div>
     );
   }
@@ -135,7 +141,7 @@ function StatusPill({
     return (
       <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-[11px] font-medium text-rose-300">
         <AlertCircle size={11} />
-        Save failed
+        {t("StatusPill.saveFailed")}
       </div>
     );
   }
@@ -153,6 +159,8 @@ export default function StickyPreview({
   onRefresh,
   hasUnsavedDraft,
 }: StickyPreviewProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-supporter")
   const { data: session } = useSession();
   const palette = tierPalette(sub.tier);
   const [compareMode, setCompareMode] = useState(false);
@@ -192,7 +200,7 @@ export default function StickyPreview({
               >
                 <div className="px-4 pb-3">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-[#949BA4] mb-1.5">
-                    Saved
+                    {t("StickyPreview.saved")}
                   </div>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={savedPreviewUrl!} alt="" className="w-full rounded-md" />
@@ -206,7 +214,7 @@ export default function StickyPreview({
               >
                 <div className="px-4 pb-3">
                   <div className="text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: palette.hex }}>
-                    Draft
+                    {t("StickyPreview.draft")}
                   </div>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={previewUrl!} alt="" className="w-full rounded-md" />
@@ -230,7 +238,7 @@ export default function StickyPreview({
                   <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#313338]/70 backdrop-blur-sm">
                     <div className="flex flex-col items-center gap-2">
                       <RefreshCw size={22} className="text-[#DBDEE1] animate-spin" />
-                      <span className="text-[11px] text-[#949BA4]">Rendering…</span>
+                      <Trans t={t} i18nKey="StickyPreview.rendering" components={{ c0: <span className="text-[11px] text-[#949BA4]" /> }} />
                     </div>
                   </div>
                 )}
@@ -247,10 +255,10 @@ export default function StickyPreview({
                     >
                       <Sparkles size={22} className="text-[#A78BFA] mb-2" />
                       <p className="text-[12px] text-[#DBDEE1] font-medium">
-                        Live preview unlocks with LionHeart
+                        {t("StickyPreview.livePreviewUnlocksWithLionheart")}
                       </p>
                       <p className="text-[11px] text-[#949BA4] mt-1 max-w-[220px]">
-                        Your draft settings will render here in real time once you subscribe.
+                        {t("StickyPreview.yourDraftSettingsWillRender")}
                       </p>
                     </div>
                   </div>
@@ -262,7 +270,7 @@ export default function StickyPreview({
                       <ImageOff size={22} className="text-rose-300" />
                       <span className="text-[12px] text-[#DBDEE1]">{previewError}</span>
                       <Button variant="ghost" size="sm" onClick={onRefresh} className="mt-1 h-7 text-[11px]">
-                        <RefreshCw size={11} className="me-1" /> Try again
+                        <RefreshCw size={11} className="me-1" />{" "}{t("StickyPreview.tryAgain")}
                       </Button>
                     </div>
                   </div>
@@ -271,7 +279,7 @@ export default function StickyPreview({
                 {previewUrl && !previewError && (
                   <div className="px-4 pb-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={previewUrl} alt="Profile card preview" className="w-full rounded-md" />
+                    <img src={previewUrl} alt={t("StickyPreview.profileCardPreview")} className="w-full rounded-md" />
                   </div>
                 )}
               </div>
@@ -295,25 +303,25 @@ export default function StickyPreview({
                       (!savedPreviewUrl || !previewUrl || !hasUnsavedDraft) &&
                         "opacity-40 cursor-not-allowed"
                     )}
-                    title="Side-by-side: saved vs draft"
+                    title={t("StickyPreview.sideBySideSavedVs")}
                   >
                     {compareMode ? <Eye size={12} /> : <GitCompare size={12} />}
-                    {compareMode ? "Single" : "Compare"}
+                    {compareMode ? t("StickyPreview.single") : t("StickyPreview.compare")}
                   </button>
                   <button
                     onClick={onRefresh}
                     disabled={previewLoading}
                     className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-card transition-colors disabled:opacity-40"
-                    title="Re-render now"
+                    title={t("StickyPreview.reRenderNow")}
                   >
                     <RefreshCw size={12} className={cn(previewLoading && "animate-spin")} />
-                    Refresh
+                    {t("StickyPreview.refresh")}
                   </button>
                   <button
                     onClick={downloadPreview}
                     disabled={!previewUrl}
                     className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-card transition-colors disabled:opacity-40"
-                    title="Download GIF"
+                    title={t("StickyPreview.downloadGif")}
                   >
                     <Download size={12} />
                   </button>
@@ -323,8 +331,7 @@ export default function StickyPreview({
           </div>
 
           <p className="text-[10px] text-muted-foreground/70 px-1 leading-relaxed">
-            Updates render automatically a moment after you tweak something. Saves happen in
-            the background — no Save button needed.
+            {t("StickyPreview.updatesRenderAutomaticallyAMoment")}
           </p>
         </div>
       </div>

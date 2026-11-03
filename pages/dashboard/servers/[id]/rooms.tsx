@@ -39,6 +39,9 @@ import {
   ResponsiveContainer, BarChart, Bar,
 } from "recharts"
 import { Skeleton } from "@/components/ui/skeleton"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-rooms.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // ---- Types ----
 
@@ -174,6 +177,8 @@ function HealthBar({ daysRemaining, maxDays = 30 }: { daysRemaining: number; max
 // ---- Usage Heatmap ----
 
 function UsageHeatmap({ data }: { data: Array<{ dow: number; hour: number; count: number }> }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-rooms")
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
   const grid = Array.from({ length: 7 }, () => Array(24).fill(0))
   let max = 1
@@ -210,6 +215,8 @@ function UsageHeatmap({ data }: { data: Array<{ dow: number; hour: number; count
 function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
   room: RoomCard; serverId: string; isAdmin: boolean; onMutate: () => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server-rooms")
   // --- AI-MODIFIED (2026-03-22) ---
   // Purpose: Added "timer" tab option for admin timer management
   const [tab, setTab] = useState<"members" | "activity" | "log" | "actions" | "timer">("members")
@@ -239,7 +246,7 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
       })
       const d = await res.json()
       if (!res.ok) throw new Error(d.error || "Failed")
-      toast.success(`Action "${ACTION_LABELS[action] || action}" completed`)
+      toast.success(tr("RoomDetailPanel.actionCompleted", { value: ACTION_LABELS[action] || action }))
       onMutate()
     } catch (err: any) { toast.error(err.message) }
     finally { setActionLoading(false) }
@@ -251,7 +258,7 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
       const res = await fetch(`/api/dashboard/servers/${serverId}/rooms/${room.channelId}`, { method: "DELETE" })
       const d = await res.json()
       if (!res.ok) throw new Error(d.error || "Failed")
-      toast.success("Room force closed")
+      toast.success(tr("RoomDetailPanel.roomForceClosed"))
       onMutate()
     } catch (err: any) { toast.error(err.message) }
     finally { setActionLoading(false); setShowConfirmClose(false) }
@@ -266,7 +273,7 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
       })
       const d = await res.json()
       if (!res.ok) throw new Error(d.error || "Failed")
-      toast.success("Member kicked")
+      toast.success(tr("RoomDetailPanel.memberKicked"))
       onMutate()
     } catch (err: any) { toast.error(err.message) }
     finally { setActionLoading(false); setConfirmKick(null) }
@@ -288,7 +295,7 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
       })
       const d = await res.json()
       if (!res.ok) throw new Error(d.error || "Failed")
-      toast.success(`Action "${ACTION_LABELS[action] || action}" completed`)
+      toast.success(tr("RoomDetailPanel.actionCompleted", { value: ACTION_LABELS[action] || action }))
       onMutate()
     } catch (err: any) { toast.error(err.message) }
     finally { setTimerLoading(false) }
@@ -328,19 +335,19 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
                   {m.isLive && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />}
                 </div>
                 <div className="flex gap-3 text-[10px] text-muted-foreground">
-                  <span>{formatStudyHours(m.totalStudySeconds)} studied</span>
-                  {!m.isOwner && <span>{m.contribution.toLocaleString()} contributed</span>}
+                  <Trans t={tr} i18nKey="RoomDetailPanel.studied" components={{ c0: <span /> }} values={{ value: formatStudyHours(m.totalStudySeconds) }} />
+                  {!m.isOwner && <span>{tr("RoomDetailPanel.contributed", { contribution: m.contribution.toLocaleString() })}</span>}
                 </div>
               </div>
               {isAdmin && !m.isOwner && !room.deletedAt && (
-                <button onClick={() => setConfirmKick(m.userId)} className="text-muted-foreground hover:text-red-400 p-1" title="Kick">
+                <button onClick={() => setConfirmKick(m.userId)} className="text-muted-foreground hover:text-red-400 p-1" title={tr("RoomDetailPanel.kick")}>
                   <UserMinus size={13} />
                 </button>
               )}
             </div>
           ))}
           {confirmKick && (
-            <ConfirmModal open={true} title="Kick Member?" message="Remove this member from the room? The bot will sync permissions on next tick."
+            <ConfirmModal open={true} title={tr("RoomDetailPanel.kickMember")} message={tr("RoomDetailPanel.removeThisMemberFromThe")}
               onConfirm={() => doKick(confirmKick)} onCancel={() => setConfirmKick(null)} loading={actionLoading} variant="danger" />
           )}
         </div>
@@ -349,12 +356,11 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
       {tab === "activity" && (
         <div className="space-y-1 max-h-64 overflow-y-auto">
           {!detail ? <Skeleton className="h-32" /> : detail.activityFeed.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-4">No activity yet</p>
+            <p className="text-sm text-muted-foreground text-center py-4">{tr("RoomDetailPanel.noActivityYet")}</p>
           ) : detail.activityFeed.map((e, i) => (
             <div key={i} className="flex items-center gap-2 py-1.5 text-xs">
               <Activity size={10} className="text-muted-foreground flex-shrink-0" />
-              <span className="text-foreground">{e.displayName}</span>
-              <span className="text-muted-foreground">studied {formatStudyHours(e.durationSeconds)}</span>
+              <Trans t={tr} i18nKey="RoomDetailPanel.studied2" components={{ c0: <span className="text-foreground" />, c1: <span className="text-muted-foreground" /> }} values={{ displayName: e.displayName, value: formatStudyHours(e.durationSeconds) }} />
               {e.tag && <Badge variant="default" size="sm">{e.tag}</Badge>}
               <span className="text-muted-foreground/60 ms-auto">{relativeTime(e.timestamp)}</span>
             </div>
@@ -365,7 +371,7 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
       {tab === "log" && (
         <div className="space-y-1 max-h-64 overflow-y-auto">
           {!logData ? <Skeleton className="h-32" /> : logData.entries.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-4">No admin actions recorded</p>
+            <p className="text-sm text-muted-foreground text-center py-4">{tr("RoomDetailPanel.noAdminActionsRecorded")}</p>
           ) : logData.entries.map((e) => (
             <div key={e.logId} className="flex items-center gap-2 py-1.5 text-xs">
               <Shield size={10} className="text-muted-foreground flex-shrink-0" />
@@ -386,55 +392,54 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
           ) : !detail.timer ? (
             <div className="text-center py-6">
               <Timer size={24} className="mx-auto text-muted-foreground mb-2" />
-              <p className="text-sm text-muted-foreground">No timer configured for this room</p>
-              <p className="text-[10px] text-muted-foreground/60 mt-1">The room owner can add a timer from their dashboard</p>
+              <p className="text-sm text-muted-foreground">{tr("RoomDetailPanel.noTimerConfiguredForThis")}</p>
+              <p className="text-[10px] text-muted-foreground/60 mt-1">{tr("RoomDetailPanel.theRoomOwnerCanAdd")}</p>
             </div>
           ) : (
             <>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Timer size={14} className="text-purple-400" />
-                  <span className="text-sm font-medium text-foreground">Pomodoro Timer</span>
-                  <span className={cn("px-1.5 py-0.5 rounded text-[9px] font-semibold",
+                  <Trans t={tr} i18nKey="RoomDetailPanel.pomodoroTimer" components={{ c0: <span className="text-sm font-medium text-foreground" />, c1: <span className={cn("px-1.5 py-0.5 rounded text-[9px] font-semibold",
                     detail.timer.isRunning ? "bg-emerald-500/15 text-emerald-400" : "bg-gray-700 text-gray-400"
-                  )}>{detail.timer.isRunning ? "Running" : "Stopped"}</span>
+                  )} /> }} values={{ value: detail.timer.isRunning ? tr("RoomDetailPanel.running") : tr("RoomDetailPanel.stopped") }} />
                 </div>
                 {isAdmin && (
                   <button onClick={() => doTimerAction("delete_timer")} disabled={timerLoading}
                     className="flex items-center gap-1 px-2 py-1 text-[10px] font-medium rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 disabled:opacity-50">
-                    <Trash2 size={10} /> Delete
+                    <Trash2 size={10} />{" "}{tr("RoomDetailPanel.delete")}
                   </button>
                 )}
               </div>
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <span className="text-[10px] text-muted-foreground uppercase">Focus</span>
-                  <p className="text-foreground font-medium">{detail.timer.focusMinutes} min</p>
+                  <Trans t={tr} i18nKey="RoomDetailPanel.focus" components={{ c0: <span className="text-[10px] text-muted-foreground uppercase" /> }} />
+                  <p className="text-foreground font-medium">{tr("RoomDetailPanel.min", { focusMinutes: detail.timer.focusMinutes })}</p>
                 </div>
                 <div>
-                  <span className="text-[10px] text-muted-foreground uppercase">Break</span>
-                  <p className="text-foreground font-medium">{detail.timer.breakMinutes} min</p>
+                  <Trans t={tr} i18nKey="RoomDetailPanel.break" components={{ c0: <span className="text-[10px] text-muted-foreground uppercase" /> }} />
+                  <p className="text-foreground font-medium">{tr("RoomDetailPanel.min2", { breakMinutes: detail.timer.breakMinutes })}</p>
                 </div>
                 <div>
-                  <span className="text-[10px] text-muted-foreground uppercase">Auto-restart</span>
-                  <p className="text-foreground font-medium">{detail.timer.autoRestart ? "Yes" : "No"}</p>
+                  <Trans t={tr} i18nKey="RoomDetailPanel.autoRestart" components={{ c0: <span className="text-[10px] text-muted-foreground uppercase" /> }} />
+                  <p className="text-foreground font-medium">{detail.timer.autoRestart ? tr("RoomDetailPanel.yes") : tr("RoomDetailPanel.no")}</p>
                 </div>
                 <div>
-                  <span className="text-[10px] text-muted-foreground uppercase">Voice Alerts</span>
-                  <p className="text-foreground font-medium">{detail.timer.voiceAlerts ? "On" : "Off"}</p>
+                  <Trans t={tr} i18nKey="RoomDetailPanel.voiceAlerts" components={{ c0: <span className="text-[10px] text-muted-foreground uppercase" /> }} />
+                  <p className="text-foreground font-medium">{detail.timer.voiceAlerts ? tr("RoomDetailPanel.on") : tr("RoomDetailPanel.off")}</p>
                 </div>
               </div>
               {isAdmin && (
                 <div className="space-y-3 pt-2 border-t border-border">
-                  <p className="text-xs font-medium text-muted-foreground">Edit Timer Settings</p>
+                  <p className="text-xs font-medium text-muted-foreground">{tr("RoomDetailPanel.editTimerSettings")}</p>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[10px] text-muted-foreground block mb-0.5">Focus (min)</label>
+                      <label className="text-[10px] text-muted-foreground block mb-0.5">{tr("RoomDetailPanel.focusMin")}</label>
                       <input type="number" min={1} max={1440} value={timerFocus} onChange={(e) => setTimerFocus(Number(e.target.value))}
                         className="w-full px-3 py-1.5 text-sm rounded-lg bg-background border border-border text-foreground" />
                     </div>
                     <div>
-                      <label className="text-[10px] text-muted-foreground block mb-0.5">Break (min)</label>
+                      <label className="text-[10px] text-muted-foreground block mb-0.5">{tr("RoomDetailPanel.breakMin")}</label>
                       <input type="number" min={1} max={1440} value={timerBreak} onChange={(e) => setTimerBreak(Number(e.target.value))}
                         className="w-full px-3 py-1.5 text-sm rounded-lg bg-background border border-border text-foreground" />
                     </div>
@@ -442,12 +447,12 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
                   <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
                     <input type="checkbox" checked={timerAutoRestart} onChange={(e) => setTimerAutoRestart(e.target.checked)}
                       className="rounded border-border bg-background text-purple-500" />
-                    Auto-restart after break
+                    {tr("RoomDetailPanel.autoRestartAfterBreak")}
                   </label>
                   <button onClick={() => doTimerAction("edit_timer", { focusMinutes: timerFocus, breakMinutes: timerBreak, autoRestart: timerAutoRestart })}
                     disabled={timerLoading}
                     className="px-4 py-1.5 text-xs font-medium rounded-lg bg-purple-600 text-white hover:bg-purple-500 disabled:opacity-50">
-                    Save Timer Settings
+                    {tr("RoomDetailPanel.saveTimerSettings")}
                   </button>
                 </div>
               )}
@@ -461,44 +466,44 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
         <div className="space-y-4">
           {/* Rename */}
           <div className="space-y-2">
-            <label className="text-xs font-medium text-muted-foreground">Rename Room</label>
+            <label className="text-xs font-medium text-muted-foreground">{tr("RoomDetailPanel.renameRoom")}</label>
             <div className="flex gap-2">
               {showRename ? (
                 <>
                   <input type="text" value={renameValue} onChange={(e) => setRenameValue(e.target.value)}
-                    placeholder={room.name || "Room name"} maxLength={100}
+                    placeholder={room.name || tr("RoomDetailPanel.roomName")} maxLength={100}
                     className="flex-1 px-3 py-1.5 text-sm rounded-lg bg-background border border-border text-foreground" />
                   <button disabled={actionLoading || !renameValue.trim()} onClick={() => { doAction("rename", { name: renameValue }); setShowRename(false) }}
-                    className="px-3 py-1.5 text-xs font-medium rounded-lg bg-primary text-primary-foreground disabled:opacity-50">Save</button>
+                    className="px-3 py-1.5 text-xs font-medium rounded-lg bg-primary text-primary-foreground disabled:opacity-50">{tr("RoomDetailPanel.save")}</button>
                   <button onClick={() => setShowRename(false)} className="text-muted-foreground hover:text-foreground p-1.5"><X size={14} /></button>
                 </>
               ) : (
                 <button onClick={() => { setRenameValue(room.name || ""); setShowRename(true) }}
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-accent text-foreground hover:bg-accent/80">
-                  <PencilLine size={12} /> Rename
+                  <PencilLine size={12} />{" "}{tr("RoomDetailPanel.rename")}
                 </button>
               )}
             </div>
           </div>
           {/* Adjust Balance */}
           <div className="space-y-2">
-            <label className="text-xs font-medium text-muted-foreground">Adjust Balance</label>
+            <label className="text-xs font-medium text-muted-foreground">{tr("RoomDetailPanel.adjustBalance")}</label>
             <div className="flex gap-2">
               <input type="number" value={balanceAdj} onChange={(e) => setBalanceAdj(e.target.value)}
-                placeholder="Amount (+ or -)" className="flex-1 px-3 py-1.5 text-sm rounded-lg bg-background border border-border text-foreground" />
+                placeholder={tr("RoomDetailPanel.amountOr")} className="flex-1 px-3 py-1.5 text-sm rounded-lg bg-background border border-border text-foreground" />
               <button disabled={actionLoading || !balanceAdj || Number(balanceAdj) === 0}
                 onClick={() => { doAction("adjust_balance", { amount: Number(balanceAdj) }); setBalanceAdj("") }}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg bg-amber-600 text-white disabled:opacity-50">Apply</button>
+                className="px-3 py-1.5 text-xs font-medium rounded-lg bg-amber-600 text-white disabled:opacity-50">{tr("RoomDetailPanel.apply")}</button>
             </div>
           </div>
           {/* Extend Free */}
           <div className="space-y-2">
-            <label className="text-xs font-medium text-muted-foreground">Extend Free (add coins without deducting from anyone)</label>
+            <label className="text-xs font-medium text-muted-foreground">{tr("RoomDetailPanel.extendFreeAddCoinsWithout")}</label>
             <div className="flex gap-2">
               {[7, 14, 30].map((d) => (
                 <button key={d} disabled={actionLoading} onClick={() => doAction("extend_free", { amount: d * room.rentPrice })}
                   className="px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/20 disabled:opacity-50">
-                  +{d}d <span className="text-muted-foreground ms-1">({(d * room.rentPrice).toLocaleString()})</span>
+                  <Trans t={tr} i18nKey="RoomDetailPanel.d" components={{ c0: <span className="text-muted-foreground ms-1" /> }} values={{ d, value: (d * room.rentPrice).toLocaleString() }} />
                 </button>
               ))}
             </div>
@@ -508,35 +513,35 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
             {room.frozenAt ? (
               <button disabled={actionLoading} onClick={() => doAction("unfreeze")}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-cyan-500/15 text-cyan-400 hover:bg-cyan-500/25 border border-cyan-500/20 disabled:opacity-50">
-                <Snowflake size={12} /> Unfreeze Room
+                <Snowflake size={12} />{" "}{tr("RoomDetailPanel.unfreezeRoom")}
               </button>
             ) : (
               <button disabled={actionLoading} onClick={() => doAction("freeze")}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-500/15 text-blue-400 hover:bg-blue-500/25 border border-blue-500/20 disabled:opacity-50">
-                <Snowflake size={12} /> Freeze Room
+                <Snowflake size={12} />{" "}{tr("RoomDetailPanel.freezeRoom")}
               </button>
             )}
           </div>
           {/* Transfer Ownership */}
           <div className="space-y-2">
-            <label className="text-xs font-medium text-muted-foreground">Transfer Ownership</label>
+            <label className="text-xs font-medium text-muted-foreground">{tr("RoomDetailPanel.transferOwnership")}</label>
             {showTransfer ? (
               <div className="flex gap-2">
                 <select value={transferTo} onChange={(e) => setTransferTo(e.target.value)}
                   className="flex-1 px-3 py-1.5 text-sm rounded-lg bg-background border border-border text-foreground">
-                  <option value="">Select new owner...</option>
+                  <option value="">{tr("RoomDetailPanel.selectNewOwner")}</option>
                   {detail?.members.filter((m) => !m.isOwner).map((m) => (
                     <option key={m.userId} value={m.userId}>{m.displayName}</option>
                   ))}
                 </select>
                 <button disabled={actionLoading || !transferTo} onClick={() => { doAction("transfer_ownership", { newOwnerId: transferTo }); setShowTransfer(false); setTransferTo("") }}
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg bg-purple-600 text-white disabled:opacity-50">Transfer</button>
+                  className="px-3 py-1.5 text-xs font-medium rounded-lg bg-purple-600 text-white disabled:opacity-50">{tr("RoomDetailPanel.transfer")}</button>
                 <button onClick={() => setShowTransfer(false)} className="text-muted-foreground hover:text-foreground p-1.5"><X size={14} /></button>
               </div>
             ) : (
               <button onClick={() => setShowTransfer(true)}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-accent text-foreground hover:bg-accent/80">
-                <ArrowRightLeft size={12} /> Transfer
+                <ArrowRightLeft size={12} />{" "}{tr("RoomDetailPanel.transfer")}
               </button>
             )}
           </div>
@@ -544,11 +549,11 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
           <div className="pt-2 border-t border-border">
             <button onClick={() => setShowConfirmClose(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20">
-              <Trash2 size={12} /> Force Close Room
+              <Trash2 size={12} />{" "}{tr("RoomDetailPanel.forceCloseRoom")}
             </button>
           </div>
           {showConfirmClose && (
-            <ConfirmModal open={true} title="Force Close Room?" message={`This will mark "${room.name || 'this room'}" as deleted. The bot will destroy the Discord channel on next tick. This cannot be undone.`}
+            <ConfirmModal open={true} title={tr("RoomDetailPanel.forceCloseRoom2")} message={tr("RoomDetailPanel.thisWillMarkAsDeleted", { value: room.name || tr("RoomDetailPanel.thisRoom") })}
               onConfirm={doDelete} onCancel={() => setShowConfirmClose(false)} loading={actionLoading} variant="danger" />
           )}
         </div>
@@ -560,6 +565,8 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
 // ---- Main Page ----
 
 export default function AdminRoomsPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-rooms")
   const { data: session } = useSession()
   const router = useRouter()
   const serverId = router.query.id as string
@@ -622,7 +629,7 @@ export default function AdminRoomsPage() {
         body: JSON.stringify(configDraft),
       })
       if (!res.ok) { const d = await res.json(); throw new Error(d.error || "Failed") }
-      toast.success("Room settings saved — allow 1-2 min for changes to take effect")
+      toast.success(t("AdminRoomsPage.roomSettingsSavedAllow1"))
       setConfigDraft({}); mutateConfig()
     } catch (err: any) { toast.error(err.message) }
     finally { setSavingConfig(false) }
@@ -638,7 +645,7 @@ export default function AdminRoomsPage() {
   }, [])
 
   return (
-    <Layout SEO={{ title: `Private Rooms - ${serverName}`, description: "Manage private rooms" }}>
+    <Layout SEO={{ title: t("AdminRoomsPage.privateRooms", { serverName }), description: t("AdminRoomsPage.managePrivateRooms") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="moderator">
           {/* --- AI-REPLACED (2026-03-24) ---
@@ -651,7 +658,7 @@ export default function AdminRoomsPage() {
               --- End original code --- */}
           <DashboardShell nav={<ServerNav serverId={serverId} serverName={serverName} isAdmin={isAdmin} isMod={isMod} />} className="space-y-8">
           {/* --- END AI-REPLACED --- */}
-                <PageHeader title="Private Rooms" description="Analytics, management, and configuration for private study rooms" />
+                <PageHeader title={t("AdminRoomsPage.privateRooms2")} description={t("AdminRoomsPage.analyticsManagementAndConfigurationFor")} />
 
                 {/* ======== SECTION A: ANALYTICS ======== */}
                 {!stats ? (
@@ -661,17 +668,17 @@ export default function AdminRoomsPage() {
                 ) : (
                   <div className="space-y-6">
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-                      <StatCard label="Active Rooms" value={stats.summary.activeRooms} icon={<DoorOpen size={14} />} />
-                      <StatCard label="Coins in Banks" value={stats.summary.totalCoinsInBanks.toLocaleString()} icon={<Coins size={14} />} />
-                      <StatCard label="Avg Lifespan" value={`${stats.summary.avgLifespanDays}d`} icon={<Clock size={14} />} />
-                      <StatCard label="Created This Week" value={stats.summary.createdThisWeek} icon={<TrendingUp size={14} />} />
-                      <StatCard label="Live Now" value={stats.summary.liveOccupants} sub="users in rooms" icon={<Activity size={14} />} />
-                      <StatCard label="Study Hours" value={stats.summary.totalStudyHours.toLocaleString()} sub="all-time" icon={<BarChart3 size={14} />} />
+                      <StatCard label={t("AdminRoomsPage.activeRooms")} value={stats.summary.activeRooms} icon={<DoorOpen size={14} />} />
+                      <StatCard label={t("AdminRoomsPage.coinsInBanks")} value={stats.summary.totalCoinsInBanks.toLocaleString()} icon={<Coins size={14} />} />
+                      <StatCard label={t("AdminRoomsPage.avgLifespan")} value={`${stats.summary.avgLifespanDays}d`} icon={<Clock size={14} />} />
+                      <StatCard label={t("AdminRoomsPage.createdThisWeek")} value={stats.summary.createdThisWeek} icon={<TrendingUp size={14} />} />
+                      <StatCard label={t("AdminRoomsPage.liveNow")} value={stats.summary.liveOccupants} sub="users in rooms" icon={<Activity size={14} />} />
+                      <StatCard label={t("AdminRoomsPage.studyHours")} value={stats.summary.totalStudyHours.toLocaleString()} sub="all-time" icon={<BarChart3 size={14} />} />
                     </div>
 
                     {/* Health Distribution */}
                     <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-                      <h3 className="text-sm font-semibold text-foreground">Room Health Distribution</h3>
+                      <h3 className="text-sm font-semibold text-foreground">{t("AdminRoomsPage.roomHealthDistribution")}</h3>
                       <div className="flex gap-2 h-6">
                         {[
                           { key: "critical", label: "Critical (0-1d)", color: "bg-red-500", count: stats.healthDistribution.critical },
@@ -684,7 +691,7 @@ export default function AdminRoomsPage() {
                           if (b.count === 0) return null
                           return (
                             <div key={b.key} className={cn("rounded-md flex items-center justify-center text-[10px] font-medium text-white", b.color)}
-                              style={{ width: `${Math.max(pct, 8)}%` }} title={`${b.label}: ${b.count} rooms`}>
+                              style={{ width: `${Math.max(pct, 8)}%` }} title={t("AdminRoomsPage.rooms", { label: b.label, count: b.count })}>
                               {b.count}
                             </div>
                           )
@@ -708,7 +715,7 @@ export default function AdminRoomsPage() {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                       {/* Creation/Expiry Trend */}
                       <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-                        <h3 className="text-sm font-semibold text-foreground">Room Creation / Expiry (30d)</h3>
+                        <h3 className="text-sm font-semibold text-foreground">{t("AdminRoomsPage.roomCreationExpiry30d")}</h3>
                         <div className="h-48">
                           <ResponsiveContainer width="100%" height="100%">
                             <AreaChart data={stats.dailyTrend}>
@@ -725,7 +732,7 @@ export default function AdminRoomsPage() {
 
                       {/* Usage Heatmap */}
                       <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-                        <h3 className="text-sm font-semibold text-foreground">Room Usage Heatmap (7d)</h3>
+                        <h3 className="text-sm font-semibold text-foreground">{t("AdminRoomsPage.roomUsageHeatmap7d")}</h3>
                         <UsageHeatmap data={stats.heatmap} />
                       </div>
                     </div>
@@ -733,9 +740,9 @@ export default function AdminRoomsPage() {
                     {/* Top Rooms + Economy Link */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                       <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-                        <h3 className="text-sm font-semibold text-foreground">Top Rooms by Study Hours</h3>
+                        <h3 className="text-sm font-semibold text-foreground">{t("AdminRoomsPage.topRoomsByStudyHours")}</h3>
                         {stats.topRooms.length === 0 ? (
-                          <p className="text-sm text-muted-foreground text-center py-4">No study data yet</p>
+                          <p className="text-sm text-muted-foreground text-center py-4">{t("AdminRoomsPage.noStudyDataYet")}</p>
                         ) : stats.topRooms.map((r, i) => (
                           <div key={r.channelId} className="flex items-center gap-3 py-1">
                             <span className="text-xs text-muted-foreground w-4 text-end">#{i + 1}</span>
@@ -744,23 +751,23 @@ export default function AdminRoomsPage() {
                               <p className="text-sm font-medium text-foreground truncate">{r.name}</p>
                               <p className="text-[10px] text-muted-foreground">{r.ownerName}</p>
                             </div>
-                            <span className="text-sm font-semibold text-foreground tabular-nums">{r.totalStudyHours}h</span>
+                            <Trans t={t} i18nKey="AdminRoomsPage.h" components={{ c0: <span className="text-sm font-semibold text-foreground tabular-nums" /> }} values={{ totalStudyHours: r.totalStudyHours }} />
                           </div>
                         ))}
                       </div>
                       <div className="rounded-xl border border-border bg-card p-4 flex flex-col items-center justify-center gap-3 text-center">
                         <Coins size={24} className="text-muted-foreground" />
                         <div>
-                          <p className="text-sm font-semibold text-foreground">Economy Integration</p>
-                          <p className="text-xs text-muted-foreground mt-1">Room bank stats are also visible on the Economy page for broader economic context.</p>
+                          <p className="text-sm font-semibold text-foreground">{t("AdminRoomsPage.economyIntegration")}</p>
+                          <p className="text-xs text-muted-foreground mt-1">{t("AdminRoomsPage.roomBankStatsAreAlso")}</p>
                         </div>
                         <Link href={`/dashboard/servers/${serverId}/economy`}>
                           <a className="flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 font-medium">
-                            <ExternalLink size={12} /> View Economy Dashboard
+                            <ExternalLink size={12} />{" "}{t("AdminRoomsPage.viewEconomyDashboard")}
                           </a>
                         </Link>
                         {stats.efficiency > 0 && (
-                          <p className="text-[10px] text-muted-foreground">Room efficiency: {stats.efficiency} study hours per 1K coins spent</p>
+                          <p className="text-[10px] text-muted-foreground">{t("AdminRoomsPage.roomEfficiencyStudyHoursPer", { efficiency: stats.efficiency })}</p>
                         )}
                       </div>
                     </div>
@@ -770,11 +777,11 @@ export default function AdminRoomsPage() {
                 {/* ======== SECTION B: ROOM LIST ======== */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between flex-wrap gap-3">
-                    <h2 className="text-lg font-semibold text-foreground">Rooms</h2>
+                    <h2 className="text-lg font-semibold text-foreground">{t("AdminRoomsPage.rooms2")}</h2>
                     <div className="flex items-center gap-2">
                       <a href={`/api/dashboard/servers/${serverId}/rooms/export?type=list`} download
                         className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-accent text-foreground hover:bg-accent/80">
-                        <Download size={12} /> Export CSV
+                        <Download size={12} />{" "}{t("AdminRoomsPage.exportCsv")}
                       </a>
                     </div>
                   </div>
@@ -791,17 +798,17 @@ export default function AdminRoomsPage() {
                     </div>
                     <div className="relative flex-1 min-w-[200px]">
                       <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                      <input type="text" placeholder="Search by name or owner ID..."
+                      <input type="text" placeholder={t("AdminRoomsPage.searchByNameOrOwner")}
                         value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }}
                         className="w-full ps-9 pe-3 py-1.5 text-sm rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground" />
                     </div>
                     <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1) }}
                       className="px-3 py-1.5 text-xs rounded-lg bg-background border border-border text-foreground">
-                      <option value="created">Newest</option>
-                      <option value="balance">Balance</option>
-                      <option value="members">Members</option>
-                      <option value="name">Name</option>
-                      <option value="activity">Last Active</option>
+                      <option value="created">{t("AdminRoomsPage.newest")}</option>
+                      <option value="balance">{t("AdminRoomsPage.balance")}</option>
+                      <option value="members">{t("AdminRoomsPage.members")}</option>
+                      <option value="name">{t("AdminRoomsPage.name")}</option>
+                      <option value="activity">{t("AdminRoomsPage.lastActive")}</option>
                     </select>
                   </div>
 
@@ -811,9 +818,9 @@ export default function AdminRoomsPage() {
                   ) : listData.rooms.length === 0 ? (
                     <div className="rounded-xl border border-border bg-card p-8 text-center">
                       <DoorOpen size={32} className="mx-auto text-muted-foreground mb-3" />
-                      <p className="text-sm font-medium text-foreground">No rooms found</p>
+                      <p className="text-sm font-medium text-foreground">{t("AdminRoomsPage.noRoomsFound")}</p>
                       <p className="text-xs text-muted-foreground mt-1">
-                        {filter === "active" ? "No active private rooms in this server." : filter === "expired" ? "No expired rooms found." : "No rooms have been created in this server yet."}
+                        {filter === "active" ? t("AdminRoomsPage.noActivePrivateRoomsIn") : filter === "expired" ? t("AdminRoomsPage.noExpiredRoomsFound") : t("AdminRoomsPage.noRoomsHaveBeenCreated")}
                       </p>
                     </div>
                   ) : (
@@ -834,25 +841,25 @@ export default function AdminRoomsPage() {
                             {room.owner.avatarUrl ? <img src={room.owner.avatarUrl} alt="" className="w-8 h-8 rounded-full flex-shrink-0" /> : <div className="w-8 h-8 rounded-full bg-muted flex-shrink-0" />}
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2">
-                                <span className="text-sm font-medium text-foreground truncate">{room.name || "Private Room"}</span>
-                                {room.frozenAt && <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] bg-blue-500/15 text-blue-400 font-medium"><Snowflake size={8} />Frozen</span>}
-                                {room.deletedAt && <Badge variant="error" size="sm">Expired</Badge>}
+                                <span className="text-sm font-medium text-foreground truncate">{room.name || t("AdminRoomsPage.privateRoom")}</span>
+                                {room.frozenAt && <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] bg-blue-500/15 text-blue-400 font-medium"><Snowflake size={8} />{t("AdminRoomsPage.frozen")}</span>}
+                                {room.deletedAt && <Badge variant="error" size="sm">{t("AdminRoomsPage.expired")}</Badge>}
                                 {/* --- AI-MODIFIED (2026-03-22) --- */}
                                 {/* Purpose: Timer status badge */}
                                 {room.hasTimer && (
                                   <span className={cn("inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-medium",
                                     room.timerRunning ? "bg-purple-500/15 text-purple-400" : "bg-gray-500/15 text-gray-400"
-                                  )}><Timer size={8} />{room.timerRunning ? "Timer" : "Timer (off)"}</span>
+                                  )}><Timer size={8} />{room.timerRunning ? t("AdminRoomsPage.timer") : t("AdminRoomsPage.timerOff")}</span>
                                 )}
                                 {/* --- END AI-MODIFIED --- */}
                               </div>
                               <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
-                                <span>Owner: {room.owner.displayName}</span>
+                                <Trans t={t} i18nKey="AdminRoomsPage.owner" components={{ c0: <span /> }} values={{ displayName: room.owner.displayName }} />
                                 <span><Users size={9} className="inline me-0.5" />{room.memberCount}</span>
                                 {room.createdAt && <span>{relativeTime(room.createdAt)}</span>}
                                 {/* --- AI-MODIFIED (2026-04-06) --- */}
                                 {/* Purpose: Show last activity timestamp for inactivity tracking */}
-                                {room.lastActivity && !room.deletedAt && <span title={`Last activity: ${new Date(room.lastActivity).toLocaleString()}`}>Active {relativeTime(room.lastActivity)}</span>}
+                                {room.lastActivity && !room.deletedAt && <span title={t("AdminRoomsPage.lastActivity", { value: new Date(room.lastActivity).toLocaleString() })}>{t("AdminRoomsPage.active", { value: relativeTime(room.lastActivity) })}</span>}
                                 {/* --- END AI-MODIFIED --- */}
                               </div>
                             </div>
@@ -895,18 +902,18 @@ export default function AdminRoomsPage() {
                   {/* Bulk Action Bar */}
                   {selectedRooms.size > 0 && (
                     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl bg-card border border-border shadow-xl">
-                      <span className="text-sm font-medium text-foreground">{selectedRooms.size} selected</span>
+                      <Trans t={t} i18nKey="AdminRoomsPage.selected" components={{ c0: <span className="text-sm font-medium text-foreground" /> }} values={{ size: selectedRooms.size }} />
                       <button onClick={() => setShowBulkConfirm("close")} className="px-3 py-1.5 text-xs font-medium rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20">
-                        <Trash2 size={12} className="inline me-1" />Close All
+                        <Trash2 size={12} className="inline me-1" />{t("AdminRoomsPage.closeAll")}
                       </button>
                       <button onClick={() => setShowBulkConfirm("adjust")} className="px-3 py-1.5 text-xs font-medium rounded-lg bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 border border-amber-500/20">
-                        <Coins size={12} className="inline me-1" />Adjust Balance
+                        <Coins size={12} className="inline me-1" />{t("AdminRoomsPage.adjustBalance")}
                       </button>
                       <button onClick={() => setSelectedRooms(new Set())} className="text-muted-foreground hover:text-foreground p-1"><X size={14} /></button>
                     </div>
                   )}
                   {showBulkConfirm === "close" && (
-                    <ConfirmModal open={true} title={`Close ${selectedRooms.size} Rooms?`} message="This will force-close all selected rooms. The bot will destroy the Discord channels on next tick."
+                    <ConfirmModal open={true} title={t("AdminRoomsPage.closeRooms", { size: selectedRooms.size })} message={t("AdminRoomsPage.thisWillForceCloseAll")}
                       onConfirm={() => doBulk("close")} onCancel={() => setShowBulkConfirm(null)} loading={bulkLoading} variant="danger" />
                   )}
                   {/* --- AI-MODIFIED (2026-03-24) --- Purpose: Standardize overlay to bg-black/60 + blur for consistency --- */}
@@ -914,14 +921,14 @@ export default function AdminRoomsPage() {
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
                     {/* --- END AI-MODIFIED --- */}
                       <div className="bg-card rounded-xl border border-border p-6 max-w-sm w-full space-y-4">
-                        <h3 className="text-base font-semibold text-foreground">Adjust Balance ({selectedRooms.size} rooms)</h3>
+                        <h3 className="text-base font-semibold text-foreground">{t("AdminRoomsPage.adjustBalanceRooms", { size: selectedRooms.size })}</h3>
                         <input type="number" value={bulkAmount} onChange={(e) => setBulkAmount(e.target.value)}
-                          placeholder="Amount (+ to add, - to subtract)" className="w-full px-3 py-2 text-sm rounded-lg bg-background border border-border text-foreground" />
+                          placeholder={t("AdminRoomsPage.amountToAddToSubtract")} className="w-full px-3 py-2 text-sm rounded-lg bg-background border border-border text-foreground" />
                         <div className="flex gap-2 justify-end">
-                          <button onClick={() => setShowBulkConfirm(null)} className="px-4 py-2 text-sm rounded-lg bg-accent text-foreground">Cancel</button>
+                          <button onClick={() => setShowBulkConfirm(null)} className="px-4 py-2 text-sm rounded-lg bg-accent text-foreground">{t("AdminRoomsPage.cancel")}</button>
                           <button disabled={bulkLoading || !bulkAmount || Number(bulkAmount) === 0}
                             onClick={() => doBulk("adjust_balance", Number(bulkAmount))}
-                            className="px-4 py-2 text-sm font-medium rounded-lg bg-amber-600 text-white disabled:opacity-50">Apply</button>
+                            className="px-4 py-2 text-sm font-medium rounded-lg bg-amber-600 text-white disabled:opacity-50">{t("AdminRoomsPage.apply")}</button>
                         </div>
                       </div>
                     </div>
@@ -933,11 +940,11 @@ export default function AdminRoomsPage() {
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
-                        <Settings size={18} /> Configuration
+                        <Settings size={18} />{" "}{t("AdminRoomsPage.configuration")}
                       </h2>
                       <Link href={`/dashboard/servers/${serverId}/settings#rooms`}>
                         <a className="text-xs text-primary hover:text-primary/80 flex items-center gap-1">
-                          <ExternalLink size={10} /> Also in Settings
+                          <ExternalLink size={10} />{" "}{t("AdminRoomsPage.alsoInSettings")}
                         </a>
                       </Link>
                     </div>
@@ -950,35 +957,35 @@ export default function AdminRoomsPage() {
                       // What the new code does better: Uses shared UI components with responsive layout, accessibility, consistent styling
                       // --- Original code: <div> with local SettingRow value= API and local Toggle/NumberInput ---
                       <div className="rounded-xl border border-border bg-card">
-                        <SettingRow label="Daily Rent Price" description="LionCoins charged per day for each room">
+                        <SettingRow label={t("AdminRoomsPage.dailyRentPrice")} description={t("AdminRoomsPage.lioncoinsChargedPerDayFor")}>
                           <NumberInput value={configVal("renting_price") as number | null} placeholder="1000" onChange={(v) => setConfigVal("renting_price", v)} allowNull />
                         </SettingRow>
-                        <SettingRow label="Member Cap" description="Maximum members per room (owner + invited)">
+                        <SettingRow label={t("AdminRoomsPage.memberCap")} description={t("AdminRoomsPage.maximumMembersPerRoomOwner")}>
                           <NumberInput value={configVal("renting_cap") as number | null} placeholder="25" onChange={(v) => setConfigVal("renting_cap", v)} allowNull />
                         </SettingRow>
-                        <SettingRow label="Rooms Visible" description="New rooms visible to @everyone (but not connectable)">
+                        <SettingRow label={t("AdminRoomsPage.roomsVisible")} description={t("AdminRoomsPage.newRoomsVisibleToEveryone")}>
                           <Toggle checked={configVal("renting_visible") as boolean | null ?? false} onChange={(v) => setConfigVal("renting_visible", v)} />
                         </SettingRow>
-                        <SettingRow label="Sync Permissions" description="Sync room permissions with server on creation">
+                        <SettingRow label={t("AdminRoomsPage.syncPermissions")} description={t("AdminRoomsPage.syncRoomPermissionsWithServer")}>
                           <Toggle checked={configVal("renting_sync_perms") as boolean | null ?? false} onChange={(v) => setConfigVal("renting_sync_perms", v)} />
                         </SettingRow>
                         <div className="px-4 py-2 bg-muted/20">
-                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 font-semibold">Advanced Settings</p>
+                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 font-semibold">{t("AdminRoomsPage.advancedSettings")}</p>
                         </div>
-                        <SettingRow label="Max Rooms Per User" description="Limit how many rooms one user can own (empty = unlimited)">
-                          <NumberInput value={configVal("renting_max_per_user") as number | null} placeholder="No limit" onChange={(v) => setConfigVal("renting_max_per_user", v)} allowNull />
+                        <SettingRow label={t("AdminRoomsPage.maxRoomsPerUser")} description={t("AdminRoomsPage.limitHowManyRoomsOne")}>
+                          <NumberInput value={configVal("renting_max_per_user") as number | null} placeholder={t("AdminRoomsPage.noLimit")} onChange={(v) => setConfigVal("renting_max_per_user", v)} allowNull />
                         </SettingRow>
-                        <SettingRow label="Name Character Limit" description="Max characters in room name (empty = no limit)">
-                          <NumberInput value={configVal("renting_name_limit") as number | null} placeholder="No limit" onChange={(v) => setConfigVal("renting_name_limit", v)} allowNull />
+                        <SettingRow label={t("AdminRoomsPage.nameCharacterLimit")} description={t("AdminRoomsPage.maxCharactersInRoomName")}>
+                          <NumberInput value={configVal("renting_name_limit") as number | null} placeholder={t("AdminRoomsPage.noLimit")} onChange={(v) => setConfigVal("renting_name_limit", v)} allowNull />
                         </SettingRow>
-                        <SettingRow label="Minimum Initial Deposit" description="Coins required upfront when renting a room (empty = 0)">
+                        <SettingRow label={t("AdminRoomsPage.minimumInitialDeposit")} description={t("AdminRoomsPage.coinsRequiredUpfrontWhenRenting")}>
                           <NumberInput value={configVal("renting_min_deposit") as number | null} placeholder="0" onChange={(v) => setConfigVal("renting_min_deposit", v)} allowNull />
                         </SettingRow>
-                        <SettingRow label="Auto-Extend" description="Automatically deduct from owner's balance when room runs out">
+                        <SettingRow label={t("AdminRoomsPage.autoExtend")} description={t("AdminRoomsPage.automaticallyDeductFromOwnerS")}>
                           <Toggle checked={configVal("renting_auto_extend") as boolean | null ?? false} onChange={(v) => setConfigVal("renting_auto_extend", v)} />
                         </SettingRow>
-                        <SettingRow label="Creation Cooldown" description="Seconds between room creations per user (empty = no cooldown)">
-                          <NumberInput value={configVal("renting_cooldown") as number | null} placeholder="No cooldown" onChange={(v) => setConfigVal("renting_cooldown", v)} allowNull />
+                        <SettingRow label={t("AdminRoomsPage.creationCooldown")} description={t("AdminRoomsPage.secondsBetweenRoomCreationsPer")}>
+                          <NumberInput value={configVal("renting_cooldown") as number | null} placeholder={t("AdminRoomsPage.noCooldown")} onChange={(v) => setConfigVal("renting_cooldown", v)} allowNull />
                         </SettingRow>
                         {/* --- END AI-REPLACED --- */}
                       </div>
@@ -986,10 +993,10 @@ export default function AdminRoomsPage() {
 
                     {hasConfigChanges && (
                       <div className="flex justify-end gap-2">
-                        <button onClick={() => setConfigDraft({})} className="px-4 py-2 text-sm rounded-lg bg-accent text-foreground">Discard</button>
+                        <button onClick={() => setConfigDraft({})} className="px-4 py-2 text-sm rounded-lg bg-accent text-foreground">{t("AdminRoomsPage.discard")}</button>
                         <button onClick={saveConfig} disabled={savingConfig}
                           className="px-4 py-2 text-sm font-medium rounded-lg bg-primary text-primary-foreground disabled:opacity-50">
-                          {savingConfig ? "Saving..." : "Save Changes"}
+                          {savingConfig ? t("AdminRoomsPage.saving") : t("AdminRoomsPage.saveChanges")}
                         </button>
                       </div>
                     )}
@@ -1027,6 +1034,6 @@ export default function AdminRoomsPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server-rooms", "server"])),
   },
 })

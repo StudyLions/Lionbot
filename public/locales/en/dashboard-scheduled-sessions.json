@@ -1,0 +1,27 @@
+{
+  "ScheduledSessionsPage": {
+    "calendarLinkCopied": "Calendar link copied!",
+    "failedToCopy": "Failed to copy",
+    "scheduledSessions": "Scheduled Sessions",
+    "yourSessionCalendar": "Your session calendar",
+    "trackYourBookedSessionsAcross": "Track your booked sessions across all servers",
+    "attended": "Attended",
+    "missed": "Missed",
+    "upcoming": "Upcoming",
+    "timezone": "Timezone: {{timezone}}",
+    "booked": "Booked",
+    "noSessionsFound": "No sessions found",
+    "bookAScheduledSessionIn": "Book a scheduled session in any server to see it here.",
+    "noUpcomingSessions": "No upcoming sessions",
+    "bookASessionUsingSchedule": "Book a session using /schedule in any server.",
+    "noStatsYet": "No stats yet",
+    "completeSomeScheduledSessionsTo": "Complete some scheduled sessions to see your stats.",
+    "attendanceRate": "Attendance Rate",
+    "currentStreak": "Current Streak",
+    "totalProductiveTime": "Total Productive Time",
+    "coinsSpentBookings": "Coins Spent (Bookings)",
+    "coinsEarnedRewards": "Coins Earned (Rewards)",
+    "monthlyTrend": "Monthly Trend",
+    "perServer": "Per Server"
+  }
+}

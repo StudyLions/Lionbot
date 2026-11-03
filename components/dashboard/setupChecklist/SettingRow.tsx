@@ -14,6 +14,9 @@
 // ============================================================
 import { ReactNode } from "react"
 import JargonTip, { type JargonTerm } from "./JargonTip"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface Props {
   label: string
@@ -36,6 +39,8 @@ export default function SettingRow({
   children,
   footer,
 }: Props) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server-overview")
   const terms = jargon ? (Array.isArray(jargon) ? jargon : [jargon]) : []
 
   return (
@@ -46,7 +51,7 @@ export default function SettingRow({
           className="text-sm font-medium text-foreground/95 leading-tight"
         >
           {label}
-          {required && <span className="ms-1 text-red-400" aria-label="required">*</span>}
+          {required && <span className="ms-1 text-red-400" aria-label={tr("SettingRow.required")}>*</span>}
         </label>
         {terms.map((t) => (
           <JargonTip key={t} term={t} size={13} />

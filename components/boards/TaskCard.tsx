@@ -8,6 +8,9 @@ import { useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { cn } from "@/lib/utils"
 import { Check, Circle, GripVertical, Pencil, Trash2, X, User } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-boards-board.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export interface TaskData {
   id: number
@@ -41,6 +44,8 @@ function getDiscordAvatarUrl(userId: string, hash: string | null) {
 }
 
 export default function TaskCard({ task, canEdit, memberMap, onToggle, onEdit, onDelete, onAssign }: TaskCardProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-boards-board")
   const [editing, setEditing] = useState(false)
   const [editContent, setEditContent] = useState(task.content)
   const [editDesc, setEditDesc] = useState(task.description || "")
@@ -90,14 +95,14 @@ export default function TaskCard({ task, canEdit, memberMap, onToggle, onEdit, o
         <textarea
           value={editDesc}
           onChange={(e) => setEditDesc(e.target.value)}
-          placeholder="Description (optional)"
+          placeholder={t("TaskCard.descriptionOptional")}
           maxLength={500}
           rows={2}
           className="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1 text-xs text-gray-300 focus:outline-none focus:border-indigo-500 resize-none mb-2"
         />
         <div className="flex gap-2">
-          <button onClick={handleSaveEdit} className="text-xs px-2 py-1 bg-indigo-600 text-white rounded hover:bg-indigo-500">Save</button>
-          <button onClick={() => setEditing(false)} className="text-xs px-2 py-1 bg-gray-700 text-gray-300 rounded hover:bg-gray-600">Cancel</button>
+          <button onClick={handleSaveEdit} className="text-xs px-2 py-1 bg-indigo-600 text-white rounded hover:bg-indigo-500">{t("TaskCard.save")}</button>
+          <button onClick={() => setEditing(false)} className="text-xs px-2 py-1 bg-gray-700 text-gray-300 rounded hover:bg-gray-600">{t("TaskCard.cancel")}</button>
         </div>
       </div>
     )
@@ -166,7 +171,7 @@ export default function TaskCard({ task, canEdit, memberMap, onToggle, onEdit, o
             alt={assignee.name || ""}
             className="w-4 h-4 rounded-full"
           />
-          <span className="text-xs text-gray-500">{assignee.name || "Unknown"}</span>
+          <span className="text-xs text-gray-500">{assignee.name || t("TaskCard.unknown")}</span>
         </div>
       )}
     </div>

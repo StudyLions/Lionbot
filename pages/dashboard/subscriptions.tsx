@@ -38,6 +38,9 @@ import {
 import Link from "next/link"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-subscriptions.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface ServerPremiumSub {
   id: number
@@ -68,6 +71,8 @@ interface ServerInfo {
 }
 
 export default function SubscriptionsPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-subscriptions")
   const { data: session } = useSession()
 
   const [paidSubs, setPaidSubs] = useState<ServerPremiumSub[]>([])
@@ -201,16 +206,16 @@ export default function SubscriptionsPage() {
       })
       const data = await res.json()
       if (!res.ok) {
-        toast.error(data.error || "Transfer failed")
+        toast.error(data.error || t("SubscriptionsPage.transferFailed"))
         return
       }
       toast.success(
-        `Server premium transferred to ${getServerName(transferTarget)}`
+        t("SubscriptionsPage.serverPremiumTransferredTo", { value: getServerName(transferTarget) })
       )
       setTransferModalSub(null)
       fetchData()
     } catch {
-      toast.error("Something went wrong")
+      toast.error(t("SubscriptionsPage.somethingWentWrong"))
     } finally {
       setTransferring(false)
     }
@@ -227,16 +232,16 @@ export default function SubscriptionsPage() {
       })
       const data = await res.json()
       if (!res.ok) {
-        toast.error(data.error || "Failed to apply server premium")
+        toast.error(data.error || t("SubscriptionsPage.failedToApplyServerPremium"))
         return
       }
       toast.success(
-        `Server premium applied to ${getServerName(lhApplyTarget)}`
+        t("SubscriptionsPage.serverPremiumAppliedTo", { value: getServerName(lhApplyTarget) })
       )
       setShowLhApply(false)
       fetchData()
     } catch {
-      toast.error("Something went wrong")
+      toast.error(t("SubscriptionsPage.somethingWentWrong"))
     } finally {
       setLhApplying(false)
     }
@@ -252,9 +257,9 @@ export default function SubscriptionsPage() {
       })
       const data = await res.json()
       if (data.url) window.location.href = data.url
-      else toast.error(data.error || "Could not open billing portal")
+      else toast.error(data.error || t("SubscriptionsPage.couldNotOpenBillingPortal"))
     } catch {
-      toast.error("Something went wrong")
+      toast.error(t("SubscriptionsPage.somethingWentWrong"))
     } finally {
       setPortalLoading(null)
     }
@@ -269,9 +274,9 @@ export default function SubscriptionsPage() {
       })
       const data = await res.json()
       if (data.url) window.location.href = data.url
-      else toast.error(data.error || "Could not open billing portal")
+      else toast.error(data.error || t("SubscriptionsPage.couldNotOpenBillingPortal"))
     } catch {
-      toast.error("Something went wrong")
+      toast.error(t("SubscriptionsPage.somethingWentWrong"))
     } finally {
       setPortalLoading(null)
     }
@@ -300,8 +305,8 @@ export default function SubscriptionsPage() {
   return (
     <Layout
       SEO={{
-        title: "Subscriptions - LionBot Dashboard",
-        description: "Manage your LionHeart and server premium subscriptions",
+        title: t("SubscriptionsPage.subscriptionsLionbotDashboard"),
+        description: t("SubscriptionsPage.manageYourLionheartAndServer"),
       }}
     >
       <AdminGuard>
@@ -310,8 +315,8 @@ export default function SubscriptionsPage() {
         {/* Original: <div className="min-h-screen ..."><div className="max-w-6xl ..."><DashboardNav /><div className="flex-1 min-w-0"> */}
         <DashboardShell nav={<DashboardNav />}>
               <PageHeader
-                title="Subscriptions"
-                description="Manage your LionHeart membership and server premium subscriptions."
+                title={t("SubscriptionsPage.subscriptions")}
+                description={t("SubscriptionsPage.manageYourLionheartMembershipAnd")}
                 breadcrumbs={[
                   { label: "Dashboard", href: "/dashboard" },
                   { label: "Subscriptions" },
@@ -356,7 +361,7 @@ export default function SubscriptionsPage() {
 
                   {/* LionHeart Subscription */}
                   <SectionCard
-                    title="LionHeart Membership"
+                    title={t("SubscriptionsPage.lionheartMembership")}
                     icon={<Crown className="h-5 w-5 text-yellow-400" />}
                   >
                     {userSub && userSub.tier !== "NONE" ? (
@@ -385,9 +390,9 @@ export default function SubscriptionsPage() {
                               }`}
                             >
                               {userSub.status === "ACTIVE"
-                                ? "Active"
+                                ? t("SubscriptionsPage.active")
                                 : userSub.status === "CANCELLING"
-                                ? "Cancelling"
+                                ? t("SubscriptionsPage.cancelling")
                                 : userSub.status}
                             </span>
                             <button
@@ -400,7 +405,7 @@ export default function SubscriptionsPage() {
                               ) : (
                                 <ExternalLink className="h-3.5 w-3.5" />
                               )}
-                              Manage
+                              {t("SubscriptionsPage.manage")}
                             </button>
                           </div>
                         </div>
@@ -408,14 +413,14 @@ export default function SubscriptionsPage() {
                     ) : (
                       <div className="text-center py-6">
                         <p className="text-muted-foreground mb-3">
-                          You don&apos;t have an active LionHeart subscription.
+                          {t("SubscriptionsPage.youDonTHaveAn")}
                         </p>
                         {/* --- AI-MODIFIED (2026-03-23) --- */}
                         {/* Purpose: Fix crash -- Next.js 12 Link requires child <a>, not className on Link */}
                         <Link href="/donate">
                           <a className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-yellow-600 text-white font-medium hover:bg-yellow-700 transition-colors">
                             <Crown className="h-4 w-4" />
-                            View Plans
+                            {t("SubscriptionsPage.viewPlans")}
                           </a>
                         </Link>
                         {/* --- END AI-MODIFIED --- */}
@@ -425,7 +430,7 @@ export default function SubscriptionsPage() {
 
                   {/* Paid Server Premium Subscriptions */}
                   <SectionCard
-                    title="Server Premium Subscriptions"
+                    title={t("SubscriptionsPage.serverPremiumSubscriptions")}
                     icon={<Server className="h-5 w-5 text-blue-400" />}
                   >
                     {activePaidSubs.length > 0 ? (
@@ -447,12 +452,12 @@ export default function SubscriptionsPage() {
                                       {getServerName(sub.guildId)}
                                     </div>
                                     <div className="text-xs text-muted-foreground mt-0.5">
-                                      {sub.plan === "YEARLY" ? "Yearly" : "Monthly"} &middot;{" "}
+                                      {sub.plan === "YEARLY" ? t("SubscriptionsPage.yearly") : t("SubscriptionsPage.monthly")} &middot;{" "}
                                       {sub.status === "ACTIVE"
                                         ? `Renews ${formatDate(sub.currentPeriodEnd)}`
                                         : sub.status === "CANCELLING"
                                         ? `Active until ${formatDate(sub.currentPeriodEnd)}`
-                                        : "Past Due"}
+                                        : t("SubscriptionsPage.pastDue")}
                                     </div>
                                   </div>
                                 </div>
@@ -467,10 +472,10 @@ export default function SubscriptionsPage() {
                                     }`}
                                   >
                                     {sub.status === "ACTIVE"
-                                      ? "Active"
+                                      ? t("SubscriptionsPage.active")
                                       : sub.status === "CANCELLING"
-                                      ? "Cancelling"
-                                      : "Past Due"}
+                                      ? t("SubscriptionsPage.cancelling")
+                                      : t("SubscriptionsPage.pastDue")}
                                   </span>
                                   <button
                                     onClick={() => {
@@ -483,7 +488,7 @@ export default function SubscriptionsPage() {
                                     title={
                                       cooldownActive
                                         ? `Cooldown until ${formatDate(sub.transferCooldownEnds)}`
-                                        : "Transfer to another server"
+                                        : t("SubscriptionsPage.transferToAnotherServer")
                                     }
                                   >
                                     {cooldownActive ? (
@@ -491,7 +496,7 @@ export default function SubscriptionsPage() {
                                     ) : (
                                       <ArrowRightLeft className="h-3.5 w-3.5" />
                                     )}
-                                    Transfer
+                                    {t("SubscriptionsPage.transfer")}
                                   </button>
                                   <button
                                     onClick={() => handleServerPortal(sub.guildId)}
@@ -503,14 +508,14 @@ export default function SubscriptionsPage() {
                                     ) : (
                                       <CreditCard className="h-3.5 w-3.5" />
                                     )}
-                                    Billing
+                                    {t("SubscriptionsPage.billing")}
                                   </button>
                                 </div>
                               </div>
                               {cooldownActive && sub.transferCooldownEnds && (
                                 <div className="mt-2 text-xs text-yellow-500 flex items-center gap-1.5">
                                   <Clock className="h-3 w-3" />
-                                  Transfer available {formatDate(sub.transferCooldownEnds)}
+                                  {t("SubscriptionsPage.transferAvailable", { value: formatDate(sub.transferCooldownEnds) })}
                                 </div>
                               )}
                             </div>
@@ -520,14 +525,14 @@ export default function SubscriptionsPage() {
                     ) : (
                       <div className="text-center py-6">
                         <p className="text-muted-foreground mb-3">
-                          You don&apos;t have any active server premium subscriptions.
+                          {t("SubscriptionsPage.youDonTHaveAny")}
                         </p>
                         {/* --- AI-MODIFIED (2026-03-23) --- */}
                         {/* Purpose: Fix crash -- Next.js 12 Link requires child <a>, not className on Link */}
                         <Link href="/donate#server-premium">
                           <a className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 transition-colors">
                             <Server className="h-4 w-4" />
-                            Get Server Premium
+                            {t("SubscriptionsPage.getServerPremium")}
                           </a>
                         </Link>
                         {/* --- END AI-MODIFIED --- */}
@@ -538,7 +543,7 @@ export default function SubscriptionsPage() {
                   {/* LionHeart++ Included Server Premium */}
                   {lhPremium && (
                     <SectionCard
-                      title="Gift premium to a server (included with LionHeart++)"
+                      title={t("SubscriptionsPage.giftPremiumToAServer")}
                       icon={<Crown className="h-5 w-5 text-yellow-400" />}
                     >
                       <div className="p-4 rounded-lg bg-card border border-blue-500/30">
@@ -554,7 +559,7 @@ export default function SubscriptionsPage() {
                                     {getServerName(lhPremium.guildId!)}
                                   </div>
                                   <div className="text-xs text-blue-400 font-medium mt-0.5">
-                                    Included with LionHeart++
+                                    {t("SubscriptionsPage.includedWithLionheart")}
                                     {lhPremium.premiumUntil &&
                                       ` · Until ${formatDate(lhPremium.premiumUntil)}`}
                                   </div>
@@ -562,10 +567,10 @@ export default function SubscriptionsPage() {
                               ) : (
                                 <>
                                   <div className="text-sm font-semibold text-foreground">
-                                    Not applied yet
+                                    {t("SubscriptionsPage.notAppliedYet")}
                                   </div>
                                   <div className="text-xs text-muted-foreground mt-0.5">
-                                    Your LionHeart++ includes a free server premium — apply it to any server!
+                                    {t("SubscriptionsPage.yourLionheartIncludesAFree")}
                                   </div>
                                 </>
                               )}
@@ -574,7 +579,7 @@ export default function SubscriptionsPage() {
                           <div className="flex items-center gap-2">
                             {lhPremium.isApplied && (
                               <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-green-500/20 text-green-400">
-                                Active
+                                {t("SubscriptionsPage.active")}
                               </span>
                             )}
                             <button
@@ -593,12 +598,12 @@ export default function SubscriptionsPage() {
                               {lhPremium.isApplied ? (
                                 <>
                                   <ArrowRightLeft className="h-3.5 w-3.5" />
-                                  Move to another server
+                                  {t("SubscriptionsPage.moveToAnotherServer")}
                                 </>
                               ) : (
                                 <>
                                   <Check className="h-3.5 w-3.5" />
-                                  Pick a server
+                                  {t("SubscriptionsPage.pickAServer")}
                                 </>
                               )}
                             </button>
@@ -607,7 +612,7 @@ export default function SubscriptionsPage() {
                         {isCooldownActive(lhPremium.transferCooldownEnds) && lhPremium.transferCooldownEnds && (
                           <div className="mt-2 text-xs text-yellow-500 flex items-center gap-1.5">
                             <Clock className="h-3 w-3" />
-                            Transfer available {formatDate(lhPremium.transferCooldownEnds)}
+                            {t("SubscriptionsPage.transferAvailable", { value: formatDate(lhPremium.transferCooldownEnds) })}
                           </div>
                         )}
                         {/* --- AI-MODIFIED (2026-05-15) --- */}
@@ -616,12 +621,10 @@ export default function SubscriptionsPage() {
                         {/* segment and most likely to layer additional gifts.    */}
                         <div className="mt-3 pt-3 border-t border-border/60 flex flex-wrap items-center justify-between gap-2">
                           <p className="text-xs text-muted-foreground">
-                            Want to gift premium to <span className="text-foreground font-medium">another</span> server too?
+                            <Trans t={t} i18nKey="SubscriptionsPage.wantToGiftPremiumTo" components={{ c0: <span className="text-foreground font-medium" /> }} />
                           </p>
                           <Link href="/donate#server-premium">
-                            <a className="text-xs font-semibold text-amber-400 hover:text-amber-300 transition-colors">
-                              Send another gift →
-                            </a>
+                            <Trans t={t} i18nKey="SubscriptionsPage.sendAnotherGift" components={{ c0: <a className="text-xs font-semibold text-amber-400 hover:text-amber-300 transition-colors" /> }} />
                           </Link>
                         </div>
                         {/* --- END AI-MODIFIED --- */}
@@ -636,8 +639,7 @@ export default function SubscriptionsPage() {
                       {/* Purpose: Fix crash -- Next.js 12 Link requires child <a>, not className on Link */}
                       <Link href="/donate#server-premium">
                         <a className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                          Want premium for another server? Purchase on the{" "}
-                          <span className="text-blue-400 hover:underline">donate page</span>
+                          <Trans t={t} i18nKey="SubscriptionsPage.wantPremiumForAnotherServer" components={{ c0: <span className="text-blue-400 hover:underline" /> }} />
                         </a>
                       </Link>
                       {/* --- END AI-MODIFIED --- */}
@@ -673,14 +675,10 @@ export default function SubscriptionsPage() {
               className="relative bg-muted border border-border rounded-2xl p-6 max-w-md w-full shadow-2xl motion-safe:animate-scale-in"
             >
               <h3 id={transferTitleId} className="text-lg font-bold text-foreground mb-1">
-                Transfer Server Premium
+                {t("SubscriptionsPage.transferServerPremium")}
               </h3>
               <p id={transferDescId} className="text-sm text-muted-foreground mb-5">
-                Move your premium subscription from{" "}
-                <span className="text-foreground font-medium">
-                  {getServerName(transferModalSub.guildId)}
-                </span>{" "}
-                to another server. The old server will lose premium access immediately.
+                <Trans t={t} i18nKey="SubscriptionsPage.moveYourPremiumSubscriptionFrom" components={{ c0: <span className="text-foreground font-medium" /> }} values={{ value: getServerName(transferModalSub.guildId) }} />
               </p>
 
               {(() => {
@@ -689,15 +687,14 @@ export default function SubscriptionsPage() {
                   return (
                     <div className="text-sm text-yellow-400 flex items-center gap-2 mb-4">
                       <AlertTriangle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-                      No available servers. You need to be an admin of a server
-                      with LionBot that doesn&apos;t already have premium.
+                      {t("SubscriptionsPage.noAvailableServersYouNeed")}
                     </div>
                   )
                 }
                 return (
                   <div className="mb-5">
                     <label className="text-sm text-foreground font-medium mb-1.5 block">
-                      Transfer to:
+                      {t("SubscriptionsPage.transferTo")}
                     </label>
                     <select
                       value={transferTarget}
@@ -720,7 +717,7 @@ export default function SubscriptionsPage() {
                   onClick={() => setTransferModalSub(null)}
                   className="flex-1 px-4 py-2.5 rounded-lg border border-border text-foreground text-sm font-medium hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
-                  Cancel
+                  {t("SubscriptionsPage.cancel")}
                 </button>
                 <button
                   type="button"
@@ -738,12 +735,12 @@ export default function SubscriptionsPage() {
                   ) : (
                     <ArrowRightLeft className="h-4 w-4" aria-hidden="true" />
                   )}
-                  Transfer
+                  {t("SubscriptionsPage.transfer")}
                 </button>
               </div>
 
               <p className="text-[11px] text-muted-foreground mt-3 text-center">
-                After transferring, a 7-day cooldown applies before you can transfer again.
+                {t("SubscriptionsPage.afterTransferringA7Day")}
               </p>
             </div>
           </div>
@@ -755,12 +752,12 @@ export default function SubscriptionsPage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
             <div className="bg-muted border border-border rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl">
               <h3 className="text-lg font-bold text-foreground mb-1">
-                {lhPremium?.isApplied ? "Transfer" : "Apply"} LionHeart++ Server Premium
+                {t("SubscriptionsPage.lionheartServerPremium", { value: lhPremium?.isApplied ? t("SubscriptionsPage.transfer") : t("SubscriptionsPage.apply") })}
               </h3>
               <p className="text-sm text-muted-foreground mb-5">
                 {lhPremium?.isApplied
-                  ? "Move your included server premium to a different server. The old server will lose the LionHeart++ premium benefit immediately."
-                  : "Choose a server to apply your included server premium to."}
+                  ? t("SubscriptionsPage.moveYourIncludedServerPremium")
+                  : t("SubscriptionsPage.chooseAServerToApply")}
               </p>
 
               {(() => {
@@ -771,14 +768,14 @@ export default function SubscriptionsPage() {
                   return (
                     <div className="text-sm text-yellow-400 flex items-center gap-2 mb-4">
                       <AlertTriangle className="h-4 w-4 flex-shrink-0" />
-                      No available servers found. Make sure LionBot is in the server you want.
+                      {t("SubscriptionsPage.noAvailableServersFoundMake")}
                     </div>
                   )
                 }
                 return (
                   <div className="mb-5">
                     <label className="text-sm text-foreground font-medium mb-1.5 block">
-                      {lhPremium?.isApplied ? "Transfer to:" : "Apply to:"}
+                      {lhPremium?.isApplied ? t("SubscriptionsPage.transferTo") : t("SubscriptionsPage.applyTo")}
                     </label>
                     <select
                       value={lhApplyTarget}
@@ -800,7 +797,7 @@ export default function SubscriptionsPage() {
                   onClick={() => setShowLhApply(false)}
                   className="flex-1 px-4 py-2.5 rounded-lg border border-border text-foreground text-sm font-medium hover:bg-accent transition-colors"
                 >
-                  Cancel
+                  {t("SubscriptionsPage.cancel")}
                 </button>
                 <button
                   onClick={handleLhApply}
@@ -816,13 +813,13 @@ export default function SubscriptionsPage() {
                   ) : (
                     <Check className="h-4 w-4" />
                   )}
-                  {lhPremium?.isApplied ? "Transfer" : "Apply"}
+                  {lhPremium?.isApplied ? t("SubscriptionsPage.transfer") : t("SubscriptionsPage.apply")}
                 </button>
               </div>
 
               {lhPremium?.isApplied && (
                 <p className="text-[11px] text-muted-foreground mt-3 text-center">
-                  After transferring, a 7-day cooldown applies before you can transfer again.
+                  {t("SubscriptionsPage.afterTransferringA7Day")}
                 </p>
               )}
             </div>
@@ -835,6 +832,6 @@ export default function SubscriptionsPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale || "en", ["common", "dashboard"]) /* AI-MODIFIED (2026-11-03): + dashboard (shared dashboard UI text) */),
+    ...(await serverSideTranslations(locale || "en", ["common", "dashboard", "dashboard-subscriptions"]) /* AI-MODIFIED (2026-11-03): + dashboard (shared dashboard UI text) */),
   },
 })

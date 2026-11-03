@@ -25,6 +25,9 @@ import ChannelSelect from "@/components/dashboard/ui/ChannelSelect"
 import { useDashboard, dashboardMutate, invalidate } from "@/hooks/useDashboard"
 import { toast } from "@/components/dashboard/ui"
 import type { TaskComponentProps } from "../SetupChecklist"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface ConfigData {
   greeting_channel: string | null
@@ -44,6 +47,8 @@ const TEMPLATES = {
 }
 
 export default function WelcomeTask({ guildId, open, onClose, onComplete, onSkip }: TaskComponentProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server-overview")
   const apiKey = `/api/dashboard/servers/${guildId}/config`
   const permsKey = `/api/dashboard/servers/${guildId}/bot-permissions`
   const { data } = useDashboard<ConfigData & Record<string, any>>(open ? apiKey : null)
@@ -88,11 +93,11 @@ export default function WelcomeTask({ guildId, open, onClose, onComplete, onSkip
       await dashboardMutate("PATCH", apiKey, draft)
       invalidate(apiKey)
       invalidate(`/api/dashboard/servers/${guildId}/setup-checklist`)
-      toast.success("Saved.")
+      toast.success(tr("WelcomeTask.saved"))
       onComplete()
       onClose()
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't save \u2014 try again.")
+      toast.error(err?.message || tr("WelcomeTask.couldnTSaveTryAgain"))
     } finally {
       setSaving(false)
     }
@@ -109,13 +114,13 @@ export default function WelcomeTask({ guildId, open, onClose, onComplete, onSkip
         { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ channel_id: draft.greeting_channel }) },
       )
       if (res.status === 404) {
-        toast("Test sending will be available in the next release.")
+        toast(tr("WelcomeTask.testSendingWillBeAvailable"))
         return
       }
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Test failed (${res.status})`)
-      toast.success("Test greeting sent.")
+      toast.success(tr("WelcomeTask.testGreetingSent"))
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't send the test \u2014 try again.")
+      toast.error(err?.message || tr("WelcomeTask.couldnTSendTheTest"))
     } finally {
       setSendingTest(false)
     }
@@ -169,11 +174,11 @@ export default function WelcomeTask({ guildId, open, onClose, onComplete, onSkip
       if (fresh?.bot_present) {
         globalMutate("/api/dashboard/servers")
       } else {
-        toast("Still can't see the bot. If you just kicked + re-invited it, give Discord ~10 seconds.")
+        toast(tr("WelcomeTask.stillCanTSeeThe"))
       }
       // --- END AI-MODIFIED ---
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't re-check the bot \u2014 try again in a moment.")
+      toast.error(err?.message || tr("WelcomeTask.couldnTReCheckThe"))
     } finally {
       setRetryingPerms(false)
     }
@@ -184,8 +189,8 @@ export default function WelcomeTask({ guildId, open, onClose, onComplete, onSkip
     <TaskDrawer
       open={open}
       onClose={onClose}
-      title="Welcome new members"
-      subtitle="Greet people when they join your server."
+      title={tr("WelcomeTask.welcomeNewMembers")}
+      subtitle={tr("WelcomeTask.greetPeopleWhenTheyJoin")}
       icon={Hand}
       returnFocusTo="setup-task-trigger-welcome"
       footer={
@@ -210,11 +215,11 @@ export default function WelcomeTask({ guildId, open, onClose, onComplete, onSkip
       }
     >
       <p className="text-sm text-muted-foreground mb-4">
-        First impressions matter. Personalised greetings make new members much more likely to stick around.
+        {tr("WelcomeTask.firstImpressionsMatterPersonalisedGreeti")}
       </p>
 
       <SettingRow
-        label="Channel to post greetings"
+        label={tr("WelcomeTask.channelToPostGreetings")}
         jargon="channel"
         help="Pick a text channel — usually #welcome or #general."
       >
@@ -223,7 +228,7 @@ export default function WelcomeTask({ guildId, open, onClose, onComplete, onSkip
           value={draft.greeting_channel}
           onChange={(v) => update("greeting_channel", typeof v === "string" ? v : null)}
           channelTypes={[0, 5]}
-          placeholder="No greetings"
+          placeholder={tr("WelcomeTask.noGreetings")}
           disabled={saving}
         />
         {permStatus !== "unknown" && (
@@ -256,7 +261,7 @@ export default function WelcomeTask({ guildId, open, onClose, onComplete, onSkip
       </SettingRow>
 
       <SettingRow
-        label="Welcome message"
+        label={tr("WelcomeTask.welcomeMessage")}
         jargon="mention"
         help="Use {mention} to ping the new member, {server} for your server name."
       >
@@ -270,7 +275,7 @@ export default function WelcomeTask({ guildId, open, onClose, onComplete, onSkip
           disabled={saving}
         />
         <div className="mt-2 flex flex-wrap gap-2">
-          <span className="text-[11px] text-muted-foreground self-center me-1">Templates:</span>
+          <Trans t={tr} i18nKey="WelcomeTask.templates" components={{ c0: <span className="text-[11px] text-muted-foreground self-center me-1" /> }} />
           {(Object.entries(TEMPLATES) as Array<[keyof typeof TEMPLATES, string]>).map(([id, tpl]) => (
             <button
               key={id}
@@ -283,7 +288,7 @@ export default function WelcomeTask({ guildId, open, onClose, onComplete, onSkip
           ))}
         </div>
         <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-muted-foreground">
-          <span>Tokens you can use:</span>
+          <Trans t={tr} i18nKey="WelcomeTask.tokensYouCanUse" components={{ c0: <span /> }} />
           {["{mention}", "{user}", "{server}"].map((t) => (
             <code key={t} className="px-1.5 py-0.5 rounded bg-muted text-foreground/80 font-mono">{t}</code>
           ))}
@@ -291,14 +296,14 @@ export default function WelcomeTask({ guildId, open, onClose, onComplete, onSkip
       </SettingRow>
 
       <SettingRow
-        label="Message for returning members"
+        label={tr("WelcomeTask.messageForReturningMembers")}
         help="Optional — shown when someone re-joins your server."
       >
         <textarea
           value={draft.returning_message ?? ""}
           onChange={(e) => update("returning_message", e.target.value || null)}
           rows={2}
-          placeholder="Welcome back {mention}!"
+          placeholder={tr("WelcomeTask.welcomeBackMention")}
           className="w-full px-3 py-2 text-base bg-card border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-foreground resize-y min-h-[64px]"
           disabled={saving}
         />
@@ -310,10 +315,10 @@ export default function WelcomeTask({ guildId, open, onClose, onComplete, onSkip
           onClick={sendTest}
           disabled={!draft.greeting_channel || sendingTest || saving || permStatus === "error"}
           className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-md text-sm font-medium bg-muted text-foreground/90 hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-          title={!draft.greeting_channel ? "Pick a channel first" : undefined}
+          title={!draft.greeting_channel ? tr("WelcomeTask.pickAChannelFirst") : undefined}
         >
           <Send size={14} aria-hidden="true" />
-          {sendingTest ? "Sending\u2026" : "Send a test greeting to me"}
+          {sendingTest ? tr("WelcomeTask.sending") : tr("WelcomeTask.sendATestGreetingTo")}
         </button>
       </div>
     </TaskDrawer>

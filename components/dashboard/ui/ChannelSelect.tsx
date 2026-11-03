@@ -6,6 +6,9 @@
 import { Hash, Volume2, FolderOpen } from "lucide-react"
 import { useEffect, useState, ReactNode } from "react"
 import SearchSelect from "./SearchSelect"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface DiscordChannel {
   id: string
@@ -64,6 +67,8 @@ export default function ChannelSelect({
   multiple = false,
   channelTypes,
 }: ChannelSelectProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard")
   const [channels, setChannels] = useState<DiscordChannel[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
@@ -127,7 +132,7 @@ export default function ChannelSelect({
     return (
       <div className="text-sm text-red-400">
         {label && <span className="block text-gray-300 font-medium mb-1">{label}</span>}
-        Couldn&apos;t load channels.{" "}
+        {t("ChannelSelect.couldnTLoadChannels")}{" "}
         <button
           type="button"
           className="underline hover:text-red-300 transition-colors"
@@ -141,7 +146,7 @@ export default function ChannelSelect({
               .catch((e) => setError(e.message))
               .finally(() => setLoading(false))
           }}
-        >Try again</button>
+        >{t("ChannelSelect.tryAgain")}</button>
       </div>
     )
   }
@@ -157,7 +162,7 @@ export default function ChannelSelect({
       disabled={disabled}
       loading={loading}
       multiple={multiple}
-      emptyMessage="No channels found. Make sure the bot is in this server."
+      emptyMessage={t("ChannelSelect.noChannelsFoundMakeSure")}
     />
   )
 }

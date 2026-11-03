@@ -13,6 +13,9 @@ import {
 import RoomCardComponent from "./RoomCard"
 import { formatDate } from "./types"
 import type { RoomCard, ServerGroup } from "./types"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-rooms.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export default function RoomList({
   servers,
@@ -27,6 +30,8 @@ export default function RoomList({
   onSelectRoom: (channelId: string) => void
   onRentClick: () => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-rooms")
   const [showExpired, setShowExpired] = useState(false)
 
   return (
@@ -36,7 +41,7 @@ export default function RoomList({
         onClick={onRentClick}
         className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
       >
-        <Plus size={16} /> Rent a Room
+        <Plus size={16} />{" "}{t("RoomList.rentARoom")}
       </button>
 
       {/* Server groups */}
@@ -62,7 +67,7 @@ export default function RoomList({
           >
             {showExpired ? <ChevronDown size={12} /> : <ChevronRight className="rtl:-scale-x-100" size={12} />}
             <History size={12} />
-            Expired rooms ({expiredRooms.length})
+            {t("RoomList.expiredRooms", { length: expiredRooms.length })}
           </button>
           {showExpired && (
             <div className="mt-2 space-y-1">
@@ -73,7 +78,7 @@ export default function RoomList({
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <DoorOpen size={12} className="flex-shrink-0 opacity-50" />
-                    <span className="truncate">{room.name || "Unnamed Room"}</span>
+                    <span className="truncate">{room.name || t("RoomList.unnamedRoom")}</span>
                   </div>
                   <div className="flex items-center gap-1 flex-shrink-0 ms-2">
                     <Calendar size={10} />
@@ -119,16 +124,16 @@ function ServerGroupSection({
 }
 
 function EmptyRoomList() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-rooms")
   return (
     <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
       <div className="w-16 h-16 rounded-2xl bg-blue-500/10 flex items-center justify-center mb-4">
         <DoorOpen size={32} className="text-blue-400" strokeWidth={1.5} />
       </div>
-      <h3 className="text-base font-semibold text-foreground mb-1.5">No Rooms Yet</h3>
+      <h3 className="text-base font-semibold text-foreground mb-1.5">{t("EmptyRoomList.noRoomsYet")}</h3>
       <p className="text-sm text-muted-foreground max-w-xs leading-relaxed">
-        Private rooms are personal voice channels you rent in a server. Use{" "}
-        <code className="text-blue-300 bg-blue-500/10 px-1 rounded text-xs">/room rent</code>{" "}
-        in Discord to get started.
+        <Trans t={t} i18nKey="EmptyRoomList.privateRoomsArePersonalVoice" components={{ c0: <code className="text-blue-300 bg-blue-500/10 px-1 rounded text-xs" /> }} />
       </p>
     </div>
   )

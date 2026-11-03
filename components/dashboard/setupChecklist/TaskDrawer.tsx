@@ -14,6 +14,9 @@
 import { ReactNode, useEffect, useRef, useId } from "react"
 import { X } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface Props {
   open: boolean
@@ -38,6 +41,8 @@ export default function TaskDrawer({
   footer,
   returnFocusTo,
 }: Props) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   const dialogRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
   const subtitleId = useId()
@@ -106,7 +111,7 @@ export default function TaskDrawer({
       {/* Backdrop */}
       <button
         type="button"
-        aria-label="Close drawer"
+        aria-label={t("TaskDrawer.closeDrawer")}
         onClick={onClose}
         className="absolute inset-0 bg-black/60 backdrop-blur-sm motion-safe:animate-fade-in"
       />
@@ -151,7 +156,7 @@ export default function TaskDrawer({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close drawer"
+            aria-label={t("TaskDrawer.closeDrawer")}
             className="shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X size={18} aria-hidden="true" />

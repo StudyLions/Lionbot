@@ -1,0 +1,39 @@
+{
+  "GiftsPage": {
+    "yourGiftIsReadyTo": "Your gift is ready to share",
+    "yourGiftIsOnIts": "Your gift is on its way",
+    "giftsLionbotDashboard": "Gifts - LionBot Dashboard",
+    "premiumSubscriptionsYouVeSent": "Premium subscriptions you've sent and received.",
+    "giftsLionbot": "Gifts | LionBot",
+    "gifts": "Gifts",
+    "sent": "Sent",
+    "received": "Received"
+  },
+  "SentList": {
+    "loadingYourGifts": "Loading your gifts…",
+    "youHavenTGiftedAnyone": "You haven't gifted anyone yet.",
+    "giftToAServer": "Gift to a server"
+  },
+  "ReceivedList": {
+    "loading": "Loading…",
+    "noGiftsHereYetWhen": "No gifts here yet. When someone gifts premium to you or one of your servers, it'll appear here.",
+    "sendAGift": "Send a gift"
+  },
+  "SentRow": {
+    "claimLinkCopied": "Claim link copied",
+    "couldnTCopy": "Couldn't copy",
+    "serverPremium": "Server Premium",
+    "nextRenewal": "Next renewal",
+    "linkExpires": "Link expires",
+    "sentAnonymously": "· Sent anonymously",
+    "on": "{{value}} on {{value2}}{{value3}}",
+    "copied": "Copied",
+    "copy": "Copy",
+    "manageBilling": "Manage billing"
+  },
+  "ReceivedRow": {
+    "gifted": "<c0>{{senderLabel}}</c0> <c1>gifted {{value}}</c1>",
+    "nextRenewal": "Next renewal {{value}}",
+    "openServerDashboard": "Open server dashboard"
+  }
+}

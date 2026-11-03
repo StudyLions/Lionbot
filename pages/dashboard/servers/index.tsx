@@ -16,6 +16,9 @@ import Link from "next/link"
 import { Server, Shield, ShieldCheck, ChevronRight, Plus, CheckCircle2, XCircle } from "lucide-react"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-servers.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 type ServerRole = "admin" | "moderator" | "member"
@@ -83,6 +86,8 @@ function ServerIcon({ name, iconUrl }: { name: string; iconUrl: string | null })
 }
 
 function ServerCard({ server }: { server: ServerInfo }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-servers")
   const config = roleConfig[server.role]
 
   const cardContent = (
@@ -105,13 +110,13 @@ function ServerCard({ server }: { server: ServerInfo }) {
               {config.badge.label}
             </Badge>
             {server.botPresent ? (
-              <Badge variant="success" size="sm" dot>Bot Active</Badge>
+              <Badge variant="success" size="sm" dot>{t("ServerCard.botActive")}</Badge>
             ) : (
-              <Badge variant="error" size="sm" dot>No Bot</Badge>
+              <Badge variant="error" size="sm" dot>{t("ServerCard.noBot")}</Badge>
             )}
             {server.displayName && (
               <span className="text-muted-foreground text-xs truncate">
-                as {server.displayName}
+                {t("ServerCard.as", { displayName: server.displayName })}
               </span>
             )}
           </div>
@@ -126,16 +131,16 @@ function ServerCard({ server }: { server: ServerInfo }) {
         {server.botPresent && (
           <>
             <div>
-              <p className="text-muted-foreground text-[10px] uppercase tracking-wider">Study</p>
-              <p className="text-emerald-400 font-bold text-sm">{server.trackedTimeHours}h</p>
+              <p className="text-muted-foreground text-[10px] uppercase tracking-wider">{t("ServerCard.study")}</p>
+              <p className="text-emerald-400 font-bold text-sm">{t("ServerCard.h", { trackedTimeHours: server.trackedTimeHours })}</p>
             </div>
             <div>
-              <p className="text-muted-foreground text-[10px] uppercase tracking-wider">Coins</p>
+              <p className="text-muted-foreground text-[10px] uppercase tracking-wider">{t("ServerCard.coins")}</p>
               <p className="text-warning font-bold text-sm">{server.coins.toLocaleString()}</p>
             </div>
             {server.firstJoined && (
               <div>
-                <p className="text-muted-foreground text-[10px] uppercase tracking-wider">Joined</p>
+                <p className="text-muted-foreground text-[10px] uppercase tracking-wider">{t("ServerCard.joined")}</p>
                 <p className="text-muted-foreground text-sm">
                   {new Date(server.firstJoined).toLocaleDateString(undefined, {
                     month: "short",
@@ -155,12 +160,12 @@ function ServerCard({ server }: { server: ServerInfo }) {
                   : "text-muted-foreground group-hover:text-foreground"
               }`}
             >
-              {server.role !== "member" ? "Manage" : "View"}
+              {server.role !== "member" ? t("ServerCard.manage") : t("ServerCard.view")}
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-400 group-hover:text-indigo-300 transition-colors">
               <Plus size={14} />
-              Add Bot
+              {t("ServerCard.addBot")}
             </span>
           )}
         </div>
@@ -188,6 +193,8 @@ function ServerCard({ server }: { server: ServerInfo }) {
 }
 
 export default function Servers() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-servers")
   const { status } = useSession()
   const { data: serversData, error, isLoading: loading } = useDashboard<{ servers: ServerInfo[] }>(
     status === "authenticated" ? "/api/dashboard/servers" : null
@@ -204,7 +211,7 @@ export default function Servers() {
   const needsGrouping = grouped.length > 1
 
   return (
-    <Layout SEO={{ title: "My Servers - LionBot Dashboard", description: "Your LionBot servers" }}>
+    <Layout SEO={{ title: t("Servers.myServersLionbotDashboard"), description: t("Servers.yourLionbotServers") }}>
       <AdminGuard>
         {/* --- AI-REPLACED (2026-03-24) --- */}
         {/* Reason: Migrated to DashboardShell layout wrapper */}
@@ -220,7 +227,7 @@ export default function Servers() {
               </div> */}
               {/* --- End original code --- */}
               <PageHeader
-                title="My Servers"
+                title={t("Servers.myServers")}
                 breadcrumbs={[
                   { label: "Dashboard", href: "/dashboard" },
                   { label: "My Servers" },
@@ -256,8 +263,8 @@ export default function Servers() {
               ) : servers.length === 0 ? (
                 <EmptyState
                   icon={<Server size={48} strokeWidth={1} />}
-                  title="No servers found"
-                  description="Make sure LionBot is in your Discord server and you have some tracked activity."
+                  title={t("Servers.noServersFound")}
+                  description={t("Servers.makeSureLionbotIsIn")}
                 />
               ) : needsGrouping ? (
                 <div className="space-y-8">
@@ -295,6 +302,6 @@ export default function Servers() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-servers"])),
   },
 })

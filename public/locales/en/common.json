@@ -80,5 +80,38 @@
     "learnMore": "Learn More",
     "getStarted": "Get Started",
     "goHome": "Go Home"
+  },
+  "AdminGuard": {
+    "sessionExpired": "Session expired",
+    "yourDiscordSessionHasExpired": "Your Discord session has expired. Sign in again to continue.",
+    "signInWithDiscord": "Sign in with Discord"
+  },
+  "MiniSessionTimer": {
+    "openSessionView": "{{stageLabel}} -- {{timerText}}. Open session view",
+    "dismissSessionTimer": "Dismiss session timer"
+  },
+  "CountrySearch": {
+    "change": "change",
+    "typeYourCountry": "Type your country..."
+  },
+  "SurveyWidget": {
+    "helpUsHelpYou": "<c0>Help us help you!</c0>",
+    "lionbotMascot": "LionBot mascot",
+    "thankYou": "Thank you!",
+    "yourAnswersHelpUsBuild": "Your answers help us build a better LionBot for everyone.",
+    "helpUsHelpYou2": "Help us help you!",
+    "almostDone": "Almost done!",
+    "quickSurveySoWeCan": "Quick survey so we can build features that matter to you.",
+    "whereAreYouFrom": "Where are you from?",
+    "howOldAreYou": "How old are you?",
+    "gender": "Gender",
+    "myDiscordServerIsA": "My Discord server is a...",
+    "whatSYourFocus": "What's your focus?",
+    "iCurrentlyFocusOn": "I currently focus on",
+    "maybeLater": "Maybe later",
+    "next": "Next →",
+    "back": "← Back",
+    "saving": "Saving...",
+    "done": "Done!"
   }
 }

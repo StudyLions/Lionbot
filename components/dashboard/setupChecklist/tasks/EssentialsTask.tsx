@@ -15,6 +15,9 @@ import RoleSelect from "@/components/dashboard/ui/RoleSelect"
 import { useDashboard, dashboardMutate, invalidate } from "@/hooks/useDashboard"
 import { toast } from "@/components/dashboard/ui"
 import type { TaskComponentProps } from "../SetupChecklist"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface EssentialsConfig {
   timezone: string | null
@@ -23,6 +26,8 @@ interface EssentialsConfig {
 }
 
 export default function EssentialsTask({ guildId, open, onClose, onComplete, onSkip }: TaskComponentProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   const apiKey = `/api/dashboard/servers/${guildId}/config`
   const { data: server } = useDashboard<EssentialsConfig & Record<string, any>>(open ? apiKey : null)
   const [draft, setDraft] = useState<EssentialsConfig>({ timezone: null, admin_role: null, mod_role: null })
@@ -56,13 +61,13 @@ export default function EssentialsTask({ guildId, open, onClose, onComplete, onS
       await dashboardMutate("PATCH", apiKey, draft)
       invalidate(apiKey)
       invalidate(`/api/dashboard/servers/${guildId}/setup-checklist`)
-      toast.success("Saved.")
+      toast.success(t("EssentialsTask.saved"))
       if (thenComplete) {
         onComplete()
         onClose()
       }
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't save \u2014 try again.")
+      toast.error(err?.message || t("EssentialsTask.couldnTSaveTryAgain"))
     } finally {
       setSaving(false)
     }
@@ -72,8 +77,8 @@ export default function EssentialsTask({ guildId, open, onClose, onComplete, onS
     <TaskDrawer
       open={open}
       onClose={onClose}
-      title="Server essentials"
-      subtitle="Three quick basics so the bot knows your server."
+      title={t("EssentialsTask.serverEssentials")}
+      subtitle={t("EssentialsTask.threeQuickBasicsSoThe")}
       icon={Settings}
       returnFocusTo="setup-task-trigger-essentials"
       footer={
@@ -102,11 +107,11 @@ export default function EssentialsTask({ guildId, open, onClose, onComplete, onS
       }
     >
       <p className="text-sm text-muted-foreground mb-4">
-        Without these, leaderboards show the wrong times and only Discord owners can change settings.
+        {t("EssentialsTask.withoutTheseLeaderboardsShowThe")}
       </p>
 
       <SettingRow
-        label="Server timezone"
+        label={t("EssentialsTask.serverTimezone")}
         help="Used for daily resets and your &quot;today&quot; statistics."
         required
       >
@@ -118,7 +123,7 @@ export default function EssentialsTask({ guildId, open, onClose, onComplete, onS
       </SettingRow>
 
       <SettingRow
-        label="Admin role"
+        label={t("EssentialsTask.adminRole")}
         jargon="role"
         help="Members with this role can change every bot setting."
       >
@@ -126,16 +131,16 @@ export default function EssentialsTask({ guildId, open, onClose, onComplete, onS
           guildId={guildId}
           value={draft.admin_role}
           onChange={(v) => update("admin_role", typeof v === "string" ? v : null)}
-          placeholder="None — Discord owners only"
+          placeholder={t("EssentialsTask.noneDiscordOwnersOnly")}
           disabled={saving}
         />
         <p className="mt-1.5 text-[11px] text-muted-foreground">
-          Empty? Only Discord server owners and members with the Administrator permission can change bot settings.
+          {t("EssentialsTask.emptyOnlyDiscordServerOwners")}
         </p>
       </SettingRow>
 
       <SettingRow
-        label="Moderator role"
+        label={t("EssentialsTask.moderatorRole")}
         jargon="role"
         help="Mods can warn, mute and remove people."
       >
@@ -143,11 +148,11 @@ export default function EssentialsTask({ guildId, open, onClose, onComplete, onS
           guildId={guildId}
           value={draft.mod_role}
           onChange={(v) => update("mod_role", typeof v === "string" ? v : null)}
-          placeholder="None — admins only"
+          placeholder={t("EssentialsTask.noneAdminsOnly")}
           disabled={saving}
         />
         <p className="mt-1.5 text-[11px] text-muted-foreground">
-          Empty? Moderation features only work for full admins.
+          {t("EssentialsTask.emptyModerationFeaturesOnlyWork")}
         </p>
       </SettingRow>
 
@@ -187,8 +192,7 @@ export default function EssentialsTask({ guildId, open, onClose, onComplete, onS
           is permanent. */}
       <div className="mt-8 pt-5 border-t border-border/30 text-[12px] text-muted-foreground/80 leading-relaxed">
         <p>
-          You can change all of these any time from <strong className="font-medium text-foreground/80">Settings</strong>.
-          Nothing here is permanent — feel free to skip a field and come back to it later.
+          <Trans t={t} i18nKey="EssentialsTask.youCanChangeAllOf" components={{ c0: <strong className="font-medium text-foreground/80" /> }} />
         </p>
       </div>
       {/* --- END AI-MODIFIED --- */}

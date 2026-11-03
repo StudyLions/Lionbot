@@ -92,5 +92,39 @@
     "enableSounds": "Enable UI sounds",
     "soundsOn": "Sounds on",
     "soundsOff": "Sounds off"
+  },
+  "CountdownRing": {
+    "stopped": "STOPPED"
+  },
+  "ThemeSelector": {
+    "theme": "<c0>Theme</c0>",
+    "chooseTheme": "Choose theme"
+  },
+  "ChannelSelect": {
+    "couldnTLoadChannels": "Couldn't load channels.",
+    "tryAgain": "Try again",
+    "noChannelsFoundMakeSure": "No channels found. Make sure the bot is in this server."
+  },
+  "NumberInput": {
+    "default": "Default: {{value}}",
+    "resetToDefault": "Reset to default ({{value}})"
+  },
+  "Pagination": {
+    "previousPage": "Previous page",
+    "pageOf": "Page <c0>{{page}}</c0> of {{totalPages}}",
+    "nextPage": "Next page"
+  },
+  "RoleSelect": {
+    "couldnTLoadRoles": "Couldn't load roles.",
+    "tryAgain": "Try again",
+    "noRolesFoundMakeSure": "No roles found. Make sure the bot is in this server."
+  },
+  "SearchInput": {
+    "clearSearch": "Clear search"
+  },
+  "SearchSelect": {
+    "search": "Search...",
+    "loading": "Loading...",
+    "clearSelection": "Clear selection"
   }
 }

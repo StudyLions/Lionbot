@@ -19,6 +19,9 @@ import {
 } from "@/constants/SubscriptionData";
 import { useCurrency } from "@/hooks/useCurrency";
 import { tierPalette } from "./types";
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-supporter.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface UpgradeMiniCarouselProps {
   currentTier: string;
@@ -111,6 +114,8 @@ function UpgradeCard({
   target: SubscriptionTier;
   current: SubscriptionTier | null;
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-supporter")
   const { currency, symbol } = useCurrency();
   const tier = SUBSCRIPTION_TIERS[target];
   const palette = tierPalette(target);
@@ -146,9 +151,7 @@ function UpgradeCard({
         <div>
           <div className="text-base font-black text-foreground leading-tight">{tier.name}</div>
           <div className="text-[11px] text-muted-foreground">
-            {symbol}
-            {price}
-            <span className="text-muted-foreground/70">/mo</span>
+            <Trans t={t} i18nKey="UpgradeCard.mo" components={{ c0: <span className="text-muted-foreground/70" /> }} values={{ symbol, price }} />
           </div>
         </div>
       </div>
@@ -168,7 +171,7 @@ function UpgradeCard({
             boxShadow: `0 10px 28px -8px ${palette.hex}99`,
           }}
         >
-          {current ? "Upgrade" : "Subscribe"}
+          {current ? t("UpgradeCard.upgrade") : t("UpgradeCard.subscribe")}
           <ArrowUpRight size={14} className="ms-1" />
         </Button>
       </Link>
@@ -177,6 +180,8 @@ function UpgradeCard({
 }
 
 function ThankYouCard() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-supporter")
   const palette = tierPalette("LIONHEART_PLUS_PLUS");
   return (
     <div
@@ -265,14 +270,13 @@ function ThankYouCard() {
               boxShadow: `0 4px 14px -4px ${palette.hex}`,
             }}
           >
-            Top tier supporter
+            {t("ThankYouCard.topTierSupporter")}
           </div>
           <h2 className="text-xl sm:text-2xl font-black text-foreground leading-tight">
-            You&apos;re on LionHeart++ — thank you.
+            {t("ThankYouCard.youReOnLionheartThank")}
           </h2>
           <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
-            Your support keeps the bot running, the servers warm and the new features
-            shipping. Every animation in your card is a tiny thank-you we drew for you.
+            {t("ThankYouCard.yourSupportKeepsTheBot")}
           </p>
         </div>
       </div>
@@ -281,6 +285,8 @@ function ThankYouCard() {
 }
 
 export default function UpgradeMiniCarousel({ currentTier }: UpgradeMiniCarouselProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("dashboard-supporter")
   const current = tierFromString(currentTier);
 
   if (current === "LIONHEART_PLUS_PLUS") {
@@ -320,8 +326,7 @@ export default function UpgradeMiniCarousel({ currentTier }: UpgradeMiniCarousel
         <div className="flex items-start gap-2 mt-3 px-3 py-2.5 rounded-lg bg-muted/30 border border-border/40">
           <Lock size={13} className="text-muted-foreground mt-0.5 flex-shrink-0" />
           <p className="text-[11px] text-muted-foreground leading-relaxed">
-            Subscribing unlocks the live preview, all 12 curated looks, the full studio of
-            sliders, and your monthly gem allowance starts the same day.
+            {tr("UpgradeMiniCarousel.subscribingUnlocksTheLivePreview")}
           </p>
         </div>
       )}

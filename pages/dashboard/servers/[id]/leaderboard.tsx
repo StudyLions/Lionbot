@@ -27,6 +27,9 @@ import { useEffect, useState, useCallback } from "react"
 import { BarChart3, EyeOff, Filter, Info, AlertTriangle } from "lucide-react"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-leaderboard.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface LeaderboardConfigData {
   seasonStart: string | null
@@ -36,6 +39,8 @@ interface LeaderboardConfigData {
 }
 
 export default function LeaderboardConfigPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-leaderboard")
   const { data: session } = useSession()
   const router = useRouter()
   const { id } = router.query
@@ -101,9 +106,9 @@ export default function LeaderboardConfigPage() {
       if (!res.ok) throw new Error("Save failed")
       setOriginal({ ...data })
       mutate()
-      toast.success("Leaderboard settings saved — allow 1-2 min for changes to take effect")
+      toast.success(t("LeaderboardConfigPage.leaderboardSettingsSavedAllow1"))
     } catch {
-      toast.error("Failed to save. Check your permissions.")
+      toast.error(t("LeaderboardConfigPage.failedToSaveCheckYour"))
     }
     setSaving(false)
   }
@@ -115,8 +120,8 @@ export default function LeaderboardConfigPage() {
   return (
     <Layout
       SEO={{
-        title: `Leaderboard - ${serverName} - LionBot`,
-        description: "Configure leaderboard settings, seasons, and role filters",
+        title: t("LeaderboardConfigPage.leaderboardLionbot", { serverName }),
+        description: t("LeaderboardConfigPage.configureLeaderboardSettingsSeasonsAnd"),
       }}
     >
       <AdminGuard>
@@ -132,14 +137,14 @@ export default function LeaderboardConfigPage() {
         <DashboardShell nav={<ServerNav serverId={guildId} serverName={serverName || "..."} isAdmin isMod />}>
         {/* --- END AI-REPLACED --- */}
               <PageHeader
-                title="Leaderboard"
-                description="Configure leaderboard seasons, hidden roles, and role-based filtering for the /leaderboard command."
+                title={t("LeaderboardConfigPage.leaderboard")}
+                description={t("LeaderboardConfigPage.configureLeaderboardSeasonsHiddenRoles")}
               />
 
               <FirstTimeBanner
                 storageKey="leaderboard-config-intro"
-                title="Leaderboard Settings"
-                description="Control how the /leaderboard command works in your server. Set a season start date for periodic rankings, hide roles from the leaderboard, and optionally let users filter by specific roles."
+                title={t("LeaderboardConfigPage.leaderboardSettings")}
+                description={t("LeaderboardConfigPage.controlHowTheLeaderboardCommand")}
                 icon={<BarChart3 size={22} />}
               />
 
@@ -164,21 +169,21 @@ export default function LeaderboardConfigPage() {
                 // on line 115); the previous copy said "moderator" which was incorrect.
                 <div className="text-center py-20">
                   <p className="text-muted-foreground">
-                    Unable to load leaderboard settings. You may not have administrator permissions.
+                    {t("LeaderboardConfigPage.unableToLoadLeaderboardSettings")}
                   </p>
                 </div>
                 // --- END AI-MODIFIED ---
               ) : (
                 <div className="space-y-4">
                   <SectionCard
-                    title="General"
-                    description="Season and visibility settings"
+                    title={t("LeaderboardConfigPage.general")}
+                    description={t("LeaderboardConfigPage.seasonAndVisibilitySettings")}
                     icon={<BarChart3 size={18} />}
                   >
                     <SettingRow
-                      label="Season Start Date"
-                      description="When the current ranking season started"
-                      tooltip="Leaderboards and rank progress are counted from this date. Set a date to start a new season, or leave empty for all-time tracking."
+                      label={t("LeaderboardConfigPage.seasonStartDate")}
+                      description={t("LeaderboardConfigPage.whenTheCurrentRankingSeason")}
+                      tooltip={t("LeaderboardConfigPage.leaderboardsAndRankProgressAre")}
                     >
                       <input
                         type="date"
@@ -213,19 +218,11 @@ export default function LeaderboardConfigPage() {
                       <p>
                         {seasonChanged ? (
                           <>
-                            <span className="font-semibold text-amber-300">Heads up:</span> after you save, run{" "}
-                            <code className="px-1 py-0.5 rounded bg-background/60 text-foreground text-xs">/ranks</code>{" "}
-                            in Discord and click <span className="font-medium text-foreground">Refresh</span> to remove
-                            old rank roles and reset ranks for the new season. Changing the date alone will not update
-                            roles members already have.
+                            <Trans t={t} i18nKey="LeaderboardConfigPage.headsUpAfterYouSave" components={{ c0: <span className="font-semibold text-amber-300" />, c1: <code className="px-1 py-0.5 rounded bg-background/60 text-foreground text-xs" />, c2: <span className="font-medium text-foreground" /> }} />
                           </>
                         ) : (
                           <>
-                            <span className="font-medium text-foreground">Using activity rank roles?</span> Changing
-                            the season start does not remove rank roles members already have. To reset ranks for the
-                            new season, run{" "}
-                            <code className="px-1 py-0.5 rounded bg-background/60 text-foreground text-xs">/ranks</code>{" "}
-                            in your server and click <span className="font-medium text-foreground">Refresh</span>.
+                            <Trans t={t} i18nKey="LeaderboardConfigPage.usingActivityRankRolesChanging" components={{ c0: <span className="font-medium text-foreground" />, c1: <code className="px-1 py-0.5 rounded bg-background/60 text-foreground text-xs" />, c2: <span className="font-medium text-foreground" /> }} />
                           </>
                         )}
                       </p>
@@ -261,9 +258,9 @@ export default function LeaderboardConfigPage() {
                         </SettingRow>
                         --- End original code --- */}
                     <SettingRow
-                      label="Unranked Roles"
-                      description="Roles excluded from the leaderboard AND from earning activity ranks"
-                      tooltip="Members with any of these roles will be hidden from the leaderboard AND will never be assigned rank roles, even if they pass a rank threshold. Only add roles you genuinely want to opt out of the activity system (e.g. Bots, Admin, Moderator). Do NOT add region, education, or other self-assigned roles — every member who picks one will silently stop receiving ranks."
+                      label={t("LeaderboardConfigPage.unrankedRoles")}
+                      description={t("LeaderboardConfigPage.rolesExcludedFromTheLeaderboard")}
+                      tooltip={t("LeaderboardConfigPage.membersWithAnyOfThese")}
                     >
                       <RoleSelect
                         guildId={guildId}
@@ -271,7 +268,7 @@ export default function LeaderboardConfigPage() {
                         onChange={(v) =>
                           set({ unrankedRoleIds: Array.isArray(v) ? v : v ? [v] : [] })
                         }
-                        placeholder="Select roles to exclude from leaderboard and ranks"
+                        placeholder={t("LeaderboardConfigPage.selectRolesToExcludeFrom")}
                         multiple
                         excludeEveryone
                       />
@@ -280,14 +277,14 @@ export default function LeaderboardConfigPage() {
                   </SectionCard>
 
                   <SectionCard
-                    title="Role Filtering"
-                    description="Let users filter the leaderboard by role"
+                    title={t("LeaderboardConfigPage.roleFiltering")}
+                    description={t("LeaderboardConfigPage.letUsersFilterTheLeaderboard")}
                     icon={<Filter size={18} />}
                   >
                     <SettingRow
-                      label="Enable Role Filtering"
-                      description='When enabled, a "Filter by Role" dropdown appears on the /leaderboard command'
-                      tooltip="Users can filter the leaderboard to show only members with a specific role. You choose which roles are available as filter options below."
+                      label={t("LeaderboardConfigPage.enableRoleFiltering")}
+                      description={t("LeaderboardConfigPage.whenEnabledAFilterBy")}
+                      tooltip={t("LeaderboardConfigPage.usersCanFilterTheLeaderboard")}
                     >
                       <button
                         type="button"
@@ -307,9 +304,9 @@ export default function LeaderboardConfigPage() {
                     </SettingRow>
                     {data.roleFilterEnabled && (
                       <SettingRow
-                        label="Filterable Roles"
-                        description="Roles users can filter the leaderboard by (max 24)"
-                        tooltip="Only these roles will appear as options in the role filter dropdown on the /leaderboard command."
+                        label={t("LeaderboardConfigPage.filterableRoles")}
+                        description={t("LeaderboardConfigPage.rolesUsersCanFilterThe")}
+                        tooltip={t("LeaderboardConfigPage.onlyTheseRolesWillAppear")}
                       >
                         <RoleSelect
                           guildId={guildId}
@@ -317,7 +314,7 @@ export default function LeaderboardConfigPage() {
                           onChange={(v) =>
                             set({ filterRoleIds: Array.isArray(v) ? (v as string[]).slice(0, 24) : v ? [v] : [] })
                           }
-                          placeholder="Select roles for leaderboard filter"
+                          placeholder={t("LeaderboardConfigPage.selectRolesForLeaderboardFilter")}
                           multiple
                           excludeEveryone
                           excludeManaged
@@ -345,6 +342,6 @@ export default function LeaderboardConfigPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-leaderboard"])),
   },
 })

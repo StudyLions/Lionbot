@@ -9,6 +9,9 @@
 import { cn } from "@/lib/utils";
 import { BORDER_STYLES, type BorderStyle } from "@/constants/CardEffectPresets";
 import type { CardPreferences } from "./types";
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-supporter.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface FrameTabProps {
   prefs: CardPreferences;
@@ -138,15 +141,17 @@ function BorderPreview({ style, color, active }: { style: BorderStyle; color: st
 }
 
 export default function FrameTab({ prefs, onChange, defaultBorderColor }: FrameTabProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-supporter")
   const color = prefs.edge_glow_color || defaultBorderColor;
 
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-border/60 bg-card/30 p-4 sm:p-5 space-y-3">
         <div>
-          <h3 className="text-sm font-bold text-foreground">Border style</h3>
+          <h3 className="text-sm font-bold text-foreground">{t("FrameTab.borderStyle")}</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            How the edge of your card is decorated. Color follows the &ldquo;Card glow&rdquo; pick from the Colors tab.
+            {t("FrameTab.howTheEdgeOfYour")}
           </p>
         </div>
 

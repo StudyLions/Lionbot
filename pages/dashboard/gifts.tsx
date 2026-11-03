@@ -29,6 +29,9 @@ import { Gift, Copy, Check, Loader2, ExternalLink } from "lucide-react"
 import Layout from "@/components/Layout/Layout"
 import DashboardNav from "@/components/dashboard/DashboardNav"
 import { DashboardShell, PageHeader, toast } from "@/components/dashboard/ui"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-gifts.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface SentGift {
   kind: "server" | "lionheart"
@@ -88,6 +91,8 @@ function formatDate(iso: string | null): string {
 }
 
 export default function GiftsPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-gifts")
   const router = useRouter()
   const [tab, setTab] = useState<"sent" | "received">("sent")
   const [sent, setSent] = useState<SentGift[] | null>(null)
@@ -116,11 +121,11 @@ export default function GiftsPage() {
     const token = typeof router.query.token === "string" ? router.query.token : null
     if (kind === "lionheart" && token) {
       const claimUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/gift/claim/${token}`
-      toast.success("Your gift is ready to share")
+      toast.success(t("GiftsPage.yourGiftIsReadyTo"))
       // Copy to clipboard after a short delay; users often expect it.
       navigator.clipboard?.writeText(claimUrl).catch(() => {})
     } else {
-      toast.success("Your gift is on its way")
+      toast.success(t("GiftsPage.yourGiftIsOnIts"))
     }
     // Strip the success params from the URL so refresh doesn't replay
     const url = new URL(window.location.href)
@@ -133,12 +138,12 @@ export default function GiftsPage() {
   return (
     <Layout
       SEO={{
-        title: "Gifts - LionBot Dashboard",
-        description: "Premium subscriptions you've sent and received.",
+        title: t("GiftsPage.giftsLionbotDashboard"),
+        description: t("GiftsPage.premiumSubscriptionsYouVeSent"),
       }}
     >
       <Head>
-        <title>Gifts | LionBot</title>
+        <title>{t("GiftsPage.giftsLionbot")}</title>
       </Head>
       <DashboardShell nav={<DashboardNav />}>
         <style>{`
@@ -163,16 +168,16 @@ export default function GiftsPage() {
         )}
 
         <PageHeader
-          title="Gifts"
-          description="Premium subscriptions you've sent and received."
+          title={t("GiftsPage.gifts")}
+          description={t("GiftsPage.premiumSubscriptionsYouVeSent")}
         />
 
         <div className="flex items-center gap-6 mb-6 border-b border-border">
           <TabButton active={tab === "sent"} onClick={() => setTab("sent")}>
-            Sent
+            {t("GiftsPage.sent")}
           </TabButton>
           <TabButton active={tab === "received"} onClick={() => setTab("received")}>
-            Received
+            {t("GiftsPage.received")}
           </TabButton>
         </div>
 
@@ -213,17 +218,19 @@ function TabButton({
 }
 
 function SentList({ items }: { items: SentGift[] | null }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-gifts")
   if (items === null) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground py-12">
         <Loader2 size={14} className="animate-spin" />
-        Loading your gifts…
+        {t("SentList.loadingYourGifts")}
       </div>
     )
   }
   if (items.length === 0) {
-    return <EmptyState ctaLabel="Gift to a server" ctaHref="/donate#server-premium">
-      You haven't gifted anyone yet.
+    return <EmptyState ctaLabel={t("SentList.giftToAServer")} ctaHref="/donate#server-premium">
+      {t("SentList.youHavenTGiftedAnyone")}
     </EmptyState>
   }
   return (
@@ -236,17 +243,19 @@ function SentList({ items }: { items: SentGift[] | null }) {
 }
 
 function ReceivedList({ items }: { items: ReceivedGift[] | null }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-gifts")
   if (items === null) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground py-12">
         <Loader2 size={14} className="animate-spin" />
-        Loading…
+        {t("ReceivedList.loading")}
       </div>
     )
   }
   if (items.length === 0) {
-    return <EmptyState ctaLabel="Send a gift" ctaHref="/donate#server-premium">
-      No gifts here yet. When someone gifts premium to you or one of your servers, it'll appear here.
+    return <EmptyState ctaLabel={t("ReceivedList.sendAGift")} ctaHref="/donate#server-premium">
+      {t("ReceivedList.noGiftsHereYetWhen")}
     </EmptyState>
   }
   return (
@@ -285,6 +294,8 @@ function EmptyState({
 }
 
 function SentRow({ g }: { g: SentGift }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-gifts")
   const [copied, setCopied] = useState(false)
   const isPending = g.status === "PENDING_CLAIM"
   const isCancelled = g.status === "CANCELLED" || g.status === "EXPIRED"
@@ -295,10 +306,10 @@ function SentRow({ g }: { g: SentGift }) {
     try {
       await navigator.clipboard.writeText(g.claimUrl)
       setCopied(true)
-      toast.success("Claim link copied")
+      toast.success(t("SentRow.claimLinkCopied"))
       setTimeout(() => setCopied(false), 1800)
     } catch {
-      toast.error("Couldn't copy")
+      toast.error(t("SentRow.couldnTCopy"))
     }
   }
 
@@ -316,7 +327,7 @@ function SentRow({ g }: { g: SentGift }) {
           <div className="flex items-baseline justify-between gap-2 flex-wrap">
             <p className="text-sm">
               <span className="text-muted-foreground">
-                {g.kind === "server" ? "Server Premium" : TIER_LABEL[g.tier ?? ""] ?? g.tier}{" "}
+                {g.kind === "server" ? t("SentRow.serverPremium") : TIER_LABEL[g.tier ?? ""] ?? g.tier}{" "}
                 ·{" "}
               </span>
               <span className={`font-medium ${isCancelled ? "text-muted-foreground line-through" : "text-foreground"}`}>
@@ -346,8 +357,7 @@ function SentRow({ g }: { g: SentGift }) {
 
           {g.currentPeriodEnd && !isCancelled && (
             <p className="mt-1.5 text-[11.5px] text-muted-foreground">
-              {isPending ? "Link expires" : "Next renewal"} on {formatDate(g.currentPeriodEnd)}
-              {g.isAnonymous ? " · Sent anonymously" : ""}
+              {t("SentRow.on", { value: isPending ? t("SentRow.linkExpires") : t("SentRow.nextRenewal"), value2: formatDate(g.currentPeriodEnd), value3: g.isAnonymous ? " " + t("SentRow.sentAnonymously") + "" : "" })}
             </p>
           )}
 
@@ -362,7 +372,7 @@ function SentRow({ g }: { g: SentGift }) {
                 className="inline-flex items-center gap-1.5 rounded-md bg-muted hover:bg-muted/70 px-3 text-xs font-medium transition-colors"
               >
                 {copied ? <Check size={13} /> : <Copy size={13} />}
-                {copied ? "Copied" : "Copy"}
+                {copied ? t("SentRow.copied") : t("SentRow.copy")}
               </button>
             </div>
           )}
@@ -371,7 +381,7 @@ function SentRow({ g }: { g: SentGift }) {
             <div className="mt-3">
               <Link href="/donate#server-premium">
                 <a className="inline-flex items-center gap-1 text-[12px] font-medium text-muted-foreground hover:text-foreground transition-colors">
-                  Manage billing <ExternalLink size={11} />
+                  {t("SentRow.manageBilling")}{" "}<ExternalLink size={11} />
                 </a>
               </Link>
             </div>
@@ -383,6 +393,8 @@ function SentRow({ g }: { g: SentGift }) {
 }
 
 function ReceivedRow({ g }: { g: ReceivedGift }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-gifts")
   const senderLabel = g.isAnonymous
     ? "An anonymous gifter"
     : g.senderDisplayName ?? "A friend"
@@ -398,13 +410,9 @@ function ReceivedRow({ g }: { g: ReceivedGift }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2 flex-wrap">
             <p className="text-sm">
-              <span className="font-medium text-foreground">{senderLabel}</span>{" "}
-              <span className="text-muted-foreground">
-                gifted{" "}
-                {g.kind === "server"
+              <Trans t={t} i18nKey="ReceivedRow.gifted" components={{ c0: <span className="font-medium text-foreground" />, c1: <span className="text-muted-foreground" /> }} values={{ senderLabel, value: g.kind === "server"
                   ? `Server Premium to ${g.guildName ?? "a server"}`
-                  : `${TIER_LABEL[g.tier ?? ""] ?? g.tier} to you`}
-              </span>
+                  : `${TIER_LABEL[g.tier ?? ""] ?? g.tier} to you` }} />
             </p>
             <span
               className={`text-[11px] font-semibold rounded-full px-2 py-0.5 ${
@@ -427,7 +435,7 @@ function ReceivedRow({ g }: { g: ReceivedGift }) {
 
           {g.currentPeriodEnd && !isCancelled && (
             <p className="mt-1.5 text-[11.5px] text-muted-foreground">
-              Next renewal {formatDate(g.currentPeriodEnd)}
+              {t("ReceivedRow.nextRenewal", { value: formatDate(g.currentPeriodEnd) })}
             </p>
           )}
 
@@ -435,7 +443,7 @@ function ReceivedRow({ g }: { g: ReceivedGift }) {
             <div className="mt-3">
               <Link href={`/dashboard/servers/${g.guildId}`}>
                 <a className="inline-flex items-center gap-1 text-[12px] font-medium text-muted-foreground hover:text-foreground transition-colors">
-                  Open server dashboard <ExternalLink size={11} />
+                  {t("ReceivedRow.openServerDashboard")}{" "}<ExternalLink size={11} />
                 </a>
               </Link>
             </div>
@@ -448,6 +456,6 @@ function ReceivedRow({ g }: { g: ReceivedGift }) {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"]) /* AI-MODIFIED (2026-11-03): + dashboard (shared dashboard UI text) */),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-gifts"]) /* AI-MODIFIED (2026-11-03): + dashboard (shared dashboard UI text) */),
   },
 })

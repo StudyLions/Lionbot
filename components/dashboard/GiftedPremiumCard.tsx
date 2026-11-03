@@ -21,6 +21,9 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Gift } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface GuildGiftInfo {
   active: boolean
@@ -38,6 +41,8 @@ interface Props {
 const HALO_SHOWN_PREFIX = "gift-halo-shown:"
 
 export default function GiftedPremiumCard({ guildId }: Props) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   const [info, setInfo] = useState<GuildGiftInfo | null>(null)
   const [showHalo, setShowHalo] = useState(false)
 
@@ -105,7 +110,7 @@ export default function GiftedPremiumCard({ guildId }: Props) {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={info.senderAvatarUrl}
-              alt={info.senderDisplayName ?? "Gifter"}
+              alt={info.senderDisplayName ?? t("GiftedPremiumCard.gifter")}
               className="relative w-12 h-12 rounded-full border border-border"
             />
           )}
@@ -113,11 +118,10 @@ export default function GiftedPremiumCard({ guildId }: Props) {
 
         <div className="min-w-0 flex-1">
           <p className="text-[11px] uppercase tracking-wide text-amber-400 font-semibold mb-1">
-            Premium gift active
+            {t("GiftedPremiumCard.premiumGiftActive")}
           </p>
           <p className="text-sm">
-            <span className="text-muted-foreground">From </span>
-            <span className="font-semibold text-foreground">{senderLabel}</span>
+            <Trans t={t} i18nKey="GiftedPremiumCard.from" components={{ c0: <span className="text-muted-foreground" />, c1: <span className="font-semibold text-foreground" /> }} values={{ senderLabel }} />
           </p>
           {info.giftMessage && (
             <p className="mt-2 text-sm italic text-foreground/90 border-s-2 border-amber-500/40 ps-3">
@@ -128,19 +132,13 @@ export default function GiftedPremiumCard({ guildId }: Props) {
           <div className="mt-4 flex flex-wrap gap-1.5">
             {/* Next.js 12 Link requires <a> child with className. */}
             <Link href={`/dashboard/servers/${guildId}/anti-afk`}>
-              <a className="text-[11px] rounded-full bg-muted hover:bg-muted/70 text-foreground/80 px-2.5 py-1 transition-colors">
-                Anti-AFK
-              </a>
+              <Trans t={t} i18nKey="GiftedPremiumCard.antiAfk" components={{ c0: <a className="text-[11px] rounded-full bg-muted hover:bg-muted/70 text-foreground/80 px-2.5 py-1 transition-colors" /> }} />
             </Link>
             <Link href={`/dashboard/servers/${guildId}/sticky-messages`}>
-              <a className="text-[11px] rounded-full bg-muted hover:bg-muted/70 text-foreground/80 px-2.5 py-1 transition-colors">
-                Sticky messages
-              </a>
+              <Trans t={t} i18nKey="GiftedPremiumCard.stickyMessages" components={{ c0: <a className="text-[11px] rounded-full bg-muted hover:bg-muted/70 text-foreground/80 px-2.5 py-1 transition-colors" /> }} />
             </Link>
             <Link href={`/dashboard/servers/${guildId}/leaderboard-autopost`}>
-              <a className="text-[11px] rounded-full bg-muted hover:bg-muted/70 text-foreground/80 px-2.5 py-1 transition-colors">
-                Leaderboard autopost
-              </a>
+              <Trans t={t} i18nKey="GiftedPremiumCard.leaderboardAutopost" components={{ c0: <a className="text-[11px] rounded-full bg-muted hover:bg-muted/70 text-foreground/80 px-2.5 py-1 transition-colors" /> }} />
             </Link>
           </div>
         </div>

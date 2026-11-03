@@ -20,6 +20,9 @@ import Toggle from "@/components/dashboard/ui/Toggle"
 import { useDashboard, dashboardMutate, invalidate } from "@/hooks/useDashboard"
 import { toast } from "@/components/dashboard/ui"
 import type { TaskComponentProps } from "../SetupChecklist"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface ConfigData {
   task_reward: number | null
@@ -30,6 +33,8 @@ interface ConfigData {
 const RECOMMENDED = { reward: 50, limit: 10 }
 
 export default function FocusTask({ guildId, open, onClose, onComplete, onSkip }: TaskComponentProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   const apiKey = `/api/dashboard/servers/${guildId}/config`
   const { data } = useDashboard<ConfigData & Record<string, any>>(open ? apiKey : null)
   const [draft, setDraft] = useState<ConfigData>({
@@ -67,11 +72,11 @@ export default function FocusTask({ guildId, open, onClose, onComplete, onSkip }
       await dashboardMutate("PATCH", apiKey, draft)
       invalidate(apiKey)
       invalidate(`/api/dashboard/servers/${guildId}/setup-checklist`)
-      toast.success("Saved.")
+      toast.success(t("FocusTask.saved"))
       onComplete()
       onClose()
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't save \u2014 try again.")
+      toast.error(err?.message || t("FocusTask.couldnTSaveTryAgain"))
     } finally {
       setSaving(false)
     }
@@ -81,8 +86,8 @@ export default function FocusTask({ guildId, open, onClose, onComplete, onSkip }
     <TaskDrawer
       open={open}
       onClose={onClose}
-      title="Tasks and focus timer"
-      subtitle="Reward members for finishing tasks and using the Pomodoro timer."
+      title={t("FocusTask.tasksAndFocusTimer")}
+      subtitle={t("FocusTask.rewardMembersForFinishingTasks")}
       icon={Timer}
       returnFocusTo="setup-task-trigger-focus"
       footer={
@@ -106,11 +111,11 @@ export default function FocusTask({ guildId, open, onClose, onComplete, onSkip }
       }
     >
       <p className="text-sm text-muted-foreground mb-4">
-        These two features power the daily-grind loop most servers use.
+        {t("FocusTask.theseTwoFeaturesPowerThe")}
       </p>
 
       <SettingRow
-        label="LionCoins per finished task"
+        label={t("FocusTask.lioncoinsPerFinishedTask")}
         jargon="lioncoin"
         help="A small reward keeps members coming back."
         recommended={
@@ -129,12 +134,12 @@ export default function FocusTask({ guildId, open, onClose, onComplete, onSkip }
           step={5}
           unit="coins"
           recommended={RECOMMENDED.reward}
-          label="Coins per task"
+          label={t("FocusTask.coinsPerTask")}
         />
       </SettingRow>
 
       <SettingRow
-        label="Max rewarded tasks per day"
+        label={t("FocusTask.maxRewardedTasksPerDay")}
         help="Stops people farming the reward by spam-ticking tasks."
       >
         <NumberInput
@@ -148,7 +153,7 @@ export default function FocusTask({ guildId, open, onClose, onComplete, onSkip }
       </SettingRow>
 
       <SettingRow
-        label="Send a &quot;great session&quot; summary"
+        label={t("FocusTask.sendAGreatSessionSummary")}
         jargon="pomodoro"
         help="A short embed when someone leaves the focus timer."
       >
@@ -160,8 +165,7 @@ export default function FocusTask({ guildId, open, onClose, onComplete, onSkip }
       </SettingRow>
 
       <div className="mt-3 text-xs text-muted-foreground bg-muted/30 rounded-md px-3 py-2">
-        The Pomodoro channel itself is set in <strong className="text-foreground/80">Notification channels</strong> above —
-        leave it blank to keep the focus timer DM-only.
+        <Trans t={t} i18nKey="FocusTask.thePomodoroChannelItselfIs" components={{ c0: <strong className="text-foreground/80" /> }} />
       </div>
     </TaskDrawer>
   )

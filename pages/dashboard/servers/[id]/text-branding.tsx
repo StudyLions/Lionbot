@@ -28,6 +28,9 @@ import {
 } from "lucide-react"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-text-branding.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // ── Types ────────────────────────────────────────────────────
 
@@ -190,6 +193,8 @@ function StringEditor({
   overrideCount: number
   maxOverrides: number
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-text-branding")
   const [expanded, setExpanded] = useState(false)
   const [text, setText] = useState(override?.custom_text || "")
   const [saving, setSaving] = useState(false)
@@ -224,7 +229,7 @@ function StringEditor({
   const handleSave = async () => {
     if (!text.trim() || text === entry.default) return
     if (missingPlaceholders.length > 0) {
-      toast.error(`Missing required placeholders: ${missingPlaceholders.map(p => `{${p.name}}`).join(", ")}`)
+      toast.error(t("StringEditor.missingRequiredPlaceholders", { missingPlaceholders: missingPlaceholders.map(p => `{${p.name}}`).join(", ") }))
       return
     }
     setSaving(true)
@@ -237,18 +242,18 @@ function StringEditor({
       const data = await res.json()
       if (!res.ok) {
         if (data.requiresPremium) {
-          toast.error("Upgrade to premium for unlimited customizations!")
+          toast.error(t("StringEditor.upgradeToPremiumForUnlimited"))
         } else if (data.error === "missing_placeholders") {
           toast.error(data.message)
         } else {
-          toast.error(data.error || "Failed to save")
+          toast.error(data.error || t("StringEditor.failedToSave"))
         }
         return
       }
-      toast.success("Saved!")
+      toast.success(t("StringEditor.saved"))
       onSaved()
     } catch {
-      toast.error("Network error")
+      toast.error(t("StringEditor.networkError"))
     } finally {
       setSaving(false)
     }
@@ -263,10 +268,10 @@ function StringEditor({
         body: JSON.stringify({ text_key: entry.key }),
       })
       setText("")
-      toast.success("Reset to default")
+      toast.success(t("StringEditor.resetToDefault"))
       onSaved()
     } catch {
-      toast.error("Failed to reset")
+      toast.error(t("StringEditor.failedToReset"))
     } finally {
       setSaving(false)
     }
@@ -294,12 +299,12 @@ function StringEditor({
             <TypeBadge type={entry.string_type} />
             <span className="text-[10px] text-muted-foreground/50">{entry.breadcrumb}</span>
             {entry.safety === "restricted" && (
-              <span className="text-orange-400" title="Many required placeholders">
+              <span className="text-orange-400" title={t("StringEditor.manyRequiredPlaceholders")}>
                 <Shield size={12} />
               </span>
             )}
             {entry.safety === "caution" && (
-              <span className="text-yellow-400/60" title="Has required placeholders">
+              <span className="text-yellow-400/60" title={t("StringEditor.hasRequiredPlaceholders")}>
                 <AlertTriangle size={10} />
               </span>
             )}
@@ -311,7 +316,7 @@ function StringEditor({
         <div className="flex-shrink-0 pt-1">
           {isModified && (
             <span className="bg-amber-500/15 text-amber-400 border border-amber-500/20 text-[10px] font-medium px-1.5 py-0.5 rounded-full">
-              Modified
+              {t("StringEditor.modified")}
             </span>
           )}
         </div>
@@ -324,14 +329,14 @@ function StringEditor({
             {/* Left: editor */}
             <div className="space-y-3">
               <div>
-                <p className="text-[10px] font-medium text-muted-foreground mb-1 uppercase tracking-wider">Default</p>
+                <p className="text-[10px] font-medium text-muted-foreground mb-1 uppercase tracking-wider">{t("StringEditor.default")}</p>
                 <div className="bg-muted/30 rounded-lg px-3 py-2 border border-border/50">
                   <HighlightedText text={entry.default} />
                 </div>
               </div>
 
               <div>
-                <p className="text-[10px] font-medium text-muted-foreground mb-1 uppercase tracking-wider">Your Version</p>
+                <p className="text-[10px] font-medium text-muted-foreground mb-1 uppercase tracking-wider">{t("StringEditor.yourVersion")}</p>
                 <textarea
                   ref={textareaRef}
                   value={text}
@@ -344,7 +349,7 @@ function StringEditor({
 
               {entry.placeholders && entry.placeholders.length > 0 && (
                 <div>
-                  <p className="text-[10px] font-medium text-muted-foreground mb-1.5 uppercase tracking-wider">Placeholders (click to insert)</p>
+                  <p className="text-[10px] font-medium text-muted-foreground mb-1.5 uppercase tracking-wider">{t("StringEditor.placeholdersClickToInsert")}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {entry.placeholders.map((ph) => (
                       <button
@@ -364,7 +369,7 @@ function StringEditor({
                 <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2 flex items-start gap-2">
                   <AlertTriangle size={14} className="text-amber-400 flex-shrink-0 mt-0.5" />
                   <p className="text-amber-300 text-[11px]">
-                    Missing required: {missingPlaceholders.map(p => `{${p.name}}`).join(", ")}. The bot needs these to work correctly.
+                    {t("StringEditor.missingRequiredTheBotNeeds", { missingPlaceholders: missingPlaceholders.map(p => `{${p.name}}`).join(", ") })}
                   </p>
                 </div>
               )}
@@ -373,7 +378,7 @@ function StringEditor({
                 <div className="bg-orange-500/10 border border-orange-500/20 rounded-lg px-3 py-2 flex items-start gap-2">
                   <Shield size={14} className="text-orange-400 flex-shrink-0 mt-0.5" />
                   <p className="text-orange-300 text-[11px]">
-                    This message uses {entry.placeholders?.length || 0} dynamic values. Make sure to include all highlighted placeholders or the bot may show errors.
+                    {t("StringEditor.thisMessageUsesDynamicValues", { value: entry.placeholders?.length || 0 })}
                   </p>
                 </div>
               )}
@@ -386,7 +391,7 @@ function StringEditor({
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:bg-muted/30 transition-colors disabled:opacity-50"
                   >
                     <RotateCcw size={12} />
-                    Reset
+                    {t("StringEditor.reset")}
                   </button>
                 )}
                 <button
@@ -395,14 +400,14 @@ function StringEditor({
                   className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ms-auto"
                 >
                   <Save size={12} />
-                  {saving ? "Saving..." : "Save"}
+                  {saving ? t("StringEditor.saving") : t("StringEditor.save")}
                 </button>
               </div>
             </div>
 
             {/* Right: Discord mockup */}
             <div className="hidden lg:block">
-              <p className="text-[10px] font-medium text-muted-foreground mb-1 uppercase tracking-wider">Where this appears</p>
+              <p className="text-[10px] font-medium text-muted-foreground mb-1 uppercase tracking-wider">{t("StringEditor.whereThisAppears")}</p>
               <DiscordContextMockup
                 contextType={entry.context_type as any}
                 contextRegion={entry.context_region}
@@ -419,6 +424,8 @@ function StringEditor({
 // ── Main Page ────────────────────────────────────────────────
 
 export default function TextBrandingPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-text-branding")
   const router = useRouter()
   const { id } = router.query
   const guildId = typeof id === "string" ? id : ""
@@ -437,7 +444,7 @@ export default function TextBrandingPage() {
     fetch("/string-catalog.json")
       .then((r) => r.json())
       .then(setCatalog)
-      .catch(() => toast.error("Failed to load string catalog"))
+      .catch(() => toast.error(t("TextBrandingPage.failedToLoadStringCatalog")))
   }, [])
 
   const loadOverrides = useCallback(() => {
@@ -536,9 +543,9 @@ export default function TextBrandingPage() {
       a.download = `text-branding-${guildId}.json`
       a.click()
       URL.revokeObjectURL(url)
-      toast.success("Exported!")
+      toast.success(t("TextBrandingPage.exported"))
     } catch {
-      toast.error("Export failed")
+      toast.error(t("TextBrandingPage.exportFailed"))
     }
   }
 
@@ -559,14 +566,14 @@ export default function TextBrandingPage() {
         })
         const result = await res.json()
         if (!res.ok) {
-          if (result.requiresPremium) toast.error("Import requires premium.")
-          else toast.error(result.error || "Import failed")
+          if (result.requiresPremium) toast.error(t("TextBrandingPage.importRequiresPremium"))
+          else toast.error(result.error || t("TextBrandingPage.importFailed"))
           return
         }
         toast.success(`Imported ${result.imported} strings${result.skipped ? `, ${result.skipped} skipped` : ""}`)
         loadOverrides()
       } catch {
-        toast.error("Invalid file")
+        toast.error(t("TextBrandingPage.invalidFile"))
       }
     }
     input.click()
@@ -579,17 +586,17 @@ export default function TextBrandingPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "reset-all" }),
       })
-      toast.success("All customizations reset!")
+      toast.success(t("TextBrandingPage.allCustomizationsReset"))
       loadOverrides()
     } catch {
-      toast.error("Reset failed")
+      toast.error(t("TextBrandingPage.resetFailed"))
     }
     setShowResetConfirm(false)
   }
 
   if (!catalog) {
     return (
-      <Layout SEO={{ title: "Text Branding - LionBot", description: "Customize bot text" }}>
+      <Layout SEO={{ title: t("TextBrandingPage.textBrandingLionbot"), description: t("TextBrandingPage.customizeBotText") }}>
         <AdminGuard>
           <ServerGuard requiredLevel="admin">
             <DashboardShell wide nav={<ServerNav serverId={guildId} serverName={serverName} isAdmin={isAdmin} isMod />}>
@@ -611,7 +618,7 @@ export default function TextBrandingPage() {
   const renderStringList = (strings: Array<{ entry: StringEntry; domain: string }>) => (
     <div className="border border-border/50 rounded-xl overflow-hidden bg-card/20">
       {strings.length === 0 ? (
-        <p className="text-center text-muted-foreground text-sm py-8">No strings found</p>
+        <p className="text-center text-muted-foreground text-sm py-8">{t("TextBrandingPage.noStringsFound")}</p>
       ) : (
         strings.map(({ entry, domain }) => (
           <StringEditor
@@ -631,7 +638,7 @@ export default function TextBrandingPage() {
   )
 
   return (
-    <Layout SEO={{ title: "Text Branding - LionBot", description: "Customize every message Leo sends" }}>
+    <Layout SEO={{ title: t("TextBrandingPage.textBrandingLionbot"), description: t("TextBrandingPage.customizeEveryMessageLeoSends") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="admin">
           <DashboardShell wide nav={<ServerNav serverId={guildId} serverName={serverName} isAdmin={isAdmin} isMod />}>
@@ -639,8 +646,8 @@ export default function TextBrandingPage() {
 
               {/* Header */}
               <PageHeader
-                title="Text Branding"
-                description="Make Leo speak your language. Customize every message, embed, button, and card text the bot sends in your server."
+                title={t("TextBrandingPage.textBranding")}
+                description={t("TextBrandingPage.makeLeoSpeakYourLanguage")}
               />
 
               {/* Premium banner + stats */}
@@ -657,23 +664,23 @@ export default function TextBrandingPage() {
                   )}
                   <div>
                     <p className="text-sm font-medium text-foreground">
-                      {isPremium ? "Premium Active" : "Free Tier"}
+                      {isPremium ? t("TextBrandingPage.premiumActive") : t("TextBrandingPage.freeTier")}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {overrideCount} customized{!isPremium && ` (${overrideCount}/${maxOverrides} free)`}
+                      {t("TextBrandingPage.customized", { overrideCount })}{!isPremium && ` (${overrideCount}/${maxOverrides} free)`}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <button onClick={handleExport} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:bg-muted/30 transition-colors">
-                    <Download size={12} /> Export
+                    <Download size={12} />{" "}{t("TextBrandingPage.export")}
                   </button>
                   <button onClick={handleImport} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:bg-muted/30 transition-colors">
-                    <Upload size={12} /> Import
+                    <Upload size={12} />{" "}{t("TextBrandingPage.import")}
                   </button>
                   {overrideCount > 0 && (
                     <button onClick={() => setShowResetConfirm(true)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/30 text-xs text-red-400 hover:bg-red-500/10 transition-colors">
-                      <RotateCcw size={12} /> Reset All
+                      <RotateCcw size={12} />{" "}{t("TextBrandingPage.resetAll")}
                     </button>
                   )}
                 </div>
@@ -685,8 +692,8 @@ export default function TextBrandingPage() {
                   onClick={() => setStartHereCollapsed(!startHereCollapsed)}
                   className="flex items-center gap-2 mb-3 group"
                 >
-                  <h2 className="text-lg font-semibold text-foreground">Start Here</h2>
-                  <span className="text-xs text-muted-foreground/60">Most popular customizations</span>
+                  <h2 className="text-lg font-semibold text-foreground">{t("TextBrandingPage.startHere")}</h2>
+                  <Trans t={t} i18nKey="TextBrandingPage.mostPopularCustomizations" components={{ c0: <span className="text-xs text-muted-foreground/60" /> }} />
                   {startHereCollapsed ? <ChevronDown size={14} className="text-muted-foreground" /> : <ChevronUp size={14} className="text-muted-foreground" />}
                 </button>
                 {!startHereCollapsed && (
@@ -719,7 +726,7 @@ export default function TextBrandingPage() {
                             </div>
                             {isCustomized && (
                               <span className="bg-amber-500/15 text-amber-400 text-[9px] px-1.5 py-0.5 rounded-full border border-amber-500/20">
-                                Modified
+                                {t("TextBrandingPage.modified")}
                               </span>
                             )}
                           </div>
@@ -742,7 +749,7 @@ export default function TextBrandingPage() {
                   type="text"
                   value={search}
                   onChange={(e) => { setSearch(e.target.value); setSelectedGroup(null) }}
-                  placeholder="What do you want to customize? Try 'welcome', 'rank', 'timer'..."
+                  placeholder={t("TextBrandingPage.whatDoYouWantTo")}
                   className="w-full ps-10 pe-10 py-3 bg-card/50 border border-border rounded-xl text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-primary/50"
                 />
                 {search && (
@@ -758,7 +765,7 @@ export default function TextBrandingPage() {
               {/* Search results */}
               {searchResults && (
                 <div>
-                  <p className="text-xs text-muted-foreground mb-2">{searchResults.length} results</p>
+                  <p className="text-xs text-muted-foreground mb-2">{t("TextBrandingPage.results", { length: searchResults.length })}</p>
                   {renderStringList(searchResults)}
                 </div>
               )}
@@ -771,7 +778,7 @@ export default function TextBrandingPage() {
                     className="flex items-center gap-1.5 text-xs text-primary hover:underline mb-3"
                   >
                     <ChevronRight size={12} className="rotate-180 rtl:rotate-0" />
-                    Back to all features
+                    {t("TextBrandingPage.backToAllFeatures")}
                   </button>
                   <h3 className="text-base font-semibold text-foreground mb-3">
                     {FEATURE_GROUPS[selectedGroup]?.label}
@@ -784,7 +791,7 @@ export default function TextBrandingPage() {
               {/* Feature group browser */}
               {!searchResults && !selectedGroup && (
                 <div>
-                  <h2 className="text-lg font-semibold text-foreground mb-3">Browse by Feature</h2>
+                  <h2 className="text-lg font-semibold text-foreground mb-3">{t("TextBrandingPage.browseByFeature")}</h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {featureGroupData.map((group) => {
                       const Icon = group.icon
@@ -798,13 +805,13 @@ export default function TextBrandingPage() {
                             <Icon size={16} className="text-muted-foreground group-hover:text-primary transition-colors" />
                             <div>
                               <p className="text-sm font-medium text-foreground">{group.label}</p>
-                              <p className="text-[10px] text-muted-foreground">{group.total} strings</p>
+                              <p className="text-[10px] text-muted-foreground">{t("TextBrandingPage.strings", { total: group.total })}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
                             {group.modified > 0 && (
                               <span className="bg-amber-500/15 text-amber-400 border border-amber-500/20 text-[10px] font-medium px-1.5 py-0.5 rounded-full">
-                                {group.modified} customized
+                                {t("TextBrandingPage.customized2", { modified: group.modified })}
                               </span>
                             )}
                             <ChevronRight size={14} className="text-muted-foreground rtl:-scale-x-100" />
@@ -822,9 +829,9 @@ export default function TextBrandingPage() {
               open={showResetConfirm}
               onClose={() => setShowResetConfirm(false)}
               onConfirm={handleResetAll}
-              title="Reset All Customizations"
-              description={`This will delete all ${overrideCount} custom text overrides and restore every message to default. This cannot be undone.`}
-              confirmLabel="Reset Everything"
+              title={t("TextBrandingPage.resetAllCustomizations")}
+              description={t("TextBrandingPage.thisWillDeleteAllCustom", { overrideCount })}
+              confirmLabel={t("TextBrandingPage.resetEverything")}
               destructive
             />
           </DashboardShell>
@@ -836,6 +843,6 @@ export default function TextBrandingPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "server-text-branding", "server", "dashboard"])),
   },
 })

@@ -21,6 +21,9 @@ import {
   COUNTRIES,
   POPULAR_COUNTRIES,
 } from "@/constants/SurveyOptions"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/common.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 const LS_COMPLETED = "survey_completed"
 const LS_DISMISSED = "survey_dismissed_until"
@@ -75,6 +78,8 @@ function CountrySearch({
   value: string
   onChange: (v: string) => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("common")
   const [query, setQuery] = useState("")
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -114,7 +119,7 @@ function CountrySearch({
           onClick={() => { onChange(""); setQuery("") }}
           className="text-muted-foreground hover:text-foreground text-xs cursor-pointer"
         >
-          change
+          {t("CountrySearch.change")}
         </button>
       </div>
     )
@@ -127,7 +132,7 @@ function CountrySearch({
         value={query}
         onChange={(e) => { setQuery(e.target.value); setOpen(true) }}
         onFocus={() => setOpen(true)}
-        placeholder="Type your country..."
+        placeholder={t("CountrySearch.typeYourCountry")}
         className={cn(
           "w-full px-3 py-2 rounded-lg text-sm border bg-muted/60 text-foreground",
           "border-border placeholder:text-muted-foreground/60",
@@ -215,6 +220,8 @@ function Confetti() {
 }
 
 export default function SurveyWidget() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("common")
   const { status: authStatus } = useSession()
   const [surveyStatus, setSurveyStatus] = useState<SurveyStatus>("loading")
   const [visible, setVisible] = useState(false)
@@ -352,7 +359,7 @@ export default function SurveyWidget() {
                     height={22}
                   />
                 </motion.div>
-                <span>Help us help you!</span>
+                <Trans t={t} i18nKey="SurveyWidget.helpUsHelpYou" components={{ c0: <span /> }} />
                 <motion.div
                   className="absolute inset-0 rounded-full"
                   animate={{ opacity: [0, 0.3, 0] }}
@@ -401,16 +408,16 @@ export default function SurveyWidget() {
                     >
                       <Image
                         src="/images/lion-heart.webp"
-                        alt="LionBot mascot"
+                        alt={t("SurveyWidget.lionbotMascot")}
                         width={64}
                         height={64}
                         className="mx-auto mb-2"
                       />
                       <h3 className="text-base font-semibold text-foreground">
-                        Thank you!
+                        {t("SurveyWidget.thankYou")}
                       </h3>
                       <p className="text-xs text-muted-foreground mt-1">
-                        Your answers help us build a better LionBot for everyone.
+                        {t("SurveyWidget.yourAnswersHelpUsBuild")}
                       </p>
                     </motion.div>
                   ) : (
@@ -418,18 +425,18 @@ export default function SurveyWidget() {
                       <div className="flex items-start gap-2.5">
                         <Image
                           src="/images/lion-heart.webp"
-                          alt="LionBot mascot"
+                          alt={t("SurveyWidget.lionbotMascot")}
                           width={36}
                           height={36}
                           className="flex-shrink-0 -mt-0.5"
                         />
                         <div>
                           <h3 className="text-base font-semibold text-foreground">
-                            {step === 1 ? "Help us help you!" : "Almost done!"}
+                            {step === 1 ? t("SurveyWidget.helpUsHelpYou2") : t("SurveyWidget.almostDone")}
                           </h3>
                           {step === 1 && (
                             <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                              Quick survey so we can build features that matter to you.
+                              {t("SurveyWidget.quickSurveySoWeCan")}
                             </p>
                           )}
                         </div>
@@ -455,7 +462,7 @@ export default function SurveyWidget() {
                     >
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-foreground">
-                          Where are you from?
+                          {t("SurveyWidget.whereAreYouFrom")}
                         </label>
                         <CountrySearch
                           value={answers.country}
@@ -467,7 +474,7 @@ export default function SurveyWidget() {
 
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-foreground">
-                          How old are you?
+                          {t("SurveyWidget.howOldAreYou")}
                         </label>
                         <div className="flex flex-wrap gap-2">
                           {AGE_RANGES.map((o) => (
@@ -483,7 +490,7 @@ export default function SurveyWidget() {
 
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-foreground">
-                          Gender
+                          {t("SurveyWidget.gender")}
                         </label>
                         <div className="flex flex-wrap gap-2">
                           {GENDERS.map((o) => (
@@ -510,7 +517,7 @@ export default function SurveyWidget() {
                     >
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-foreground">
-                          My Discord server is a...
+                          {t("SurveyWidget.myDiscordServerIsA")}
                         </label>
                         <div className="flex flex-wrap gap-2">
                           {USE_CASES.map((o) => (
@@ -526,7 +533,7 @@ export default function SurveyWidget() {
 
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-foreground">
-                          What's your focus?
+                          {t("SurveyWidget.whatSYourFocus")}
                         </label>
                         <div className="flex flex-wrap gap-2">
                           {FIELDS_OF_STUDY.map((o) => (
@@ -542,7 +549,7 @@ export default function SurveyWidget() {
 
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-foreground">
-                          I currently focus on
+                          {t("SurveyWidget.iCurrentlyFocusOn")}
                         </label>
                         <div className="flex flex-wrap gap-2">
                           {EDUCATION_LEVELS.map((o) => (
@@ -570,7 +577,7 @@ export default function SurveyWidget() {
                               onClick={dismiss}
                               className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
                             >
-                              Maybe later
+                              {t("SurveyWidget.maybeLater")}
                             </button>
                             <button
                               type="button"
@@ -580,7 +587,7 @@ export default function SurveyWidget() {
                                 "bg-primary text-primary-foreground hover:bg-primary/90"
                               )}
                             >
-                              Next &rarr;
+                              {t("SurveyWidget.next")}
                             </button>
                           </div>
                         </>
@@ -591,7 +598,7 @@ export default function SurveyWidget() {
                             onClick={() => setStep(1)}
                             className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
                           >
-                            &larr; Back
+                            {t("SurveyWidget.back")}
                           </button>
                           <div className="flex items-center gap-3">
                             <button
@@ -599,7 +606,7 @@ export default function SurveyWidget() {
                               onClick={dismiss}
                               className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
                             >
-                              Maybe later
+                              {t("SurveyWidget.maybeLater")}
                             </button>
                             <button
                               type="button"
@@ -611,7 +618,7 @@ export default function SurveyWidget() {
                                 "disabled:opacity-50 disabled:cursor-not-allowed"
                               )}
                             >
-                              {submitting ? "Saving..." : "Done!"}
+                              {submitting ? t("SurveyWidget.saving") : t("SurveyWidget.done")}
                             </button>
                           </div>
                         </>

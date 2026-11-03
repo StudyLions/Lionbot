@@ -13,6 +13,9 @@
 import { useMemo } from "react"
 import SearchSelect from "@/components/dashboard/ui/SearchSelect"
 import { Sparkles } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // Group label \u2192 list of IANA zones. Curated to the most-used ones; admins
 // can still type any zone via the search input.
@@ -75,6 +78,8 @@ interface Props {
 }
 
 export default function TimezoneSelect({ value, onChange, disabled }: Props) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   const browserZone = useMemo(detectBrowserZone, [])
 
   // If the admin's browser zone isn't in our curated list, add it as a single-option group.
@@ -94,9 +99,9 @@ export default function TimezoneSelect({ value, onChange, disabled }: Props) {
         options={allCurated}
         value={value}
         onChange={(v) => onChange(typeof v === "string" ? v : null)}
-        placeholder="Search timezones (e.g. Berlin, Tokyo)"
+        placeholder={t("TimezoneSelect.searchTimezonesEGBerlin")}
         disabled={disabled}
-        emptyMessage="No matching timezone. Try a city name."
+        emptyMessage={t("TimezoneSelect.noMatchingTimezoneTryA")}
       />
       {browserZone && value !== browserZone && (
         <button
@@ -106,7 +111,7 @@ export default function TimezoneSelect({ value, onChange, disabled }: Props) {
           className="inline-flex items-center gap-1.5 min-h-[32px] px-2.5 py-1 rounded-full text-[12px] font-medium text-primary bg-primary/10 hover:bg-primary/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Sparkles size={11} aria-hidden="true" />
-          Use my timezone ({browserZone})
+          {t("TimezoneSelect.useMyTimezone", { browserZone })}
         </button>
       )}
     </div>

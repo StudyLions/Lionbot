@@ -43,6 +43,9 @@ import Image from "next/image"
 // Purpose: add i18n imports and static skin image map
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-profile.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-14) ---
 // Purpose: Static bot-rendered skin preview map
@@ -138,6 +141,8 @@ function normalizeSkinId(name: string): string {
 }
 
 export default function ProfilePage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-profile")
   const { data: session } = useSession()
   const { data: profileData, error, isLoading: loading, mutate } = useDashboard<ProfileData>(
     session ? "/api/dashboard/profile" : null
@@ -198,11 +203,11 @@ export default function ProfilePage() {
 
     try {
       await dashboardMutate("PATCH", "/api/dashboard/profile", updates)
-      toast.success("Profile saved")
+      toast.success(t("ProfilePage.profileSaved"))
       setOriginal({ ...profile })
       mutate()
     } catch {
-      toast.error("Error saving")
+      toast.error(t("ProfilePage.errorSaving"))
     }
     setSaving(false)
   }
@@ -224,8 +229,8 @@ export default function ProfilePage() {
   return (
     <Layout
       SEO={{
-        title: "Profile - LionBot Dashboard",
-        description: "View your profile card, stats, and preferences",
+        title: t("ProfilePage.profileLionbotDashboard"),
+        description: t("ProfilePage.viewYourProfileCardStats"),
       }}
     >
       <AdminGuard>
@@ -234,8 +239,8 @@ export default function ProfilePage() {
         {/* Original: <div className="min-h-screen ..."><div className="max-w-6xl ..."><DashboardNav /><div className="flex-1 min-w-0 space-y-8"> */}
         <DashboardShell nav={<DashboardNav />} className="space-y-8">
               <PageHeader
-                title="Profile"
-                description="Your profile card, productivity stats, skins, and preferences. Your timezone and language affect how LionBot displays times and messages."
+                title={t("ProfilePage.profile")}
+                description={t("ProfilePage.yourProfileCardProductivityStats")}
                 breadcrumbs={[
                   { label: "Dashboard", href: "/dashboard" },
                   { label: "Profile" },
@@ -275,7 +280,7 @@ export default function ProfilePage() {
               ) : error ? (
                 <div className="text-center py-20 text-red-400">{error.message}</div>
               ) : !profile ? (
-                <div className="text-center py-20 text-muted-foreground">Unable to load profile</div>
+                <div className="text-center py-20 text-muted-foreground">{t("ProfilePage.unableToLoadProfile")}</div>
               ) : (
                 <>
                   {/* Hero Section - Profile Card + Stats */}
@@ -290,7 +295,7 @@ export default function ProfilePage() {
                           <div className="relative w-full max-w-[440px] rounded-xl overflow-hidden shadow-2xl bg-card">
                             <Image
                               src={cardSrc}
-                              alt="Profile card"
+                              alt={t("ProfilePage.profileCard")}
                               width={440}
                               height={220}
                               objectFit="contain"
@@ -310,13 +315,13 @@ export default function ProfilePage() {
                           <a>
                             <Button variant="outline" size="sm">
                               <Palette size={14} className="me-2" />
-                              Change Skin
+                              {t("ProfilePage.changeSkin")}
                             </Button>
                           </a>
                         </Link>
                         <Button variant="ghost" size="sm" onClick={handleRefreshPreview}>
                           <RefreshCw size={14} className="me-2" />
-                          Refresh Preview
+                          {t("ProfilePage.refreshPreview")}
                         </Button>
                       </div>
                     </div>
@@ -329,7 +334,7 @@ export default function ProfilePage() {
                             <CardHeader className="pb-2">
                               <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide flex items-center gap-1">
                                 <Clock size={12} />
-                                Today
+                                {t("ProfilePage.today")}
                               </CardTitle>
                             </CardHeader>
                             <CardContent>
@@ -342,7 +347,7 @@ export default function ProfilePage() {
                             <CardHeader className="pb-2">
                               <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide flex items-center gap-1">
                                 <Clock size={12} />
-                                This Week
+                                {t("ProfilePage.thisWeek")}
                               </CardTitle>
                             </CardHeader>
                             <CardContent>
@@ -355,7 +360,7 @@ export default function ProfilePage() {
                             <CardHeader className="pb-2">
                               <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide flex items-center gap-1">
                                 <Clock size={12} />
-                                This Month
+                                {t("ProfilePage.thisMonth")}
                               </CardTitle>
                             </CardHeader>
                             <CardContent>
@@ -368,7 +373,7 @@ export default function ProfilePage() {
                             <CardHeader className="pb-2">
                               <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide flex items-center gap-1">
                                 <Clock size={12} />
-                                All Time
+                                {t("ProfilePage.allTime")}
                               </CardTitle>
                             </CardHeader>
                             <CardContent>
@@ -386,10 +391,10 @@ export default function ProfilePage() {
                           </div>
                           <div>
                             <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                              Current Streak
+                              {t("ProfilePage.currentStreak")}
                             </p>
                             <p className="text-lg font-bold text-foreground">
-                              {currentStreak} day{currentStreak !== 1 ? "s" : ""}
+                              {t("ProfilePage.day", { currentStreak, value: currentStreak !== 1 ? t("ProfilePage.s") : "" })}
                             </p>
                           </div>
                         </CardContent>
@@ -401,7 +406,7 @@ export default function ProfilePage() {
                           </div>
                           <div>
                             <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                              Top.gg Votes
+                              {t("ProfilePage.topGgVotes")}
                             </p>
                             <p className="text-lg font-bold text-foreground">{voteCount}</p>
                           </div>
@@ -429,10 +434,10 @@ export default function ProfilePage() {
                           </div>
                           <div>
                             <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                              Achievements
+                              {t("ProfilePage.achievements")}
                             </p>
                             <p className="text-lg font-bold text-foreground">
-                              {achievementCount} of {totalAchievements} unlocked
+                              {t("ProfilePage.ofUnlocked", { achievementCount, totalAchievements })}
                             </p>
                           </div>
                         </CardContent>
@@ -443,7 +448,7 @@ export default function ProfilePage() {
                   {/* --- AI-MODIFIED (2026-03-14) --- */}
                   {/* Purpose: Use real bot-rendered skin thumbnails */}
                   <div>
-                    <h3 className="text-lg font-semibold text-foreground mb-4">Your Skins</h3>
+                    <h3 className="text-lg font-semibold text-foreground mb-4">{t("ProfilePage.yourSkins")}</h3>
                     <div className="flex gap-4 overflow-x-auto pb-4 -mx-1 scrollbar-thin">
                       <Link href="/dashboard/inventory">
                         <a
@@ -455,11 +460,9 @@ export default function ProfilePage() {
                           )}
                         >
                           <div className="bg-muted/30 overflow-hidden">
-                            <Image src={skinPreviewMap["original"]} alt="Default skin" width={144} height={68} objectFit="cover" />
+                            <Image src={skinPreviewMap["original"]} alt={t("ProfilePage.defaultSkin")} width={144} height={68} objectFit="cover" />
                           </div>
-                          <span className="text-xs font-medium text-foreground truncate w-full px-2 py-2 text-center bg-card">
-                            Default
-                          </span>
+                          <Trans t={t} i18nKey="ProfilePage.default" components={{ c0: <span className="text-xs font-medium text-foreground truncate w-full px-2 py-2 text-center bg-card" /> }} />
                         </a>
                       </Link>
                       {skins.map((item) => {
@@ -477,7 +480,7 @@ export default function ProfilePage() {
                             >
                               <div className="bg-muted/30 overflow-hidden">
                                 {skinPreviewMap[skinKey] ? (
-                                  <Image src={skinPreviewMap[skinKey]} alt={`${item.skinName} skin`} width={144} height={68} objectFit="cover" />
+                                  <Image src={skinPreviewMap[skinKey]} alt={t("ProfilePage.skin", { skinName: item.skinName })} width={144} height={68} objectFit="cover" />
                                 ) : (
                                   <div className="w-full h-16 flex items-center justify-center"><Palette className="h-6 w-6 text-muted-foreground" /></div>
                                 )}
@@ -492,9 +495,7 @@ export default function ProfilePage() {
                       <Link href="/dashboard/inventory">
                         <a className="shrink-0 w-36 h-32 rounded-xl border-2 border-dashed border-border bg-muted/30 flex flex-col items-center justify-center gap-2 hover:border-primary/50 hover:bg-muted/50 transition-all">
                           <Palette size={24} className="text-muted-foreground" />
-                          <span className="text-xs font-medium text-muted-foreground">
-                            Browse more
-                          </span>
+                          <Trans t={t} i18nKey="ProfilePage.browseMore" components={{ c0: <span className="text-xs font-medium text-muted-foreground" /> }} />
                         </a>
                       </Link>
                     </div>
@@ -503,14 +504,14 @@ export default function ProfilePage() {
 
                   {/* Preferences */}
                   <SectionCard
-                    title="Preferences"
-                    description="Customize how LionBot works for you"
+                    title={t("ProfilePage.preferences")}
+                    description={t("ProfilePage.customizeHowLionbotWorksFor")}
                     icon={<Globe size={18} />}
                     defaultOpen={true}
                   >
                     <SettingRow
-                      label="Timezone"
-                      description="Used for displaying times in reminders and schedules"
+                      label={t("ProfilePage.timezone")}
+                      description={t("ProfilePage.usedForDisplayingTimesIn")}
                       htmlFor="profile-timezone"
                     >
                       <SearchSelect
@@ -527,12 +528,12 @@ export default function ProfilePage() {
                               : p
                           )
                         }
-                        placeholder="Select timezone"
+                        placeholder={t("ProfilePage.selectTimezone")}
                       />
                     </SettingRow>
                     <SettingRow
-                      label="Language"
-                      description="Bot language preference"
+                      label={t("ProfilePage.language")}
+                      description={t("ProfilePage.botLanguagePreference")}
                       htmlFor="profile-locale"
                     >
                       <SearchSelect
@@ -549,12 +550,12 @@ export default function ProfilePage() {
                               : p
                           )
                         }
-                        placeholder="Select language"
+                        placeholder={t("ProfilePage.selectLanguage")}
                       />
                     </SettingRow>
                     <SettingRow
-                      label="Show Global Stats"
-                      description="Display your stats on global leaderboards"
+                      label={t("ProfilePage.showGlobalStats")}
+                      description={t("ProfilePage.displayYourStatsOnGlobal")}
                     >
                       <Toggle
                         checked={profile.showGlobalStats ?? true}
@@ -567,8 +568,8 @@ export default function ProfilePage() {
                     {/* --- AI-MODIFIED (2026-04-06) --- */}
                     {/* Purpose: Mute toggle for schedule DM reminders */}
                     <SettingRow
-                      label="Mute Schedule Reminders"
-                      description="Stop DM notifications for upcoming scheduled sessions"
+                      label={t("ProfilePage.muteScheduleReminders")}
+                      description={t("ProfilePage.stopDmNotificationsForUpcoming")}
                     >
                       <Toggle
                         checked={profile.scheduleDmMuted ?? false}
@@ -600,7 +601,7 @@ export default function ProfilePage() {
 // Purpose: add getServerSideProps for i18n serverSideTranslations
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-profile"])),
   },
 })
 // --- END AI-MODIFIED ---

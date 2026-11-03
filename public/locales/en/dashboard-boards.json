@@ -1,0 +1,24 @@
+{
+  "CreateBoardModal": {
+    "failedToCreateBoard": "Failed to create board",
+    "networkError": "Network error",
+    "createABoard": "Create a Board",
+    "boardName": "Board Name",
+    "eGStudyGroupProject": "e.g. Study Group Project",
+    "descriptionOptional": "Description (optional)",
+    "whatSThisBoardFor": "What's this board for?",
+    "color": "Color",
+    "creating": "Creating...",
+    "createBoard": "Create Board"
+  },
+  "BoardsListPage": {
+    "boardsLionbotDashboard": "Boards - LionBot Dashboard",
+    "sharedKanbanBoardsForCollaborative": "Shared kanban boards for collaborative tasks",
+    "boards": "Boards",
+    "sharedKanbanBoardsForCollaborative2": "Shared kanban boards for collaborative work and projects.",
+    "newBoard": "New Board",
+    "noBoardsYet": "No boards yet",
+    "createYourFirstSharedBoard": "Create your first shared board to collaborate with others on tasks and projects.",
+    "member": "Member"
+  }
+}

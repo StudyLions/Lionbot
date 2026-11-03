@@ -24,6 +24,9 @@ import {
 } from "lucide-react"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-scheduled-sessions.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface CalendarSession {
   slotid: number
@@ -123,6 +126,8 @@ function dateKey(d: Date): string {
 }
 
 export default function ScheduledSessionsPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-scheduled-sessions")
   const { data: session } = useSession()
   const [tab, setTab] = useState("calendar")
   const [viewDate, setViewDate] = useState(() => new Date())
@@ -193,10 +198,10 @@ export default function ScheduledSessionsPage() {
     try {
       await navigator.clipboard.writeText(icalData.icalUrl)
       setIcalCopied(true)
-      toast.success("Calendar link copied!")
+      toast.success(t("ScheduledSessionsPage.calendarLinkCopied"))
       setTimeout(() => setIcalCopied(false), 3000)
     } catch {
-      toast.error("Failed to copy")
+      toast.error(t("ScheduledSessionsPage.failedToCopy"))
     }
   }, [icalData?.icalUrl])
 
@@ -212,12 +217,12 @@ export default function ScheduledSessionsPage() {
   }, [upcomingData?.sessions])
 
   return (
-    <Layout SEO={{ title: "Scheduled Sessions", description: "Your session calendar" }}>
+    <Layout SEO={{ title: t("ScheduledSessionsPage.scheduledSessions"), description: t("ScheduledSessionsPage.yourSessionCalendar") }}>
       <AdminGuard>
         <DashboardShell nav={<DashboardNav />}>
           <PageHeader
-            title="Scheduled Sessions"
-            description="Track your booked sessions across all servers"
+            title={t("ScheduledSessionsPage.scheduledSessions")}
+            description={t("ScheduledSessionsPage.trackYourBookedSessionsAcross")}
             breadcrumbs={[
               { label: "Dashboard", href: "/dashboard" },
               { label: "Scheduled Sessions" },
@@ -345,11 +350,11 @@ export default function ScheduledSessionsPage() {
 
                   {/* Legend */}
                   <div className="flex items-center gap-4 px-1 text-[10px] text-muted-foreground">
-                    <span className="flex items-center gap-1.5"><span className="w-5 h-1.5 rounded-full bg-emerald-500/70" /> Attended</span>
-                    <span className="flex items-center gap-1.5"><span className="w-5 h-1.5 rounded-full bg-red-500/70" /> Missed</span>
-                    <span className="flex items-center gap-1.5"><span className="w-5 h-1.5 rounded-full bg-blue-500/70" /> Upcoming</span>
+                    <span className="flex items-center gap-1.5"><span className="w-5 h-1.5 rounded-full bg-emerald-500/70" />{" "}{t("ScheduledSessionsPage.attended")}</span>
+                    <span className="flex items-center gap-1.5"><span className="w-5 h-1.5 rounded-full bg-red-500/70" />{" "}{t("ScheduledSessionsPage.missed")}</span>
+                    <span className="flex items-center gap-1.5"><span className="w-5 h-1.5 rounded-full bg-blue-500/70" />{" "}{t("ScheduledSessionsPage.upcoming")}</span>
                     {calendarData?.timezone && (
-                      <span className="ms-auto text-muted-foreground/40">Timezone: {calendarData.timezone}</span>
+                      <span className="ms-auto text-muted-foreground/40">{t("ScheduledSessionsPage.timezone", { timezone: calendarData.timezone })}</span>
                     )}
                   </div>
 
@@ -388,7 +393,7 @@ export default function ScheduledSessionsPage() {
                                 s.isClosed && s.attended && "bg-emerald-500/15 text-emerald-400",
                                 s.isClosed && !s.attended && "bg-red-500/15 text-red-400",
                               )}>
-                                {s.isUpcoming ? "Booked" : s.attended ? "Attended" : "Missed"}
+                                {s.isUpcoming ? t("ScheduledSessionsPage.booked") : s.attended ? t("ScheduledSessionsPage.attended") : t("ScheduledSessionsPage.missed")}
                               </span>
                             </div>
                           </div>
@@ -401,8 +406,8 @@ export default function ScheduledSessionsPage() {
                     // Purpose: Bump empty-state icon to size=48 strokeWidth=1 to match other dashboard EmptyStates
                     <EmptyState
                       icon={<Calendar size={48} strokeWidth={1} />}
-                      title="No sessions found"
-                      description="Book a scheduled session in any server to see it here."
+                      title={t("ScheduledSessionsPage.noSessionsFound")}
+                      description={t("ScheduledSessionsPage.bookAScheduledSessionIn")}
                     />
                     // --- END AI-MODIFIED ---
                   )}
@@ -421,8 +426,8 @@ export default function ScheduledSessionsPage() {
               ) : !upcomingData?.sessions?.length ? (
                 <EmptyState
                   icon={<Calendar size={32} />}
-                  title="No upcoming sessions"
-                  description="Book a session using /schedule in any server."
+                  title={t("ScheduledSessionsPage.noUpcomingSessions")}
+                  description={t("ScheduledSessionsPage.bookASessionUsingSchedule")}
                 />
               ) : (
                 <>
@@ -496,31 +501,31 @@ export default function ScheduledSessionsPage() {
               ) : !statsData?.summary ? (
                 <EmptyState
                   icon={<TrendingUp size={32} />}
-                  title="No stats yet"
-                  description="Complete some scheduled sessions to see your stats."
+                  title={t("ScheduledSessionsPage.noStatsYet")}
+                  description={t("ScheduledSessionsPage.completeSomeScheduledSessionsTo")}
                 />
               ) : (
                 <>
                   {/* Stat cards */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <StatCard
-                      label="Attended"
+                      label={t("ScheduledSessionsPage.attended")}
                       value={`${statsData.summary.totalAttended} / ${statsData.summary.totalBooked}`}
                       icon={<Trophy size={12} />}
                     />
                     <StatCard
-                      label="Attendance Rate"
+                      label={t("ScheduledSessionsPage.attendanceRate")}
                       value={`${statsData.summary.attendanceRate}%`}
                       icon={<TrendingUp size={12} />}
                     />
                     <StatCard
-                      label="Current Streak"
+                      label={t("ScheduledSessionsPage.currentStreak")}
                       value={String(statsData.summary.currentStreak)}
                       icon={<Flame size={12} />}
                       sub={`Best: ${statsData.summary.bestStreak}`}
                     />
                     <StatCard
-                      label="Total Productive Time"
+                      label={t("ScheduledSessionsPage.totalProductiveTime")}
                       value={formatClock(statsData.summary.totalClockSeconds)}
                       icon={<Clock size={12} />}
                     />
@@ -529,13 +534,13 @@ export default function ScheduledSessionsPage() {
                   {/* Coin flow */}
                   <div className="grid grid-cols-2 gap-2">
                     <div className="bg-card rounded-xl border border-border p-3">
-                      <p className="text-[10px] font-medium text-muted-foreground mb-1">Coins Spent (Bookings)</p>
+                      <p className="text-[10px] font-medium text-muted-foreground mb-1">{t("ScheduledSessionsPage.coinsSpentBookings")}</p>
                       <p className="text-lg font-bold text-red-400 flex items-center gap-1">
                         <Coins size={14} /> {statsData.summary.coinsSpent.toLocaleString()}
                       </p>
                     </div>
                     <div className="bg-card rounded-xl border border-border p-3">
-                      <p className="text-[10px] font-medium text-muted-foreground mb-1">Coins Earned (Rewards)</p>
+                      <p className="text-[10px] font-medium text-muted-foreground mb-1">{t("ScheduledSessionsPage.coinsEarnedRewards")}</p>
                       <p className="text-lg font-bold text-emerald-400 flex items-center gap-1">
                         <Coins size={14} /> {statsData.summary.coinsEarned.toLocaleString()}
                       </p>
@@ -545,7 +550,7 @@ export default function ScheduledSessionsPage() {
                   {/* Monthly trend */}
                   {statsData.monthlyTrend.length > 1 && (
                     <div className="bg-card rounded-xl border border-border p-4">
-                      <h4 className="text-xs font-semibold text-muted-foreground mb-3">Monthly Trend</h4>
+                      <h4 className="text-xs font-semibold text-muted-foreground mb-3">{t("ScheduledSessionsPage.monthlyTrend")}</h4>
                       <ResponsiveContainer width="100%" height={180}>
                         <BarChart data={statsData.monthlyTrend} barGap={2}>
                           <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
@@ -576,7 +581,7 @@ export default function ScheduledSessionsPage() {
                   {/* Per-server breakdown */}
                   {statsData.perServer.length > 0 && (
                     <div className="bg-card rounded-xl border border-border p-4">
-                      <h4 className="text-xs font-semibold text-muted-foreground mb-3">Per Server</h4>
+                      <h4 className="text-xs font-semibold text-muted-foreground mb-3">{t("ScheduledSessionsPage.perServer")}</h4>
                       <div className="space-y-2">
                         {statsData.perServer.map((s) => (
                           <div key={s.guildId} className="flex items-center gap-3 py-1.5">
@@ -627,6 +632,6 @@ function StatCard({ label, value, icon, sub }: { label: string; value: string; i
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-scheduled-sessions"])),
   },
 })

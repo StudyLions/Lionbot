@@ -1,0 +1,34 @@
+{
+  "InstallPrompt": {
+    "installLionbot": "Install LionBot",
+    "fullScreenTimerNoBrowser": "Full-screen timer, no browser bar",
+    "install": "Install"
+  },
+  "TimerThemePicker": {
+    "timerTheme": "Timer Theme",
+    "customizeYourFocusExperience": "Customize your focus experience",
+    "unlockPremiumThemesWithA": "Unlock premium themes with a <c0>LionHeart subscription</c0>"
+  },
+  "FocusModePage": {
+    "focusModeLionbot": "Focus Mode - LionBot",
+    "noActiveSession": "No active session",
+    "backToSession": "Back to Session",
+    "lionbot": "{{formatted}} - {{label}} | LionBot",
+    "back": "Back",
+    "disableAlerts": "Disable alerts",
+    "enableStageAlerts": "Enable stage alerts",
+    "closePictureInPicture": "Close Picture-in-Picture",
+    "pictureInPictureTimer": "Picture-in-Picture timer",
+    "popOutTimer": "Pop out timer",
+    "timerTheme": "Timer theme",
+    "exitFullscreen": "Exit fullscreen",
+    "enterFullscreen": "Enter fullscreen",
+    "focusBreak": "{{Math}}:{{value}} focus / {{Math2}}:{{value2}} break",
+    "cycle": "<c0>Cycle {{cycleNumber}}</c0>",
+    "text": "<c0>·</c0><c1>{{channelName}}</c1>",
+    "session": "<c0>·</c0><c1>{{elapsed}} session</c1>",
+    "studyingWithYou": "{{length}} studying with you",
+    "sound": "Sound",
+    "ambientSound": "Ambient Sound"
+  }
+}

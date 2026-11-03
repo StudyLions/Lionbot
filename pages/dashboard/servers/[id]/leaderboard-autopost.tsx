@@ -32,6 +32,9 @@ import PremiumGate from "@/components/dashboard/PremiumGate"
 // --- END AI-MODIFIED ---
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-leaderboard-autopost.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // ── Types ──────────────────────────────────────────────────
 
@@ -317,6 +320,8 @@ function RewardTierEditor({
   tiers: RewardTier[]
   onChange: (t: RewardTier[]) => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server-leaderboard-autopost")
   const addTier = () => {
     const lastTo = tiers.length > 0 ? tiers[tiers.length - 1].to : 0
     onChange([...tiers, { from: lastTo + 1, to: lastTo + 1, coins: 500 }])
@@ -332,14 +337,14 @@ function RewardTierEditor({
     <div className="space-y-2">
       {tiers.map((tier, i) => (
         <div key={i} className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs text-muted-foreground w-10">Rank</span>
+          <Trans t={tr} i18nKey="RewardTierEditor.rank" components={{ c0: <span className="text-xs text-muted-foreground w-10" /> }} />
           <input
             type="number" min={1} max={25}
             value={tier.from}
             onChange={(e) => updateTier(i, "from", parseInt(e.target.value) || 1)}
             className="w-14 px-2 py-1 text-sm bg-gray-800 border border-gray-700 rounded"
           />
-          <span className="text-xs text-muted-foreground">to</span>
+          <Trans t={tr} i18nKey="RewardTierEditor.to" components={{ c0: <span className="text-xs text-muted-foreground" /> }} />
           <input
             type="number" min={tier.from} max={25}
             value={tier.to}
@@ -353,7 +358,7 @@ function RewardTierEditor({
             onChange={(e) => updateTier(i, "coins", parseInt(e.target.value) || 0)}
             className="w-24 px-2 py-1 text-sm bg-gray-800 border border-gray-700 rounded"
           />
-          <span className="text-xs text-muted-foreground">LionCoins</span>
+          <Trans t={tr} i18nKey="RewardTierEditor.lioncoins" components={{ c0: <span className="text-xs text-muted-foreground" /> }} />
           <button onClick={() => removeTier(i)} className="text-red-400 hover:text-red-300 ms-auto">
             <Trash2 size={14} />
           </button>
@@ -363,7 +368,7 @@ function RewardTierEditor({
         onClick={addTier}
         className="flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 mt-1"
       >
-        <Plus size={12} /> Add tier
+        <Plus size={12} />{" "}{tr("RewardTierEditor.addTier")}
       </button>
     </div>
   )
@@ -378,6 +383,8 @@ function EmbedFieldEditor({
   fields: EmbedField[]
   onChange: (f: EmbedField[]) => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-leaderboard-autopost")
   const addField = () => {
     if (fields.length >= 6) return
     onChange([...fields, { name: "", value: "", inline: false }])
@@ -394,19 +401,19 @@ function EmbedFieldEditor({
       {fields.map((field, i) => (
         <div key={i} className="p-3 bg-gray-800/50 rounded-lg space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">Field {i + 1}</span>
+            <Trans t={t} i18nKey="EmbedFieldEditor.field" components={{ c0: <span className="text-xs text-muted-foreground" /> }} values={{ value: i + 1 }} />
             <button onClick={() => removeField(i)} className="text-red-400 hover:text-red-300">
               <Trash2 size={12} />
             </button>
           </div>
           <input
-            placeholder="Field name" maxLength={256}
+            placeholder={t("EmbedFieldEditor.fieldName")} maxLength={256}
             value={field.name}
             onChange={(e) => updateField(i, "name", e.target.value)}
             className="w-full px-2 py-1 text-sm bg-gray-800 border border-gray-700 rounded"
           />
           <textarea
-            placeholder="Field value (supports template variables)" maxLength={1024}
+            placeholder={t("EmbedFieldEditor.fieldValueSupportsTemplateVariables")} maxLength={1024}
             value={field.value}
             onChange={(e) => updateField(i, "value", e.target.value)}
             className="w-full px-2 py-1 text-sm bg-gray-800 border border-gray-700 rounded resize-none"
@@ -418,7 +425,7 @@ function EmbedFieldEditor({
               onChange={(e) => updateField(i, "inline", e.target.checked)}
               className="rounded"
             />
-            Inline
+            {t("EmbedFieldEditor.inline")}
           </label>
         </div>
       ))}
@@ -427,7 +434,7 @@ function EmbedFieldEditor({
           onClick={addField}
           className="flex items-center gap-1.5 text-xs text-primary hover:text-primary/80"
         >
-          <Plus size={12} /> Add embed field ({fields.length}/6)
+          <Plus size={12} />{" "}{t("EmbedFieldEditor.addEmbedField6", { length: fields.length })}
         </button>
       )}
     </div>
@@ -443,6 +450,8 @@ function VariableChips({
   variables: string[]
   onInsert: (v: string) => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-leaderboard-autopost")
   return (
     <div className="flex flex-wrap gap-1 mt-1">
       {variables.map((v) => (
@@ -450,7 +459,7 @@ function VariableChips({
           key={v}
           onClick={() => onInsert(v)}
           className="px-1.5 py-0.5 text-[10px] bg-gray-700 text-gray-300 rounded hover:bg-gray-600 transition-colors font-mono"
-          title={`Click to copy ${v}`}
+          title={t("VariableChips.clickToCopy", { v })}
         >
           {v}
         </button>
@@ -491,6 +500,8 @@ function renderPreview(text: string | null): string {
 }
 
 function EmbedPreview({ config }: { config: Partial<AutopostConfig> }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-leaderboard-autopost")
   const colorHex = colorIntToHex(config.embed_color ?? 16766720)
 
   return (
@@ -519,7 +530,7 @@ function EmbedPreview({ config }: { config: Partial<AutopostConfig> }) {
           )}
           {config.include_image && (
             <div className="mt-2 bg-gray-700/50 rounded h-24 flex items-center justify-center text-xs text-gray-500">
-              Leaderboard Image
+              {t("EmbedPreview.leaderboardImage")}
             </div>
           )}
           {(config.embed_fields ?? []).map((f, i) => (
@@ -558,6 +569,8 @@ function ConfigEditor({
   onClose: () => void
   onSaved: () => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server-leaderboard-autopost")
   const [form, setForm] = useState<Partial<AutopostConfig>>({ ...config })
   const [saving, setSaving] = useState(false)
   const [dirty, setDirty] = useState(false)
@@ -576,22 +589,22 @@ function ConfigEditor({
 
   const handleSave = async () => {
     if (!form.post_channel) {
-      toast.error("Please select a post channel")
+      toast.error(tr("ConfigEditor.pleaseSelectAPostChannel"))
       return
     }
     setSaving(true)
     try {
       if (isNew) {
         await dashboardMutate("POST", apiBase, form)
-        toast.success("Config created!")
+        toast.success(tr("ConfigEditor.configCreated"))
       } else {
         await dashboardMutate("PATCH", apiBase, { configid: form.configid, ...form })
-        toast.success("Config saved — allow 1-2 min to take effect")
+        toast.success(tr("ConfigEditor.configSavedAllow12"))
       }
       setDirty(false)
       onSaved()
     } catch (e: any) {
-      toast.error(e.message || "Failed to save")
+      toast.error(e.message || tr("ConfigEditor.failedToSave"))
     } finally {
       setSaving(false)
     }
@@ -601,17 +614,17 @@ function ConfigEditor({
     if (!form.configid) return
     try {
       await dashboardMutate("DELETE", `${apiBase}?configid=${form.configid}`, undefined)
-      toast.success("Config deleted")
+      toast.success(tr("ConfigEditor.configDeleted"))
       onSaved()
       onClose()
     } catch (e: any) {
-      toast.error(e.message || "Failed to delete")
+      toast.error(e.message || tr("ConfigEditor.failedToDelete"))
     }
   }
 
   const handleAction = async (action: string) => {
     if (!form.configid) {
-      toast.error("Save the config first")
+      toast.error(tr("ConfigEditor.saveTheConfigFirst"))
       return
     }
     setActionLoading(action)
@@ -630,17 +643,17 @@ function ConfigEditor({
           if (data.status === "done") {
             const parsed = typeof data.result === "string" ? JSON.parse(data.result) : data.result
             setSimulateResult(parsed)
-            toast.success("Simulation complete!")
+            toast.success(tr("ConfigEditor.simulationComplete"))
             break
           }
           if (data.status === "failed") {
             const err = typeof data.result === "string" ? JSON.parse(data.result) : data.result
-            toast.error(err?.error || "Simulation failed")
+            toast.error(err?.error || tr("ConfigEditor.simulationFailed"))
             break
           }
           tries++
         }
-        if (tries >= 30) toast.error("Simulation timed out")
+        if (tries >= 30) toast.error(tr("ConfigEditor.simulationTimedOut"))
       } else {
         // --- AI-MODIFIED (2026-04-15) ---
         // Purpose: Differentiated toast messages for test_dm action
@@ -656,11 +669,11 @@ function ConfigEditor({
             if (data.status === "done") {
               // --- AI-MODIFIED (2026-04-15) ---
               // Purpose: Specific success message for test DM
-              toast.success(action === "test_dm" ? "Test DM sent! Check your Discord DMs." : "Action completed!")
+              toast.success(action === "test_dm" ? tr("ConfigEditor.testDmSentCheckYour") : tr("ConfigEditor.actionCompleted"))
               // --- END AI-MODIFIED ---
             } else {
               const err = typeof data.result === "string" ? JSON.parse(data.result) : data.result
-              toast.error(err?.error || "Action failed")
+              toast.error(err?.error || tr("ConfigEditor.actionFailed"))
             }
             break
           }
@@ -668,7 +681,7 @@ function ConfigEditor({
         }
       }
     } catch (e: any) {
-      toast.error(e.message || "Action failed")
+      toast.error(e.message || tr("ConfigEditor.actionFailed"))
     } finally {
       setActionLoading(null)
     }
@@ -676,36 +689,36 @@ function ConfigEditor({
 
   const copyVariable = (v: string) => {
     navigator.clipboard.writeText(v)
-    toast.success(`Copied ${v}`)
+    toast.success(tr("ConfigEditor.copied", { v }))
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <button onClick={onClose} className="text-sm text-muted-foreground hover:text-foreground">
-          &larr; Back to configs
+          {tr("ConfigEditor.backToConfigs")}
         </button>
         {!isNew && (
           <button onClick={handleDelete} className="text-sm text-red-400 hover:text-red-300 flex items-center gap-1">
-            <Trash2 size={14} /> Delete
+            <Trash2 size={14} />{" "}{tr("ConfigEditor.delete")}
           </button>
         )}
       </div>
 
       {/* Basics */}
-      <SectionCard title="Basics" icon={<BarChart3 size={16} />} defaultOpen>
-        <SettingRow label="Config Name" description="Unique name for this leaderboard schedule">
+      <SectionCard title={tr("ConfigEditor.basics")} icon={<BarChart3 size={16} />} defaultOpen>
+        <SettingRow label={tr("ConfigEditor.configName")} description={tr("ConfigEditor.uniqueNameForThisLeaderboard")}>
           <TextInput
             value={form.config_name || ""}
             onChange={(v) => update("config_name", v)}
-            placeholder="Weekly Study Buddies"
+            placeholder={tr("ConfigEditor.weeklyStudyBuddies")}
             maxLength={64}
           />
         </SettingRow>
-        <SettingRow label="Enabled">
+        <SettingRow label={tr("ConfigEditor.enabled")}>
           <Toggle checked={form.enabled ?? true} onChange={(v) => update("enabled", v)} />
         </SettingRow>
-        <SettingRow label="Leaderboard Type">
+        <SettingRow label={tr("ConfigEditor.leaderboardType")}>
           <div className="flex gap-2">
             {LB_TYPE_OPTIONS.map((opt) => (
               <button
@@ -723,7 +736,7 @@ function ConfigEditor({
           </div>
         </SettingRow>
         {form.lb_type === "messages" && (
-          <SettingRow label="Messages Metric" description="Count raw messages or use XP equivalent">
+          <SettingRow label={tr("ConfigEditor.messagesMetric")} description={tr("ConfigEditor.countRawMessagesOrUse")}>
             <div className="flex gap-2">
               {[{ value: "count", label: "Message Count" }, { value: "xp", label: "Message XP" }].map((opt) => (
                 <button
@@ -741,7 +754,7 @@ function ConfigEditor({
             </div>
           </SettingRow>
         )}
-        <SettingRow label="Frequency">
+        <SettingRow label={tr("ConfigEditor.frequency")}>
           <div className="flex gap-2">
             {FREQUENCY_OPTIONS.map((opt) => (
               <button
@@ -759,7 +772,7 @@ function ConfigEditor({
           </div>
         </SettingRow>
         {form.frequency === "seasonal" && (
-          <SettingRow label="Seasonal Mode">
+          <SettingRow label={tr("ConfigEditor.seasonalMode")}>
             <div className="flex gap-2 flex-wrap">
               {SEASONAL_MODE_OPTIONS.map((opt) => (
                 <button
@@ -777,7 +790,7 @@ function ConfigEditor({
             </div>
           </SettingRow>
         )}
-        <SettingRow label="Post Channel" description="Where to post the leaderboard">
+        <SettingRow label={tr("ConfigEditor.postChannel")} description={tr("ConfigEditor.whereToPostTheLeaderboard")}>
           <ChannelSelect
             guildId={serverId}
             value={form.post_channel || ""}
@@ -785,7 +798,7 @@ function ConfigEditor({
             channelTypes={[0, 5]}
           />
         </SettingRow>
-        <SettingRow label="Top N Count" description="Number of entries (1-25)">
+        <SettingRow label={tr("ConfigEditor.topNCount")} description={tr("ConfigEditor.numberOfEntries125")}>
           <NumberInput
             value={form.top_count ?? 10}
             onChange={(v) => update("top_count", v)}
@@ -795,10 +808,10 @@ function ConfigEditor({
       </SectionCard>
 
       {/* Schedule */}
-      <SectionCard title="Schedule" icon={<Clock size={16} />} defaultOpen>
+      <SectionCard title={tr("ConfigEditor.schedule")} icon={<Clock size={16} />} defaultOpen>
         {form.frequency === "weekly" && (
           <>
-            <SettingRow label="Week Starts On">
+            <SettingRow label={tr("ConfigEditor.weekStartsOn")}>
               <div className="flex gap-2 flex-wrap">
                 {WEEK_START_OPTIONS.map((opt) => (
                   <button
@@ -815,7 +828,7 @@ function ConfigEditor({
                 ))}
               </div>
             </SettingRow>
-            <SettingRow label="Post Day" description="Day of week to post">
+            <SettingRow label={tr("ConfigEditor.postDay")} description={tr("ConfigEditor.dayOfWeekToPost")}>
               <select
                 value={form.post_day ?? 0}
                 onChange={(e) => update("post_day", parseInt(e.target.value))}
@@ -829,7 +842,7 @@ function ConfigEditor({
           </>
         )}
         {form.frequency === "monthly" && (
-          <SettingRow label="Post Day" description="Day of month (clamped to last day when needed)">
+          <SettingRow label={tr("ConfigEditor.postDay")} description={tr("ConfigEditor.dayOfMonthClampedTo")}>
             <NumberInput
               value={form.post_day ?? 1}
               onChange={(v) => update("post_day", v)}
@@ -837,14 +850,14 @@ function ConfigEditor({
             />
           </SettingRow>
         )}
-        <SettingRow label="Post Hour" description="Hour in server timezone (0-23)">
+        <SettingRow label={tr("ConfigEditor.postHour")} description={tr("ConfigEditor.hourInServerTimezone0")}>
           <NumberInput
             value={form.post_hour ?? 20}
             onChange={(v) => update("post_hour", v)}
             min={0} max={23}
           />
         </SettingRow>
-        <SettingRow label="Post Minute" description="Minute (0-59)">
+        <SettingRow label={tr("ConfigEditor.postMinute")} description={tr("ConfigEditor.minute059")}>
           <NumberInput
             value={form.post_minute ?? 0}
             onChange={(v) => update("post_minute", v)}
@@ -852,13 +865,13 @@ function ConfigEditor({
           />
         </SettingRow>
         <div className="text-xs text-muted-foreground px-1">
-          Uses your server timezone from Settings. The bot checks every 60 seconds.
+          {tr("ConfigEditor.usesYourServerTimezoneFrom")}
         </div>
       </SectionCard>
 
       {/* Roles */}
-      <SectionCard title="Roles" icon={<Trophy size={16} />} defaultOpen={false}>
-        <SettingRow label="Top 1 Roles" description="All roles assigned to the #1 winner (can select multiple)">
+      <SectionCard title={tr("ConfigEditor.roles")} icon={<Trophy size={16} />} defaultOpen={false}>
+        <SettingRow label={tr("ConfigEditor.top1Roles")} description={tr("ConfigEditor.allRolesAssignedToThe")}>
           <RoleSelect
             guildId={serverId}
             value={form.top1_roles ?? []}
@@ -866,7 +879,7 @@ function ConfigEditor({
             multiple
           />
         </SettingRow>
-        <SettingRow label="Top N Roles" description="Roles assigned to all winners (can select multiple)">
+        <SettingRow label={tr("ConfigEditor.topNRoles")} description={tr("ConfigEditor.rolesAssignedToAllWinners")}>
           <RoleSelect
             guildId={serverId}
             value={form.topn_roles ?? []}
@@ -875,8 +888,8 @@ function ConfigEditor({
           />
         </SettingRow>
         <SettingRow
-          label="Auto-Remove Old Roles"
-          description="Remove roles from previous holders when new leaderboard posts"
+          label={tr("ConfigEditor.autoRemoveOldRoles")}
+          description={tr("ConfigEditor.removeRolesFromPreviousHolders")}
         >
           <Toggle
             checked={form.auto_remove_roles ?? true}
@@ -886,14 +899,14 @@ function ConfigEditor({
       </SectionCard>
 
       {/* Rewards */}
-      <SectionCard title="LionCoin Rewards" icon={<BarChart3 size={16} />} defaultOpen={false}>
-        <SettingRow label="Reward Tiers" description="Coins awarded per rank range">
+      <SectionCard title={tr("ConfigEditor.lioncoinRewards")} icon={<BarChart3 size={16} />} defaultOpen={false}>
+        <SettingRow label={tr("ConfigEditor.rewardTiers")} description={tr("ConfigEditor.coinsAwardedPerRankRange")}>
           <RewardTierEditor
             tiers={form.reward_tiers ?? []}
             onChange={(t) => update("reward_tiers", t)}
           />
         </SettingRow>
-        <SettingRow label="Max Coins Per User" description="Optional per-run cap (leave empty for no limit)">
+        <SettingRow label={tr("ConfigEditor.maxCoinsPerUser")} description={tr("ConfigEditor.optionalPerRunCapLeave")}>
           <NumberInput
             value={form.max_coins_per_user ?? 0}
             onChange={(v) => update("max_coins_per_user", v || null)}
@@ -903,14 +916,14 @@ function ConfigEditor({
       </SectionCard>
 
       {/* Notifications */}
-      <SectionCard title="Notifications" icon={<Bell size={16} />} defaultOpen={false}>
-        <SettingRow label="Post to Channel" description="Main leaderboard post">
+      <SectionCard title={tr("ConfigEditor.notifications")} icon={<Bell size={16} />} defaultOpen={false}>
+        <SettingRow label={tr("ConfigEditor.postToChannel")} description={tr("ConfigEditor.mainLeaderboardPost")}>
           <Toggle
             checked={form.notify_public_post ?? true}
             onChange={(v) => update("notify_public_post", v)}
           />
         </SettingRow>
-        <SettingRow label="DM Winners">
+        <SettingRow label={tr("ConfigEditor.dmWinners")}>
           <Toggle
             checked={form.notify_dm_winners ?? false}
             onChange={(v) => update("notify_dm_winners", v)}
@@ -918,7 +931,7 @@ function ConfigEditor({
         </SettingRow>
         {form.notify_dm_winners && (
           <>
-            <SettingRow label="DM Scope">
+            <SettingRow label={tr("ConfigEditor.dmScope")}>
               <div className="flex gap-2">
                 {DM_SCOPE_OPTIONS.map((opt) => (
                   <button
@@ -935,26 +948,26 @@ function ConfigEditor({
                 ))}
               </div>
             </SettingRow>
-            <SettingRow label="DM Stagger (seconds)" description="Delay between each DM (1-10)">
+            <SettingRow label={tr("ConfigEditor.dmStaggerSeconds")} description={tr("ConfigEditor.delayBetweenEachDm1")}>
               <NumberInput
                 value={form.dm_stagger_seconds ?? 2}
                 onChange={(v) => update("dm_stagger_seconds", v)}
                 min={1} max={10}
               />
             </SettingRow>
-            <SettingRow label="DM Title" description="Optional embed title for winner DMs">
+            <SettingRow label={tr("ConfigEditor.dmTitle")} description={tr("ConfigEditor.optionalEmbedTitleForWinner")}>
               <TextInput
                 value={form.dm_template_title || ""}
                 onChange={(v) => update("dm_template_title", v || null)}
-                placeholder="Congratulations!"
+                placeholder={tr("ConfigEditor.congratulations")}
                 maxLength={256}
               />
             </SettingRow>
-            <SettingRow label="DM Body" description="Embed description for winner DMs">
+            <SettingRow label={tr("ConfigEditor.dmBody")} description={tr("ConfigEditor.embedDescriptionForWinnerDms")}>
               <textarea
                 value={form.dm_template_body || ""}
                 onChange={(e) => update("dm_template_body", e.target.value || null)}
-                placeholder="You placed #{rank} on the {frequency} {type} leaderboard in {server_name}!"
+                placeholder={tr("ConfigEditor.youPlacedRankOnThe")}
                 className="w-full px-3 py-2 text-sm bg-gray-800 border border-gray-700 rounded-md resize-none"
                 rows={3}
                 maxLength={4096}
@@ -963,7 +976,7 @@ function ConfigEditor({
             </SettingRow>
             {/* --- AI-MODIFIED (2026-04-15) --- */}
             {/* Purpose: Separate Top 1 DM template UI */}
-            <SettingRow label="Separate Top 1 DM" description="Send a different DM to the #1 winner">
+            <SettingRow label={tr("ConfigEditor.separateTop1Dm")} description={tr("ConfigEditor.sendADifferentDmTo")}>
               <Toggle
                 checked={form.top1_dm_enabled ?? false}
                 onChange={(v) => update("top1_dm_enabled", v)}
@@ -971,19 +984,19 @@ function ConfigEditor({
             </SettingRow>
             {form.top1_dm_enabled && (
               <>
-                <SettingRow label="Top 1 DM Title" description="Embed title for the #1 winner's DM">
+                <SettingRow label={tr("ConfigEditor.top1DmTitle")} description={tr("ConfigEditor.embedTitleForThe1")}>
                   <TextInput
                     value={form.top1_dm_template_title || ""}
                     onChange={(v) => update("top1_dm_template_title", v || null)}
-                    placeholder="You're #1!"
+                    placeholder={tr("ConfigEditor.youRe1")}
                     maxLength={256}
                   />
                 </SettingRow>
-                <SettingRow label="Top 1 DM Body" description="Embed description for the #1 winner's DM">
+                <SettingRow label={tr("ConfigEditor.top1DmBody")} description={tr("ConfigEditor.embedDescriptionForThe1")}>
                   <textarea
                     value={form.top1_dm_template_body || ""}
                     onChange={(e) => update("top1_dm_template_body", e.target.value || null)}
-                    placeholder="You placed #1 on the {frequency} {type} leaderboard in {server_name}! Amazing work!"
+                    placeholder={tr("ConfigEditor.youPlaced1OnThe")}
                     className="w-full px-3 py-2 text-sm bg-gray-800 border border-gray-700 rounded-md resize-none"
                     rows={3}
                     maxLength={4096}
@@ -995,14 +1008,14 @@ function ConfigEditor({
             {/* --- END AI-MODIFIED --- */}
           </>
         )}
-        <SettingRow label="Mod Log">
+        <SettingRow label={tr("ConfigEditor.modLog")}>
           <Toggle
             checked={form.notify_mod_log ?? false}
             onChange={(v) => update("notify_mod_log", v)}
           />
         </SettingRow>
         {form.notify_mod_log && (
-          <SettingRow label="Mod Log Channel">
+          <SettingRow label={tr("ConfigEditor.modLogChannel")}>
             <ChannelSelect
               guildId={serverId}
               value={form.mod_log_channel || ""}
@@ -1014,37 +1027,37 @@ function ConfigEditor({
       </SectionCard>
 
       {/* Embed editor */}
-      <SectionCard title="Message & Embed" icon={<Send size={16} />} defaultOpen={false}>
-        <SettingRow label="Announcement Content" description="Text above the embed">
+      <SectionCard title={tr("ConfigEditor.messageEmbed")} icon={<Send size={16} />} defaultOpen={false}>
+        <SettingRow label={tr("ConfigEditor.announcementContent")} description={tr("ConfigEditor.textAboveTheEmbed")}>
           <textarea
             value={form.announce_content || ""}
             onChange={(e) => update("announce_content", e.target.value || null)}
             className="w-full px-3 py-2 text-sm bg-gray-800 border border-gray-700 rounded-md resize-none"
             rows={3}
             maxLength={2000}
-            placeholder="{topn_role} Congratulations to this week's winners!"
+            placeholder={tr("ConfigEditor.topnRoleCongratulationsToThis")}
           />
           <div className="flex justify-between mt-1">
             <VariableChips variables={TEMPLATE_VARIABLES} onInsert={copyVariable} />
             <span className="text-[10px] text-muted-foreground">{(form.announce_content || "").length}/2000</span>
           </div>
         </SettingRow>
-        <SettingRow label="Embed Title">
+        <SettingRow label={tr("ConfigEditor.embedTitle")}>
           <TextInput
             value={form.embed_title || ""}
             onChange={(v) => update("embed_title", v || null)}
-            placeholder="TOP {top_count} WEEKLY STUDY BUDDIES"
+            placeholder={tr("ConfigEditor.topTopCountWeeklyStudy")}
             maxLength={256}
           />
         </SettingRow>
-        <SettingRow label="Embed URL" description="Link when clicking the title">
+        <SettingRow label={tr("ConfigEditor.embedUrl")} description={tr("ConfigEditor.linkWhenClickingTheTitle")}>
           <TextInput
             value={form.embed_url || ""}
             onChange={(v) => update("embed_url", v || null)}
             placeholder="https://..."
           />
         </SettingRow>
-        <SettingRow label="Embed Description">
+        <SettingRow label={tr("ConfigEditor.embedDescription")}>
           <textarea
             value={form.embed_description || ""}
             onChange={(e) => update("embed_description", e.target.value || null)}
@@ -1054,7 +1067,7 @@ function ConfigEditor({
           />
           <VariableChips variables={TEMPLATE_VARIABLES} onInsert={copyVariable} />
         </SettingRow>
-        <SettingRow label="Embed Color">
+        <SettingRow label={tr("ConfigEditor.embedColor")}>
           <input
             type="color"
             value={colorIntToHex(form.embed_color ?? 16766720)}
@@ -1062,55 +1075,55 @@ function ConfigEditor({
             className="w-10 h-8 rounded cursor-pointer"
           />
         </SettingRow>
-        <SettingRow label="Author Name">
+        <SettingRow label={tr("ConfigEditor.authorName")}>
           <TextInput
             value={form.embed_author_name || ""}
             onChange={(v) => update("embed_author_name", v || null)}
             maxLength={256}
           />
         </SettingRow>
-        <SettingRow label="Author URL">
+        <SettingRow label={tr("ConfigEditor.authorUrl")}>
           <TextInput
             value={form.embed_author_url || ""}
             onChange={(v) => update("embed_author_url", v || null)}
           />
         </SettingRow>
-        <SettingRow label="Embed Footer">
+        <SettingRow label={tr("ConfigEditor.embedFooter")}>
           <TextInput
             value={form.embed_footer || ""}
             onChange={(v) => update("embed_footer", v || null)}
-            placeholder="{server_name}"
+            placeholder={tr("ConfigEditor.serverName")}
             maxLength={2048}
           />
         </SettingRow>
-        <SettingRow label="Embed Fields" description="Additional embed fields (max 6)">
+        <SettingRow label={tr("ConfigEditor.embedFields")} description={tr("ConfigEditor.additionalEmbedFieldsMax6")}>
           <EmbedFieldEditor
             fields={form.embed_fields ?? []}
             onChange={(f) => update("embed_fields", f)}
           />
         </SettingRow>
-        <SettingRow label="Include Leaderboard Image">
+        <SettingRow label={tr("ConfigEditor.includeLeaderboardImage")}>
           <Toggle
             checked={form.include_image ?? true}
             onChange={(v) => update("include_image", v)}
           />
         </SettingRow>
-        <SettingRow label="Mention Winners" description="@ mention each winner in the message content">
+        <SettingRow label={tr("ConfigEditor.mentionWinners")} description={tr("ConfigEditor.mentionEachWinnerInThe")}>
           <Toggle
             checked={form.mention_winners ?? false}
             onChange={(v) => update("mention_winners", v)}
           />
         </SettingRow>
-        <SettingRow label="Pin Post">
+        <SettingRow label={tr("ConfigEditor.pinPost")}>
           <Toggle checked={form.pin_post ?? false} onChange={(v) => update("pin_post", v)} />
         </SettingRow>
-        <SettingRow label="Delete Previous Post">
+        <SettingRow label={tr("ConfigEditor.deletePreviousPost")}>
           <Toggle
             checked={form.delete_previous ?? false}
             onChange={(v) => update("delete_previous", v)}
           />
         </SettingRow>
-        <SettingRow label="Min Threshold" description="Minimum value to qualify (0 = no minimum)">
+        <SettingRow label={tr("ConfigEditor.minThreshold")} description={tr("ConfigEditor.minimumValueToQualify0")}>
           <NumberInput
             value={form.min_threshold ?? 0}
             onChange={(v) => update("min_threshold", v)}
@@ -1120,16 +1133,16 @@ function ConfigEditor({
       </SectionCard>
 
       {/* Safety */}
-      <SectionCard title="Safety & Behavior" icon={<Shield size={16} />} defaultOpen={false}>
-        <SettingRow label="Skip If Empty" description="Don't post if nobody qualifies">
+      <SectionCard title={tr("ConfigEditor.safetyBehavior")} icon={<Shield size={16} />} defaultOpen={false}>
+        <SettingRow label={tr("ConfigEditor.skipIfEmpty")} description={tr("ConfigEditor.donTPostIfNobody")}>
           <Toggle
             checked={form.skip_if_empty ?? true}
             onChange={(v) => update("skip_if_empty", v)}
           />
         </SettingRow>
         <SettingRow
-          label="Continue On Partial Failure"
-          description="Still award coins/DMs if the channel post fails"
+          label={tr("ConfigEditor.continueOnPartialFailure")}
+          description={tr("ConfigEditor.stillAwardCoinsDmsIf")}
         >
           <Toggle
             checked={form.continue_on_partial ?? true}
@@ -1137,8 +1150,8 @@ function ConfigEditor({
           />
         </SettingRow>
         <SettingRow
-          label="Skip If Same Winners"
-          description="Advanced: skip if the winner set hasn't changed"
+          label={tr("ConfigEditor.skipIfSameWinners")}
+          description={tr("ConfigEditor.advancedSkipIfTheWinner")}
         >
           <Toggle
             checked={form.skip_if_same_as_last ?? false}
@@ -1149,15 +1162,15 @@ function ConfigEditor({
 
       {/* Live Preview */}
       <SectionCard
-        title="Preview"
+        title={tr("ConfigEditor.preview")}
         icon={<Eye size={16} />}
         defaultOpen
-        badge="Live"
+        badge={tr("ConfigEditor.live")}
         badgeVariant="green"
       >
         <div className="space-y-4">
           <div>
-            <div className="text-xs text-muted-foreground mb-2">Channel Post Preview</div>
+            <div className="text-xs text-muted-foreground mb-2">{tr("ConfigEditor.channelPostPreview")}</div>
             <EmbedPreview config={form} />
           </div>
           {/* --- AI-MODIFIED (2026-04-15) --- */}
@@ -1166,7 +1179,7 @@ function ConfigEditor({
             <div className="space-y-3">
               <div>
                 <div className="text-xs text-muted-foreground mb-2">
-                  {form.top1_dm_enabled ? "DM Preview (rank #2+)" : "DM Preview (sample rank #3)"}
+                  {form.top1_dm_enabled ? tr("ConfigEditor.dmPreviewRank2") : tr("ConfigEditor.dmPreviewSampleRank3")}
                 </div>
                 <div className="bg-[#2f3136] rounded-lg p-3 max-w-sm">
                   <div className="flex" style={{ borderLeft: `3px solid ${colorIntToHex(form.embed_color ?? 16766720)}` }}>
@@ -1179,7 +1192,7 @@ function ConfigEditor({
                       <div className="text-sm text-gray-300 whitespace-pre-wrap">
                         {form.dm_template_body
                           ? renderPreview(form.dm_template_body)
-                          : "Congratulations! You placed #3 on the Weekly Study Time leaderboard in My Server!"}
+                          : tr("ConfigEditor.congratulationsYouPlaced3On")}
                       </div>
                     </div>
                   </div>
@@ -1187,7 +1200,7 @@ function ConfigEditor({
               </div>
               {form.top1_dm_enabled && (
                 <div>
-                  <div className="text-xs text-muted-foreground mb-2">Top 1 DM Preview</div>
+                  <div className="text-xs text-muted-foreground mb-2">{tr("ConfigEditor.top1DmPreview")}</div>
                   <div className="bg-[#2f3136] rounded-lg p-3 max-w-sm">
                     <div className="flex" style={{ borderLeft: `3px solid ${colorIntToHex(form.embed_color ?? 16766720)}` }}>
                       <div className="ps-3 py-1">
@@ -1199,7 +1212,7 @@ function ConfigEditor({
                         <div className="text-sm text-gray-300 whitespace-pre-wrap">
                           {form.top1_dm_template_body
                             ? renderPreview(form.top1_dm_template_body)
-                            : "Congratulations! You placed #1 on the Weekly Study Time leaderboard in My Server!"}
+                            : tr("ConfigEditor.congratulationsYouPlaced1On")}
                         </div>
                       </div>
                     </div>
@@ -1214,7 +1227,7 @@ function ConfigEditor({
 
       {/* Actions */}
       {!isNew && (
-        <SectionCard title="Actions" icon={<Zap size={16} />} defaultOpen>
+        <SectionCard title={tr("ConfigEditor.actions")} icon={<Zap size={16} />} defaultOpen>
           <div className="flex flex-wrap gap-3">
             <button
               onClick={() => handleAction("test")}
@@ -1222,7 +1235,7 @@ function ConfigEditor({
               className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-md text-sm transition-colors disabled:opacity-50"
             >
               {actionLoading === "test" ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
-              Test Post
+              {tr("ConfigEditor.testPost")}
             </button>
             {/* --- AI-MODIFIED (2026-04-15) --- */}
             {/* Purpose: Test DM button to preview DMs */}
@@ -1232,7 +1245,7 @@ function ConfigEditor({
               className="flex items-center gap-2 px-4 py-2 bg-purple-600/20 text-purple-400 hover:bg-purple-600/30 rounded-md text-sm transition-colors disabled:opacity-50"
             >
               {actionLoading === "test_dm" ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-              Test DM
+              {tr("ConfigEditor.testDm")}
             </button>
             {/* --- END AI-MODIFIED --- */}
             <button
@@ -1241,7 +1254,7 @@ function ConfigEditor({
               className="flex items-center gap-2 px-4 py-2 bg-blue-600/20 text-blue-400 hover:bg-blue-600/30 rounded-md text-sm transition-colors disabled:opacity-50"
             >
               {actionLoading === "simulate" ? <Loader2 size={14} className="animate-spin" /> : <Eye size={14} />}
-              Simulate
+              {tr("ConfigEditor.simulate")}
             </button>
             <button
               onClick={() => setShowRunConfirm(true)}
@@ -1249,25 +1262,25 @@ function ConfigEditor({
               className="flex items-center gap-2 px-4 py-2 bg-red-600/20 text-red-400 hover:bg-red-600/30 rounded-md text-sm transition-colors disabled:opacity-50"
             >
               {actionLoading === "run_now" ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} />}
-              Run Now
+              {tr("ConfigEditor.runNow")}
             </button>
           </div>
           <div className="mt-2 text-xs text-muted-foreground space-y-1">
-            <p><strong>Test Post</strong> &ndash; Posts to channel with TEST footer, no roles/coins/DMs.</p>
-            <p><strong>Test DM</strong> &ndash; Sends a sample DM to you so you can preview it.</p>
-            <p><strong>Simulate</strong> &ndash; Shows what would happen without any side effects.</p>
-            <p><strong>Run Now</strong> &ndash; Full production cycle immediately. (1/hour)</p>
+            <p><Trans t={tr} i18nKey="ConfigEditor.testPostPostsToChannel" components={{ c0: <strong /> }} /></p>
+            <p><Trans t={tr} i18nKey="ConfigEditor.testDmSendsASample" components={{ c0: <strong /> }} /></p>
+            <p><Trans t={tr} i18nKey="ConfigEditor.simulateShowsWhatWouldHappen" components={{ c0: <strong /> }} /></p>
+            <p><Trans t={tr} i18nKey="ConfigEditor.runNowFullProductionCycle" components={{ c0: <strong /> }} /></p>
           </div>
 
           {simulateResult && (
             <div className="mt-4 p-4 bg-gray-800/50 rounded-lg space-y-2">
-              <div className="text-sm font-semibold text-foreground">Simulation Results</div>
-              <div className="text-xs text-muted-foreground">Period: {simulateResult.period}</div>
+              <div className="text-sm font-semibold text-foreground">{tr("ConfigEditor.simulationResults")}</div>
+              <div className="text-xs text-muted-foreground">{tr("ConfigEditor.period")}{" "}{simulateResult.period}</div>
               <div className="text-xs space-y-1">
-                <p>Winners: {simulateResult.winners?.length ?? 0}</p>
-                <p>Roles to add: {simulateResult.roles_add}, remove: {simulateResult.roles_remove}</p>
-                <p>Total coins: {(simulateResult.total_coins ?? 0).toLocaleString()}</p>
-                <p>DMs to send: {simulateResult.dms_would_send}</p>
+                <p>{tr("ConfigEditor.winners")}{" "}{simulateResult.winners?.length ?? 0}</p>
+                <p>{tr("ConfigEditor.rolesToAdd")}{" "}{simulateResult.roles_add}{tr("ConfigEditor.remove")}{" "}{simulateResult.roles_remove}</p>
+                <p>{tr("ConfigEditor.totalCoins")}{" "}{(simulateResult.total_coins ?? 0).toLocaleString()}</p>
+                <p>{tr("ConfigEditor.dmsToSend")}{" "}{simulateResult.dms_would_send}</p>
               </div>
               {simulateResult.winners?.length > 0 && (
                 <div className="mt-2">
@@ -1275,10 +1288,10 @@ function ConfigEditor({
                     <thead>
                       <tr className="text-start text-muted-foreground">
                         <th className="py-1 pe-2">#</th>
-                        <th className="py-1 pe-2">User</th>
-                        <th className="py-1 pe-2">Value</th>
-                        <th className="py-1 pe-2">Coins</th>
-                        <th className="py-1">Role</th>
+                        <th className="py-1 pe-2">{tr("ConfigEditor.user")}</th>
+                        <th className="py-1 pe-2">{tr("ConfigEditor.value")}</th>
+                        <th className="py-1 pe-2">{tr("ConfigEditor.coins")}</th>
+                        <th className="py-1">{tr("ConfigEditor.role")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1308,9 +1321,9 @@ function ConfigEditor({
         open={showRunConfirm}
         onCancel={() => setShowRunConfirm(false)}
         onConfirm={() => { setShowRunConfirm(false); handleAction("run_now") }}
-        title="Run Full Cycle Now"
-        message="This will post the leaderboard, assign roles, and award LionCoins right now. This cannot be undone. Continue?"
-        confirmLabel="Run Now"
+        title={tr("ConfigEditor.runFullCycleNow")}
+        message={tr("ConfigEditor.thisWillPostTheLeaderboard")}
+        confirmLabel={tr("ConfigEditor.runNow")}
         variant="danger"
       />
     </div>
@@ -1329,6 +1342,8 @@ interface PageData {
 }
 
 export default function LeaderboardAutopostPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-leaderboard-autopost")
   const router = useRouter()
   const serverId = router.query.id as string
   const apiUrl = serverId ? `/api/dashboard/servers/${serverId}/leaderboard-autopost` : null
@@ -1363,8 +1378,8 @@ export default function LeaderboardAutopostPage() {
   const pageContent = editing ? (
     <>
       <PageHeader
-        title={editing.isNew ? "New Leaderboard Config" : `Edit: ${editing.config.config_name}`}
-        description="Configure automated leaderboard posting"
+        title={editing.isNew ? t("LeaderboardAutopostPage.newLeaderboardConfig") : `Edit: ${editing.config.config_name}`}
+        description={t("LeaderboardAutopostPage.configureAutomatedLeaderboardPosting")}
       />
       <ConfigEditor
         serverId={serverId}
@@ -1377,8 +1392,8 @@ export default function LeaderboardAutopostPage() {
   ) : (
     <>
       <PageHeader
-        title="Leaderboard Auto-Post"
-        description="Automatically post leaderboards, assign roles, and award LionCoins on a schedule"
+        title={t("LeaderboardAutopostPage.leaderboardAutoPost")}
+        description={t("LeaderboardAutopostPage.automaticallyPostLeaderboardsAssignRoles")}
       />
 
       {isLoading ? (
@@ -1389,8 +1404,8 @@ export default function LeaderboardAutopostPage() {
         </div>
       ) : !isPremium ? (
         <PremiumGate
-          title="Leaderboard Auto-Post"
-          subtitle="Automate your server's competitive edge. Schedule leaderboard posts with role rewards, coin prizes, and winner notifications — all hands-free."
+          title={t("LeaderboardAutopostPage.leaderboardAutoPost")}
+          subtitle={t("LeaderboardAutopostPage.automateYourServerSCompetitive")}
         >
           {/* Feature cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-8">
@@ -1416,7 +1431,7 @@ export default function LeaderboardAutopostPage() {
           {/* Mock Discord embed preview */}
           <div className="rounded-xl bg-gray-800/40 border border-gray-700/40 p-4 sm:p-5">
             <p className="text-[11px] font-medium text-gray-500 mb-3 uppercase tracking-wider">
-              Preview — What it looks like in Discord
+              {t("LeaderboardAutopostPage.previewWhatItLooksLike")}
             </p>
             <div className="flex gap-3">
               {/* Bot avatar */}
@@ -1426,14 +1441,12 @@ export default function LeaderboardAutopostPage() {
               <div className="flex-1 min-w-0">
                 {/* Bot name + timestamp */}
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-sm font-semibold text-amber-400">LionBot</span>
-                  <span className="text-[10px] bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded font-medium">BOT</span>
-                  <span className="text-[10px] text-gray-600">Today at 12:00 AM</span>
+                  <Trans t={t} i18nKey="LeaderboardAutopostPage.lionbotBotTodayAt12" components={{ c0: <span className="text-sm font-semibold text-amber-400" />, c1: <span className="text-[10px] bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded font-medium" />, c2: <span className="text-[10px] text-gray-600" /> }} />
                 </div>
                 {/* Discord embed */}
                 <div className="rounded bg-[#2b2d31] border-s-4 border-amber-500 p-3 sm:p-4 max-w-md">
-                  <p className="text-xs font-bold text-white mb-0.5">Weekly Study Leaderboard</p>
-                  <p className="text-[11px] text-gray-400 mb-3">Top performers this week</p>
+                  <p className="text-xs font-bold text-white mb-0.5">{t("LeaderboardAutopostPage.weeklyStudyLeaderboard")}</p>
+                  <p className="text-[11px] text-gray-400 mb-3">{t("LeaderboardAutopostPage.topPerformersThisWeek")}</p>
                   <div className="space-y-1.5">
                     {[
                       { medal: "🥇", name: "StudyQueen", hours: "42h 15m", role: true },
@@ -1448,15 +1461,14 @@ export default function LeaderboardAutopostPage() {
                         <span className="text-gray-400 flex-shrink-0">{row.hours}</span>
                         {row.role && (
                           <span className="flex items-center gap-1 text-[10px] bg-amber-500/15 text-amber-400 px-1.5 py-0.5 rounded-full flex-shrink-0">
-                            <Medal size={8} /> Role
+                            <Medal size={8} />{" "}{t("LeaderboardAutopostPage.role")}
                           </span>
                         )}
                       </div>
                     ))}
                   </div>
                   <div className="mt-3 pt-2 border-t border-gray-700/50 flex items-center justify-between">
-                    <span className="text-[10px] text-gray-500">+1,500 LionCoins awarded</span>
-                    <span className="text-[10px] text-gray-600">Next: in 7 days</span>
+                    <Trans t={t} i18nKey="LeaderboardAutopostPage.n1500LioncoinsAwardedNext" components={{ c0: <span className="text-[10px] text-gray-500" />, c1: <span className="text-[10px] text-gray-600" /> }} />
                   </div>
                 </div>
               </div>
@@ -1467,8 +1479,8 @@ export default function LeaderboardAutopostPage() {
         <div className="space-y-6">
           <EmptyState
             icon={<Trophy size={32} />}
-            title="Automate Your Leaderboards"
-            description="Create scheduled leaderboard posts with role rewards and coin prizes. Choose a preset to get started quickly."
+            title={t("LeaderboardAutopostPage.automateYourLeaderboards")}
+            description={t("LeaderboardAutopostPage.createScheduledLeaderboardPostsWith")}
           />
           <div className="grid gap-4 sm:grid-cols-3">
             {Object.entries(PRESETS).map(([key, preset]) => (
@@ -1487,14 +1499,14 @@ export default function LeaderboardAutopostPage() {
         <div className="space-y-4">
           <div className="flex justify-between items-center">
             <div className="text-sm text-muted-foreground">
-              {configs.length}/10 configs
+              {t("LeaderboardAutopostPage.n10Configs", { length: configs.length })}
             </div>
             {configs.length < 10 && (
               <button
                 onClick={() => startNew()}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/20 text-primary rounded-md text-sm hover:bg-primary/30 transition-colors"
               >
-                <Plus size={14} /> Add Leaderboard
+                <Plus size={14} />{" "}{t("LeaderboardAutopostPage.addLeaderboard")}
               </button>
             )}
           </div>
@@ -1511,20 +1523,15 @@ export default function LeaderboardAutopostPage() {
                       {cfg.config_name}
                     </span>
                     <Badge variant="default">
-                      {cfg.enabled ? "Active" : "Disabled"}
+                      {cfg.enabled ? t("LeaderboardAutopostPage.active") : t("LeaderboardAutopostPage.disabled")}
                     </Badge>
                   </div>
                   <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground flex-wrap">
-                    <span>{cfg.frequency.charAt(0).toUpperCase() + cfg.frequency.slice(1)}</span>
-                    <span>&middot;</span>
-                    <span>{(LB_TYPE_OPTIONS.find(o => o.value === cfg.lb_type) || {}).label || cfg.lb_type}</span>
-                    <span>&middot;</span>
-                    <span>Top {cfg.top_count}</span>
-                    <span>&middot;</span>
+                    <Trans t={t} i18nKey="LeaderboardAutopostPage.top" components={{ c0: <span />, c1: <span />, c2: <span />, c3: <span />, c4: <span />, c5: <span /> }} values={{ value: cfg.frequency.charAt(0).toUpperCase() + cfg.frequency.slice(1), value2: (LB_TYPE_OPTIONS.find(o => o.value === cfg.lb_type) || {}).label || cfg.lb_type, top_count: cfg.top_count }} />
                     {/* --- AI-REPLACED (2026-03-24) --- */}
 {/* Reason: Use shared relativeTime, handle null for "Never" */}
 {/* --- Original code: <span>Last: {formatRelativeTime(cfg.last_posted_at)}</span> --- */}
-                    <span>Last: {cfg.last_posted_at ? relativeTime(cfg.last_posted_at) : "Never"}</span>
+                    <Trans t={t} i18nKey="LeaderboardAutopostPage.last" components={{ c0: <span /> }} values={{ value: cfg.last_posted_at ? relativeTime(cfg.last_posted_at) : t("LeaderboardAutopostPage.never") }} />
 {/* --- END AI-REPLACED --- */}
                   </div>
                 </div>
@@ -1532,7 +1539,7 @@ export default function LeaderboardAutopostPage() {
                   <button
                     onClick={() => setHistoryConfigId(cfg.configid)}
                     className="text-xs text-muted-foreground hover:text-foreground"
-                    title="View history"
+                    title={t("LeaderboardAutopostPage.viewHistory")}
                   >
                     <Clock size={14} />
                   </button>
@@ -1540,7 +1547,7 @@ export default function LeaderboardAutopostPage() {
                     onClick={() => setEditing({ config: cfg, isNew: false })}
                     className="px-3 py-1.5 text-xs bg-gray-700 hover:bg-gray-600 rounded-md transition-colors"
                   >
-                    Edit
+                    {t("LeaderboardAutopostPage.edit")}
                   </button>
                 </div>
               </div>
@@ -1548,30 +1555,16 @@ export default function LeaderboardAutopostPage() {
           ))}
 
           {historyConfigId && historyData?.history && historyData.history.length > 0 && (
-            <SectionCard title="Recent Runs" icon={<Clock size={16} />} defaultOpen>
+            <SectionCard title={t("LeaderboardAutopostPage.recentRuns")} icon={<Clock size={16} />} defaultOpen>
               <div className="space-y-2">
                 {historyData.history.map((h) => (
                   <div key={h.historyid} className="flex items-center gap-3 text-xs py-2 border-b border-gray-700/50 last:border-0">
-                    <span className="text-muted-foreground w-32 flex-shrink-0">
-                      {new Date(h.posted_at).toLocaleString()}
-                    </span>
-                    <span className={
+                    <Trans t={t} i18nKey="LeaderboardAutopostPage.rolesCoinsDms" components={{ c0: <span className="text-muted-foreground w-32 flex-shrink-0" />, c1: <span className={
                       h.status === "success" ? "text-green-400" :
                       h.status === "partial" ? "text-yellow-400" :
                       h.status === "failed" ? "text-red-400" :
                       "text-muted-foreground"
-                    }>
-                      {h.status}
-                    </span>
-                    <span className="text-muted-foreground">
-                      +{h.roles_added}/-{h.roles_removed} roles
-                    </span>
-                    <span className="text-muted-foreground">
-                      {(h.coins_awarded ?? 0).toLocaleString()} coins
-                    </span>
-                    <span className="text-muted-foreground">
-                      {h.dms_sent}/{(h.dms_sent ?? 0) + (h.dms_failed ?? 0)} DMs
-                    </span>
+                    } />, c2: <span className="text-muted-foreground" />, c3: <span className="text-muted-foreground" />, c4: <span className="text-muted-foreground" /> }} values={{ value: new Date(h.posted_at).toLocaleString(), status: h.status, roles_added: h.roles_added, roles_removed: h.roles_removed, value2: (h.coins_awarded ?? 0).toLocaleString(), dms_sent: h.dms_sent, value3: (h.dms_sent ?? 0) + (h.dms_failed ?? 0) }} />
                   </div>
                 ))}
               </div>
@@ -1586,7 +1579,7 @@ export default function LeaderboardAutopostPage() {
   // --- AI-MODIFIED (2026-03-21) ---
   // Purpose: Add missing SEO prop required by Layout component
   return (
-    <Layout SEO={{ title: "Leaderboard Auto-Post", description: "Configure automatic leaderboard posting" }}>
+    <Layout SEO={{ title: t("LeaderboardAutopostPage.leaderboardAutoPost"), description: t("LeaderboardAutopostPage.configureAutomaticLeaderboardPosting") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="admin">
   {/* --- END AI-MODIFIED --- */}
@@ -1614,6 +1607,6 @@ export default function LeaderboardAutopostPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-leaderboard-autopost"])),
   },
 })

@@ -24,6 +24,9 @@ import {
 } from "lucide-react"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-goals.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // --- Types ---
 
@@ -121,6 +124,8 @@ function RadialProgress({
 // --- Main Component ---
 
 export default function GoalsPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("dashboard-goals")
   const { data: session } = useSession()
   const [tab, setTab] = useState<PeriodTab>("weekly")
   const [weekOffset, setWeekOffset] = useState(0)
@@ -157,7 +162,7 @@ export default function GoalsPage() {
         body: JSON.stringify({ action: "toggle_task", taskId, type: tab }),
       })
       mutate()
-    } catch { toast.error("Failed to toggle task") }
+    } catch { toast.error(tr("GoalsPage.failedToToggleTask")) }
   }, [tab, mutate])
 
   // Add goal task
@@ -176,9 +181,9 @@ export default function GoalsPage() {
         setNewTaskContent("")
         setAddingTaskFor(null)
         mutate()
-        toast.success("Goal added")
+        toast.success(tr("GoalsPage.goalAdded"))
       }
-    } catch { toast.error("Failed to add goal") }
+    } catch { toast.error(tr("GoalsPage.failedToAddGoal")) }
   }, [newTaskContent, tab, mutate])
 
   // Delete goal task
@@ -190,8 +195,8 @@ export default function GoalsPage() {
         body: JSON.stringify({ taskId, type: tab }),
       })
       mutate()
-      toast.success("Goal removed")
-    } catch { toast.error("Failed to remove goal") }
+      toast.success(tr("GoalsPage.goalRemoved"))
+    } catch { toast.error(tr("GoalsPage.failedToRemoveGoal")) }
   }, [tab, mutate])
 
   // Save edited goal values
@@ -214,9 +219,9 @@ export default function GoalsPage() {
       if (res.ok) {
         setEditingGuild(null)
         mutate()
-        toast.success("Goals updated")
+        toast.success(tr("GoalsPage.goalsUpdated"))
       }
-    } catch { toast.error("Failed to save goals") }
+    } catch { toast.error(tr("GoalsPage.failedToSaveGoals")) }
   }, [editValues, tab, mutate])
 
   const startEditing = (g: GoalItem) => {
@@ -231,7 +236,7 @@ export default function GoalsPage() {
   const isCurrent = weekOffset === 0 && monthOffset === 0
 
   return (
-    <Layout SEO={{ title: "Goals - LionBot Dashboard", description: "Track your productivity goals" }}>
+    <Layout SEO={{ title: tr("GoalsPage.goalsLionbotDashboard"), description: tr("GoalsPage.trackYourProductivityGoals") }}>
       <AdminGuard>
         {/* --- AI-REPLACED (2026-03-24) --- */}
         {/* Reason: Migrated to DashboardShell layout wrapper */}
@@ -250,8 +255,8 @@ export default function GoalsPage() {
               </div> */}
               {/* --- End original code --- */}
               <PageHeader
-                title="Goals"
-                description="Set targets, track progress, and build consistent productive habits."
+                title={tr("GoalsPage.goals")}
+                description={tr("GoalsPage.setTargetsTrackProgressAnd")}
                 breadcrumbs={[
                   { label: "Dashboard", href: "/dashboard" },
                   { label: "Goals" },
@@ -266,30 +271,29 @@ export default function GoalsPage() {
                     {/* Overall ring */}
                     <RadialProgress
                       value={summary.goalsMet} max={summary.goalsSet || null}
-                      label="Goals Met" unit="" size={72} strokeWidth={5}
+                      label={tr("GoalsPage.goalsMet")} unit="" size={72} strokeWidth={5}
                     />
                     <div className="flex-1 min-w-0 space-y-1.5">
                       <p className="text-sm font-semibold text-foreground">
                         {summary.goalsSet > 0
                           ? `${summary.goalsMet} of ${summary.goalsSet} goals met this week`
-                          : "No goals set this week"}
+                          : tr("GoalsPage.noGoalsSetThisWeek")}
                       </p>
                       <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                        <span>{summary.totalStudyHours}h logged</span>
-                        <span>{summary.totalTasksDone} tasks</span>
-                        {summary.totalMessages > 0 && <span>{summary.totalMessages} messages</span>}
-                        <span>{summary.serversWithGoals} server{summary.serversWithGoals !== 1 ? "s" : ""}</span>
+                        <Trans t={tr} i18nKey="GoalsPage.hLoggedTasks" components={{ c0: <span />, c1: <span /> }} values={{ totalStudyHours: summary.totalStudyHours, totalTasksDone: summary.totalTasksDone }} />
+                        {summary.totalMessages > 0 && <span>{tr("GoalsPage.messages", { totalMessages: summary.totalMessages })}</span>}
+                        <Trans t={tr} i18nKey="GoalsPage.server" components={{ c0: <span /> }} values={{ serversWithGoals: summary.serversWithGoals, value: summary.serversWithGoals !== 1 ? tr("GoalsPage.s") : "" }} />
                       </div>
                       {/* Streaks */}
                       <div className="flex gap-3">
                         {streaks.weeklyStreak > 0 && (
                           <span className="flex items-center gap-1 text-xs text-amber-400 font-medium">
-                            <Flame size={12} /> {streaks.weeklyStreak}-week streak
+                            <Flame size={12} /> {tr("GoalsPage.weekStreak", { weeklyStreak: streaks.weeklyStreak })}
                           </span>
                         )}
                         {streaks.monthlyStreak > 0 && (
                           <span className="flex items-center gap-1 text-xs text-amber-400 font-medium">
-                            <Flame size={12} /> {streaks.monthlyStreak}-month streak
+                            <Flame size={12} /> {tr("GoalsPage.monthStreak", { monthlyStreak: streaks.monthlyStreak })}
                           </span>
                         )}
                       </div>
@@ -297,7 +301,7 @@ export default function GoalsPage() {
                     {summary.allGoalsMet && summary.goalsSet > 0 && (
                       <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30">
                         <Trophy size={14} className="text-emerald-400" />
-                        <span className="text-xs font-semibold text-emerald-400">All goals met!</span>
+                        <Trans t={tr} i18nKey="GoalsPage.allGoalsMet" components={{ c0: <span className="text-xs font-semibold text-emerald-400" /> }} />
                       </div>
                     )}
                   </div>
@@ -350,7 +354,7 @@ export default function GoalsPage() {
                       onClick={goToCurrent}
                       className="ms-1 px-2 py-1 rounded-md text-[10px] text-primary hover:bg-primary/10 transition-colors"
                     >
-                      Current
+                      {tr("GoalsPage.current")}
                     </button>
                   )}
                 </div>
@@ -388,10 +392,10 @@ export default function GoalsPage() {
               ) : goals.length === 0 ? (
                 <EmptyState
                   icon={<Target size={48} strokeWidth={1} className="text-muted-foreground" />}
-                  title={isCurrent ? "No goals set yet" : "No goals for this period"}
+                  title={isCurrent ? tr("GoalsPage.noGoalsSetYet") : tr("GoalsPage.noGoalsForThisPeriod")}
                   description={isCurrent
-                    ? "Set productivity goals in Discord using LionBot commands, or navigate to past weeks to see your history."
-                    : "Navigate to the current period to set goals, or go further back to see older goals."}
+                    ? tr("GoalsPage.setProductivityGoalsInDiscord")
+                    : tr("GoalsPage.navigateToTheCurrentPeriod")}
                 />
               ) : (
                 <div className="space-y-4">
@@ -420,7 +424,7 @@ export default function GoalsPage() {
                             <span className="font-semibold text-foreground text-sm">{g.serverName}</span>
                             {allMet && hasAnyGoal && (
                               <span className="flex items-center gap-0.5 text-[10px] text-emerald-400 font-medium">
-                                <Trophy size={10} /> All met
+                                <Trophy size={10} />{" "}{tr("GoalsPage.allMet")}
                               </span>
                             )}
                           </div>
@@ -428,7 +432,7 @@ export default function GoalsPage() {
                             <button
                               onClick={() => startEditing(g)}
                               className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-                              title="Edit goals"
+                              title={tr("GoalsPage.editGoals")}
                             >
                               <Pencil size={14} />
                             </button>
@@ -442,7 +446,7 @@ export default function GoalsPage() {
                               {/* --- AI-MODIFIED (2026-04-25) --- */}
                               {/* Purpose: Add focus-visible ring on all goal inputs for keyboard a11y */}
                               <div>
-                                <label className="text-[10px] text-muted-foreground block mb-1">Productive hours</label>
+                                <label className="text-[10px] text-muted-foreground block mb-1">{tr("GoalsPage.productiveHours")}</label>
                                 <input
                                   type="number" min="0" step="1"
                                   value={editValues.study}
@@ -452,7 +456,7 @@ export default function GoalsPage() {
                                 />
                               </div>
                               <div>
-                                <label className="text-[10px] text-muted-foreground block mb-1">Tasks</label>
+                                <label className="text-[10px] text-muted-foreground block mb-1">{tr("GoalsPage.tasks")}</label>
                                 <input
                                   type="number" min="0" step="1"
                                   value={editValues.task}
@@ -462,7 +466,7 @@ export default function GoalsPage() {
                                 />
                               </div>
                               <div>
-                                <label className="text-[10px] text-muted-foreground block mb-1">Messages</label>
+                                <label className="text-[10px] text-muted-foreground block mb-1">{tr("GoalsPage.messages2")}</label>
                                 <input
                                   type="number" min="0" step="1"
                                   value={editValues.message}
@@ -478,13 +482,13 @@ export default function GoalsPage() {
                                 onClick={() => setEditingGuild(null)}
                                 className="px-3 py-1.5 rounded-lg text-xs text-muted-foreground hover:text-foreground transition-colors"
                               >
-                                Cancel
+                                {tr("GoalsPage.cancel")}
                               </button>
                               <button
                                 onClick={() => saveGoals(g.guildId, g.periodId)}
                                 className="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors"
                               >
-                                Save
+                                {tr("GoalsPage.save")}
                               </button>
                             </div>
                           </div>
@@ -492,15 +496,15 @@ export default function GoalsPage() {
                           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mb-4">
                             <RadialProgress
                               value={g.studyProgress} max={g.studyGoal}
-                              label="Productive" unit="h"
+                              label={tr("GoalsPage.productive")} unit="h"
                             />
                             <RadialProgress
                               value={g.tasksProgress} max={g.taskGoal}
-                              label="Tasks" unit=""
+                              label={tr("GoalsPage.tasks")} unit=""
                             />
                             <RadialProgress
                               value={g.messageProgress} max={g.messageGoal}
-                              label="Messages" unit=""
+                              label={tr("GoalsPage.messages2")} unit=""
                             />
                           </div>
                         )}
@@ -510,7 +514,7 @@ export default function GoalsPage() {
                           <div className="mb-3">
                             <div className="flex items-center justify-between text-xs mb-1">
                               <span className="text-muted-foreground flex items-center gap-1">
-                                <Users size={10} /> Attendance
+                                <Users size={10} />{" "}{tr("GoalsPage.attendance")}
                               </span>
                               <span className="text-foreground/80">{g.attendance.attended} / {g.attendance.booked}</span>
                             </div>
@@ -530,7 +534,7 @@ export default function GoalsPage() {
                         {(g.goalTasks.length > 0 || (isCurrent && addingTaskFor === g.guildId)) && (
                           <div className="border-t border-border/50 pt-3 mt-1">
                             <p className="text-[10px] text-muted-foreground font-medium mb-2">
-                              {tab === "weekly" ? "Goals of the Week" : "Goals of the Month"}
+                              {tab === "weekly" ? tr("GoalsPage.goalsOfTheWeek") : tr("GoalsPage.goalsOfTheMonth")}
                             </p>
                             <div className="space-y-1">
                               {g.goalTasks.map(t => (
@@ -579,7 +583,7 @@ export default function GoalsPage() {
                                 if (e.key === "Enter") addTask(g.guildId, g.periodId)
                                 if (e.key === "Escape") { setAddingTaskFor(null); setNewTaskContent("") }
                               }}
-                              placeholder="Add a goal..."
+                              placeholder={tr("GoalsPage.addAGoal")}
                               maxLength={200}
                               className="flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none border-b border-border pb-1"
                               autoFocus
@@ -603,7 +607,7 @@ export default function GoalsPage() {
                             onClick={() => { setAddingTaskFor(g.guildId); setNewTaskContent("") }}
                             className="flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground mt-2 px-1 transition-colors"
                           >
-                            <Plus size={10} /> Add goal
+                            <Plus size={10} />{" "}{tr("GoalsPage.addGoal")}
                           </button>
                         )}
                       </div>
@@ -620,6 +624,6 @@ export default function GoalsPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-goals"])),
   },
 })

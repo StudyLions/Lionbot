@@ -36,6 +36,9 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
   ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar, Legend
 } from "recharts"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-economy.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // ---- Types ----
 
@@ -263,6 +266,8 @@ function generateHealthTips(
 // ---- Main Component ----
 
 export default function EconomyPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-economy")
   const { data: session } = useSession()
   const router = useRouter()
   const { id } = router.query
@@ -316,7 +321,7 @@ export default function EconomyPage() {
 
   useEffect(() => {
     if (panelError && panelUserId) {
-      toast.error("Could not load member details. This user may not have a profile in this server.")
+      toast.error(t("EconomyPage.couldNotLoadMemberDetails"))
       setPanelUserId(null)
     }
   }, [panelError, panelUserId])
@@ -356,9 +361,9 @@ export default function EconomyPage() {
       a.download = `transactions-${id}.csv`
       a.click()
       URL.revokeObjectURL(a.href)
-      toast.success("CSV exported")
+      toast.success(t("EconomyPage.csvExported"))
     } catch {
-      toast.error("Failed to export CSV")
+      toast.error(t("EconomyPage.failedToExportCsv"))
     }
   }
 
@@ -378,7 +383,7 @@ export default function EconomyPage() {
       if (flowKey) invalidate(flowKey)
       // --- END AI-MODIFIED ---
     } catch (err: any) {
-      toast.error(err.message || "Bulk operation failed")
+      toast.error(err.message || t("EconomyPage.bulkOperationFailed"))
     } finally {
       setBulkLoading(false)
     }
@@ -392,7 +397,7 @@ export default function EconomyPage() {
   ]
 
   return (
-    <Layout SEO={{ title: `Economy - ${serverName} - LionBot`, description: "Economy command center" }}>
+    <Layout SEO={{ title: `Economy - ${serverName} - LionBot`, description: t("EconomyPage.economyCommandCenter") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="moderator">
         {/* --- AI-REPLACED (2026-03-24) ---
@@ -405,8 +410,8 @@ export default function EconomyPage() {
             --- End original code --- */}
         <DashboardShell nav={<ServerNav serverId={id as string} serverName={serverName} isAdmin={isAdmin} isMod={(permsData as any)?.isModerator} />}>
               <PageHeader
-                title="Economy"
-                description="Track coin flow, analyze trends, manage balances, and keep your server's economy healthy. All data shown is from LionBot, not Discord."
+                title={t("EconomyPage.economy")}
+                description={t("EconomyPage.trackCoinFlowAnalyzeTrends")}
               />
 
               {/* Tabs */}
@@ -451,26 +456,26 @@ export default function EconomyPage() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         <StatCard
                           icon={<Coins size={18} className="text-amber-400" />}
-                          label="Total Coins"
+                          label={t("EconomyPage.totalCoins")}
                           value={formatNum(ss.totalCoins)}
-                          subtitle="in circulation"
+                          subtitle={t("EconomyPage.inCirculation")}
                         />
                         <StatCard
                           icon={<Users size={18} className="text-blue-400" />}
-                          label="Active Members"
+                          label={t("EconomyPage.activeMembers")}
                           value={fs ? fs.activeMembers7d.toLocaleString() : "..."}
-                          subtitle="transacted in 7 days"
+                          subtitle={t("EconomyPage.transactedIn7Days")}
                         />
                         <StatCard
                           icon={<TrendingUp size={18} className="text-emerald-400" />}
-                          label="Earned This Week"
+                          label={t("EconomyPage.earnedThisWeek")}
                           value={fs ? formatNum(fs.coinsEarnedWeek) : "..."}
                           delta={fs ? deltaPercent(fs.coinsEarnedWeek, fs.coinsEarnedLastWeek) : undefined}
                           color="text-emerald-400"
                         />
                         <StatCard
                           icon={<TrendingDown size={18} className="text-red-400" />}
-                          label="Spent This Week"
+                          label={t("EconomyPage.spentThisWeek")}
                           value={fs ? formatNum(fs.coinsSpentWeek) : "..."}
                           delta={fs ? deltaPercent(fs.coinsSpentWeek, fs.coinsSpentLastWeek) : undefined}
                           color="text-red-400"
@@ -482,16 +487,16 @@ export default function EconomyPage() {
                               : fs.netFlowWeek < 0 ? "text-emerald-400"
                               : "text-muted-foreground"
                           } />}
-                          label="Net Flow"
+                          label={t("EconomyPage.netFlow")}
                           value={fs ? `${fs.netFlowWeek >= 0 ? "+" : ""}${formatNum(fs.netFlowWeek)}` : "..."}
-                          subtitle={!fs ? undefined : fs.netFlowWeek > 0 ? "inflationary" : fs.netFlowWeek < 0 ? "deflationary" : "balanced"}
+                          subtitle={!fs ? undefined : fs.netFlowWeek > 0 ? t("EconomyPage.inflationary") : fs.netFlowWeek < 0 ? t("EconomyPage.deflationary") : t("EconomyPage.balanced")}
                           color={!fs ? "text-foreground" : fs.netFlowWeek > 0 ? "text-amber-400" : fs.netFlowWeek < 0 ? "text-emerald-400" : "text-foreground"}
                         />
                         <StatCard
                           icon={<Wallet size={18} className="text-purple-400" />}
-                          label="Avg Balance"
+                          label={t("EconomyPage.avgBalance")}
                           value={formatNum(ss.avgBalance)}
-                          subtitle={`across ${ss.memberCount} members`}
+                          subtitle={t("EconomyPage.acrossMembers", { memberCount: ss.memberCount })}
                         />
                       </div>
 
@@ -500,19 +505,18 @@ export default function EconomyPage() {
                         <div className="flex items-center gap-2 px-4 py-2.5 bg-card/30 border border-border rounded-lg text-sm text-muted-foreground">
                           <Home size={14} />
                           <span className="flex-1">
-                            <strong className="text-foreground">{ss.activeRooms}</strong> active room{ss.activeRooms !== 1 ? "s" : ""} with{" "}
-                            <strong className="text-amber-400">{ss.coinsInRoomBanks.toLocaleString()}</strong> coins in room banks
+                            <Trans t={t} i18nKey="EconomyPage.activeRoomWithCoinsIn" components={{ c0: <strong className="text-foreground" />, c1: <strong className="text-amber-400" /> }} values={{ activeRooms: ss.activeRooms, value: ss.activeRooms !== 1 ? t("EconomyPage.s") : "", coinsInRoomBanks: ss.coinsInRoomBanks.toLocaleString() }} />
                           </span>
                           <Link href={`/dashboard/servers/${router.query.id}/rooms`}>
-                            <a className="text-xs text-primary hover:text-primary/80 font-medium whitespace-nowrap">View Rooms →</a>
+                            <Trans t={t} i18nKey="EconomyPage.viewRooms" components={{ c0: <a className="text-xs text-primary hover:text-primary/80 font-medium whitespace-nowrap" /> }} />
                           </Link>
                         </div>
                       )}
 
                       {/* Balance Distribution -- from fast endpoint */}
                       <div className="bg-card/50 border border-border rounded-xl p-5">
-                        <h3 className="text-lg font-bold text-foreground mb-1">Balance Distribution</h3>
-                        <p className="text-xs text-muted-foreground mb-4">How coins are distributed across members</p>
+                        <h3 className="text-lg font-bold text-foreground mb-1">{t("EconomyPage.balanceDistribution")}</h3>
+                        <p className="text-xs text-muted-foreground mb-4">{t("EconomyPage.howCoinsAreDistributedAcross")}</p>
                         <div className="h-48">
                           <ResponsiveContainer width="100%" height="100%">
                             <BarChart data={[
@@ -549,50 +553,47 @@ export default function EconomyPage() {
                             <div>
                               <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                                 <ShoppingBag size={18} className="text-amber-400" />
-                                Shop Analytics
+                                {t("EconomyPage.shopAnalytics")}
                               </h3>
-                              <p className="text-xs text-muted-foreground mt-0.5">Last 30 days</p>
+                              <p className="text-xs text-muted-foreground mt-0.5">{t("EconomyPage.last30Days")}</p>
                             </div>
                             <button
                               onClick={() => router.push(`/dashboard/servers/${id}/shop`)}
                               className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
                             >
-                              Edit Shop <ExternalLink size={12} />
+                              {t("EconomyPage.editShop")}{" "}<ExternalLink size={12} />
                             </button>
                           </div>
                           <div className="flex flex-col sm:flex-row gap-4 mb-4">
                             <div className="flex-1 bg-background/50 rounded-lg p-3 text-center">
                               <p className="text-lg font-bold text-amber-400">{flowData ? formatNum(flowData.shopRevenue30d) : "..."}</p>
-                              <p className="text-xs text-muted-foreground">Revenue</p>
+                              <p className="text-xs text-muted-foreground">{t("EconomyPage.revenue")}</p>
                             </div>
                             <div className="flex-1 bg-background/50 rounded-lg p-3 text-center">
                               <p className="text-lg font-bold text-foreground">{summaryData!.shopAnalytics.bestSellers.length}</p>
-                              <p className="text-xs text-muted-foreground">Items Sold</p>
+                              <p className="text-xs text-muted-foreground">{t("EconomyPage.itemsSold")}</p>
                             </div>
                             <div className="flex-1 bg-background/50 rounded-lg p-3 text-center">
                               <p className={`text-lg font-bold ${summaryData!.shopAnalytics.neverPurchased > 0 ? "text-amber-400" : "text-emerald-400"}`}>
                                 {summaryData!.shopAnalytics.neverPurchased}
                               </p>
-                              <p className="text-xs text-muted-foreground">Unsold</p>
+                              <p className="text-xs text-muted-foreground">{t("EconomyPage.unsold")}</p>
                             </div>
                           </div>
                           {summaryData!.shopAnalytics.bestSellers.length > 0 ? (
                             <div className="space-y-2">
-                              <p className="text-xs text-muted-foreground uppercase tracking-wide">Best Sellers</p>
+                              <p className="text-xs text-muted-foreground uppercase tracking-wide">{t("EconomyPage.bestSellers")}</p>
                               {summaryData!.shopAnalytics.bestSellers.map((item, i) => (
                                 <div key={item.itemId} className="flex items-center justify-between py-1.5 text-sm">
                                   <span className="text-foreground">
-                                    <span className="text-muted-foreground me-2">#{i + 1}</span>
-                                    {item.itemType} (ID: {item.itemId})
+                                    <Trans t={t} i18nKey="EconomyPage.id" components={{ c0: <span className="text-muted-foreground me-2" /> }} values={{ value: i + 1, itemType: item.itemType, itemId: item.itemId }} />
                                   </span>
-                                  <span className="text-amber-400 font-mono">
-                                    {item.purchaseCount} sold &middot; {item.totalRevenue.toLocaleString()} coins
-                                  </span>
+                                  <Trans t={t} i18nKey="EconomyPage.soldCoins" components={{ c0: <span className="text-amber-400 font-mono" /> }} values={{ purchaseCount: item.purchaseCount, totalRevenue: item.totalRevenue.toLocaleString() }} />
                                 </div>
                               ))}
                             </div>
                           ) : (
-                            <p className="text-sm text-muted-foreground text-center py-4">No shop purchases yet</p>
+                            <p className="text-sm text-muted-foreground text-center py-4">{t("EconomyPage.noShopPurchasesYet")}</p>
                           )}
                         </div>
 
@@ -600,26 +601,26 @@ export default function EconomyPage() {
                           <div className="flex items-center justify-between mb-4">
                             <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                               <Settings size={18} className="text-muted-foreground" />
-                              Economy Settings
+                              {t("EconomyPage.economySettings")}
                             </h3>
                             <button
                               onClick={() => router.push(`/dashboard/servers/${id}/settings`)}
                               className="text-xs bg-primary/10 text-primary px-3 py-1.5 rounded-lg hover:bg-primary/20 flex items-center gap-1 transition-colors"
                             >
-                              Edit <ExternalLink size={12} />
+                              {t("EconomyPage.edit")}{" "}<ExternalLink size={12} />
                             </button>
                           </div>
                           <div className="grid grid-cols-2 gap-3">
-                            <SettingPreviewItem label="Hourly Reward" value={configData?.study_hourly_reward ?? 100} unit="coins/hr" />
-                            <SettingPreviewItem label="Camera Bonus" value={configData?.study_hourly_live_bonus ?? 25} unit="coins/hr" />
-                            <SettingPreviewItem label="Coins per 100 XP" value={configData?.coins_per_centixp ?? 50} unit="coins" />
-                            <SettingPreviewItem label="Starting Funds" value={configData?.starting_funds ?? 0} unit="coins" />
-                            <SettingPreviewItem label="Task Reward" value={configData?.task_reward ?? 50} unit="coins" />
-                            <SettingPreviewItem label="Task Limit" value={configData?.task_reward_limit ?? 10} unit="/day" />
+                            <SettingPreviewItem label={t("EconomyPage.hourlyReward")} value={configData?.study_hourly_reward ?? 100} unit="coins/hr" />
+                            <SettingPreviewItem label={t("EconomyPage.cameraBonus")} value={configData?.study_hourly_live_bonus ?? 25} unit="coins/hr" />
+                            <SettingPreviewItem label={t("EconomyPage.coinsPer100Xp")} value={configData?.coins_per_centixp ?? 50} unit="coins" />
+                            <SettingPreviewItem label={t("EconomyPage.startingFunds")} value={configData?.starting_funds ?? 0} unit="coins" />
+                            <SettingPreviewItem label={t("EconomyPage.taskReward")} value={configData?.task_reward ?? 50} unit="coins" />
+                            <SettingPreviewItem label={t("EconomyPage.taskLimit")} value={configData?.task_reward_limit ?? 10} unit="/day" />
                             <div className="col-span-2 flex items-center justify-between py-2 px-3 bg-background/50 rounded-lg">
-                              <span className="text-xs text-muted-foreground">Transfers</span>
+                              <Trans t={t} i18nKey="EconomyPage.transfers" components={{ c0: <span className="text-xs text-muted-foreground" /> }} />
                               <Badge variant={configData?.allow_transfers !== false ? "success" : "error"}>
-                                {configData?.allow_transfers !== false ? "Enabled" : "Disabled"}
+                                {configData?.allow_transfers !== false ? t("EconomyPage.enabled") : t("EconomyPage.disabled")}
                               </Badge>
                             </div>
                           </div>
@@ -648,8 +649,8 @@ export default function EconomyPage() {
                         }`}>
                           <div className="flex items-center gap-2 text-sm font-medium">
                             {healthTips[0].includes("healthy")
-                              ? <><CheckCircle size={16} className="text-emerald-400" /><span className="text-emerald-400">Economy Health</span></>
-                              : <><Lightbulb size={16} className="text-amber-400" /><span className="text-amber-400">Economy Insights</span></>
+                              ? <><CheckCircle size={16} className="text-emerald-400" /><Trans t={t} i18nKey="EconomyPage.economyHealth" components={{ c0: <span className="text-emerald-400" /> }} /></>
+                              : <><Lightbulb size={16} className="text-amber-400" /><Trans t={t} i18nKey="EconomyPage.economyInsights" components={{ c0: <span className="text-amber-400" /> }} /></>
                             }
                           </div>
                           {healthTips.map((tip, i) => (
@@ -662,8 +663,8 @@ export default function EconomyPage() {
 
                       {/* Coin Flow Chart */}
                       <div className="bg-card/50 border border-border rounded-xl p-5">
-                        <h3 className="text-lg font-bold text-foreground mb-1">Coin Flow</h3>
-                        <p className="text-xs text-muted-foreground mb-4">Daily coins earned vs spent over the last 30 days</p>
+                        <h3 className="text-lg font-bold text-foreground mb-1">{t("EconomyPage.coinFlow")}</h3>
+                        <p className="text-xs text-muted-foreground mb-4">{t("EconomyPage.dailyCoinsEarnedVsSpent")}</p>
                         <div className="h-64">
                           <ResponsiveContainer width="100%" height="100%">
                             <AreaChart data={flowData.dailyFlow} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
@@ -691,13 +692,13 @@ export default function EconomyPage() {
                       {/* Income vs Spending Breakdown */}
                       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <PieSection
-                          title="Income Sources"
-                          subtitle="Where coins come from (30 days)"
+                          title={t("EconomyPage.incomeSources")}
+                          subtitle={t("EconomyPage.whereCoinsComeFrom30")}
                           data={flowData.incomeBreakdown}
                         />
                         <PieSection
-                          title="Spending Sinks"
-                          subtitle="Where coins go (30 days)"
+                          title={t("EconomyPage.spendingSinks")}
+                          subtitle={t("EconomyPage.whereCoinsGo30Days")}
                           data={flowData.spendingBreakdown}
                         />
                       </div>
@@ -707,7 +708,7 @@ export default function EconomyPage() {
                         <div className="bg-card/50 border border-border rounded-xl p-5">
                           <h3 className="text-lg font-bold text-foreground mb-3 flex items-center gap-2">
                             <TrendingUp size={18} className="text-emerald-400" />
-                            Top Earners This Week
+                            {t("EconomyPage.topEarnersThisWeek")}
                           </h3>
                           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                             {flowData.topEarnersWeek.map((earner, i) => (
@@ -744,9 +745,9 @@ export default function EconomyPage() {
                     <div className="p-5 border-b border-border">
                       <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                         <Coins size={20} className="text-amber-400" />
-                        Top Coin Holders
+                        {t("EconomyPage.topCoinHolders")}
                       </h3>
-                      <p className="text-xs text-muted-foreground mt-0.5">Members ranked by total balance</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{t("EconomyPage.membersRankedByTotalBalance")}</p>
                     </div>
                     {!econData ? (
                       <div className="p-4 space-y-3">
@@ -771,12 +772,12 @@ export default function EconomyPage() {
                               </p>
                             </div>
                             <span className="text-amber-400 font-mono font-medium">
-                              {(holder.coins || 0).toLocaleString()} coins
+                              {(holder.coins || 0).toLocaleString()}{" "}{t("EconomyPage.coins")}
                             </span>
                           </button>
                         ))}
                         {((econData as any).topHolders || []).length === 0 && (
-                          <p className="text-center py-8 text-muted-foreground">No members with coins yet</p>
+                          <p className="text-center py-8 text-muted-foreground">{t("EconomyPage.noMembersWithCoinsYet")}</p>
                         )}
                       </div>
                     )}
@@ -789,9 +790,9 @@ export default function EconomyPage() {
                     <div className="bg-card/50 border border-border rounded-xl p-5">
                       <h3 className="text-lg font-bold text-foreground mb-3 flex items-center gap-2">
                         <TrendingUp size={18} className="text-emerald-400" />
-                        Highest Earners This Week
+                        {t("EconomyPage.highestEarnersThisWeek")}
                       </h3>
-                      <p className="text-xs text-muted-foreground mb-3">Members who earned the most coins in the past 7 days</p>
+                      <p className="text-xs text-muted-foreground mb-3">{t("EconomyPage.membersWhoEarnedTheMost")}</p>
                       <div className="divide-y divide-border">
                         {flowData!.topEarnersWeek.map((earner, i) => (
                           <button
@@ -825,7 +826,7 @@ export default function EconomyPage() {
                   {/* Filters */}
                   <div className="flex flex-wrap gap-3 items-end">
                     <div>
-                      <label className="text-xs text-muted-foreground block mb-1">Type</label>
+                      <label className="text-xs text-muted-foreground block mb-1">{t("EconomyPage.type")}</label>
                       <select
                         value={txType}
                         onChange={(e) => { setTxType(e.target.value); setTxPage(1) }}
@@ -835,7 +836,7 @@ export default function EconomyPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="text-xs text-muted-foreground block mb-1">Sort</label>
+                      <label className="text-xs text-muted-foreground block mb-1">{t("EconomyPage.sort")}</label>
                       <select
                         value={txSort}
                         onChange={(e) => { setTxSort(e.target.value); setTxPage(1) }}
@@ -845,14 +846,14 @@ export default function EconomyPage() {
                       </select>
                     </div>
                     <div className="flex-1 min-w-[200px]">
-                      <label className="text-xs text-muted-foreground block mb-1">Search member</label>
+                      <label className="text-xs text-muted-foreground block mb-1">{t("EconomyPage.searchMember")}</label>
                       <div className="flex gap-2">
                         <input
                           type="text"
                           value={txSearchInput}
                           onChange={(e) => setTxSearchInput(e.target.value)}
                           onKeyDown={(e) => e.key === "Enter" && handleTxSearch()}
-                          placeholder="Name or user ID..."
+                          placeholder={t("EconomyPage.nameOrUserId")}
                           className="flex-1 bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
                         />
                         <button onClick={handleTxSearch} className="bg-card border border-border rounded-lg px-3 py-2 hover:bg-muted transition-colors">
@@ -865,7 +866,7 @@ export default function EconomyPage() {
                       className="flex items-center gap-2 bg-card border border-border rounded-lg px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
                     >
                       <Download size={14} />
-                      CSV
+                      {t("EconomyPage.csv")}
                     </button>
                   </div>
 
@@ -876,7 +877,7 @@ export default function EconomyPage() {
                         {[1,2,3,4,5].map(i => <Skeleton key={i} className="h-14" />)}
                       </div>
                     ) : !txData || txData.transactions.length === 0 ? (
-                      <p className="text-center py-12 text-muted-foreground">No transactions found</p>
+                      <p className="text-center py-12 text-muted-foreground">{t("EconomyPage.noTransactionsFound")}</p>
                     ) : (
                       <>
                         <div className="divide-y divide-border">
@@ -958,61 +959,61 @@ export default function EconomyPage() {
                   <div className="bg-card/50 border border-border rounded-xl p-5">
                     <h3 className="text-lg font-bold text-foreground mb-1 flex items-center gap-2">
                       <BarChart3 size={18} className="text-amber-400" />
-                      Bulk Operations
+                      {t("EconomyPage.bulkOperations")}
                     </h3>
                     <p className="text-xs text-muted-foreground mb-4">
-                      Apply coin changes to multiple members at once. Every change creates an audit trail in the transaction history.
+                      {t("EconomyPage.applyCoinChangesToMultiple")}
                     </p>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                       <div>
-                        <label className="text-xs text-muted-foreground block mb-1">Operation</label>
+                        <label className="text-xs text-muted-foreground block mb-1">{t("EconomyPage.operation")}</label>
                         <select
                           value={bulkOp}
                           onChange={(e) => setBulkOp(e.target.value as any)}
                           className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground"
                         >
-                          <option value="give">Give Coins</option>
-                          <option value="take">Take Coins</option>
-                          <option value="set">Set Balance</option>
-                          <option value="reset">Reset to Zero</option>
+                          <option value="give">{t("EconomyPage.giveCoins")}</option>
+                          <option value="take">{t("EconomyPage.takeCoins")}</option>
+                          <option value="set">{t("EconomyPage.setBalance")}</option>
+                          <option value="reset">{t("EconomyPage.resetToZero")}</option>
                         </select>
                       </div>
                       <div>
-                        <label className="text-xs text-muted-foreground block mb-1">Target</label>
+                        <label className="text-xs text-muted-foreground block mb-1">{t("EconomyPage.target")}</label>
                         <select
                           value={bulkTarget}
                           onChange={(e) => setBulkTarget(e.target.value as any)}
                           className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground"
                         >
-                          <option value="all">All Members</option>
-                          <option value="active">Active (transacted in 30d)</option>
-                          <option value="inactive">Inactive (no transactions in 30d)</option>
+                          <option value="all">{t("EconomyPage.allMembers")}</option>
+                          <option value="active">{t("EconomyPage.activeTransactedIn30d")}</option>
+                          <option value="inactive">{t("EconomyPage.inactiveNoTransactionsIn30d")}</option>
                         </select>
                       </div>
                     </div>
 
                     {bulkOp !== "reset" && (
                       <div className="mb-4">
-                        <label className="text-xs text-muted-foreground block mb-1">Amount</label>
+                        <label className="text-xs text-muted-foreground block mb-1">{t("EconomyPage.amount")}</label>
                         <input
                           type="number"
                           value={bulkAmount}
                           onChange={(e) => setBulkAmount(e.target.value)}
                           min={0}
-                          placeholder="Number of coins"
+                          placeholder={t("EconomyPage.numberOfCoins")}
                           className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
                         />
                       </div>
                     )}
 
                     <div className="mb-4">
-                      <label className="text-xs text-muted-foreground block mb-1">Reason (for audit trail)</label>
+                      <label className="text-xs text-muted-foreground block mb-1">{t("EconomyPage.reasonForAuditTrail")}</label>
                       <input
                         type="text"
                         value={bulkReason}
                         onChange={(e) => setBulkReason(e.target.value)}
-                        placeholder="e.g. Weekly bonus, event reward, inflation control..."
+                        placeholder={t("EconomyPage.eGWeeklyBonusEvent")}
                         className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
                       />
                     </div>
@@ -1020,7 +1021,7 @@ export default function EconomyPage() {
                     {bulkCountData && (
                       <p className="text-sm text-muted-foreground mb-4">
                         <Info size={14} className="inline me-1" />
-                        This will affect <strong className="text-foreground">{bulkCountData.count.toLocaleString()}</strong> members
+                        <Trans t={t} i18nKey="EconomyPage.thisWillAffectMembers" components={{ c0: <strong className="text-foreground" /> }} values={{ count: bulkCountData.count.toLocaleString() }} />
                       </p>
                     )}
 
@@ -1036,7 +1037,7 @@ export default function EconomyPage() {
                       {bulkOp === "give" && `Give ${bulkAmount || "..."} Coins`}
                       {bulkOp === "take" && `Take ${bulkAmount || "..."} Coins`}
                       {bulkOp === "set" && `Set Balance to ${bulkAmount || "..."}`}
-                      {bulkOp === "reset" && "Reset All Balances to Zero"}
+                      {bulkOp === "reset" && t("EconomyPage.resetAllBalancesToZero")}
                     </button>
                   </div>
 
@@ -1047,7 +1048,7 @@ export default function EconomyPage() {
                     <div className="bg-card/50 border border-border rounded-xl p-5">
                       <h3 className="text-lg font-bold text-foreground mb-3 flex items-center gap-2">
                         <Lightbulb size={18} className="text-amber-400" />
-                        Economy Health Check
+                        {t("EconomyPage.economyHealthCheck")}
                       </h3>
                       <div className="space-y-3">
                         {healthTips.map((tip, i) => (
@@ -1072,8 +1073,8 @@ export default function EconomyPage() {
                     >
                       <ShoppingBag size={20} className="text-amber-400" />
                       <div>
-                        <p className="text-sm font-medium text-foreground">Shop Editor</p>
-                        <p className="text-xs text-muted-foreground">Add, edit, or remove shop items</p>
+                        <p className="text-sm font-medium text-foreground">{t("EconomyPage.shopEditor")}</p>
+                        <p className="text-xs text-muted-foreground">{t("EconomyPage.addEditOrRemoveShop")}</p>
                       </div>
                       <ExternalLink size={14} className="ms-auto text-muted-foreground" />
                     </button>
@@ -1083,8 +1084,8 @@ export default function EconomyPage() {
                     >
                       <Settings size={20} className="text-muted-foreground" />
                       <div>
-                        <p className="text-sm font-medium text-foreground">Economy Settings</p>
-                        <p className="text-xs text-muted-foreground">Adjust rewards, transfers, and more</p>
+                        <p className="text-sm font-medium text-foreground">{t("EconomyPage.economySettings")}</p>
+                        <p className="text-xs text-muted-foreground">{t("EconomyPage.adjustRewardsTransfersAndMore")}</p>
                       </div>
                       <ExternalLink size={14} className="ms-auto text-muted-foreground" />
                     </button>
@@ -1114,13 +1115,13 @@ export default function EconomyPage() {
           onCancel={() => setBulkConfirmOpen(false)}
           onConfirm={handleBulkSubmit}
           loading={bulkLoading}
-          title={`Confirm: ${bulkOp === "give" ? "Give" : bulkOp === "take" ? "Take" : bulkOp === "set" ? "Set" : "Reset"} Coins`}
+          title={t("EconomyPage.confirmCoins", { value: bulkOp === "give" ? t("EconomyPage.give") : bulkOp === "take" ? t("EconomyPage.take") : bulkOp === "set" ? t("EconomyPage.set") : t("EconomyPage.reset") })}
           message={
             bulkOp === "reset"
               ? `This will set the balance to 0 for ${bulkCountData?.count?.toLocaleString() || "all"} ${bulkTarget} members. This cannot be undone.`
               : `This will ${bulkOp} ${bulkAmount} coins ${bulkOp === "give" ? "to" : "from"} ${bulkCountData?.count?.toLocaleString() || "all"} ${bulkTarget} members. Each change is logged as an Admin Action in the transaction history.`
           }
-          confirmLabel={bulkOp === "reset" ? "Reset All Balances" : "Confirm"}
+          confirmLabel={bulkOp === "reset" ? t("EconomyPage.resetAllBalances") : t("EconomyPage.confirm")}
           variant={bulkOp === "reset" || bulkOp === "take" ? "danger" : "warning"}
         />
       </ServerGuard>
@@ -1135,6 +1136,8 @@ function PieSection({ title, subtitle, data }: {
   title: string; subtitle: string
   data: Array<{ type: string; total: number; count: number }>
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-economy")
   const total = data.reduce((sum, d) => sum + d.total, 0)
   const chartData = data.map((d, i) => ({
     name: TX_TYPE_CONFIG[d.type]?.label || d.type,
@@ -1147,7 +1150,7 @@ function PieSection({ title, subtitle, data }: {
       <h3 className="text-lg font-bold text-foreground mb-0.5">{title}</h3>
       <p className="text-xs text-muted-foreground mb-3">{subtitle}</p>
       {chartData.length === 0 ? (
-        <p className="text-sm text-muted-foreground text-center py-8">No data yet</p>
+        <p className="text-sm text-muted-foreground text-center py-8">{t("PieSection.noDataYet")}</p>
       ) : (
         <div className="flex flex-col sm:flex-row items-center gap-4">
           <div className="w-36 h-36 flex-shrink-0">
@@ -1203,6 +1206,6 @@ function SettingPreviewItem({ label, value, unit }: { label: string; value: numb
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-economy"])),
   },
 })

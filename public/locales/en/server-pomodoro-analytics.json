@@ -1,0 +1,32 @@
+{
+  "MemberAvatar": {
+    "user": "User"
+  },
+  "PomodoroAnalyticsPage": {
+    "premiumPomodoroAnalyticsLionbot": "Premium Pomodoro Analytics - {{serverName}} - LionBot",
+    "advancedPomodoroAnalytics": "Advanced pomodoro analytics",
+    "premiumPomodoroAnalytics": "Premium Pomodoro Analytics",
+    "streaksFocusPowerRankingsMilestones": "Streaks, focus power rankings, milestones, and advanced study stats for your server.",
+    "premiumAnalyticsUnavailable": "Premium Analytics Unavailable",
+    "subscribeToServerPremiumFrom": "Subscribe to Server Premium from the server settings page to unlock advanced pomodoro analytics including streaks, focus power rankings, and milestone tracking.",
+    "totalCycles": "Total Cycles",
+    "totalFocusHours": "Total Focus Hours",
+    "activeStudiers": "Active Studiers",
+    "streakChampions": "Streak Champions",
+    "membersRankedByTheirCurrent": "Members ranked by their current daily study streak",
+    "rank": "Rank",
+    "member": "Member",
+    "currentStreak": "Current Streak",
+    "longestStreak": "Longest Streak",
+    "noStreakDataYet": "No streak data yet",
+    "focusPowerRankings": "Focus Power Rankings",
+    "membersRankedByTheirFocus": "Members ranked by their focus power score",
+    "focusPower": "Focus Power",
+    "h": "{{Math}}h",
+    "noFocusPowerDataYet": "No focus power data yet",
+    "recentAchievements": "Recent Achievements",
+    "latestMilestonesReachedByServer": "Latest milestones reached by server members",
+    "noMilestonesAchievedYet": "No milestones achieved yet",
+    "milestonesWillAppearHereAs": "Milestones will appear here as members complete pomodoro goals."
+  }
+}

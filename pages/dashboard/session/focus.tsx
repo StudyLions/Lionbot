@@ -27,6 +27,9 @@ import TimerParticles from "@/components/dashboard/TimerParticles"
 import { getTheme, userTierFromSub, type ThemeTier } from "@/constants/TimerThemes"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-session-focus.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface LiveSessionData {
   active: boolean
@@ -115,6 +118,8 @@ const SOUND_OPTIONS: { type: SoundType; label: string; Icon: typeof Volume2 }[] 
 ]
 
 export default function FocusModePage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-session-focus")
   const { data: session } = useSession()
   const router = useRouter()
   const isPopout = router.query.popout === "true"
@@ -382,7 +387,7 @@ export default function FocusModePage() {
     return (
       <div className="min-h-screen bg-gray-950 flex items-center justify-center">
         <Head>
-          <title>Focus Mode - LionBot</title>
+          <title>{t("FocusModePage.focusModeLionbot")}</title>
           {/* --- AI-MODIFIED (2026-03-22) --- */}
           {/* Purpose: Add OG image meta tags for social sharing */}
           <meta property="og:image" content="https://dj03j4ltfyd6tjzw.public.blob.vercel-storage.com/og-images/dashboard-focus.png" />
@@ -392,10 +397,10 @@ export default function FocusModePage() {
           {/* --- END AI-MODIFIED --- */}
         </Head>
         <div className="text-center space-y-4">
-          <p className="text-lg text-gray-400">No active session</p>
+          <p className="text-lg text-gray-400">{t("FocusModePage.noActiveSession")}</p>
           <Link href="/dashboard/session">
             <a className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1.5 justify-center">
-              <ArrowLeft className="rtl:-scale-x-100" size={14} /> Back to Session
+              <ArrowLeft className="rtl:-scale-x-100" size={14} />{" "}{t("FocusModePage.backToSession")}
             </a>
           </Link>
         </div>
@@ -456,7 +461,7 @@ export default function FocusModePage() {
   return (
     <>
       <Head>
-        <title>{formatted} - {c.label} | LionBot</title>
+        <title>{t("FocusModePage.lionbot", { formatted, label: c.label })}</title>
         {/* --- AI-MODIFIED (2026-03-22) --- */}
         {/* Purpose: Add OG image meta tags for social sharing */}
         <meta property="og:image" content="https://dj03j4ltfyd6tjzw.public.blob.vercel-storage.com/og-images/dashboard-focus.png" />
@@ -568,7 +573,7 @@ export default function FocusModePage() {
             <Link href="/dashboard/session">
               <a className="text-gray-500 hover:text-gray-300 flex items-center gap-1.5 text-sm transition-colors"
                 onClick={() => { if (isFullscreen) document.exitFullscreen().catch(() => {}) }}>
-                <ArrowLeft className="rtl:-scale-x-100" size={14} /> Back
+                <ArrowLeft className="rtl:-scale-x-100" size={14} />{" "}{t("FocusModePage.back")}
               </a>
             </Link>
             <div className="flex items-center gap-2">
@@ -581,7 +586,7 @@ export default function FocusModePage() {
                       ? "text-emerald-400 hover:text-emerald-300 bg-emerald-400/10"
                       : "text-gray-500 hover:text-gray-300"
                   )}
-                  title={notifications.enabled ? "Disable alerts" : "Enable stage alerts"}
+                  title={notifications.enabled ? t("FocusModePage.disableAlerts") : t("FocusModePage.enableStageAlerts")}
                 >
                   {notifications.enabled ? <Bell size={15} /> : <BellOff size={15} />}
                 </button>
@@ -597,7 +602,7 @@ export default function FocusModePage() {
                       ? "text-emerald-400 hover:text-emerald-300 bg-emerald-400/10"
                       : "text-gray-500 hover:text-gray-300"
                   )}
-                  title={pipActive ? "Close Picture-in-Picture" : "Picture-in-Picture timer"}
+                  title={pipActive ? t("FocusModePage.closePictureInPicture") : t("FocusModePage.pictureInPictureTimer")}
                 >
                   <MonitorUp size={16} />
                 </button>
@@ -605,7 +610,7 @@ export default function FocusModePage() {
                 <button
                   onClick={openPopout}
                   className="text-gray-500 hover:text-gray-300 transition-colors p-1.5"
-                  title="Pop out timer"
+                  title={t("FocusModePage.popOutTimer")}
                 >
                   <ExternalLink size={16} />
                 </button>
@@ -621,7 +626,7 @@ export default function FocusModePage() {
                     ? "text-amber-400 hover:text-amber-300 bg-amber-400/10"
                     : "text-gray-500 hover:text-gray-300"
                 )}
-                title="Timer theme"
+                title={t("FocusModePage.timerTheme")}
               >
                 <Palette size={16} />
               </button>
@@ -629,7 +634,7 @@ export default function FocusModePage() {
               <button
                 onClick={toggleFullscreen}
                 className="text-gray-500 hover:text-gray-300 transition-colors p-1.5"
-                title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+                title={isFullscreen ? t("FocusModePage.exitFullscreen") : t("FocusModePage.enterFullscreen")}
               >
                 {isFullscreen ? <Minimize size={16} /> : <Maximize size={16} />}
               </button>
@@ -733,9 +738,7 @@ export default function FocusModePage() {
             {isPomodoro && data.pomodoro && (
               <>
                 <p className="text-xs text-gray-500">
-                  {Math.floor(data.pomodoro.focusLength / 60)}:{String(data.pomodoro.focusLength % 60).padStart(2, "0")} focus
-                  {" / "}
-                  {Math.floor(data.pomodoro.breakLength / 60)}:{String(data.pomodoro.breakLength % 60).padStart(2, "0")} break
+                  {t("FocusModePage.focusBreak", { Math: Math.floor(data.pomodoro.focusLength / 60), value: String(data.pomodoro.focusLength % 60).padStart(2, "0"), Math2: Math.floor(data.pomodoro.breakLength / 60), value2: String(data.pomodoro.breakLength % 60).padStart(2, "0") })}
                 </p>
                 {/* Cycle counter */}
                 <div className="flex items-center justify-center gap-1.5 mt-1">
@@ -752,9 +755,7 @@ export default function FocusModePage() {
                       )}
                     />
                   ))}
-                  <span className="text-[10px] text-gray-600 ms-1 tabular-nums">
-                    Cycle {data.pomodoro.cycleNumber}
-                  </span>
+                  <Trans t={t} i18nKey="FocusModePage.cycle" components={{ c0: <span className="text-[10px] text-gray-600 ms-1 tabular-nums" /> }} values={{ cycleNumber: data.pomodoro.cycleNumber }} />
                 </div>
               </>
             )}
@@ -772,14 +773,12 @@ export default function FocusModePage() {
               <span>{data.session?.guildName}</span>
               {isPomodoro && data.pomodoro && (
                 <>
-                  <span>&middot;</span>
-                  <span>{data.pomodoro.channelName}</span>
+                  <Trans t={t} i18nKey="FocusModePage.text" components={{ c0: <span />, c1: <span /> }} values={{ channelName: data.pomodoro.channelName }} />
                 </>
               )}
               {elapsed && (
                 <>
-                  <span>&middot;</span>
-                  <span className="font-mono tabular-nums">{elapsed} session</span>
+                  <Trans t={t} i18nKey="FocusModePage.session" components={{ c0: <span />, c1: <span className="font-mono tabular-nums" /> }} values={{ elapsed }} />
                 </>
               )}
             </div>
@@ -819,7 +818,7 @@ export default function FocusModePage() {
                   )}
                 </div>
                 <p className="text-[10px] text-gray-600">
-                  {roomMembers.length} studying with you
+                  {t("FocusModePage.studyingWithYou", { length: roomMembers.length })}
                 </p>
               </div>
             )}
@@ -837,8 +836,8 @@ export default function FocusModePage() {
               >
                 {ambient.playing ? <Volume2 size={13} /> : <VolumeX size={13} />}
                 {ambient.playing
-                  ? SOUND_OPTIONS.find(s => s.type === ambient.soundType)?.label ?? "Sound"
-                  : "Ambient Sound"
+                  ? SOUND_OPTIONS.find(s => s.type === ambient.soundType)?.label ?? t("FocusModePage.sound")
+                  : t("FocusModePage.ambientSound")
                 }
               </button>
 
@@ -909,6 +908,6 @@ export default function FocusModePage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-session-focus"])),
   },
 })

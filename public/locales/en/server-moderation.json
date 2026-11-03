@@ -1,0 +1,42 @@
+{
+  "ActivityChart": {
+    "recordActivity30Days": "Record Activity (30 days)",
+    "records": "{{date}}: {{total}} records",
+    "restrictions": "Restrictions",
+    "warnings": "Warnings",
+    "notes": "Notes",
+    "resolved": "Resolved"
+  },
+  "ModerationPage": {
+    "couldNotLoadMemberDetails": "Could not load member details. This user may not have a profile in this server.",
+    "resolved": "Resolved",
+    "failedToResolve": "Failed to resolve",
+    "moderationCommandCenter": "Moderation command center",
+    "moderation": "Moderation",
+    "lionbotModerationRecordsAndActivity": "LionBot moderation records and activity overview. These are bot records, not Discord moderation.",
+    "activeRecords": "<c0>Active Records</c0>",
+    "wRN": "{{activeWarnings}}W / {{activeRestrictions}}R / {{activeNotes}}N",
+    "thisWeek": "<c0>This Week</c0>",
+    "newRecords": "new records",
+    "resolved2": "<c0>Resolved</c0>",
+    "thisWeek2": "this week",
+    "topTarget": "<c0>Top Target</c0>",
+    "activeRecords2": "{{activeCount}} active records",
+    "noActiveRecords": "No active records",
+    "searchMemberNameOrId": "Search member name or ID...",
+    "resolveSelected": "Resolve {{size}} selected",
+    "failedToLoadRecords": "Failed to load records",
+    "noRecordsFound": "No records found",
+    "yourServerIsCleanNo": "Your server is clean! No moderation records match the current filters.",
+    "auto": "Auto",
+    "content": "Content",
+    "context": "Context",
+    "addendum": "Addendum",
+    "thisPreventsTheMemberFrom": "This prevents the member from earning coins/XP in voice channels",
+    "expires": "Expires: {{value}}",
+    "durationH": "Duration: {{Math}}h",
+    "recordModerator": "Record #{{id}} · Moderator: ...{{moderatorId}} · {{value}}",
+    "resolve": "Resolve",
+    "alreadyExpired": "Already expired"
+  }
+}

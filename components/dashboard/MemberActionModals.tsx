@@ -18,6 +18,9 @@ import { useEffect, useId, useRef, useState } from "react"
 import {
   AlertTriangle, FileText, Ban, Coins, X, Check, XCircle, Users, RotateCcw,
 } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 interface ModalBaseProps {
@@ -32,6 +35,8 @@ interface ModalBaseProps {
 function ModalShell({
   open, onClose, children, title, icon, variant,
 }: ModalBaseProps & { children: React.ReactNode; title: string; icon: React.ReactNode; variant: "danger" | "warning" | "info" }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server")
   const dialogRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
 
@@ -91,7 +96,7 @@ function ModalShell({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close dialog"
+          aria-label={t("ModalShell.closeDialog")}
           className="absolute top-3 end-3 inline-flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X size={16} />
@@ -110,9 +115,11 @@ function ModalShell({
 // --- END AI-MODIFIED ---
 
 function ImpactList({ items }: { items: Array<{ text: string; positive: boolean }> }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server")
   return (
     <div className="space-y-1.5 mb-4 p-3 bg-muted/30 rounded-lg">
-      <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-2">What happens</p>
+      <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-2">{t("ImpactList.whatHappens")}</p>
       {items.map((item, i) => (
         <div key={i} className="flex items-start gap-2 text-sm">
           {item.positive ? (
@@ -136,23 +143,25 @@ interface WarnModalProps extends ModalBaseProps {
 }
 
 export function WarnModal({ open, onClose, loading, memberName, onConfirm }: WarnModalProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server")
   const [reason, setReason] = useState("")
   const handleSubmit = () => { if (reason.trim()) { onConfirm(reason.trim()); setReason("") } }
 
   return (
-    <ModalShell open={open} onClose={onClose} loading={loading} title={`Add Bot Warning -- ${memberName}`} icon={<AlertTriangle size={20} />} variant="warning">
-      <p className="text-sm text-muted-foreground mb-3">A bot warning will be added to this member's LionBot record. The member MAY receive a DM notification (depends on their DM settings). This does NOT affect their Discord account.</p>
+    <ModalShell open={open} onClose={onClose} loading={loading} title={t("WarnModal.addBotWarning", { memberName })} icon={<AlertTriangle size={20} />} variant="warning">
+      <p className="text-sm text-muted-foreground mb-3">{t("WarnModal.aBotWarningWillBe")}</p>
       <textarea
         value={reason}
         onChange={(e) => setReason(e.target.value)}
-        placeholder="Reason for warning..."
+        placeholder={t("WarnModal.reasonForWarning")}
         rows={3}
         className="w-full px-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/50 resize-none mb-4"
       />
       <div className="flex justify-end gap-3">
-        <button onClick={onClose} disabled={loading} className="px-4 py-2 text-sm text-muted-foreground bg-muted hover:bg-accent rounded-lg transition-colors">Cancel</button>
+        <button onClick={onClose} disabled={loading} className="px-4 py-2 text-sm text-muted-foreground bg-muted hover:bg-accent rounded-lg transition-colors">{t("WarnModal.cancel")}</button>
         <button onClick={handleSubmit} disabled={loading || !reason.trim()} className="px-4 py-2 text-sm font-medium text-foreground bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors disabled:opacity-50">
-          {loading ? "Adding..." : "Add Warning"}
+          {loading ? t("WarnModal.adding") : t("WarnModal.addWarning")}
         </button>
       </div>
     </ModalShell>
@@ -168,23 +177,25 @@ interface NoteModalProps extends ModalBaseProps {
 }
 
 export function NoteModal({ open, onClose, loading, memberName, onConfirm }: NoteModalProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server")
   const [content, setContent] = useState("")
   const handleSubmit = () => { if (content.trim()) { onConfirm(content.trim()); setContent("") } }
 
   return (
-    <ModalShell open={open} onClose={onClose} loading={loading} title={`Add Admin Note -- ${memberName}`} icon={<FileText size={20} />} variant="info">
-      <p className="text-sm text-muted-foreground mb-3">A private admin note will be added. The member will <strong className="text-foreground">NOT</strong> be notified.</p>
+    <ModalShell open={open} onClose={onClose} loading={loading} title={t("NoteModal.addAdminNote", { memberName })} icon={<FileText size={20} />} variant="info">
+      <p className="text-sm text-muted-foreground mb-3"><Trans t={t} i18nKey="NoteModal.aPrivateAdminNoteWill" components={{ c0: <strong className="text-foreground" /> }} /></p>
       <textarea
         value={content}
         onChange={(e) => setContent(e.target.value)}
-        placeholder="Note content..."
+        placeholder={t("NoteModal.noteContent")}
         rows={3}
         className="w-full px-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-none mb-4"
       />
       <div className="flex justify-end gap-3">
-        <button onClick={onClose} disabled={loading} className="px-4 py-2 text-sm text-muted-foreground bg-muted hover:bg-accent rounded-lg transition-colors">Cancel</button>
+        <button onClick={onClose} disabled={loading} className="px-4 py-2 text-sm text-muted-foreground bg-muted hover:bg-accent rounded-lg transition-colors">{t("NoteModal.cancel")}</button>
         <button onClick={handleSubmit} disabled={loading || !content.trim()} className="px-4 py-2 text-sm font-medium text-foreground bg-primary hover:bg-primary/90 rounded-lg transition-colors disabled:opacity-50">
-          {loading ? "Adding..." : "Add Note"}
+          {loading ? t("NoteModal.adding") : t("NoteModal.addNote")}
         </button>
       </div>
     </ModalShell>
@@ -210,6 +221,8 @@ const durationPresets = [
 ]
 
 export function RestrictModal({ open, onClose, loading, memberName, priorRestrictions, nextEscalationDuration, onConfirm }: RestrictModalProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server")
   const [hours, setHours] = useState<number>(24)
   const [customHours, setCustomHours] = useState("")
   const [useCustom, setUseCustom] = useState(false)
@@ -228,15 +241,15 @@ export function RestrictModal({ open, onClose, loading, memberName, priorRestric
   }
 
   return (
-    <ModalShell open={open} onClose={onClose} loading={loading} title={`Voice Restriction -- ${memberName}`} icon={<Ban size={20} />} variant="danger">
+    <ModalShell open={open} onClose={onClose} loading={loading} title={t("RestrictModal.voiceRestriction", { memberName })} icon={<Ban size={20} />} variant="danger">
       {priorRestrictions > 0 && (
         <div className="flex items-start gap-2 p-2.5 bg-red-500/10 border border-red-500/20 rounded-lg text-xs text-red-300 mb-3">
           <AlertTriangle size={14} className="flex-shrink-0 mt-0.5" />
-          <span>{priorRestrictions} prior restriction{priorRestrictions !== 1 ? "s" : ""}. Auto-escalation would be: <strong>{nextEscalationDuration}</strong></span>
+          <span><Trans t={t} i18nKey="RestrictModal.priorRestrictionAutoEscalationWould" components={{ c0: <strong /> }} values={{ priorRestrictions, value: priorRestrictions !== 1 ? t("RestrictModal.s") : "", nextEscalationDuration }} /></span>
         </div>
       )}
 
-      <p className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium mb-2">Duration</p>
+      <p className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium mb-2">{t("RestrictModal.duration")}</p>
       <div className="flex flex-wrap gap-2 mb-2">
         {durationPresets.map((p) => (
           <button
@@ -257,7 +270,7 @@ export function RestrictModal({ open, onClose, loading, memberName, priorRestric
             useCustom ? "bg-red-500/20 border-red-500/40 text-red-300" : "bg-muted border-border text-muted-foreground hover:text-foreground"
           }`}
         >
-          Custom
+          {t("RestrictModal.custom")}
         </button>
       </div>
       {useCustom && (
@@ -265,7 +278,7 @@ export function RestrictModal({ open, onClose, loading, memberName, priorRestric
           type="number"
           value={customHours}
           onChange={(e) => setCustomHours(e.target.value)}
-          placeholder="Hours..."
+          placeholder={t("RestrictModal.hours")}
           min="0.5"
           step="0.5"
           className="w-full px-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-red-500/50 mb-3"
@@ -275,7 +288,7 @@ export function RestrictModal({ open, onClose, loading, memberName, priorRestric
       <textarea
         value={reason}
         onChange={(e) => setReason(e.target.value)}
-        placeholder="Reason for restriction..."
+        placeholder={t("RestrictModal.reasonForRestriction")}
         rows={2}
         className="w-full px-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-red-500/50 resize-none mb-3"
       />
@@ -289,9 +302,9 @@ export function RestrictModal({ open, onClose, loading, memberName, priorRestric
       ]} />
 
       <div className="flex justify-end gap-3">
-        <button onClick={onClose} disabled={loading} className="px-4 py-2 text-sm text-muted-foreground bg-muted hover:bg-accent rounded-lg transition-colors">Cancel</button>
+        <button onClick={onClose} disabled={loading} className="px-4 py-2 text-sm text-muted-foreground bg-muted hover:bg-accent rounded-lg transition-colors">{t("RestrictModal.cancel")}</button>
         <button onClick={handleSubmit} disabled={loading || !reason.trim() || effectiveHours <= 0} className="px-4 py-2 text-sm font-medium text-foreground bg-red-600 hover:bg-red-700 rounded-lg transition-colors disabled:opacity-50">
-          {loading ? "Applying..." : "Apply Restriction"}
+          {loading ? t("RestrictModal.applying") : t("RestrictModal.applyRestriction")}
         </button>
       </div>
     </ModalShell>
@@ -308,6 +321,8 @@ interface CoinAdjustModalProps extends ModalBaseProps {
 }
 
 export function CoinAdjustModal({ open, onClose, loading, memberName, currentBalance, onConfirm }: CoinAdjustModalProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server")
   const [action, setAction] = useState<"add" | "set" | "reset">("add")
   const [amount, setAmount] = useState("")
 
@@ -321,7 +336,7 @@ export function CoinAdjustModal({ open, onClose, loading, memberName, currentBal
   }
 
   return (
-    <ModalShell open={open} onClose={onClose} loading={loading} title={`Adjust Coins -- ${memberName}`} icon={<Coins size={20} />} variant="warning">
+    <ModalShell open={open} onClose={onClose} loading={loading} title={t("CoinAdjustModal.adjustCoins", { memberName })} icon={<Coins size={20} />} variant="warning">
       <div className="flex gap-2 mb-4">
         {(["add", "set", "reset"] as const).map((a) => (
           <button
@@ -331,7 +346,7 @@ export function CoinAdjustModal({ open, onClose, loading, memberName, currentBal
               action === a ? "bg-amber-500/20 border-amber-500/40 text-amber-300" : "bg-muted border-border text-muted-foreground hover:text-foreground"
             }`}
           >
-            {a === "reset" ? "Reset to 0" : a}
+            {a === "reset" ? t("CoinAdjustModal.resetTo0") : a}
           </button>
         ))}
       </div>
@@ -341,14 +356,14 @@ export function CoinAdjustModal({ open, onClose, loading, memberName, currentBal
           type="number"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          placeholder={action === "add" ? "Amount to add (use negative to subtract)..." : "New balance..."}
+          placeholder={action === "add" ? t("CoinAdjustModal.amountToAddUseNegative") : t("CoinAdjustModal.newBalance")}
           className="w-full px-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/50 mb-3"
         />
       )}
 
-      <p className="text-[10px] text-muted-foreground/60 mb-2">This change will be logged in the transaction history with a full audit trail.</p>
+      <p className="text-[10px] text-muted-foreground/60 mb-2">{t("CoinAdjustModal.thisChangeWillBeLogged")}</p>
       <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg mb-4 text-sm">
-        <span className="text-muted-foreground">Balance change:</span>
+        <Trans t={t} i18nKey="CoinAdjustModal.balanceChange" components={{ c0: <span className="text-muted-foreground" /> }} />
         <span>
           <span className="text-foreground font-mono">{currentBalance.toLocaleString()}</span>
           <span className="text-muted-foreground mx-2">→</span>
@@ -357,13 +372,13 @@ export function CoinAdjustModal({ open, onClose, loading, memberName, currentBal
       </div>
 
       <div className="flex justify-end gap-3">
-        <button onClick={onClose} disabled={loading} className="px-4 py-2 text-sm text-muted-foreground bg-muted hover:bg-accent rounded-lg transition-colors">Cancel</button>
+        <button onClick={onClose} disabled={loading} className="px-4 py-2 text-sm text-muted-foreground bg-muted hover:bg-accent rounded-lg transition-colors">{t("CoinAdjustModal.cancel")}</button>
         <button
           onClick={handleSubmit}
           disabled={loading || (action !== "reset" && numAmount === 0)}
           className="px-4 py-2 text-sm font-medium text-foreground bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors disabled:opacity-50"
         >
-          {loading ? "Adjusting..." : "Adjust Coins"}
+          {loading ? t("CoinAdjustModal.adjusting") : t("CoinAdjustModal.adjustCoins2")}
         </button>
       </div>
     </ModalShell>
@@ -380,6 +395,8 @@ interface BulkActionModalProps extends ModalBaseProps {
 }
 
 export function BulkActionModal({ open, onClose, loading, selectedCount, operation, onConfirm }: BulkActionModalProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server")
   const [amount, setAmount] = useState("")
   const [reason, setReason] = useState("")
 
@@ -397,13 +414,13 @@ export function BulkActionModal({ open, onClose, loading, selectedCount, operati
       open={open}
       onClose={onClose}
       loading={loading}
-      title={operation === "coins" ? "Bulk Coin Adjustment" : "Bulk Warning"}
+      title={operation === "coins" ? t("BulkActionModal.bulkCoinAdjustment") : t("BulkActionModal.bulkWarning")}
       icon={operation === "coins" ? <Coins size={20} /> : <AlertTriangle size={20} />}
       variant={operation === "coins" ? "warning" : "danger"}
     >
       <div className="flex items-center gap-2 p-2.5 bg-red-500/10 border border-red-500/20 rounded-lg text-sm text-red-300 mb-4">
         <Users size={14} className="flex-shrink-0" />
-        <span>This will affect <strong>{selectedCount}</strong> member{selectedCount !== 1 ? "s" : ""}</span>
+        <span><Trans t={t} i18nKey="BulkActionModal.thisWillAffectMember" components={{ c0: <strong /> }} values={{ selectedCount, value: selectedCount !== 1 ? t("BulkActionModal.s") : "" }} /></span>
       </div>
 
       {operation === "coins" && (
@@ -411,7 +428,7 @@ export function BulkActionModal({ open, onClose, loading, selectedCount, operati
           type="number"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          placeholder="Amount to add (use negative to subtract)..."
+          placeholder={t("BulkActionModal.amountToAddUseNegative")}
           className="w-full px-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/50 mb-3"
         />
       )}
@@ -420,14 +437,14 @@ export function BulkActionModal({ open, onClose, loading, selectedCount, operati
         <textarea
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          placeholder="Reason for warning (required)..."
+          placeholder={t("BulkActionModal.reasonForWarningRequired")}
           rows={3}
           className="w-full px-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-red-500/50 resize-none mb-3"
         />
       )}
 
       <div className="flex justify-end gap-3">
-        <button onClick={onClose} disabled={loading} className="px-4 py-2 text-sm text-muted-foreground bg-muted hover:bg-accent rounded-lg transition-colors">Cancel</button>
+        <button onClick={onClose} disabled={loading} className="px-4 py-2 text-sm text-muted-foreground bg-muted hover:bg-accent rounded-lg transition-colors">{t("BulkActionModal.cancel")}</button>
         <button
           onClick={handleSubmit}
           disabled={loading || (operation === "coins" && !amount) || (operation === "warn" && !reason.trim())}
@@ -435,7 +452,7 @@ export function BulkActionModal({ open, onClose, loading, selectedCount, operati
             operation === "coins" ? "bg-amber-600 hover:bg-amber-700" : "bg-red-600 hover:bg-red-700"
           }`}
         >
-          {loading ? "Processing..." : `Apply to ${selectedCount} members`}
+          {loading ? t("BulkActionModal.processing") : `Apply to ${selectedCount} members`}
         </button>
       </div>
     </ModalShell>
@@ -451,23 +468,25 @@ interface ResolveModalProps extends ModalBaseProps {
 }
 
 export function ResolveModal({ open, onClose, loading, ticketCount, onConfirm }: ResolveModalProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server")
   const [reason, setReason] = useState("")
   const handleSubmit = () => { onConfirm(reason.trim() || "Resolved via dashboard"); setReason("") }
 
   return (
-    <ModalShell open={open} onClose={onClose} loading={loading} title={`Resolve ${ticketCount} Record${ticketCount !== 1 ? "s" : ""}`} icon={<Check size={20} />} variant="info">
-      <p className="text-sm text-muted-foreground mb-3">Mark the selected record{ticketCount !== 1 ? "s" : ""} as resolved. For voice restrictions, this will end the restriction and allow the member to earn coins/XP again.</p>
+    <ModalShell open={open} onClose={onClose} loading={loading} title={t("ResolveModal.resolveRecord", { ticketCount, value: ticketCount !== 1 ? t("ResolveModal.s") : "" })} icon={<Check size={20} />} variant="info">
+      <p className="text-sm text-muted-foreground mb-3">{t("ResolveModal.markTheSelectedRecordAs", { value: ticketCount !== 1 ? t("ResolveModal.s") : "" })}</p>
       <textarea
         value={reason}
         onChange={(e) => setReason(e.target.value)}
-        placeholder="Resolution reason (optional)..."
+        placeholder={t("ResolveModal.resolutionReasonOptional")}
         rows={2}
         className="w-full px-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-none mb-4"
       />
       <div className="flex justify-end gap-3">
-        <button onClick={onClose} disabled={loading} className="px-4 py-2 text-sm text-muted-foreground bg-muted hover:bg-accent rounded-lg transition-colors">Cancel</button>
+        <button onClick={onClose} disabled={loading} className="px-4 py-2 text-sm text-muted-foreground bg-muted hover:bg-accent rounded-lg transition-colors">{t("ResolveModal.cancel")}</button>
         <button onClick={handleSubmit} disabled={loading} className="px-4 py-2 text-sm font-medium text-foreground bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors disabled:opacity-50">
-          {loading ? "Resolving..." : "Resolve"}
+          {loading ? t("ResolveModal.resolving") : t("ResolveModal.resolve")}
         </button>
       </div>
     </ModalShell>
@@ -483,15 +502,17 @@ interface RefundModalProps extends ModalBaseProps {
 }
 
 export function RefundModal({ open, onClose, loading, transactionAmount, onConfirm }: RefundModalProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server")
   return (
-    <ModalShell open={open} onClose={onClose} loading={loading} title="Refund Transaction" icon={<RotateCcw size={20} />} variant="warning">
+    <ModalShell open={open} onClose={onClose} loading={loading} title={t("RefundModal.refundTransaction")} icon={<RotateCcw size={20} />} variant="warning">
       <p className="text-sm text-muted-foreground mb-3">
-        This will reverse the transaction of <strong className="text-foreground">{transactionAmount} coins</strong> and adjust the member's balance accordingly. A refund record will be created in the transaction history.
+        <Trans t={t} i18nKey="RefundModal.thisWillReverseTheTransaction" components={{ c0: <strong className="text-foreground" /> }} values={{ transactionAmount }} />
       </p>
       <div className="flex justify-end gap-3">
-        <button onClick={onClose} disabled={loading} className="px-4 py-2 text-sm text-muted-foreground bg-muted hover:bg-accent rounded-lg transition-colors">Cancel</button>
+        <button onClick={onClose} disabled={loading} className="px-4 py-2 text-sm text-muted-foreground bg-muted hover:bg-accent rounded-lg transition-colors">{t("RefundModal.cancel")}</button>
         <button onClick={onConfirm} disabled={loading} className="px-4 py-2 text-sm font-medium text-foreground bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors disabled:opacity-50">
-          {loading ? "Refunding..." : "Confirm Refund"}
+          {loading ? t("RefundModal.refunding") : t("RefundModal.confirmRefund")}
         </button>
       </div>
     </ModalShell>

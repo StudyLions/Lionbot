@@ -9,6 +9,9 @@ import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { cn } from "@/lib/utils"
 import { Plus, MoreHorizontal, Pencil, Trash2, X } from "lucide-react"
 import TaskCard, { type TaskData } from "./TaskCard"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-boards-board.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export interface ColumnData {
   id: number
@@ -45,6 +48,8 @@ export default function KanbanColumn({
   onRenameColumn,
   onDeleteColumn,
 }: KanbanColumnProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("dashboard-boards-board")
   const [addingTask, setAddingTask] = useState(false)
   const [newTaskContent, setNewTaskContent] = useState("")
   const [showMenu, setShowMenu] = useState(false)
@@ -109,14 +114,14 @@ export default function KanbanColumn({
                     onClick={() => { setRenameName(column.name); setRenaming(true); setShowMenu(false) }}
                     className="flex items-center gap-2 w-full px-3 py-1.5 text-sm text-gray-300 hover:bg-gray-700"
                   >
-                    <Pencil size={13} /> Rename
+                    <Pencil size={13} />{" "}{tr("KanbanColumn.rename")}
                   </button>
                   {isOwner && (
                     <button
                       onClick={() => { onDeleteColumn(column.id); setShowMenu(false) }}
                       className="flex items-center gap-2 w-full px-3 py-1.5 text-sm text-red-400 hover:bg-gray-700"
                     >
-                      <Trash2 size={13} /> Delete
+                      <Trash2 size={13} />{" "}{tr("KanbanColumn.delete")}
                     </button>
                   )}
                 </div>
@@ -156,16 +161,16 @@ export default function KanbanColumn({
               <input
                 value={newTaskContent}
                 onChange={(e) => setNewTaskContent(e.target.value)}
-                placeholder="Task name..."
+                placeholder={tr("KanbanColumn.taskName")}
                 maxLength={100}
                 className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-1.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500"
                 autoFocus
                 onKeyDown={(e) => { if (e.key === "Enter") handleAddTask(); if (e.key === "Escape") { setAddingTask(false); setNewTaskContent("") } }}
               />
               <div className="flex gap-2">
-                <button onClick={handleAddTask} className="text-xs px-3 py-1 bg-indigo-600 text-white rounded-md hover:bg-indigo-500">Add</button>
+                <button onClick={handleAddTask} className="text-xs px-3 py-1 bg-indigo-600 text-white rounded-md hover:bg-indigo-500">{tr("KanbanColumn.add")}</button>
                 <button onClick={() => { setAddingTask(false); setNewTaskContent("") }} className="text-xs px-3 py-1 text-gray-400 hover:text-gray-200">
-                  Cancel
+                  {tr("KanbanColumn.cancel")}
                 </button>
               </div>
             </div>
@@ -174,7 +179,7 @@ export default function KanbanColumn({
               onClick={() => setAddingTask(true)}
               className="flex items-center gap-1.5 w-full text-sm text-gray-500 hover:text-gray-300 px-2 py-1.5 rounded-lg hover:bg-gray-800 transition-colors"
             >
-              <Plus size={14} /> Add task
+              <Plus size={14} />{" "}{tr("KanbanColumn.addTask")}
             </button>
           )}
         </div>

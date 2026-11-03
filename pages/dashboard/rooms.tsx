@@ -35,9 +35,14 @@ import type { RoomsData } from "@/components/dashboard/rooms/types"
 // --- AI-MODIFIED (2026-04-25) ---
 // Purpose: Use shared Skeleton primitive for consistent loading shapes across dashboard
 import { Skeleton } from "@/components/ui/skeleton"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-rooms.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 export default function RoomsPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-rooms")
   const { data: session } = useSession()
   const { data, isLoading, mutate } = useDashboard<RoomsData>(
     session ? "/api/dashboard/rooms" : null,
@@ -70,12 +75,12 @@ export default function RoomsPage() {
 
   return (
     <Layout
-      SEO={{ title: "My Rooms - LionBot Dashboard", description: "Manage your private rooms" }}
+      SEO={{ title: t("RoomsPage.myRoomsLionbotDashboard"), description: t("RoomsPage.manageYourPrivateRooms") }}
     >
       <AdminGuard>
         <DashboardShell nav={<DashboardNav />}>
           <PageHeader
-            title="My Rooms"
+            title={t("RoomsPage.myRooms")}
             description={
               data && data.totalActiveRooms > 0
                 ? `${data.totalActiveRooms} active room${data.totalActiveRooms !== 1 ? "s" : ""} across ${data.servers.length} server${data.servers.length !== 1 ? "s" : ""}`
@@ -147,8 +152,10 @@ export default function RoomsPage() {
 // Skeleton primitive so loading shape matches the real content (room cards
 // + detail panel) and pulse timing is consistent with the rest of the app
 function LoadingSkeleton() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-rooms")
   return (
-    <div className="flex gap-5" aria-busy="true" aria-live="polite" aria-label="Loading rooms">
+    <div className="flex gap-5" aria-busy="true" aria-live="polite" aria-label={t("LoadingSkeleton.loadingRooms")}>
       <div className="w-full lg:w-[380px] space-y-3">
         {[1, 2, 3].map((i) => (
           <div key={i} className="p-4 rounded-xl bg-card/50 border border-border/50">
@@ -172,40 +179,33 @@ function LoadingSkeleton() {
 // --- END AI-MODIFIED ---
 
 function EmptyState({ onRentClick }: { onRentClick: () => void }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-rooms")
   return (
     <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
       <div className="w-20 h-20 rounded-2xl bg-blue-500/10 flex items-center justify-center mb-6">
         <DoorOpen size={40} className="text-blue-400" strokeWidth={1.5} />
       </div>
-      <h2 className="text-xl font-semibold text-foreground mb-2">No Private Rooms Yet</h2>
+      <h2 className="text-xl font-semibold text-foreground mb-2">{t("EmptyState.noPrivateRoomsYet")}</h2>
       <p className="text-muted-foreground max-w-md mb-6 leading-relaxed">
-        Private rooms are personal voice channels you rent in a server. You get your own space to
-        hang out with friends, set timers, and manage who can join.
+        {t("EmptyState.privateRoomsArePersonalVoice")}
       </p>
       <div className="bg-card/50 rounded-xl p-5 max-w-sm w-full text-start space-y-3 border border-border/50 mb-4">
-        <h3 className="text-sm font-semibold text-foreground">How to get started</h3>
+        <h3 className="text-sm font-semibold text-foreground">{t("EmptyState.howToGetStarted")}</h3>
         <div className="space-y-2 text-sm text-muted-foreground">
           <div className="flex items-start gap-2">
-            <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs font-bold">
-              1
-            </span>
-            <span>Join a server that has private rooms enabled</span>
+            <Trans t={t} i18nKey="EmptyState.n1JoinAServerThat" components={{ c0: <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs font-bold" />, c1: <span /> }} />
           </div>
           <div className="flex items-start gap-2">
             <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs font-bold">
               2
             </span>
             <span>
-              Use{" "}
-              <code className="text-blue-300 bg-blue-500/10 px-1 rounded">/room rent</code> to
-              create your room
+              <Trans t={t} i18nKey="EmptyState.useRoomRentToCreate" components={{ c0: <code className="text-blue-300 bg-blue-500/10 px-1 rounded" /> }} />
             </span>
           </div>
           <div className="flex items-start gap-2">
-            <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs font-bold">
-              3
-            </span>
-            <span>Invite friends, set timers, and manage everything here!</span>
+            <Trans t={t} i18nKey="EmptyState.n3InviteFriendsSetTimers" components={{ c0: <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs font-bold" />, c1: <span /> }} />
           </div>
         </div>
       </div>
@@ -213,24 +213,26 @@ function EmptyState({ onRentClick }: { onRentClick: () => void }) {
         onClick={onRentClick}
         className="px-6 py-2.5 text-sm font-medium rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
       >
-        Learn More
+        {t("EmptyState.learnMore")}
       </button>
     </div>
   )
 }
 
 function NoRoomSelected() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-rooms")
   return (
     <div className="flex flex-col items-center justify-center py-20 px-6 text-center rounded-xl bg-card/20 border border-border/30 border-dashed">
       <DoorOpen size={32} className="text-muted-foreground/50 mb-3" strokeWidth={1.5} />
-      <p className="text-sm text-muted-foreground">Select a room to view details</p>
+      <p className="text-sm text-muted-foreground">{t("NoRoomSelected.selectARoomToView")}</p>
     </div>
   )
 }
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"]) /* AI-MODIFIED (2026-11-03): + dashboard (shared dashboard UI text) */),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-rooms"]) /* AI-MODIFIED (2026-11-03): + dashboard (shared dashboard UI text) */),
   },
 })
 // --- END AI-REPLACED ---

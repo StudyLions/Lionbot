@@ -17,6 +17,9 @@ import NumberInput from "@/components/dashboard/ui/NumberInput"
 import { useDashboard, dashboardMutate, invalidate } from "@/hooks/useDashboard"
 import { toast } from "@/components/dashboard/ui"
 import type { TaskComponentProps } from "../SetupChecklist"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface ConfigData {
   study_hourly_reward: number | null
@@ -31,6 +34,8 @@ const RECOMMENDED = {
 }
 
 export default function RewardsTask({ guildId, open, onClose, onComplete, onSkip }: TaskComponentProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   const apiKey = `/api/dashboard/servers/${guildId}/config`
   const { data } = useDashboard<ConfigData & Record<string, any>>(open ? apiKey : null)
   const [draft, setDraft] = useState<ConfigData>({
@@ -68,11 +73,11 @@ export default function RewardsTask({ guildId, open, onClose, onComplete, onSkip
       await dashboardMutate("PATCH", apiKey, draft)
       invalidate(apiKey)
       invalidate(`/api/dashboard/servers/${guildId}/setup-checklist`)
-      toast.success("Saved.")
+      toast.success(t("RewardsTask.saved"))
       onComplete()
       onClose()
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't save \u2014 try again.")
+      toast.error(err?.message || t("RewardsTask.couldnTSaveTryAgain"))
     } finally {
       setSaving(false)
     }
@@ -84,8 +89,8 @@ export default function RewardsTask({ guildId, open, onClose, onComplete, onSkip
     <TaskDrawer
       open={open}
       onClose={onClose}
-      title="Member rewards"
-      subtitle="How many LionCoins members earn from voice activity."
+      title={t("RewardsTask.memberRewards")}
+      subtitle={t("RewardsTask.howManyLioncoinsMembersEarn")}
       icon={Coins}
       returnFocusTo="setup-task-trigger-rewards"
       footer={
@@ -110,11 +115,11 @@ export default function RewardsTask({ guildId, open, onClose, onComplete, onSkip
       }
     >
       <p className="text-sm text-muted-foreground mb-4">
-        Coins drive the in-server shop, role unlocks and accountability bookings. You can change these any time.
+        {t("RewardsTask.coinsDriveTheInServer")}
       </p>
 
       <SettingRow
-        label="Coins per hour in voice"
+        label={t("RewardsTask.coinsPerHourInVoice")}
         jargon="lioncoin"
         help="A standard rate is 50–150."
         recommended={
@@ -133,12 +138,12 @@ export default function RewardsTask({ guildId, open, onClose, onComplete, onSkip
           step={10}
           unit="coins"
           recommended={RECOMMENDED.hourly}
-          label="Coins per hour"
+          label={t("RewardsTask.coinsPerHour")}
         />
       </SettingRow>
 
       <SettingRow
-        label="Bonus for being on camera"
+        label={t("RewardsTask.bonusForBeingOnCamera")}
         help="Extra coins per hour when their camera is on."
         recommended={
           <RecommendedPill
@@ -156,12 +161,12 @@ export default function RewardsTask({ guildId, open, onClose, onComplete, onSkip
           step={10}
           unit="coins"
           recommended={RECOMMENDED.bonus}
-          label="Camera bonus per hour"
+          label={t("RewardsTask.cameraBonusPerHour")}
         />
       </SettingRow>
 
       <SettingRow
-        label="Starting balance for new members"
+        label={t("RewardsTask.startingBalanceForNewMembers")}
         help="A small welcome bonus. 0 means new joiners start at zero."
       >
         <NumberInput
@@ -175,10 +180,9 @@ export default function RewardsTask({ guildId, open, onClose, onComplete, onSkip
 
       {/* Live preview */}
       <div className="mt-2 rounded-lg border border-primary/20 bg-primary/[0.06] px-4 py-3">
-        <div className="text-xs text-muted-foreground mb-1">Live preview</div>
+        <div className="text-xs text-muted-foreground mb-1">{t("RewardsTask.livePreview")}</div>
         <p className="text-sm text-foreground/90 leading-relaxed">
-          A member who studies 1 hour with camera on earns{" "}
-          <strong className="text-primary tabular-nums">{previewTotal} LionCoins</strong>.
+          <Trans t={t} i18nKey="RewardsTask.aMemberWhoStudies1" components={{ c0: <strong className="text-primary tabular-nums" /> }} values={{ previewTotal }} />
         </p>
       </div>
     </TaskDrawer>

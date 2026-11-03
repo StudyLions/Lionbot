@@ -1,0 +1,33 @@
+{
+  "LeaderboardConfigPage": {
+    "leaderboardSettingsSavedAllow1": "Leaderboard settings saved — allow 1-2 min for changes to take effect",
+    "failedToSaveCheckYour": "Failed to save. Check your permissions.",
+    "leaderboardLionbot": "Leaderboard - {{serverName}} - LionBot",
+    "configureLeaderboardSettingsSeasonsAnd": "Configure leaderboard settings, seasons, and role filters",
+    "leaderboard": "Leaderboard",
+    "configureLeaderboardSeasonsHiddenRoles": "Configure leaderboard seasons, hidden roles, and role-based filtering for the /leaderboard command.",
+    "leaderboardSettings": "Leaderboard Settings",
+    "controlHowTheLeaderboardCommand": "Control how the /leaderboard command works in your server. Set a season start date for periodic rankings, hide roles from the leaderboard, and optionally let users filter by specific roles.",
+    "unableToLoadLeaderboardSettings": "Unable to load leaderboard settings. You may not have administrator permissions.",
+    "general": "General",
+    "seasonAndVisibilitySettings": "Season and visibility settings",
+    "seasonStartDate": "Season Start Date",
+    "whenTheCurrentRankingSeason": "When the current ranking season started",
+    "leaderboardsAndRankProgressAre": "Leaderboards and rank progress are counted from this date. Set a date to start a new season, or leave empty for all-time tracking.",
+    "headsUpAfterYouSave": "<c0>Heads up:</c0> after you save, run <c1>/ranks</c1> in Discord and click <c2>Refresh</c2> to remove old rank roles and reset ranks for the new season. Changing the date alone will not update roles members already have.",
+    "usingActivityRankRolesChanging": "<c0>Using activity rank roles?</c0> Changing the season start does not remove rank roles members already have. To reset ranks for the new season, run <c1>/ranks</c1> in your server and click <c2>Refresh</c2>.",
+    "unrankedRoles": "Unranked Roles",
+    "rolesExcludedFromTheLeaderboard": "Roles excluded from the leaderboard AND from earning activity ranks",
+    "membersWithAnyOfThese": "Members with any of these roles will be hidden from the leaderboard AND will never be assigned rank roles, even if they pass a rank threshold. Only add roles you genuinely want to opt out of the activity system (e.g. Bots, Admin, Moderator). Do NOT add region, education, or other self-assigned roles — every member who picks one will silently stop receiving ranks.",
+    "selectRolesToExcludeFrom": "Select roles to exclude from leaderboard and ranks",
+    "roleFiltering": "Role Filtering",
+    "letUsersFilterTheLeaderboard": "Let users filter the leaderboard by role",
+    "enableRoleFiltering": "Enable Role Filtering",
+    "whenEnabledAFilterBy": "When enabled, a \"Filter by Role\" dropdown appears on the /leaderboard command",
+    "usersCanFilterTheLeaderboard": "Users can filter the leaderboard to show only members with a specific role. You choose which roles are available as filter options below.",
+    "filterableRoles": "Filterable Roles",
+    "rolesUsersCanFilterThe": "Roles users can filter the leaderboard by (max 24)",
+    "onlyTheseRolesWillAppear": "Only these roles will appear as options in the role filter dropdown on the /leaderboard command.",
+    "selectRolesForLeaderboardFilter": "Select roles for leaderboard filter"
+  }
+}

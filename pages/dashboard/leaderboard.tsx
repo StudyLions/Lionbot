@@ -24,6 +24,9 @@ import {
 } from "lucide-react"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-leaderboard.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 type LBType = "study" | "messages" | "coins"
 type LBPeriod = "all" | "season" | "month" | "week" | "today" | "custom"
@@ -117,6 +120,8 @@ function ServerPicker({
   selected: string
   onChange: (id: string) => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-leaderboard")
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const current = servers.find((s) => s.id === selected)
@@ -137,7 +142,7 @@ function ServerPicker({
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={current ? `Server: ${current.name}` : "Select server"}
+        aria-label={current ? `Server: ${current.name}` : t("ServerPicker.selectServer")}
         onClick={() => setOpen(!open)}
         className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-card border border-border hover:border-primary/40 transition-all w-full sm:w-auto sm:min-w-[240px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
@@ -151,7 +156,7 @@ function ServerPicker({
         )}
         <div className="flex-1 text-start">
           <p className="text-sm font-medium text-foreground truncate max-w-[180px]">
-            {current?.name || "Select server"}
+            {current?.name || t("ServerPicker.selectServer")}
           </p>
           <p className="text-xs text-muted-foreground">
             {current ? `${current.memberCount.toLocaleString()} members` : ""}
@@ -207,6 +212,8 @@ function ServerPicker({
 }
 
 function Podium({ entries, type }: { entries: LBEntry[]; type: LBType }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-leaderboard")
   const top3 = entries.filter((e) => e.rank <= 3)
   if (top3.length === 0) return null
 
@@ -270,8 +277,8 @@ function Podium({ entries, type }: { entries: LBEntry[]; type: LBType }) {
                 entry.isYou ? "text-indigo-400" : "text-foreground"
               )}
             >
-              {entry.displayName || "Unknown"}
-              {entry.isYou && " (you)"}
+              {entry.displayName || t("Podium.unknown")}
+              {entry.isYou && " " + t("Podium.you") + ""}
             </p>
             <p className="text-xs text-muted-foreground">
               {formatValue(entry.value, type)} {getTypeUnit(type)}
@@ -316,6 +323,8 @@ function LeaderboardTable({
   onPageChange: (p: number) => void
   loading: boolean
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-leaderboard")
   const tableEntries = entries.filter((e) => e.rank > 3)
 
   return (
@@ -362,9 +371,9 @@ function LeaderboardTable({
                     entry.isYou ? "text-indigo-400" : "text-foreground"
                   )}
                 >
-                  {entry.displayName || "Unknown User"}
+                  {entry.displayName || t("LeaderboardTable.unknownUser")}
                   {entry.isYou && (
-                    <span className="ms-2 text-xs text-indigo-400/70">(you)</span>
+                    <span className="ms-2 text-xs text-indigo-400/70">{t("LeaderboardTable.you")}</span>
                   )}
                 </p>
               </div>
@@ -401,6 +410,8 @@ function LeaderboardTable({
 }
 
 export default function LeaderboardPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("dashboard-leaderboard")
   const { data: session } = useSession()
   const [selectedServer, setSelectedServer] = useState<string>("")
   const [type, setType] = useState<LBType>("study")
@@ -480,8 +491,8 @@ export default function LeaderboardPage() {
   return (
     <Layout
       SEO={{
-        title: "Leaderboard - LionBot",
-        description: "Server leaderboards and rankings",
+        title: tr("LeaderboardPage.leaderboardLionbot"),
+        description: tr("LeaderboardPage.serverLeaderboardsAndRankings"),
       }}
     >
       <AdminGuard>
@@ -490,8 +501,8 @@ export default function LeaderboardPage() {
         {/* Original: <div className="min-h-screen ..."><div className="max-w-6xl ..."><DashboardNav /><div className="flex-1 min-w-0 space-y-5"> */}
         <DashboardShell nav={<DashboardNav />} className="space-y-5">
               <PageHeader
-                title="Leaderboard"
-                description="See who's on top across your servers"
+                title={tr("LeaderboardPage.leaderboard")}
+                description={tr("LeaderboardPage.seeWhoSOnTop")}
               />
 
               {serversLoading ? (
@@ -503,8 +514,8 @@ export default function LeaderboardPage() {
               ) : servers.length === 0 ? (
                 <EmptyState
                   icon={<Users size={48} className="text-muted-foreground" />}
-                  title="No servers found"
-                  description="Join a server with LionBot to see leaderboards."
+                  title={tr("LeaderboardPage.noServersFound")}
+                  description={tr("LeaderboardPage.joinAServerWithLionbot")}
                 />
               ) : (
                 <>
@@ -577,7 +588,7 @@ export default function LeaderboardPage() {
                                 onChange={(e) => setCustomFrom(e.target.value)}
                                 className="px-2 py-1 text-xs rounded-md bg-muted/40 border border-border text-foreground focus:outline-none focus:ring-1 focus:ring-ring/50"
                               />
-                              <span className="text-xs text-muted-foreground">to</span>
+                              <Trans t={tr} i18nKey="LeaderboardPage.to" components={{ c0: <span className="text-xs text-muted-foreground" /> }} />
                               <input
                                 type="date"
                                 value={customTo}
@@ -600,7 +611,7 @@ export default function LeaderboardPage() {
                               className="ps-8 pe-3 py-1.5 text-sm rounded-lg bg-muted/40 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring/50 w-48 sm:w-40" />
                           </div>
                           --- End original code --- */}
-                      <SearchInput value={searchQuery} onChange={setSearchQuery} placeholder="Search members..." className="w-48 sm:w-40" />
+                      <SearchInput value={searchQuery} onChange={setSearchQuery} placeholder={tr("LeaderboardPage.searchMembers")} className="w-48 sm:w-40" />
                       {/* --- END AI-REPLACED --- */}
                     </div>
                   </div>
@@ -632,8 +643,8 @@ export default function LeaderboardPage() {
                         icon={<Trophy size={48} className="text-muted-foreground" />}
                         title={
                           debouncedSearch
-                            ? "No members found"
-                            : "No activity yet"
+                            ? tr("LeaderboardPage.noMembersFound")
+                            : tr("LeaderboardPage.noActivityYet")
                         }
                         description={
                           debouncedSearch
@@ -672,11 +683,10 @@ export default function LeaderboardPage() {
                                 </div>
                                 <div>
                                   <p className="text-sm font-semibold text-foreground">
-                                    Your Position
+                                    {tr("LeaderboardPage.yourPosition")}
                                   </p>
                                   <p className="text-xs text-muted-foreground">
-                                    #{lbData.yourPosition.rank.toLocaleString()} of{" "}
-                                    {lbData.totalEntries.toLocaleString()} members
+                                    {tr("LeaderboardPage.ofMembers", { rank: lbData.yourPosition.rank.toLocaleString(), totalEntries: lbData.totalEntries.toLocaleString() })}
                                   </p>
                                 </div>
                               </div>
@@ -694,7 +704,7 @@ export default function LeaderboardPage() {
                                     onClick={jumpToYourRank}
                                     className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                                   >
-                                    Jump
+                                    {tr("LeaderboardPage.jump")}
                                     <ArrowRight className="rtl:-scale-x-100" size={12} />
                                   </button>
                                 )}
@@ -748,7 +758,7 @@ export default function LeaderboardPage() {
                                   )}
                                   <div className="flex-1 min-w-0">
                                     <p className="text-sm font-medium truncate text-foreground">
-                                      {entry.displayName || "Unknown User"}
+                                      {entry.displayName || tr("LeaderboardPage.unknownUser")}
                                     </p>
                                   </div>
                                   <span className="text-sm font-semibold text-foreground tabular-nums">
@@ -775,6 +785,6 @@ export default function LeaderboardPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-leaderboard"])),
   },
 })

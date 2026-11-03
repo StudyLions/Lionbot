@@ -23,6 +23,9 @@ import {
 import { cn } from "@/lib/utils"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-voice-time-editor.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 const FEATURE_CARDS = [
   { icon: Clock, label: "Add Missed Sessions", desc: "Users can log study time that wasn't tracked" },
@@ -46,6 +49,8 @@ interface ConfigData {
 }
 
 export default function VoiceTimeEditorAdminPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-voice-time-editor")
   const router = useRouter()
   const { id } = router.query
   const serverId = id as string
@@ -86,19 +91,19 @@ export default function VoiceTimeEditorAdminPage() {
       if (resp.error) {
         toast.error(resp.error)
       } else {
-        toast.success("Settings saved — allow 1-2 min to take effect")
+        toast.success(t("VoiceTimeEditorAdminPage.settingsSavedAllow12"))
         mutate()
         setHasChanges(false)
       }
     } catch {
-      toast.error("Failed to save settings")
+      toast.error(t("VoiceTimeEditorAdminPage.failedToSaveSettings"))
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <Layout SEO={{ title: `Voice Time Editor - ${serverName} - LionBot`, description: "Configure Voice Time Editor" }}>
+    <Layout SEO={{ title: t("VoiceTimeEditorAdminPage.voiceTimeEditorLionbot", { serverName }), description: t("VoiceTimeEditorAdminPage.configureVoiceTimeEditor") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="admin">
           {/* --- AI-REPLACED (2026-03-24) ---
@@ -113,8 +118,8 @@ export default function VoiceTimeEditorAdminPage() {
           {/* --- END AI-REPLACED --- */}
 
                   <PageHeader
-                    title="Voice Time Editor"
-                    description="Let members add missed study sessions and edit their session history. Stats only — no coins or XP."
+                    title={t("VoiceTimeEditorAdminPage.voiceTimeEditor")}
+                    description={t("VoiceTimeEditorAdminPage.letMembersAddMissedStudy")}
                   />
 
                   {isLoading ? (
@@ -125,8 +130,8 @@ export default function VoiceTimeEditorAdminPage() {
                     </div>
                   ) : !isPremium ? (
                     <PremiumGate
-                      title="Voice Time Editor"
-                      subtitle="Let your members add missed study sessions, edit durations, and recover lost streaks — all with full audit logging and monthly limits you control."
+                      title={t("VoiceTimeEditorAdminPage.voiceTimeEditor")}
+                      subtitle={t("VoiceTimeEditorAdminPage.letYourMembersAddMissed")}
                     >
                       {/* --- AI-MODIFIED (2026-04-25) --- */}
                       {/* Purpose: Map hardcoded greys to semantic tokens for theme + contrast parity */}
@@ -146,11 +151,11 @@ export default function VoiceTimeEditorAdminPage() {
                     </PremiumGate>
                   ) : (
                     <>
-                      <SectionCard title="Configuration">
+                      <SectionCard title={t("VoiceTimeEditorAdminPage.configuration")}>
                         <div className="space-y-0">
                           <SettingRow
-                            label="Enable Voice Time Editor"
-                            description="When enabled, members can add and edit study sessions from their dashboard"
+                            label={t("VoiceTimeEditorAdminPage.enableVoiceTimeEditor")}
+                            description={t("VoiceTimeEditorAdminPage.whenEnabledMembersCanAdd")}
                           >
                             <Toggle
                               checked={enabled}
@@ -159,8 +164,8 @@ export default function VoiceTimeEditorAdminPage() {
                           </SettingRow>
 
                           <SettingRow
-                            label="Monthly edit limit per user"
-                            description="How many session adds/edits each member can make per calendar month"
+                            label={t("VoiceTimeEditorAdminPage.monthlyEditLimitPerUser")}
+                            description={t("VoiceTimeEditorAdminPage.howManySessionAddsEdits")}
                           >
                             <NumberInput
                               value={limit}
@@ -171,8 +176,8 @@ export default function VoiceTimeEditorAdminPage() {
                           </SettingRow>
 
                           <SettingRow
-                            label="Auto-disable after (optional)"
-                            description="If set, the feature automatically disables after this date"
+                            label={t("VoiceTimeEditorAdminPage.autoDisableAfterOptional")}
+                            description={t("VoiceTimeEditorAdminPage.ifSetTheFeatureAutomatically")}
                           >
                             <input
                               type="date"
@@ -185,7 +190,7 @@ export default function VoiceTimeEditorAdminPage() {
                                 onClick={() => { setUntilDate(""); setHasChanges(true) }}
                                 className="ms-2 text-xs text-muted-foreground hover:text-foreground"
                               >
-                                Clear
+                                {t("VoiceTimeEditorAdminPage.clear")}
                               </button>
                             )}
                           </SettingRow>
@@ -195,20 +200,20 @@ export default function VoiceTimeEditorAdminPage() {
                       <div className="flex items-start gap-2.5 px-4 py-3 rounded-lg bg-blue-500/5 border border-blue-500/15">
                         <Info size={14} className="text-blue-400 mt-0.5 flex-shrink-0" />
                         <div className="text-xs text-blue-300/80 leading-relaxed space-y-1">
-                          <p>Manual sessions only affect <strong>stats, leaderboards, and streaks</strong>.</p>
-                          <p>They do <strong>not</strong> earn coins, XP, or affect LionGotchi. Every edit is logged in an audit trail.</p>
+                          <p><Trans t={t} i18nKey="VoiceTimeEditorAdminPage.manualSessionsOnlyAffectStats" components={{ c0: <strong /> }} /></p>
+                          <p><Trans t={t} i18nKey="VoiceTimeEditorAdminPage.theyDoNotEarnCoins" components={{ c0: <strong /> }} /></p>
                         </div>
                       </div>
 
                       {data?.stats && (
-                        <SectionCard title="Usage This Month">
+                        <SectionCard title={t("VoiceTimeEditorAdminPage.usageThisMonth")}>
                           <div className="flex items-center gap-3 py-2">
                             <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                               <BarChart3 size={18} className="text-primary" />
                             </div>
                             <div>
                               <p className="text-lg font-bold text-foreground">{data.stats.totalEditsThisMonth}</p>
-                              <p className="text-xs text-muted-foreground">total edits across all members</p>
+                              <p className="text-xs text-muted-foreground">{t("VoiceTimeEditorAdminPage.totalEditsAcrossAllMembers")}</p>
                             </div>
                           </div>
                         </SectionCard>
@@ -239,5 +244,5 @@ export default function VoiceTimeEditorAdminPage() {
 }
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
-  props: { ...(await serverSideTranslations(locale ?? "en", ["common"])) },
+  props: { ...(await serverSideTranslations(locale ?? "en", ["common", "server-voice-time-editor", "server", "dashboard"])) },
 })

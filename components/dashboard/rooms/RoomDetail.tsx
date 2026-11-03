@@ -22,6 +22,9 @@ import SoundPanel from "./SoundPanel"
 import TimerPanel from "./TimerPanel"
 import LeaderboardPanel from "./LeaderboardPanel"
 import ActivityPanel from "./ActivityPanel"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-rooms.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 function Section({
   title,
@@ -62,6 +65,8 @@ function RenameInline({
   currentName: string | null
   onRename: () => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-rooms")
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(currentName || "")
   const [loading, setLoading] = useState(false)
@@ -73,11 +78,11 @@ function RenameInline({
       await dashboardMutate("PATCH", `/api/dashboard/rooms/${channelId}`, {
         name: name.trim(),
       })
-      toast.success("Room renamed! Discord updates within a few minutes.")
+      toast.success(t("RenameInline.roomRenamedDiscordUpdatesWithin"))
       setEditing(false)
       onRename()
     } catch (err: any) {
-      toast.error(err.message || "Rename failed")
+      toast.error(err.message || t("RenameInline.renameFailed"))
     } finally {
       setLoading(false)
     }
@@ -88,7 +93,7 @@ function RenameInline({
       <button
         onClick={() => setEditing(true)}
         className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-        title="Rename"
+        title={t("RenameInline.rename")}
       >
         <Pencil size={14} />
       </button>
@@ -131,6 +136,8 @@ export default function RoomDetail({
   onBack?: () => void
   onRoomClosed: () => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-rooms")
   const { data, isLoading, mutate: mutateDetail } = useDashboard<RoomDetailData>(
     `/api/dashboard/rooms/${channelId}`,
     { refreshInterval: 30000 }
@@ -155,11 +162,11 @@ export default function RoomDetail({
       toast.success(
         result.refunded > 0
           ? `Room closed. ${result.refunded.toLocaleString()} coins refunded.`
-          : "Room closed successfully."
+          : t("RoomDetail.roomClosedSuccessfully")
       )
       onRoomClosed()
     } catch (e: any) {
-      toast.error(e.message || "Failed to close room")
+      toast.error(e.message || t("RoomDetail.failedToCloseRoom"))
     } finally {
       setActionLoading(false)
       setShowCloseConfirm(false)
@@ -174,10 +181,10 @@ export default function RoomDetail({
         const err = await res.json().catch(() => ({}))
         throw new Error(err.error || "Failed to leave room")
       }
-      toast.success("You have left the room.")
+      toast.success(t("RoomDetail.youHaveLeftTheRoom"))
       onRoomClosed()
     } catch (e: any) {
-      toast.error(e.message || "Failed to leave room")
+      toast.error(e.message || t("RoomDetail.failedToLeaveRoom"))
     } finally {
       setActionLoading(false)
       setShowLeaveConfirm(false)
@@ -198,7 +205,7 @@ export default function RoomDetail({
   if (!data) {
     return (
       <div className="p-5 rounded-xl bg-card/30 border border-border/50 text-center">
-        <p className="text-muted-foreground">Room not found</p>
+        <p className="text-muted-foreground">{t("RoomDetail.roomNotFound")}</p>
       </div>
     )
   }
@@ -221,7 +228,7 @@ export default function RoomDetail({
             </button>
           )}
           <h3 className="text-lg font-semibold text-foreground truncate flex-1">
-            {data.name || "Unnamed Room"}
+            {data.name || t("RoomDetail.unnamedRoom")}
           </h3>
           {data.isOwner && (
             <RenameInline channelId={channelId} currentName={data.name} onRename={handleMutate} />
@@ -233,8 +240,7 @@ export default function RoomDetail({
           <div className="flex items-center gap-2 px-3 py-2 mb-3 rounded-lg bg-blue-500/10 border border-blue-500/20 text-xs text-blue-300">
             <Snowflake size={14} className="flex-shrink-0" />
             <div>
-              <span className="font-medium">Frozen by moderator</span>
-              <span className="text-blue-300/70 ms-1">&mdash; rent payments paused</span>
+              <Trans t={t} i18nKey="RoomDetail.frozenByModeratorRentPayments" components={{ c0: <span className="font-medium" />, c1: <span className="text-blue-300/70 ms-1" /> }} />
             </div>
           </div>
         )}
@@ -242,14 +248,11 @@ export default function RoomDetail({
         {/* Health bar */}
         <div className="mb-3">
           <div className="flex items-center justify-between text-xs mb-1">
-            <span className={cn("font-medium", colors.text)}>
-              {data.frozenAt
-                ? "Frozen"
+            <Trans t={t} i18nKey="RoomDetail.day" components={{ c0: <span className={cn("font-medium", colors.text)} />, c1: <span className="text-muted-foreground" /> }} values={{ value: data.frozenAt
+                ? t("RoomDetail.frozen")
                 : data.daysRemaining <= 0
-                  ? "Expires next tick!"
-                  : `${data.daysRemaining} day${data.daysRemaining !== 1 ? "s" : ""} remaining`}
-            </span>
-            <span className="text-muted-foreground">{data.rentPrice}/day</span>
+                  ? t("RoomDetail.expiresNextTick")
+                  : `${data.daysRemaining} day${data.daysRemaining !== 1 ? "s" : ""} remaining`, rentPrice: data.rentPrice }} />
           </div>
           <div className={cn("h-2 rounded-full overflow-hidden", colors.barBg)}>
             <div
@@ -262,14 +265,14 @@ export default function RoomDetail({
         {/* Status row */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
-            <Calendar size={12} /> Created {formatDate(data.createdAt)}
+            <Calendar size={12} />{" "}{t("RoomDetail.created", { value: formatDate(data.createdAt) })}
           </span>
           <span className="flex items-center gap-1">
-            <Clock size={12} /> Next rent {formatRelative(data.nextTick)}
+            <Clock size={12} />{" "}{t("RoomDetail.nextRent", { value: formatRelative(data.nextTick) })}
           </span>
           {data.autoExtendEnabled && (
-            <span className="flex items-center gap-1 text-emerald-400" title="When the room bank runs out, the owner's wallet will be charged automatically">
-              <RefreshCw size={11} /> Auto-extend ON
+            <span className="flex items-center gap-1 text-emerald-400" title={t("RoomDetail.whenTheRoomBankRuns")}>
+              <RefreshCw size={11} />{" "}{t("RoomDetail.autoExtendOn")}
             </span>
           )}
         </div>
@@ -310,11 +313,11 @@ export default function RoomDetail({
 
         <div className="border-t border-border/30" />
 
-        <Section title="Leaderboard" defaultOpen={false}>
+        <Section title={t("RoomDetail.leaderboard")} defaultOpen={false}>
           <LeaderboardPanel members={data.members} />
         </Section>
 
-        <Section title="Activity" defaultOpen={false}>
+        <Section title={t("RoomDetail.activity")} defaultOpen={false}>
           <ActivityPanel entries={data.activityFeed} />
         </Section>
 
@@ -329,7 +332,7 @@ export default function RoomDetail({
                   disabled={actionLoading}
                   className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-red-400 hover:bg-red-500/10 border border-red-500/20 hover:border-red-500/30 transition-colors disabled:opacity-50"
                 >
-                  <Trash2 size={12} /> Close Room
+                  <Trash2 size={12} />{" "}{t("RoomDetail.closeRoom")}
                 </button>
               ) : data.isMember ? (
                 <button
@@ -337,7 +340,7 @@ export default function RoomDetail({
                   disabled={actionLoading}
                   className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-orange-400 hover:bg-orange-500/10 border border-orange-500/20 hover:border-orange-500/30 transition-colors disabled:opacity-50"
                 >
-                  <LogOut size={12} /> Leave Room
+                  <LogOut size={12} />{" "}{t("RoomDetail.leaveRoom")}
                 </button>
               ) : null}
             </div>
@@ -349,9 +352,9 @@ export default function RoomDetail({
         open={showCloseConfirm}
         onCancel={() => setShowCloseConfirm(false)}
         onConfirm={handleClose}
-        title="Close Private Room?"
-        message={`This will permanently close your private room. ${data.coinBalance > 0 ? `Your remaining balance of ${data.coinBalance.toLocaleString()} coins will be refunded.` : "There are no coins to refund."}`}
-        confirmLabel="Close Room"
+        title={t("RoomDetail.closePrivateRoom")}
+        message={t("RoomDetail.thisWillPermanentlyCloseYour", { value: data.coinBalance > 0 ? `Your remaining balance of ${data.coinBalance.toLocaleString()} coins will be refunded.` : t("RoomDetail.thereAreNoCoinsTo") })}
+        confirmLabel={t("RoomDetail.closeRoom")}
         variant="danger"
         loading={actionLoading}
       />
@@ -360,9 +363,9 @@ export default function RoomDetail({
         open={showLeaveConfirm}
         onCancel={() => setShowLeaveConfirm(false)}
         onConfirm={handleLeave}
-        title="Leave Private Room?"
-        message="You will lose access until the owner invites you back. Discord permissions update within a few minutes."
-        confirmLabel="Leave Room"
+        title={t("RoomDetail.leavePrivateRoom")}
+        message={t("RoomDetail.youWillLoseAccessUntil")}
+        confirmLabel={t("RoomDetail.leaveRoom")}
         variant="danger"
         loading={actionLoading}
       />

@@ -28,6 +28,9 @@ import {
 import BoostShelf from "./BoostShelf";
 import type { SubscriptionData } from "./types";
 import { tierPalette } from "./types";
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-supporter.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface StudioHeroProps {
   sub: SubscriptionData;
@@ -42,6 +45,8 @@ export default function StudioHero({
   onSurpriseMe,
   onReset,
 }: StudioHeroProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-supporter")
   const { currency, symbol } = useCurrency();
   const [portalLoading, setPortalLoading] = useState(false);
   const palette = tierPalette(sub.tier);
@@ -62,7 +67,7 @@ export default function StudioHero({
     } catch (e: unknown) {
       const msg = (e as Error)?.message || "Failed to open subscription management";
       if (msg.includes("test mode")) {
-        toast.error("Subscription management is only available in production.");
+        toast.error(t("StudioHero.subscriptionManagementIsOnlyAvailable"));
       } else {
         toast.error(msg);
       }
@@ -145,7 +150,7 @@ export default function StudioHero({
                   {sub.cancelAtPeriodEnd && (
                     <span className="ms-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/20 text-amber-400">
                       <AlertTriangle size={10} />
-                      Cancelling
+                      {t("StudioHero.cancelling")}
                     </span>
                   )}
                 </div>
@@ -166,35 +171,31 @@ export default function StudioHero({
             )}
 
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-              {isSupporter ? "Welcome to the Studio" : "Become a LionHeart"}
+              {isSupporter ? t("StudioHero.welcomeToTheStudio") : t("StudioHero.becomeALionheart")}
             </h1>
             <p className="mt-1.5 text-sm text-muted-foreground max-w-lg leading-relaxed">
               {isSupporter ? (
                 sub.cancelAtPeriodEnd && renewalDate ? (
-                  <>Access until {renewalDate}. Renew any time from Stripe.</>
+                  <>{t("StudioHero.accessUntilRenewAnyTime", { renewalDate })}</>
                 ) : renewalDate ? (
                   <>
-                    Renews {renewalDate}
+                    {t("StudioHero.renews", { renewalDate })}
                     {sub.tier && sub.tier !== "NONE" && (
                       <>
-                        {" "}
-                        · {symbol}
-                        {getSubscriptionPrice(
+                        {" "}{t("StudioHero.month", { symbol, value: getSubscriptionPrice(
                           sub.tier as SubscriptionTier,
                           currency as "eur" | "usd"
-                        )}
-                        /month
+                        ) })}
                       </>
                     )}
-                    . Tweak the look of your card on the right — saves automatically.
+                    {t("StudioHero.tweakTheLookOfYour")}
                   </>
                 ) : (
-                  <>Active subscription. Tweak the look of your card on the right — saves automatically.</>
+                  <>{t("StudioHero.activeSubscriptionTweakTheLook")}</>
                 )
               ) : (
                 <>
-                  Unlock animated profile effects, monthly gems, farm boosts and a full
-                  card-design studio. Support LionBot while getting awesome perks.
+                  {t("StudioHero.unlockAnimatedProfileEffectsMonthly")}
                 </>
               )}
             </p>
@@ -210,26 +211,26 @@ export default function StudioHero({
                   disabled={portalLoading}
                 >
                   <ExternalLink size={14} className="me-1.5" />
-                  {portalLoading ? "Opening\u2026" : "Manage subscription"}
+                  {portalLoading ? t("StudioHero.opening") : t("StudioHero.manageSubscription")}
                 </Button>
                 <div className="flex gap-2">
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={onSurpriseMe}
-                    title="Apply a random curated look"
+                    title={t("StudioHero.applyARandomCuratedLook")}
                   >
                     <Shuffle size={14} className="me-1.5" />
-                    Surprise me
+                    {t("StudioHero.surpriseMe")}
                   </Button>
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={onReset}
-                    title="Reset all card effects to default"
+                    title={t("StudioHero.resetAllCardEffectsTo")}
                   >
                     <RotateCcw size={14} className="me-1.5" />
-                    Reset
+                    {t("StudioHero.reset")}
                   </Button>
                 </div>
               </>
@@ -243,7 +244,7 @@ export default function StudioHero({
                     boxShadow: "0 14px 30px -10px rgba(168, 85, 247, 0.6)",
                   }}
                 >
-                  View plans
+                  {t("StudioHero.viewPlans")}
                   <ChevronRight size={16} className="ms-1 rtl:-scale-x-100" />
                 </Button>
               </Link>

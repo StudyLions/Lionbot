@@ -21,6 +21,9 @@ import ChannelSelect from "@/components/dashboard/ui/ChannelSelect"
 import { useDashboard, dashboardMutate, invalidate } from "@/hooks/useDashboard"
 import { toast } from "@/components/dashboard/ui"
 import type { TaskComponentProps } from "../SetupChecklist"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface ConfigData {
   event_log_channel: string | null
@@ -58,6 +61,8 @@ const FIELDS: Array<{ key: keyof ConfigData; label: string; help: string }> = [
 ]
 
 export default function NotificationsTask({ guildId, open, onClose, onComplete, onSkip }: TaskComponentProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   const apiKey = `/api/dashboard/servers/${guildId}/config`
   const permsKey = `/api/dashboard/servers/${guildId}/bot-permissions`
   const { data } = useDashboard<ConfigData & Record<string, any>>(open ? apiKey : null)
@@ -103,11 +108,11 @@ export default function NotificationsTask({ guildId, open, onClose, onComplete, 
       await dashboardMutate("PATCH", apiKey, draft)
       invalidate(apiKey)
       invalidate(`/api/dashboard/servers/${guildId}/setup-checklist`)
-      toast.success("Saved.")
+      toast.success(t("NotificationsTask.saved"))
       onComplete()
       onClose()
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't save \u2014 try again.")
+      toast.error(err?.message || t("NotificationsTask.couldnTSaveTryAgain"))
     } finally {
       setSaving(false)
     }
@@ -141,11 +146,11 @@ export default function NotificationsTask({ guildId, open, onClose, onComplete, 
       if (fresh?.bot_present) {
         globalMutate("/api/dashboard/servers")
       } else {
-        toast("Still can't see the bot. If you just kicked + re-invited it, give Discord ~10 seconds.")
+        toast(t("NotificationsTask.stillCanTSeeThe"))
       }
       // --- END AI-MODIFIED ---
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't re-check the bot \u2014 try again in a moment.")
+      toast.error(err?.message || t("NotificationsTask.couldnTReCheckThe"))
     } finally {
       setRetryingPerms(false)
     }
@@ -156,8 +161,8 @@ export default function NotificationsTask({ guildId, open, onClose, onComplete, 
     <TaskDrawer
       open={open}
       onClose={onClose}
-      title="Notification channels"
-      subtitle="Where the bot sends logs, alerts and timer status."
+      title={t("NotificationsTask.notificationChannels")}
+      subtitle={t("NotificationsTask.whereTheBotSendsLogs")}
       icon={Bell}
       returnFocusTo="setup-task-trigger-notifications"
       footer={
@@ -188,14 +193,14 @@ export default function NotificationsTask({ guildId, open, onClose, onComplete, 
       }
     >
       <p className="text-sm text-muted-foreground mb-4">
-        Each of these is optional — leave any channel blank to silence that feature.
+        {t("NotificationsTask.eachOfTheseIsOptional")}
       </p>
 
       {topPerm === "warning" && (
         <div className="mb-4">
           <BotPermBadge
             status="warning"
-            message="The bot is missing Send Messages or Embed Links at the server level. Some channels below won't work."
+            message={t("NotificationsTask.theBotIsMissingSend")}
             fix={[
               "Open Server Settings \u2192 Roles in Discord.",
               "Find the LionBot role.",
@@ -228,7 +233,7 @@ export default function NotificationsTask({ guildId, open, onClose, onComplete, 
             value={draft[f.key]}
             onChange={(v) => update(f.key, typeof v === "string" ? v : null)}
             channelTypes={[0, 5]}
-            placeholder="None — silent"
+            placeholder={t("NotificationsTask.noneSilent")}
             disabled={saving}
           />
         </SettingRow>

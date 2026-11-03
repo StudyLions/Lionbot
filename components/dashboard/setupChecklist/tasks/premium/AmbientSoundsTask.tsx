@@ -15,16 +15,21 @@ import { Music2, ExternalLink, Volume2, Cloud, Headphones } from "lucide-react"
 import TaskDrawer from "../../TaskDrawer"
 import DrawerFooter from "../../DrawerFooter"
 import type { TaskComponentProps } from "../../SetupChecklist"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export default function AmbientSoundsTask({ guildId, open, onClose, onComplete, onSkip }: TaskComponentProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   const editorUrl = `/dashboard/servers/${guildId}/ambient-sounds`
 
   return (
     <TaskDrawer
       open={open}
       onClose={onClose}
-      title="Ambient sounds"
-      subtitle="Quiet, looping background audio in your voice channels."
+      title={t("AmbientSoundsTask.ambientSounds")}
+      subtitle={t("AmbientSoundsTask.quietLoopingBackgroundAudioIn")}
       icon={Music2}
       returnFocusTo="setup-task-trigger-ambient_sounds"
       footer={
@@ -44,31 +49,26 @@ export default function AmbientSoundsTask({ guildId, open, onClose, onComplete, 
       }
     >
       <p className="text-sm text-muted-foreground mb-4">
-        Add gentle background sound to your voice channels — rain on a window,
-        a crackling campfire, ocean waves, brown noise, or a curated LoFi playlist.
-        Up to 10 ambient bots can run at once across different channels.
+        {t("AmbientSoundsTask.addGentleBackgroundSoundTo")}
       </p>
 
       <ul className="space-y-2.5 mb-5 text-sm">
         <li className="flex items-start gap-2.5">
           <Volume2 size={16} className="shrink-0 mt-0.5 text-amber-400/85" aria-hidden="true" />
           <span className="text-foreground/90">
-            <strong className="font-medium text-foreground">Per-channel volume.</strong>
-            <span className="text-muted-foreground"> Each ambient bot has its own loudness slider.</span>
+            <Trans t={t} i18nKey="AmbientSoundsTask.perChannelVolumeEachAmbient" components={{ c0: <strong className="font-medium text-foreground" />, c1: <span className="text-muted-foreground" /> }} />
           </span>
         </li>
         <li className="flex items-start gap-2.5">
           <Cloud size={16} className="shrink-0 mt-0.5 text-amber-400/85" aria-hidden="true" />
           <span className="text-foreground/90">
-            <strong className="font-medium text-foreground">6 sound packs.</strong>
-            <span className="text-muted-foreground"> Rain, ocean, campfire, brown noise, white noise, LoFi.</span>
+            <Trans t={t} i18nKey="AmbientSoundsTask.n6SoundPacksRainOcean" components={{ c0: <strong className="font-medium text-foreground" />, c1: <span className="text-muted-foreground" /> }} />
           </span>
         </li>
         <li className="flex items-start gap-2.5">
           <Headphones size={16} className="shrink-0 mt-0.5 text-amber-400/85" aria-hidden="true" />
           <span className="text-foreground/90">
-            <strong className="font-medium text-foreground">Member voting (optional).</strong>
-            <span className="text-muted-foreground"> Members can vote to switch the current track.</span>
+            <Trans t={t} i18nKey="AmbientSoundsTask.memberVotingOptionalMembersCan" components={{ c0: <strong className="font-medium text-foreground" />, c1: <span className="text-muted-foreground" /> }} />
           </span>
         </li>
       </ul>
@@ -79,13 +79,12 @@ export default function AmbientSoundsTask({ guildId, open, onClose, onComplete, 
         rel="noopener noreferrer"
         className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-md bg-primary/10 text-primary hover:bg-primary/15 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        Open ambient sounds editor
+        {t("AmbientSoundsTask.openAmbientSoundsEditor")}
         <ExternalLink size={14} aria-hidden="true" />
       </a>
 
       <p className="mt-4 text-[12px] text-muted-foreground/80">
-        Editor opens in a new tab so you can keep this checklist open. You can
-        always come back and tweak settings later.
+        {t("AmbientSoundsTask.editorOpensInANew")}
       </p>
     </TaskDrawer>
   )

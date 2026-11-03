@@ -29,6 +29,9 @@ import {
 import type { SearchItem } from "./searchRegistry"
 import { getSearchItems } from "./searchRegistry"
 import { useSearch, flatResults, hasResults } from "./useSearch"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 const ICON_MAP: Record<string, React.ReactNode> = {
   BarChart3: <BarChart3 size={16} />,
@@ -132,6 +135,8 @@ function ResultGroup({ label, children }: { label: string; children: React.React
 }
 
 export default function CommandPalette({ serverId, isAdmin, isMod, open, onOpenChange }: CommandPaletteProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server")
   const router = useRouter()
   const [query, setQuery] = useState("")
   const [activeIndex, setActiveIndex] = useState(0)
@@ -182,7 +187,7 @@ export default function CommandPalette({ serverId, isAdmin, isMod, open, onOpenC
         className="max-w-xl p-0 gap-0 overflow-hidden bg-card/95 backdrop-blur-xl border-border/60"
         onKeyDown={handleKeyDown}
       >
-        <DialogTitle className="sr-only">Search dashboard</DialogTitle>
+        <DialogTitle className="sr-only">{t("CommandPalette.searchDashboard")}</DialogTitle>
         <div className="flex items-center gap-3 px-4 py-3 border-b border-border/40">
           <Search size={18} className="text-muted-foreground/60 flex-shrink-0" />
           <input
@@ -190,13 +195,11 @@ export default function CommandPalette({ serverId, isAdmin, isMod, open, onOpenC
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search settings, pages..."
+            placeholder={t("CommandPalette.searchSettingsPages")}
             className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none"
             autoFocus
           />
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground/50 bg-accent/40 rounded border border-border/40">
-            ESC
-          </kbd>
+          <Trans t={t} i18nKey="CommandPalette.esc" components={{ c0: <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground/50 bg-accent/40 rounded border border-border/40" /> }} />
         </div>
 
         <ScrollArea className="max-h-[60vh]">
@@ -205,25 +208,25 @@ export default function CommandPalette({ serverId, isAdmin, isMod, open, onOpenC
               <div className="py-8 text-center">
                 <Search size={32} className="mx-auto mb-3 text-muted-foreground/20" />
                 <p className="text-sm text-muted-foreground/50">
-                  Type to search pages and settings
+                  {t("CommandPalette.typeToSearchPagesAnd")}
                 </p>
                 <p className="text-xs text-muted-foreground/30 mt-1">
-                  Try &quot;rewards&quot;, &quot;timezone&quot;, or &quot;pomodoro&quot;
+                  {t("CommandPalette.tryRewardsTimezoneOrPomodoro")}
                 </p>
               </div>
             ) : !showResults ? (
               <div className="py-8 text-center">
                 <p className="text-sm text-muted-foreground/50">
-                  No results for &quot;{query}&quot;
+                  {t("CommandPalette.noResultsFor", { query })}
                 </p>
                 <p className="text-xs text-muted-foreground/30 mt-1">
-                  Try different keywords
+                  {t("CommandPalette.tryDifferentKeywords")}
                 </p>
               </div>
             ) : (
               <>
                 {grouped.pages.length > 0 && (
-                  <ResultGroup label="Pages">
+                  <ResultGroup label={t("CommandPalette.pages")}>
                     {grouped.pages.map((r) => {
                       const idx = flat.indexOf(r)
                       return (
@@ -239,7 +242,7 @@ export default function CommandPalette({ serverId, isAdmin, isMod, open, onOpenC
                   </ResultGroup>
                 )}
                 {grouped.settings.length > 0 && (
-                  <ResultGroup label="Settings">
+                  <ResultGroup label={t("CommandPalette.settings")}>
                     {grouped.settings.map((r) => {
                       const idx = flat.indexOf(r)
                       return (
@@ -255,7 +258,7 @@ export default function CommandPalette({ serverId, isAdmin, isMod, open, onOpenC
                   </ResultGroup>
                 )}
                 {grouped.features.length > 0 && (
-                  <ResultGroup label="Feature Settings">
+                  <ResultGroup label={t("CommandPalette.featureSettings")}>
                     {grouped.features.map((r) => {
                       const idx = flat.indexOf(r)
                       return (
@@ -278,16 +281,13 @@ export default function CommandPalette({ serverId, isAdmin, isMod, open, onOpenC
         {showResults && (
           <div className="flex items-center gap-4 px-4 py-2 border-t border-border/40 text-[10px] text-muted-foreground/40">
             <span className="flex items-center gap-1">
-              <kbd className="px-1 py-0.5 rounded bg-accent/40 border border-border/40 font-mono">&uarr;&darr;</kbd>
-              navigate
+              <Trans t={t} i18nKey="CommandPalette.uarrDarrNavigate" components={{ c0: <kbd className="px-1 py-0.5 rounded bg-accent/40 border border-border/40 font-mono" /> }} />
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1 py-0.5 rounded bg-accent/40 border border-border/40 font-mono">&crarr;</kbd>
-              open
+              <Trans t={t} i18nKey="CommandPalette.crarrOpen" components={{ c0: <kbd className="px-1 py-0.5 rounded bg-accent/40 border border-border/40 font-mono" /> }} />
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1 py-0.5 rounded bg-accent/40 border border-border/40 font-mono">esc</kbd>
-              close
+              <Trans t={t} i18nKey="CommandPalette.escClose" components={{ c0: <kbd className="px-1 py-0.5 rounded bg-accent/40 border border-border/40 font-mono" /> }} />
             </span>
           </div>
         )}

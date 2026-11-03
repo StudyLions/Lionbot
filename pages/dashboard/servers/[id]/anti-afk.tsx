@@ -25,6 +25,9 @@ import {
 import { cn } from "@/lib/utils"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-anti-afk.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // ── Types ────────────────────────────────────────────────
 
@@ -104,6 +107,8 @@ const ACTION_OPTIONS = [
 // ── Component ────────────────────────────────────────────
 
 export default function AntiAfkPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-anti-afk")
   const router = useRouter()
   const { id } = router.query
   const guildId = id as string
@@ -172,9 +177,9 @@ export default function AntiAfkPage() {
         setConfig(result.config)
         setOriginal(result.config)
       }
-      toast.success("Anti AFK settings saved! Changes apply within 1-2 minutes.")
+      toast.success(t("AntiAfkPage.antiAfkSettingsSavedChanges"))
     } catch (err: any) {
-      toast.error(err?.message || "Failed to save settings")
+      toast.error(err?.message || t("AntiAfkPage.failedToSaveSettings"))
     }
   }, [config, original, guildId, apiUrl])
 
@@ -183,13 +188,13 @@ export default function AntiAfkPage() {
   }, [original])
 
   return (
-    <Layout SEO={{ title: "Anti AFK System - LionBot Dashboard", description: "Configure voice channel activity checks" }}>
+    <Layout SEO={{ title: t("AntiAfkPage.antiAfkSystemLionbotDashboard"), description: t("AntiAfkPage.configureVoiceChannelActivityChecks") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="admin">
           <DashboardShell nav={<ServerNav serverId={guildId} serverName={serverName} isAdmin isMod />}>
             <PageHeader
-              title="Anti AFK System"
-              description="Automatically check if voice channel users are still active. Users who don't respond get disconnected, paused, or moved."
+              title={t("AntiAfkPage.antiAfkSystem")}
+              description={t("AntiAfkPage.automaticallyCheckIfVoiceChannel")}
             />
 
             {isLoading ? (
@@ -200,8 +205,8 @@ export default function AntiAfkPage() {
               </div>
             ) : !isPremium ? (
               <PremiumGate
-                title="Anti AFK System"
-                subtitle="Keep your voice channels honest. The Anti AFK System automatically checks that users in your voice channels are still active — and takes action on those who aren't responding."
+                title={t("AntiAfkPage.antiAfkSystem")}
+                subtitle={t("AntiAfkPage.keepYourVoiceChannelsHonest")}
               >
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
                   {ACTION_OPTIONS.map(({ id, label, description, Icon }) => (
@@ -220,8 +225,8 @@ export default function AntiAfkPage() {
               <div className="space-y-6 mt-6">
                 {/* ── Section 1: System Control ── */}
                 <SectionCard
-                  title="System Control"
-                  description="Enable or disable the Anti AFK system for this server"
+                  title={t("AntiAfkPage.systemControl")}
+                  description={t("AntiAfkPage.enableOrDisableTheAnti")}
                   icon={<ShieldAlert size={16} />}
                 >
                   <div className="flex items-center justify-between pt-4">
@@ -233,7 +238,7 @@ export default function AntiAfkPage() {
                         )}
                       />
                       <span className="text-sm text-gray-400">
-                        {config.enabled ? "Active" : "Inactive"}
+                        {config.enabled ? t("AntiAfkPage.active") : t("AntiAfkPage.inactive")}
                       </span>
                     </div>
                     <Toggle
@@ -244,14 +249,14 @@ export default function AntiAfkPage() {
                 </SectionCard>
 
                 {/* ── Section 2: Check Settings ── */}
-                <SectionCard title="Check Settings" icon={<ShieldAlert size={16} />}>
+                <SectionCard title={t("AntiAfkPage.checkSettings")} icon={<ShieldAlert size={16} />}>
                   <div className="space-y-5">
                     <div>
                       <label className="block text-sm font-medium text-gray-200 mb-1">
-                        Check Interval (minutes)
+                        {t("AntiAfkPage.checkIntervalMinutes")}
                       </label>
                       <p className="text-xs text-gray-400 mb-2">
-                        How often each user is prompted to confirm they're still active. <span className="text-gray-500">(15–180 min)</span>
+                        <Trans t={t} i18nKey="AntiAfkPage.howOftenEachUserIs" components={{ c0: <span className="text-gray-500" /> }} />
                       </p>
                       <NumberInput
                         value={config.check_interval}
@@ -266,17 +271,15 @@ export default function AntiAfkPage() {
                           <AlertTriangle size={16} className="text-amber-400 mt-0.5 flex-shrink-0" />
                           <div className="text-xs text-amber-200/90 space-y-1">
                             <p className="font-medium text-amber-300">
-                              Discord&apos;s AFK timeout may interfere
+                              {t("AntiAfkPage.discordSAfkTimeoutMay")}
                             </p>
                             <p>
-                              This server&apos;s Discord AFK timeout is set to <strong>{afkTimeoutMinutes} minute{afkTimeoutMinutes !== 1 ? "s" : ""}</strong>.
-                              {" "}Since your check interval ({config.check_interval} min) is {config.check_interval === afkTimeoutMinutes ? "the same" : "longer"},
-                              Discord will move idle users to the AFK channel before LionBot can check them.
+                              <Trans t={t} i18nKey="AntiAfkPage.thisServerSDiscordAfk" components={{ c0: <strong /> }} values={{ afkTimeoutMinutes, value: afkTimeoutMinutes !== 1 ? t("AntiAfkPage.s") : "", check_interval: config.check_interval, value2: config.check_interval === afkTimeoutMinutes ? t("AntiAfkPage.theSame") : t("AntiAfkPage.longer") }} />
                             </p>
                             <p>
                               {afkTimeoutMinutes > 15
-                                ? <>To fix this, either set the check interval below {afkTimeoutMinutes} minutes, or remove the AFK channel in <strong>Discord Server Settings &gt; Overview</strong>.</>
-                                : <>To fix this, remove the AFK channel in <strong>Discord Server Settings &gt; Overview</strong>. The minimum check interval (15 min) is already higher than the server&apos;s AFK timeout.</>
+                                ? <><Trans t={t} i18nKey="AntiAfkPage.toFixThisEitherSet" components={{ c0: <strong /> }} values={{ afkTimeoutMinutes }} /></>
+                                : <><Trans t={t} i18nKey="AntiAfkPage.toFixThisRemoveThe" components={{ c0: <strong /> }} /></>
                               }
                             </p>
                           </div>
@@ -287,10 +290,10 @@ export default function AntiAfkPage() {
 
                     <div>
                       <label className="block text-sm font-medium text-gray-200 mb-1">
-                        Grace Period (minutes)
+                        {t("AntiAfkPage.gracePeriodMinutes")}
                       </label>
                       <p className="text-xs text-gray-400 mb-2">
-                        How long users have to click the confirmation button. <span className="text-gray-500">(2–14 min)</span>
+                        <Trans t={t} i18nKey="AntiAfkPage.howLongUsersHaveTo" components={{ c0: <span className="text-gray-500" /> }} />
                       </p>
                       <NumberInput
                         value={config.grace_period}
@@ -304,7 +307,7 @@ export default function AntiAfkPage() {
                     {/* Purpose: Disable Move to AFK when server has no AFK channel */}
                     <div>
                       <label className="block text-sm font-medium text-gray-200 mb-2">
-                        Action on Failure
+                        {t("AntiAfkPage.actionOnFailure")}
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         {ACTION_OPTIONS.map(({ id, label, description, Icon }) => {
@@ -326,7 +329,7 @@ export default function AntiAfkPage() {
                               <Icon size={20} />
                               <span className="text-sm font-medium">{label}</span>
                               <span className="text-[11px] text-center opacity-70">
-                                {disabled ? "No AFK channel in this server" : description}
+                                {disabled ? t("AntiAfkPage.noAfkChannelInThis") : description}
                               </span>
                             </button>
                           )
@@ -337,10 +340,10 @@ export default function AntiAfkPage() {
 
                     <div>
                       <label className="block text-sm font-medium text-gray-200 mb-1">
-                        Max Warnings Before Action
+                        {t("AntiAfkPage.maxWarningsBeforeAction")}
                       </label>
                       <p className="text-xs text-gray-400 mb-2">
-                        Number of missed checks before the action is applied. Users receive warning messages for each miss until this limit is reached. <span className="text-gray-500">(1–5)</span>
+                        <Trans t={t} i18nKey="AntiAfkPage.numberOfMissedChecksBefore" components={{ c0: <span className="text-gray-500" /> }} />
                       </p>
                       <NumberInput
                         value={config.max_warnings}
@@ -352,10 +355,10 @@ export default function AntiAfkPage() {
 
                     <div>
                       <label className="block text-sm font-medium text-gray-200 mb-1">
-                        Min Users in Channel
+                        {t("AntiAfkPage.minUsersInChannel")}
                       </label>
                       <p className="text-xs text-gray-400 mb-2">
-                        Only run checks when this many users are in the channel. Set to 1 to always check. <span className="text-gray-500">(1–10)</span>
+                        <Trans t={t} i18nKey="AntiAfkPage.onlyRunChecksWhenThis" components={{ c0: <span className="text-gray-500" /> }} />
                       </p>
                       <NumberInput
                         value={config.min_users}
@@ -367,10 +370,10 @@ export default function AntiAfkPage() {
 
                     <div>
                       <label className="block text-sm font-medium text-gray-200 mb-1">
-                        Custom Warning Message
+                        {t("AntiAfkPage.customWarningMessage")}
                       </label>
                       <p className="text-xs text-gray-400 mb-2">
-                        The text shown to users when they're prompted to confirm. Max 500 characters.
+                        {t("AntiAfkPage.theTextShownToUsers")}
                       </p>
                       <textarea
                         value={config.warning_message}
@@ -378,7 +381,7 @@ export default function AntiAfkPage() {
                         maxLength={500}
                         rows={2}
                         className="w-full bg-gray-800 border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-amber-500/50 resize-none"
-                        placeholder="Are you still studying?"
+                        placeholder={t("AntiAfkPage.areYouStillStudying")}
                       />
                       <p className="text-xs text-gray-500 mt-1 text-end">
                         {config.warning_message.length}/500
@@ -386,20 +389,20 @@ export default function AntiAfkPage() {
 
                       {/* Live preview */}
                       <div className="mt-3 p-3 bg-gray-800/80 rounded-lg border border-gray-700/50">
-                        <p className="text-xs text-gray-500 mb-2 uppercase tracking-wider font-medium">Preview</p>
+                        <p className="text-xs text-gray-500 mb-2 uppercase tracking-wider font-medium">{t("AntiAfkPage.preview")}</p>
                         <div className="bg-[#2b2d31] rounded-md p-3 border-s-4 border-amber-500">
                           <div className="flex items-center gap-2 mb-1">
                             <ShieldAlert size={14} className="text-amber-400" />
-                            <span className="text-xs font-semibold text-amber-400">Anti AFK Check</span>
+                            <Trans t={t} i18nKey="AntiAfkPage.antiAfkCheck" components={{ c0: <span className="text-xs font-semibold text-amber-400" /> }} />
                           </div>
                           <p className="text-sm text-gray-300">
-                            @you {config.warning_message || "Are you still studying?"}
+                            {t("AntiAfkPage.you", { value: config.warning_message || t("AntiAfkPage.areYouStillStudying") })}
                           </p>
                           <p className="text-xs text-gray-400 mt-1">
-                            Click the button below within <strong>{config.grace_period} minute{config.grace_period !== 1 ? "s" : ""}</strong> to confirm.
+                            <Trans t={t} i18nKey="AntiAfkPage.clickTheButtonBelowWithin" components={{ c0: <strong /> }} values={{ grace_period: config.grace_period, value: config.grace_period !== 1 ? t("AntiAfkPage.s") : "" }} />
                           </p>
                           <div className="mt-2 inline-flex items-center gap-1.5 bg-[#248046] text-white text-xs px-3 py-1.5 rounded">
-                            ✅ I'm still here!
+                            {t("AntiAfkPage.iMStillHere")}
                           </div>
                         </div>
                       </div>
@@ -410,11 +413,11 @@ export default function AntiAfkPage() {
                 {/* ── Section 3: Delivery Method ── */}
                 {/* --- AI-MODIFIED (2026-04-07) --- */}
                 {/* Purpose: Add "Custom Channel" as a third delivery option */}
-                <SectionCard title="Delivery Method" icon={<MessageSquare size={16} />}>
+                <SectionCard title={t("AntiAfkPage.deliveryMethod")} icon={<MessageSquare size={16} />}>
                   <div className="space-y-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-200 mb-2">
-                        How should prompts be delivered?
+                        {t("AntiAfkPage.howShouldPromptsBeDelivered")}
                       </label>
                       {(() => {
                         const mode = config.prompt_channelid ? "custom" : config.use_dms ? "dm" : "vc"
@@ -430,12 +433,7 @@ export default function AntiAfkPage() {
                                     : "bg-gray-800/50 border-gray-700 hover:border-gray-600",
                                 )}
                               >
-                                <span className={cn("text-sm font-medium", mode === "vc" ? "text-amber-400" : "text-gray-300")}>
-                                  Voice Channel Text
-                                </span>
-                                <span className="text-xs text-gray-400">
-                                  Recommended — prompts in the VC&apos;s text chat
-                                </span>
+                                <Trans t={t} i18nKey="AntiAfkPage.voiceChannelTextRecommendedPrompts" components={{ c0: <span className={cn("text-sm font-medium", mode === "vc" ? "text-amber-400" : "text-gray-300")} />, c1: <span className="text-xs text-gray-400" /> }} />
                               </button>
                               <button
                                 onClick={() => update({ use_dms: false, prompt_channelid: "__pending" })}
@@ -446,12 +444,7 @@ export default function AntiAfkPage() {
                                     : "bg-gray-800/50 border-gray-700 hover:border-gray-600",
                                 )}
                               >
-                                <span className={cn("text-sm font-medium", mode === "custom" ? "text-amber-400" : "text-gray-300")}>
-                                  Custom Channel
-                                </span>
-                                <span className="text-xs text-gray-400">
-                                  All prompts sent to one text channel
-                                </span>
+                                <Trans t={t} i18nKey="AntiAfkPage.customChannelAllPromptsSent" components={{ c0: <span className={cn("text-sm font-medium", mode === "custom" ? "text-amber-400" : "text-gray-300")} />, c1: <span className="text-xs text-gray-400" /> }} />
                               </button>
                               <button
                                 onClick={() => update({ use_dms: true, prompt_channelid: null })}
@@ -462,12 +455,7 @@ export default function AntiAfkPage() {
                                     : "bg-gray-800/50 border-gray-700 hover:border-gray-600",
                                 )}
                               >
-                                <span className={cn("text-sm font-medium", mode === "dm" ? "text-amber-400" : "text-gray-300")}>
-                                  Direct Messages
-                                </span>
-                                <span className="text-xs text-gray-400">
-                                  Private — sent to user&apos;s DMs (may be blocked)
-                                </span>
+                                <Trans t={t} i18nKey="AntiAfkPage.directMessagesPrivateSentTo" components={{ c0: <span className={cn("text-sm font-medium", mode === "dm" ? "text-amber-400" : "text-gray-300")} />, c1: <span className="text-xs text-gray-400" /> }} />
                               </button>
                             </div>
 
@@ -475,7 +463,7 @@ export default function AntiAfkPage() {
                               <div className="flex items-start gap-2 p-3 mt-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
                                 <Info size={14} className="text-blue-400 mt-0.5 flex-shrink-0" />
                                 <p className="text-xs text-blue-300">
-                                  Prompts are sent in the voice channel&apos;s built-in text chat. The user is @mentioned with a button to confirm. The bot needs <strong>Send Messages</strong> permission in voice channels.
+                                  <Trans t={t} i18nKey="AntiAfkPage.promptsAreSentInThe" components={{ c0: <strong /> }} />
                                 </p>
                               </div>
                             )}
@@ -483,10 +471,10 @@ export default function AntiAfkPage() {
                             {mode === "custom" && (
                               <div className="mt-3">
                                 <label className="block text-sm font-medium text-gray-200 mb-1">
-                                  Prompt Channel
+                                  {t("AntiAfkPage.promptChannel")}
                                 </label>
                                 <p className="text-xs text-gray-400 mb-2">
-                                  All &quot;Are you studying?&quot; prompts will be sent here with @mentions, regardless of which voice channel the user is in.
+                                  {t("AntiAfkPage.allAreYouStudyingPrompts")}
                                 </p>
                                 <ChannelSelect
                                   guildId={guildId}
@@ -500,10 +488,10 @@ export default function AntiAfkPage() {
                             {mode === "dm" && (
                               <div className="mt-3">
                                 <label className="block text-sm font-medium text-gray-200 mb-1">
-                                  Fallback Channel
+                                  {t("AntiAfkPage.fallbackChannel")}
                                 </label>
                                 <p className="text-xs text-gray-400 mb-2">
-                                  Where to mention users if their DMs are blocked. Leave empty to skip users with blocked DMs.
+                                  {t("AntiAfkPage.whereToMentionUsersIf")}
                                 </p>
                                 <ChannelSelect
                                   guildId={guildId}
@@ -522,15 +510,15 @@ export default function AntiAfkPage() {
                 {/* --- END AI-MODIFIED --- */}
 
                 {/* ── Section 4: Smart Exemptions ── */}
-                <SectionCard title="Smart Exemptions" icon={<Users size={16} />}>
+                <SectionCard title={t("AntiAfkPage.smartExemptions")} icon={<Users size={16} />}>
                   <div className="space-y-5">
                     <div className="flex items-center justify-between">
                       <div>
                         <label className="block text-sm font-medium text-gray-200">
-                          Skip Streaming / Camera Users
+                          {t("AntiAfkPage.skipStreamingCameraUsers")}
                         </label>
                         <p className="text-xs text-gray-400 mt-0.5">
-                          Users with camera or screen share on are automatically exempt
+                          {t("AntiAfkPage.usersWithCameraOrScreen")}
                         </p>
                       </div>
                       <Toggle
@@ -541,10 +529,10 @@ export default function AntiAfkPage() {
 
                     <div>
                       <label className="block text-sm font-medium text-gray-200 mb-1">
-                        Exempt Roles
+                        {t("AntiAfkPage.exemptRoles")}
                       </label>
                       <p className="text-xs text-gray-400 mb-2">
-                        Members with these roles will never be checked.
+                        {t("AntiAfkPage.membersWithTheseRolesWill")}
                       </p>
                       <RoleSelect
                         guildId={guildId}
@@ -559,10 +547,10 @@ export default function AntiAfkPage() {
                         admins can target/exclude entire categories at once */}
                     <div>
                       <label className="block text-sm font-medium text-gray-200 mb-1">
-                        Target Channels
+                        {t("AntiAfkPage.targetChannels")}
                       </label>
                       <p className="text-xs text-gray-400 mb-2">
-                        Only check users in these channels. Selecting a category applies to all voice channels in it. Leave empty to apply to all tracked voice channels.
+                        {t("AntiAfkPage.onlyCheckUsersInThese")}
                       </p>
                       <ChannelSelect
                         guildId={guildId}
@@ -575,10 +563,10 @@ export default function AntiAfkPage() {
 
                     <div>
                       <label className="block text-sm font-medium text-gray-200 mb-1">
-                        Exclude Channels
+                        {t("AntiAfkPage.excludeChannels")}
                       </label>
                       <p className="text-xs text-gray-400 mb-2">
-                        Never check users in these channels, even if they&apos;re otherwise tracked. Selecting a category excludes all voice channels in it.
+                        {t("AntiAfkPage.neverCheckUsersInThese")}
                       </p>
                       <ChannelSelect
                         guildId={guildId}
@@ -598,10 +586,7 @@ export default function AntiAfkPage() {
                     <div className="flex items-start gap-2 p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
                       <Info size={14} className="text-blue-400 mt-0.5 flex-shrink-0" />
                       <p className="text-xs text-blue-300">
-                        Users in active pomodoro timers or scheduled sessions are always exempt automatically.
-                        Voice channels (or whole categories) listed in your
-                        Voice Tracker&apos;s <span className="font-semibold">Untracked Channels</span> setting
-                        are also skipped automatically -- no need to add them again here.
+                        <Trans t={t} i18nKey="AntiAfkPage.usersInActivePomodoroTimers" components={{ c0: <span className="font-semibold" /> }} />
                       </p>
                     </div>
                     {/* --- END AI-MODIFIED --- */}
@@ -609,15 +594,15 @@ export default function AntiAfkPage() {
                 </SectionCard>
 
                 {/* ── Section 5: Logging ── */}
-                <SectionCard title="Logging" icon={<Bell size={16} />}>
+                <SectionCard title={t("AntiAfkPage.logging")} icon={<Bell size={16} />}>
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
                         <label className="block text-sm font-medium text-gray-200">
-                          Notify on Action
+                          {t("AntiAfkPage.notifyOnAction")}
                         </label>
                         <p className="text-xs text-gray-400 mt-0.5">
-                          Post a log message when a user is disconnected, paused, or moved
+                          {t("AntiAfkPage.postALogMessageWhen")}
                         </p>
                       </div>
                       <Toggle
@@ -629,10 +614,10 @@ export default function AntiAfkPage() {
                     {config.notify_on_action && (
                       <div>
                         <label className="block text-sm font-medium text-gray-200 mb-1">
-                          Notification Channel
+                          {t("AntiAfkPage.notificationChannel")}
                         </label>
                         <p className="text-xs text-gray-400 mb-2">
-                          Where to post action log messages.
+                          {t("AntiAfkPage.whereToPostActionLog")}
                         </p>
                         <ChannelSelect
                           guildId={guildId}
@@ -662,6 +647,6 @@ export default function AntiAfkPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "server-anti-afk", "server", "dashboard"])),
   },
 })

@@ -13,6 +13,9 @@
 //          - Font size 16px on the input (prevents iOS auto-zoom on focus)
 // ============================================================
 import { useEffect, useState } from "react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface Props {
   value: number | null | undefined
@@ -40,6 +43,8 @@ export default function MobileSlider({
   id,
   inputHidden = false,
 }: Props) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   const inputId = id || `mslider-${label?.replace(/\s+/g, "-").toLowerCase() || "v"}`
   const numeric = value ?? min
 
@@ -93,7 +98,7 @@ export default function MobileSlider({
           {recommendedPct !== null && (
             <span
               aria-hidden="true"
-              title={`Recommended: ${recommended}`}
+              title={t("MobileSlider.recommended", { recommended })}
               className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1 h-3 rounded-sm bg-primary/60"
               style={{ left: `${recommendedPct}%` }}
             />
@@ -111,7 +116,7 @@ export default function MobileSlider({
             // 16px font prevents iOS Safari auto-zoom on focus; w-20 keeps it tight
             // but readable on small screens.
             className="w-20 px-2 py-2 text-base text-end bg-card border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-foreground tabular-nums"
-            aria-label={`${label} value`}
+            aria-label={t("MobileSlider.value", { label })}
           />
         )}
       </div>

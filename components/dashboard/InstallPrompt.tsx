@@ -7,6 +7,9 @@
 import { useState, useEffect, useRef } from "react"
 import { Download, X } from "lucide-react"
 import { cn } from "@/lib/utils"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-session-focus.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
@@ -14,6 +17,8 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 export default function InstallPrompt({ className }: { className?: string }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-session-focus")
   const [show, setShow] = useState(false)
   const deferredRef = useRef<BeforeInstallPromptEvent | null>(null)
 
@@ -61,16 +66,16 @@ export default function InstallPrompt({ className }: { className?: string }) {
         <Download size={16} />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-gray-100">Install LionBot</p>
+        <p className="text-sm font-medium text-gray-100">{t("InstallPrompt.installLionbot")}</p>
         <p className="text-xs text-gray-400 leading-tight">
-          Full-screen timer, no browser bar
+          {t("InstallPrompt.fullScreenTimerNoBrowser")}
         </p>
       </div>
       <button
         onClick={handleInstall}
         className="flex-shrink-0 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors"
       >
-        Install
+        {t("InstallPrompt.install")}
       </button>
       <button
         onClick={handleDismiss}

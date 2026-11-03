@@ -15,6 +15,9 @@ import type { LucideIcon } from "lucide-react"
 import TaskDrawer from "../../TaskDrawer"
 import DrawerFooter from "../../DrawerFooter"
 import type { TaskComponentProps } from "../../SetupChecklist"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface PreviewItem {
   icon: LucideIcon
@@ -64,12 +67,14 @@ const ITEMS: PreviewItem[] = [
 ]
 
 export default function PremiumPreviewTask({ open, onClose, onComplete, onSkip }: TaskComponentProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   return (
     <TaskDrawer
       open={open}
       onClose={onClose}
-      title="Premium features"
-      subtitle="A short tour of what's available with a premium subscription."
+      title={t("PremiumPreviewTask.premiumFeatures")}
+      subtitle={t("PremiumPreviewTask.aShortTourOfWhat")}
       icon={Crown}
       returnFocusTo="setup-task-trigger-premium_preview"
       footer={
@@ -91,8 +96,7 @@ export default function PremiumPreviewTask({ open, onClose, onComplete, onSkip }
       }
     >
       <p className="text-sm text-muted-foreground mb-5">
-        Here's what your server gets with premium. Have a look — no rush.
-        We'd rather you understand what's available than feel pushed.
+        {t("PremiumPreviewTask.hereSWhatYourServer")}
       </p>
 
       <ul className="space-y-2.5 mb-6">
@@ -120,20 +124,14 @@ export default function PremiumPreviewTask({ open, onClose, onComplete, onSkip }
           the drawer — the goal is to inform, not to push. */}
       <div className="rounded-lg border border-amber-500/25 bg-amber-500/[0.04] px-4 py-4">
         <p className="text-sm text-foreground/85 leading-relaxed mb-3">
-          If any of these would help your community, premium starts low and
-          supports a small, family-run team that builds Leo full-time.
+          {t("PremiumPreviewTask.ifAnyOfTheseWould")}
         </p>
-        <a
-          href="/donate"
-          className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 rounded-md border border-amber-500/40 bg-transparent text-amber-300 hover:bg-amber-500/10 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          See premium pricing
-        </a>
+        <Trans t={t} i18nKey="PremiumPreviewTask.seePremiumPricing" components={{ c0: <a href="/donate"
+          className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 rounded-md border border-amber-500/40 bg-transparent text-amber-300 hover:bg-amber-500/10 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" /> }} />
       </div>
 
       <p className="mt-4 text-[12px] text-muted-foreground/80">
-        Hit "Skip for now" below to hide this row. You can always re-open
-        the checklist from the sidebar if you change your mind.
+        {t("PremiumPreviewTask.hitSkipForNowBelow")}
       </p>
     </TaskDrawer>
   )

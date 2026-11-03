@@ -45,6 +45,9 @@ import {
 import ClearBlacklistsModal from "@/components/dashboard/ClearBlacklistsModal"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-screenchannels.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface ScreenChannelsData {
   screenGracePeriod: number | null
@@ -56,6 +59,8 @@ interface ScreenChannelsData {
 }
 
 export default function ScreenChannelsPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-screenchannels")
   const { data: session } = useSession()
   const router = useRouter()
   const { id } = router.query
@@ -117,10 +122,10 @@ export default function ScreenChannelsPage() {
       setOriginal({ ...data })
       mutate()
       toast.success(
-        "Screen channels settings saved — allow 1-2 min for changes to take effect"
+        t("ScreenChannelsPage.screenChannelsSettingsSavedAllow")
       )
     } catch {
-      toast.error("Failed to save. Check your permissions.")
+      toast.error(t("ScreenChannelsPage.failedToSaveCheckYour"))
     }
     setSaving(false)
   }
@@ -132,9 +137,9 @@ export default function ScreenChannelsPage() {
   return (
     <Layout
       SEO={{
-        title: `Screen Channels - ${serverName} - LionBot`,
+        title: t("ScreenChannelsPage.screenChannelsLionbot", { serverName }),
         description:
-          "Configure screen-share-required channels and exempt roles",
+          t("ScreenChannelsPage.configureScreenShareRequiredChannels"),
       }}
     >
       <AdminGuard>
@@ -143,14 +148,14 @@ export default function ScreenChannelsPage() {
             nav={<ServerNav serverId={guildId} serverName={serverName || "..."} isAdmin isMod />}
           >
             <PageHeader
-              title="Screen Channels"
-              description="Set which voice channels require members to share their screen, who is exempt, and (optionally) whether repeat offenders get auto-blacklisted with a role."
+              title={t("ScreenChannelsPage.screenChannels")}
+              description={t("ScreenChannelsPage.setWhichVoiceChannelsRequire")}
             />
 
             <FirstTimeBanner
               storageKey="screenchannels-intro"
-              title="What are Screen Channels?"
-              description="Screen channels are voice channels where members must share their screen to stay. LionBot warns members who join without sharing and disconnects them after the grace period. Use exempt roles for members who don't need to share (e.g. accessibility roles)."
+              title={t("ScreenChannelsPage.whatAreScreenChannels")}
+              description={t("ScreenChannelsPage.screenChannelsAreVoiceChannels")}
               icon={<MonitorPlay size={22} />}
             />
 
@@ -172,19 +177,19 @@ export default function ScreenChannelsPage() {
             ) : !data ? (
               <div className="text-center py-20">
                 <p className="text-muted-foreground">
-                  Unable to load screen channels. You may not have admin permissions.
+                  {t("ScreenChannelsPage.unableToLoadScreenChannels")}
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
                 <SectionCard
-                  title="Screen-Required Channels"
-                  description="Voice channels where members must share their screen"
+                  title={t("ScreenChannelsPage.screenRequiredChannels")}
+                  description={t("ScreenChannelsPage.voiceChannelsWhereMembersMust")}
                   icon={<MonitorPlay size={18} />}
                 >
                   <SettingRow
-                    label="Channels"
-                    description="Select voice channels that require screen sharing. Members not sharing will be warned and disconnected after the grace period."
+                    label={t("ScreenChannelsPage.channels")}
+                    description={t("ScreenChannelsPage.selectVoiceChannelsThatRequire")}
                   >
                     <ChannelSelect
                       guildId={guildId}
@@ -192,7 +197,7 @@ export default function ScreenChannelsPage() {
                       onChange={(v) =>
                         set({ screenChannelIds: Array.isArray(v) ? v : v ? [v] : [] })
                       }
-                      placeholder="Select voice channels"
+                      placeholder={t("ScreenChannelsPage.selectVoiceChannels")}
                       multiple
                       channelTypes={[2]}
                     />
@@ -200,13 +205,13 @@ export default function ScreenChannelsPage() {
                 </SectionCard>
 
                 <SectionCard
-                  title="Exempt Roles"
-                  description="Roles that don't need to share screen in screen channels"
+                  title={t("ScreenChannelsPage.exemptRoles")}
+                  description={t("ScreenChannelsPage.rolesThatDonTNeed")}
                   icon={<ShieldAlert size={18} />}
                 >
                   <SettingRow
-                    label="Roles"
-                    description="Members with these roles can join screen channels without sharing their screen."
+                    label={t("ScreenChannelsPage.roles")}
+                    description={t("ScreenChannelsPage.membersWithTheseRolesCan")}
                   >
                     <RoleSelect
                       guildId={guildId}
@@ -214,20 +219,20 @@ export default function ScreenChannelsPage() {
                       onChange={(v) =>
                         set({ exemptRoleIds: Array.isArray(v) ? v : v ? [v] : [] })
                       }
-                      placeholder="Select exempt roles"
+                      placeholder={t("ScreenChannelsPage.selectExemptRoles")}
                       multiple
                     />
                   </SettingRow>
                 </SectionCard>
 
                 <SectionCard
-                  title="Enforcement"
-                  description="How long members get to start sharing before being kicked"
+                  title={t("ScreenChannelsPage.enforcement")}
+                  description={t("ScreenChannelsPage.howLongMembersGetTo")}
                   icon={<ShieldAlert size={18} />}
                 >
                   <SettingRow
-                    label="Grace Period"
-                    description="Seconds before a member without screen share is disconnected"
+                    label={t("ScreenChannelsPage.gracePeriod")}
+                    description={t("ScreenChannelsPage.secondsBeforeAMemberWithout")}
                     defaultBadge="90s"
                   >
                     <NumberInput
@@ -246,30 +251,22 @@ export default function ScreenChannelsPage() {
                     Channels page. The on/off banner is purely driven by whether
                     `screenbanRole` is set. Built for support ticket #0037. */}
                 <SectionCard
-                  title="Auto-Blacklisting"
-                  description="Optional: automatically punish repeat screen-share offenders"
+                  title={t("ScreenChannelsPage.autoBlacklisting")}
+                  description={t("ScreenChannelsPage.optionalAutomaticallyPunishRepeatScreen")}
                   icon={<ShieldOff size={18} />}
                 >
                   {data.screenbanRole ? (
                     <div className="rounded-lg bg-emerald-500/5 border border-emerald-500/20 p-3 mb-4 flex items-start gap-2.5">
                       <CheckCircle2 size={16} className="text-emerald-400 mt-0.5 shrink-0" />
                       <div className="text-xs text-emerald-200/90 leading-relaxed">
-                        <span className="font-semibold text-emerald-100">
-                          Auto-blacklisting is ON.
-                        </span>{" "}
-                        Repeat offenders will be assigned the role below for the configured
-                        duration. Want to disable it? Clear the role selector and save.
+                        <Trans t={t} i18nKey="ScreenChannelsPage.autoBlacklistingIsOnRepeat" components={{ c0: <span className="font-semibold text-emerald-100" /> }} />
                       </div>
                     </div>
                   ) : (
                     <div className="rounded-lg bg-muted/40 border border-border/60 p-3 mb-4 flex items-start gap-2.5">
                       <Info size={16} className="text-muted-foreground mt-0.5 shrink-0" />
                       <div className="text-xs text-muted-foreground leading-relaxed">
-                        <span className="font-semibold text-foreground">
-                          Auto-blacklisting is OFF.
-                        </span>{" "}
-                        Members are still kicked from screen-required channels after the grace
-                        period, but no role is assigned. To enable, pick a role below.
+                        <Trans t={t} i18nKey="ScreenChannelsPage.autoBlacklistingIsOffMembers" components={{ c0: <span className="font-semibold text-foreground" /> }} />
                       </div>
                     </div>
                   )}
@@ -280,12 +277,10 @@ export default function ScreenChannelsPage() {
                         <AlertTriangle size={16} className="text-amber-400 mt-0.5 shrink-0" />
                         <div className="text-xs leading-relaxed">
                           <div className="text-amber-100 font-semibold">
-                            {data.activeBlacklistCount} member
-                            {data.activeBlacklistCount === 1 ? " is" : "s are"} currently
-                            auto-blacklisted
+                            {t("ScreenChannelsPage.memberCurrentlyAutoBlacklisted", { activeBlacklistCount: data.activeBlacklistCount, value: data.activeBlacklistCount === 1 ? " " + t("ScreenChannelsPage.is") + "" : t("ScreenChannelsPage.sAre") })}
                           </div>
                           <div className="text-amber-200/80">
-                            Pardon them all and remove the role from each member in one click.
+                            {t("ScreenChannelsPage.pardonThemAllAndRemove")}
                           </div>
                         </div>
                       </div>
@@ -294,15 +289,15 @@ export default function ScreenChannelsPage() {
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors shrink-0"
                       >
                         <ShieldOff size={14} />
-                        Clear all active blacklists
+                        {t("ScreenChannelsPage.clearAllActiveBlacklists")}
                       </button>
                     </div>
                   )}
 
                   <SettingRow
-                    label="Blacklist Role"
-                    description="Role assigned to repeat offenders. Leave empty to disable auto-blacklisting entirely."
-                    tooltip="When a member is auto-blacklisted for screen-share violations, they receive this role to restrict channel access. Clear the selector to turn this feature off."
+                    label={t("ScreenChannelsPage.blacklistRole")}
+                    description={t("ScreenChannelsPage.roleAssignedToRepeatOffenders")}
+                    tooltip={t("ScreenChannelsPage.whenAMemberIsAuto")}
                   >
                     <div className="flex items-center gap-2 flex-wrap">
                       <div className="flex-1 min-w-[200px]">
@@ -310,24 +305,24 @@ export default function ScreenChannelsPage() {
                           guildId={guildId}
                           value={data.screenbanRole}
                           onChange={(v) => set({ screenbanRole: (v as string) || null })}
-                          placeholder="Select blacklist role (or leave empty to disable)"
+                          placeholder={t("ScreenChannelsPage.selectBlacklistRoleOrLeave")}
                         />
                       </div>
                       {data.screenbanRole && (
                         <button
                           onClick={() => set({ screenbanRole: null })}
                           className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-muted-foreground bg-muted hover:bg-accent hover:text-foreground rounded-lg transition-colors"
-                          title="Disable auto-blacklisting"
+                          title={t("ScreenChannelsPage.disableAutoBlacklisting")}
                         >
                           <X size={12} />
-                          Disable
+                          {t("ScreenChannelsPage.disable")}
                         </button>
                       )}
                     </div>
                   </SettingRow>
                   <SettingRow
-                    label="Blacklist Durations"
-                    description="How long the role is held for each successive violation (in seconds). First offense uses the first value, second offense uses the second, etc."
+                    label={t("ScreenChannelsPage.blacklistDurations")}
+                    description={t("ScreenChannelsPage.howLongTheRoleIs")}
                   >
                     <div className="space-y-2">
                       <div className="flex flex-wrap gap-2">
@@ -348,7 +343,7 @@ export default function ScreenChannelsPage() {
                               className="w-20 bg-card border border-border text-white rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
                               min={1}
                             />
-                            <span className="text-muted-foreground text-xs">s</span>
+                            <Trans t={t} i18nKey="ScreenChannelsPage.s" components={{ c0: <span className="text-muted-foreground text-xs" /> }} />
                             <button
                               onClick={() => {
                                 const updated = (data.screenbanDurations || []).filter(
@@ -380,7 +375,7 @@ export default function ScreenChannelsPage() {
                         className="flex items-center gap-1 text-sm text-indigo-400 hover:text-primary transition-colors"
                       >
                         <Plus size={14} />
-                        Add duration
+                        {t("ScreenChannelsPage.addDuration")}
                       </button>
                     </div>
                   </SettingRow>
@@ -419,6 +414,6 @@ export default function ScreenChannelsPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-screenchannels"])),
   },
 })

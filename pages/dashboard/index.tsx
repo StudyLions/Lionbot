@@ -73,6 +73,9 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { useMemo, useEffect } from "react"
 import { useRouter } from "next/router"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-overview.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // --- Types ---
 
@@ -245,6 +248,8 @@ function StatCard({
   trend?: { pct: number; direction: "up" | "down" | "flat" }
   index?: number
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-overview")
   // --- AI-MODIFIED (2026-04-25) ---
   // Purpose: Premium polish -- stagger entrance (50ms × index, capped at 6 cards
   // per plan), motion-safe hover-lift, and respects reduced-motion automatically
@@ -270,13 +275,13 @@ function StatCard({
             trend.direction === "up" ? "text-emerald-400" : "text-red-400"
           )}>
             {trend.direction === "up" ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
-            <span>{trend.pct}% vs prev</span>
+            <Trans t={t} i18nKey="StatCard.vsPrev" components={{ c0: <span /> }} values={{ pct: trend.pct }} />
           </div>
         )}
         {trend && trend.direction === "flat" && (
           <div className="flex items-center gap-1 mt-1.5 text-xs font-medium text-muted-foreground">
             <Minus size={12} />
-            <span>no change</span>
+            <Trans t={t} i18nKey="StatCard.noChange" components={{ c0: <span /> }} />
           </div>
         )}
       </CardContent>
@@ -421,6 +426,8 @@ function ChartTooltip({ active, payload, label }: any) {
 // --- Main Component ---
 
 export default function Dashboard() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-overview")
   const { data: session } = useSession()
   const router = useRouter()
   const { data: meData, error: meError, isLoading: meLoading } = useDashboard<MeData>(
@@ -467,7 +474,7 @@ export default function Dashboard() {
   const monthTrend = stats ? getTrend(stats.studyTime.thisMonthMinutes, stats.studyTime.lastMonthMinutes) : undefined
 
   return (
-    <Layout SEO={{ title: "Dashboard - LionBot", description: "Your LionBot productivity statistics" }}>
+    <Layout SEO={{ title: t("Dashboard.dashboardLionbot"), description: t("Dashboard.yourLionbotProductivityStatistics") }}>
       <AdminGuard>
         {/* --- AI-REPLACED (2026-03-24) --- */}
         {/* Reason: Migrated to DashboardShell layout wrapper */}
@@ -514,7 +521,7 @@ export default function Dashboard() {
                     description={
                       stats && stats.studyTime.todayMinutes > 0
                         ? `You've been productive for ${formatMinutes(stats.studyTime.todayMinutes)} today`
-                        : "Ready to be productive?"
+                        : t("Dashboard.readyToBeProductive")
                     }
                     actions={
                       <div className="flex items-center gap-3 flex-wrap">
@@ -542,28 +549,28 @@ export default function Dashboard() {
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     <StatCard
                       index={0}
-                      label="Today"
+                      label={t("Dashboard.today")}
                       value={formatMinutes(stats?.studyTime.todayMinutes ?? 0)}
                       icon={Sun}
                       trend={todayTrend}
                     />
                     <StatCard
                       index={1}
-                      label="This Week"
+                      label={t("Dashboard.thisWeek")}
                       value={formatMinutes(stats?.studyTime.thisWeekMinutes ?? 0)}
                       icon={CalendarRange}
                       trend={weekTrend}
                     />
                     <StatCard
                       index={2}
-                      label="This Month"
+                      label={t("Dashboard.thisMonth")}
                       value={formatMinutes(stats?.studyTime.thisMonthMinutes ?? 0)}
                       icon={Calendar}
                       trend={monthTrend}
                     />
                     <StatCard
                       index={3}
-                      label="All Time"
+                      label={t("Dashboard.allTime")}
                       value={formatMinutes(stats?.studyTime.allTimeMinutes ?? 0)}
                       icon={InfinityIcon}
                     />
@@ -583,8 +590,8 @@ export default function Dashboard() {
                   {/* Study Activity Chart */}
                   <Card className="border-border bg-card">
                     <CardHeader className="pb-2">
-                      <CardTitle className="text-foreground text-base">Activity</CardTitle>
-                      <p className="text-xs text-muted-foreground">Last 30 days</p>
+                      <CardTitle className="text-foreground text-base">{t("Dashboard.activity")}</CardTitle>
+                      <p className="text-xs text-muted-foreground">{t("Dashboard.last30Days")}</p>
                     </CardHeader>
                     <CardContent>
                       <div className="h-[220px] w-full">
@@ -621,7 +628,7 @@ export default function Dashboard() {
                     <Card className="border-border bg-card">
                       <CardHeader className="pb-2">
                         <div className="flex items-center justify-between">
-                          <CardTitle className="text-foreground text-base">Streak Calendar</CardTitle>
+                          <CardTitle className="text-foreground text-base">{t("Dashboard.streakCalendar")}</CardTitle>
                           {stats && stats.streaks.currentStreak > 0 && (
                             <span className="flex items-center gap-1 text-xs font-semibold text-orange-400">
                               <Flame size={14} />
@@ -630,8 +637,8 @@ export default function Dashboard() {
                           )}
                         </div>
                         <div className="flex gap-4 text-xs text-muted-foreground">
-                          <span>Current: <strong className="text-foreground">{stats?.streaks.currentStreak ?? 0}</strong></span>
-                          <span>Longest: <strong className="text-foreground">{stats?.streaks.longestStreak ?? 0}</strong></span>
+                          <span><Trans t={t} i18nKey="Dashboard.current" components={{ c0: <strong className="text-foreground" /> }} values={{ value: stats?.streaks.currentStreak ?? 0 }} /></span>
+                          <span><Trans t={t} i18nKey="Dashboard.longest" components={{ c0: <strong className="text-foreground" /> }} values={{ value: stats?.streaks.longestStreak ?? 0 }} /></span>
                         </div>
                       </CardHeader>
                       <CardContent>
@@ -641,7 +648,7 @@ export default function Dashboard() {
 
                     <Card className="border-border bg-card">
                       <CardHeader className="pb-2">
-                        <CardTitle className="text-foreground text-base">Achievements</CardTitle>
+                        <CardTitle className="text-foreground text-base">{t("Dashboard.achievements")}</CardTitle>
                       </CardHeader>
                       <CardContent className="space-y-3">
                         {(stats?.achievements ?? []).map((a) => {
@@ -683,24 +690,24 @@ export default function Dashboard() {
                       <CardContent className="pt-5 pb-4">
                         <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
                           <Timer size={16} className="text-primary" />
-                          Pomodoro Focus
+                          {t("Dashboard.pomodoroFocus")}
                         </h3>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                           <div>
-                            <p className="text-xl font-bold text-foreground">{Math.round(pomStats.todayMinutes)}m</p>
-                            <p className="text-xs text-muted-foreground">today</p>
+                            <p className="text-xl font-bold text-foreground">{t("Dashboard.m", { Math: Math.round(pomStats.todayMinutes) })}</p>
+                            <p className="text-xs text-muted-foreground">{t("Dashboard.today2")}</p>
                           </div>
                           <div>
                             <p className="text-xl font-bold text-foreground">{pomStats.totalSessions}</p>
-                            <p className="text-xs text-muted-foreground">sessions</p>
+                            <p className="text-xs text-muted-foreground">{t("Dashboard.sessions")}</p>
                           </div>
                           <div>
-                            <p className="text-xl font-bold text-foreground">{Math.round(pomStats.weekMinutes / 60 * 10) / 10}h</p>
-                            <p className="text-xs text-muted-foreground">this week</p>
+                            <p className="text-xl font-bold text-foreground">{t("Dashboard.h", { value: Math.round(pomStats.weekMinutes / 60 * 10) / 10 })}</p>
+                            <p className="text-xs text-muted-foreground">{t("Dashboard.thisWeek2")}</p>
                           </div>
                           <div>
                             <p className="text-xl font-bold text-foreground">{pomStats.currentStreak}</p>
-                            <p className="text-xs text-muted-foreground">day streak</p>
+                            <p className="text-xs text-muted-foreground">{t("Dashboard.dayStreak")}</p>
                           </div>
                         </div>
                       </CardContent>
@@ -713,10 +720,10 @@ export default function Dashboard() {
                     <Card className="border-border bg-card">
                       <CardHeader className="pb-2">
                         <div className="flex items-center justify-between">
-                          <CardTitle className="text-foreground text-base">Recent Activity</CardTitle>
+                          <CardTitle className="text-foreground text-base">{t("Dashboard.recentActivity")}</CardTitle>
                           <Link href="/dashboard/history">
                             <a className="text-xs text-primary hover:text-primary/80 flex items-center gap-0.5">
-                              View all <ChevronRight className="rtl:-scale-x-100" size={12} />
+                              {t("Dashboard.viewAll")}{" "}<ChevronRight className="rtl:-scale-x-100" size={12} />
                             </a>
                           </Link>
                         </div>
@@ -728,8 +735,8 @@ export default function Dashboard() {
                           <EmptyState
                             compact
                             icon={<Clock size={36} strokeWidth={1.25} />}
-                            title="No recent sessions"
-                            description="Join any voice channel in a server with LionBot to start tracking."
+                            title={t("Dashboard.noRecentSessions")}
+                            description={t("Dashboard.joinAnyVoiceChannelIn")}
                           />
                           // --- END AI-MODIFIED ---
                         ) : (
@@ -749,15 +756,15 @@ export default function Dashboard() {
                                   )}
                                   <div className="flex-1 min-w-0">
                                     <p className="text-sm font-medium text-foreground truncate">
-                                      {s.guildName || serverMatch?.guildName || "Unknown Server"}
+                                      {s.guildName || serverMatch?.guildName || t("Dashboard.unknownServer")}
                                     </p>
                                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                       <span>{formatMinutes(s.durationMinutes)}</span>
                                       {hasVideo && (
-                                        <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 text-[10px] font-medium">Video</span>
+                                        <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 text-[10px] font-medium">{t("Dashboard.video")}</span>
                                       )}
                                       {hasStream && (
-                                        <span className="px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400 text-[10px] font-medium">Stream</span>
+                                        <span className="px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400 text-[10px] font-medium">{t("Dashboard.stream")}</span>
                                       )}
                                     </div>
                                   </div>
@@ -776,10 +783,10 @@ export default function Dashboard() {
                     <Card className="border-border bg-card">
                       <CardHeader className="pb-2">
                         <div className="flex items-center justify-between">
-                          <CardTitle className="text-foreground text-base">Your Servers</CardTitle>
+                          <CardTitle className="text-foreground text-base">{t("Dashboard.yourServers")}</CardTitle>
                           <Link href="/dashboard/servers">
                             <a className="text-xs text-primary hover:text-primary/80 flex items-center gap-0.5">
-                              View all <ChevronRight className="rtl:-scale-x-100" size={12} />
+                              {t("Dashboard.viewAll")}{" "}<ChevronRight className="rtl:-scale-x-100" size={12} />
                             </a>
                           </Link>
                         </div>
@@ -791,8 +798,8 @@ export default function Dashboard() {
                           <EmptyState
                             compact
                             icon={<Server size={36} strokeWidth={1.25} />}
-                            title="No servers yet"
-                            description="Add LionBot to a Discord server to see it here."
+                            title={t("Dashboard.noServersYet")}
+                            description={t("Dashboard.addLionbotToADiscord")}
                           />
                           // --- END AI-MODIFIED ---
                         ) : (
@@ -813,17 +820,17 @@ export default function Dashboard() {
                                     )}
                                     <div className="flex-1 min-w-0">
                                       <p className="text-sm font-medium text-foreground truncate">{sv.guildName}</p>
-                                      <p className="text-xs text-muted-foreground">{formatHours(sv.trackedTimeHours)} studied</p>
+                                      <p className="text-xs text-muted-foreground">{t("Dashboard.studied", { value: formatHours(sv.trackedTimeHours) })}</p>
                                     </div>
                                     <div className="flex items-center gap-1.5 flex-shrink-0">
                                       {sv.role === "admin" && (
                                         <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 text-[10px] font-medium flex items-center gap-0.5">
-                                          <Crown size={10} /> Admin
+                                          <Crown size={10} />{" "}{t("Dashboard.admin")}
                                         </span>
                                       )}
                                       {sv.role === "moderator" && (
                                         <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 text-[10px] font-medium flex items-center gap-0.5">
-                                          <Shield size={10} /> Mod
+                                          <Shield size={10} />{" "}{t("Dashboard.mod")}
                                         </span>
                                       )}
                                       <ChevronRight size={14} className="text-muted-foreground/40 rtl:-scale-x-100" />
@@ -844,7 +851,7 @@ export default function Dashboard() {
                       <CardHeader className="pb-2">
                         <CardTitle className="text-foreground text-base flex items-center gap-2">
                           <Trophy size={16} className="text-amber-400" />
-                          Rank Progress
+                          {t("Dashboard.rankProgress")}
                         </CardTitle>
                       </CardHeader>
                       <CardContent className="space-y-4">
@@ -873,9 +880,9 @@ export default function Dashboard() {
                               />
                             </div>
                             <div className="flex justify-between text-xs text-muted-foreground">
-                              <span>{r.progress}% to next rank</span>
+                              <Trans t={t} i18nKey="Dashboard.toNextRank" components={{ c0: <span /> }} values={{ progress: r.progress }} />
                               {r.nextRankRequired != null && (
-                                <span>{formatRankValue(r.nextRankRequired - r.currentValue, r.rankType)} remaining</span>
+                                <span>{t("Dashboard.remaining", { value: formatRankValue(r.nextRankRequired - r.currentValue, r.rankType) })}</span>
                               )}
                             </div>
                           </div>
@@ -892,22 +899,22 @@ export default function Dashboard() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          <h3 className="text-sm font-semibold text-foreground">Support LionBot</h3>
+                          <h3 className="text-sm font-semibold text-foreground">{t("Dashboard.supportLionbot")}</h3>
                           {gemsData && (
                             <span className="text-xs text-amber-400 font-medium flex items-center gap-1">
                               <Gem size={12} />
-                              {gemsData.gemBalance.toLocaleString()} gems
+                              {t("Dashboard.gems", { gemBalance: gemsData.gemBalance.toLocaleString() })}
                             </span>
                           )}
                         </div>
                         <p className="text-xs text-muted-foreground leading-relaxed max-w-lg">
-                          LionBot is free and open source. LionGems help keep the project running and unlock cosmetic perks like custom skins and server branding.
+                          {t("Dashboard.lionbotIsFreeAndOpen")}
                         </p>
                       </div>
                       <Link href="/dashboard/gems">
                         <a className="flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 text-sm font-medium transition-colors cursor-pointer">
                           <Gem size={14} />
-                          Get Gems
+                          {t("Dashboard.getGems")}
                         </a>
                       </Link>
                     </div>
@@ -965,6 +972,6 @@ function LoadingSkeleton() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-overview"])),
   },
 })

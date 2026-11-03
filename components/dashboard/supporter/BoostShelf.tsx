@@ -12,6 +12,9 @@ import { Gem, Coins, Sprout, Heart, Sparkles, Timer, Lock } from "lucide-react";
 import { FREE_TIER, SUBSCRIPTION_TIERS, type SubscriptionTier } from "@/constants/SubscriptionData";
 import type { SubscriptionData } from "./types";
 import { hexToRgba, tierPalette } from "./types";
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-supporter.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface BoostShelfProps {
   sub: SubscriptionData;
@@ -122,6 +125,8 @@ function Tile({ icon, label, value, detail, accent, glow, delay = 0, visible, lo
 }
 
 export default function BoostShelf({ sub, isSupporter }: BoostShelfProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-supporter")
   const [ref, visible] = useInView<HTMLDivElement>();
   const palette = tierPalette(sub.tier);
   const accent = palette.hex;
@@ -141,7 +146,7 @@ export default function BoostShelf({ sub, isSupporter }: BoostShelfProps) {
         <Tile
           locked
           icon={<Gem size={14} />}
-          label="Monthly Gems"
+          label={t("BoostShelf.monthlyGems")}
           value="?"
           detail="Up to 3,000/mo"
           accent={accent}
@@ -151,7 +156,7 @@ export default function BoostShelf({ sub, isSupporter }: BoostShelfProps) {
         <Tile
           locked
           icon={<Coins size={14} />}
-          label="Coin Boost"
+          label={t("BoostShelf.coinBoost")}
           value="?"
           detail="Up to 2.0x"
           accent={accent}
@@ -162,7 +167,7 @@ export default function BoostShelf({ sub, isSupporter }: BoostShelfProps) {
         <Tile
           locked
           icon={<Sprout size={14} />}
-          label="Farm Growth"
+          label={t("BoostShelf.farmGrowth")}
           value="?"
           detail="Up to 1.5x"
           accent={accent}
@@ -173,7 +178,7 @@ export default function BoostShelf({ sub, isSupporter }: BoostShelfProps) {
         <Tile
           locked
           icon={<Sparkles size={14} />}
-          label="Drop Rate"
+          label={t("BoostShelf.dropRate")}
           value="?"
           detail="Up to +50%"
           accent={accent}
@@ -184,7 +189,7 @@ export default function BoostShelf({ sub, isSupporter }: BoostShelfProps) {
         <Tile
           locked
           icon={<Heart size={14} />}
-          label="Card Effects"
+          label={t("BoostShelf.cardEffects")}
           value="?"
           detail="Full studio"
           accent={accent}
@@ -200,7 +205,7 @@ export default function BoostShelf({ sub, isSupporter }: BoostShelfProps) {
     <div ref={ref} className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none">
       <Tile
         icon={<Gem size={14} />}
-        label="Monthly Gems"
+        label={t("BoostShelf.monthlyGems")}
         value={monthlyGems.toLocaleString()}
         detail={`+${gemsPerVote} per vote`}
         accent={accent}
@@ -209,7 +214,7 @@ export default function BoostShelf({ sub, isSupporter }: BoostShelfProps) {
       />
       <Tile
         icon={<Coins size={14} />}
-        label="Coin Boost"
+        label={t("BoostShelf.coinBoost")}
         value={`${sub.lionCoinBoost ?? 1}x`}
         detail={`vs ${FREE_TIER.lionCoinBoost}x base`}
         accent={accent}
@@ -219,7 +224,7 @@ export default function BoostShelf({ sub, isSupporter }: BoostShelfProps) {
       />
       <Tile
         icon={<Sprout size={14} />}
-        label="Farm Growth"
+        label={t("BoostShelf.farmGrowth")}
         value={`${sub.farmGrowthSpeed ?? 1}x`}
         detail={`-${Math.round((sub.seedCostDiscount ?? 0) * 100)}% seed cost`}
         accent={accent}
@@ -229,7 +234,7 @@ export default function BoostShelf({ sub, isSupporter }: BoostShelfProps) {
       />
       <Tile
         icon={<Sparkles size={14} />}
-        label="Drop Rate"
+        label={t("BoostShelf.dropRate")}
         value={`+${Math.round((sub.dropRateBonus ?? 0) * 100)}%`}
         detail={`+${Math.round((sub.harvestGoldBonus ?? 0) * 100)}% harvest`}
         accent={accent}
@@ -249,7 +254,7 @@ export default function BoostShelf({ sub, isSupporter }: BoostShelfProps) {
       />
       <Tile
         icon={<Timer size={14} />}
-        label="Timer Themes"
+        label={t("BoostShelf.timerThemes")}
         value={tierConfig?.timerThemes ?? 0}
         detail="unlocked"
         accent={accent}

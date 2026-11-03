@@ -43,6 +43,9 @@ import ClearBlacklistsModal from "@/components/dashboard/ClearBlacklistsModal"
 // Purpose: add i18n imports for serverSideTranslations
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-videochannels.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 interface VideoChannelsData {
@@ -60,6 +63,8 @@ interface VideoChannelsData {
 }
 
 export default function VideoChannelsPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-videochannels")
   const { data: session } = useSession()
   const router = useRouter()
   const { id } = router.query
@@ -130,9 +135,9 @@ export default function VideoChannelsPage() {
       if (!res.ok) throw new Error("Save failed")
       setOriginal({ ...data })
       mutate()
-      toast.success("Video channels settings saved — allow 1-2 min for changes to take effect")
+      toast.success(t("VideoChannelsPage.videoChannelsSettingsSavedAllow"))
     } catch {
-      toast.error("Failed to save. Check your permissions.")
+      toast.error(t("VideoChannelsPage.failedToSaveCheckYour"))
     }
     setSaving(false)
   }
@@ -144,8 +149,8 @@ export default function VideoChannelsPage() {
   return (
     <Layout
       SEO={{
-        title: `Video Channels - ${serverName} - LionBot`,
-        description: "Configure video-required channels and exempt roles",
+        title: t("VideoChannelsPage.videoChannelsLionbot", { serverName }),
+        description: t("VideoChannelsPage.configureVideoRequiredChannelsAnd"),
       }}
     >
       <AdminGuard>
@@ -164,15 +169,15 @@ export default function VideoChannelsPage() {
               {/* Purpose: clarify that auto-blacklisting is a separate, opt-in
                   layer on top of the kick — and is configured below. */}
               <PageHeader
-                title="Video Channels"
-                description="Set which voice channels require cameras on, who is exempt, and (optionally) whether repeat offenders get auto-blacklisted with a role."
+                title={t("VideoChannelsPage.videoChannels")}
+                description={t("VideoChannelsPage.setWhichVoiceChannelsRequire")}
               />
               {/* --- END AI-MODIFIED --- */}
 
               <FirstTimeBanner
                 storageKey="videochannels-intro"
-                title="What are Video Channels?"
-                description="Video channels are voice channels where members must have their camera on to stay. LionBot warns members who join without camera and disconnects them after the grace period. Use exempt roles for members who don't need to show camera (e.g. accessibility roles)."
+                title={t("VideoChannelsPage.whatAreVideoChannels")}
+                description={t("VideoChannelsPage.videoChannelsAreVoiceChannels")}
                 icon={<Video size={22} />}
               />
 
@@ -194,25 +199,25 @@ export default function VideoChannelsPage() {
               ) : !data ? (
                 <div className="text-center py-20">
                   <p className="text-muted-foreground">
-                    Unable to load video channels. You may not have moderator permissions.
+                    {t("VideoChannelsPage.unableToLoadVideoChannels")}
                   </p>
                 </div>
               ) : (
                 <div className="space-y-4">
                   <SectionCard
-                    title="Video-Required Channels"
-                    description="Voice channels where members must have camera on"
+                    title={t("VideoChannelsPage.videoRequiredChannels")}
+                    description={t("VideoChannelsPage.voiceChannelsWhereMembersMust")}
                     icon={<Video size={18} />}
                   >
                     <SettingRow
-                      label="Channels"
-                      description="Select voice channels that require camera. Members without camera will be warned and disconnected after the grace period."
+                      label={t("VideoChannelsPage.channels")}
+                      description={t("VideoChannelsPage.selectVoiceChannelsThatRequire")}
                     >
                       <ChannelSelect
                         guildId={guildId}
                         value={data.videoChannelIds || []}
                         onChange={(v) => set({ videoChannelIds: Array.isArray(v) ? v : v ? [v] : [] })}
-                        placeholder="Select voice channels"
+                        placeholder={t("VideoChannelsPage.selectVoiceChannels")}
                         multiple
                         channelTypes={[2]}
                       />
@@ -220,32 +225,32 @@ export default function VideoChannelsPage() {
                   </SectionCard>
 
                   <SectionCard
-                    title="Exempt Roles"
-                    description="Roles that don't need to show camera in video channels"
+                    title={t("VideoChannelsPage.exemptRoles")}
+                    description={t("VideoChannelsPage.rolesThatDonTNeed")}
                     icon={<ShieldAlert size={18} />}
                   >
                     <SettingRow
-                      label="Roles"
-                      description="Members with these roles can join video channels without turning on their camera."
+                      label={t("VideoChannelsPage.roles")}
+                      description={t("VideoChannelsPage.membersWithTheseRolesCan")}
                     >
                       <RoleSelect
                         guildId={guildId}
                         value={data.exemptRoleIds || []}
                         onChange={(v) => set({ exemptRoleIds: Array.isArray(v) ? v : v ? [v] : [] })}
-                        placeholder="Select exempt roles"
+                        placeholder={t("VideoChannelsPage.selectExemptRoles")}
                         multiple
                       />
                     </SettingRow>
                   </SectionCard>
 
                   <SectionCard
-                    title="Enforcement"
-                    description="How long members get to turn their camera on before being kicked"
+                    title={t("VideoChannelsPage.enforcement")}
+                    description={t("VideoChannelsPage.howLongMembersGetTo")}
                     icon={<ShieldAlert size={18} />}
                   >
                     <SettingRow
-                      label="Grace Period"
-                      description="Seconds before a member without camera is disconnected"
+                      label={t("VideoChannelsPage.gracePeriod")}
+                      description={t("VideoChannelsPage.secondsBeforeAMemberWithout")}
                       defaultBadge="90s"
                     >
                       <NumberInput
@@ -274,26 +279,22 @@ export default function VideoChannelsPage() {
                           calls /api/dashboard/servers/[id]/blacklists/clear-all
                   */}
                   <SectionCard
-                    title="Auto-Blacklisting"
-                    description="Optional: automatically punish repeat camera-rule offenders"
+                    title={t("VideoChannelsPage.autoBlacklisting")}
+                    description={t("VideoChannelsPage.optionalAutomaticallyPunishRepeatCamera")}
                     icon={<ShieldOff size={18} />}
                   >
                     {data.studybanRole ? (
                       <div className="rounded-lg bg-emerald-500/5 border border-emerald-500/20 p-3 mb-4 flex items-start gap-2.5">
                         <CheckCircle2 size={16} className="text-emerald-400 mt-0.5 shrink-0" />
                         <div className="text-xs text-emerald-200/90 leading-relaxed">
-                          <span className="font-semibold text-emerald-100">Auto-blacklisting is ON.</span>{" "}
-                          Repeat offenders will be assigned the role below for the configured duration. Want
-                          to disable it? Clear the role selector and save.
+                          <Trans t={t} i18nKey="VideoChannelsPage.autoBlacklistingIsOnRepeat" components={{ c0: <span className="font-semibold text-emerald-100" /> }} />
                         </div>
                       </div>
                     ) : (
                       <div className="rounded-lg bg-muted/40 border border-border/60 p-3 mb-4 flex items-start gap-2.5">
                         <Info size={16} className="text-muted-foreground mt-0.5 shrink-0" />
                         <div className="text-xs text-muted-foreground leading-relaxed">
-                          <span className="font-semibold text-foreground">Auto-blacklisting is OFF.</span>{" "}
-                          Members are still kicked from camera-required channels after the grace period, but
-                          no role is assigned. To enable, pick a role below.
+                          <Trans t={t} i18nKey="VideoChannelsPage.autoBlacklistingIsOffMembers" components={{ c0: <span className="font-semibold text-foreground" /> }} />
                         </div>
                       </div>
                     )}
@@ -304,11 +305,10 @@ export default function VideoChannelsPage() {
                           <AlertTriangle size={16} className="text-amber-400 mt-0.5 shrink-0" />
                           <div className="text-xs leading-relaxed">
                             <div className="text-amber-100 font-semibold">
-                              {data.activeBlacklistCount} member
-                              {data.activeBlacklistCount === 1 ? " is" : "s are"} currently auto-blacklisted
+                              {t("VideoChannelsPage.memberCurrentlyAutoBlacklisted", { activeBlacklistCount: data.activeBlacklistCount, value: data.activeBlacklistCount === 1 ? " " + t("VideoChannelsPage.is") + "" : t("VideoChannelsPage.sAre") })}
                             </div>
                             <div className="text-amber-200/80">
-                              Pardon them all and remove the role from each member in one click.
+                              {t("VideoChannelsPage.pardonThemAllAndRemove")}
                             </div>
                           </div>
                         </div>
@@ -317,15 +317,15 @@ export default function VideoChannelsPage() {
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors shrink-0"
                         >
                           <ShieldOff size={14} />
-                          Clear all active blacklists
+                          {t("VideoChannelsPage.clearAllActiveBlacklists")}
                         </button>
                       </div>
                     )}
 
                     <SettingRow
-                      label="Blacklist Role"
-                      description="Role assigned to repeat offenders. Leave empty to disable auto-blacklisting entirely."
-                      tooltip="When a member is auto-blacklisted for camera violations, they receive this role to restrict channel access. Clear the selector to turn this feature off."
+                      label={t("VideoChannelsPage.blacklistRole")}
+                      description={t("VideoChannelsPage.roleAssignedToRepeatOffenders")}
+                      tooltip={t("VideoChannelsPage.whenAMemberIsAuto")}
                     >
                       <div className="flex items-center gap-2 flex-wrap">
                         <div className="flex-1 min-w-[200px]">
@@ -333,24 +333,24 @@ export default function VideoChannelsPage() {
                             guildId={guildId}
                             value={data.studybanRole}
                             onChange={(v) => set({ studybanRole: (v as string) || null })}
-                            placeholder="Select blacklist role (or leave empty to disable)"
+                            placeholder={t("VideoChannelsPage.selectBlacklistRoleOrLeave")}
                           />
                         </div>
                         {data.studybanRole && (
                           <button
                             onClick={() => set({ studybanRole: null })}
                             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-muted-foreground bg-muted hover:bg-accent hover:text-foreground rounded-lg transition-colors"
-                            title="Disable auto-blacklisting"
+                            title={t("VideoChannelsPage.disableAutoBlacklisting")}
                           >
                             <X size={12} />
-                            Disable
+                            {t("VideoChannelsPage.disable")}
                           </button>
                         )}
                       </div>
                     </SettingRow>
                     <SettingRow
-                      label="Blacklist Durations"
-                      description="How long the role is held for each successive violation (in seconds). First offense uses the first value, second offense uses the second, etc."
+                      label={t("VideoChannelsPage.blacklistDurations")}
+                      description={t("VideoChannelsPage.howLongTheRoleIs")}
                     >
                       <div className="space-y-2">
                         <div className="flex flex-wrap gap-2">
@@ -368,7 +368,7 @@ export default function VideoChannelsPage() {
                                 className="w-20 bg-card border border-border text-white rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
                                 min={1}
                               />
-                              <span className="text-muted-foreground text-xs">s</span>
+                              <Trans t={t} i18nKey="VideoChannelsPage.s" components={{ c0: <span className="text-muted-foreground text-xs" /> }} />
                               <button
                                 onClick={() => {
                                   const updated = (data.studybanDurations || []).filter((_, j) => j !== i)
@@ -396,7 +396,7 @@ export default function VideoChannelsPage() {
                           className="flex items-center gap-1 text-sm text-indigo-400 hover:text-primary transition-colors"
                         >
                           <Plus size={14} />
-                          Add duration
+                          {t("VideoChannelsPage.addDuration")}
                         </button>
                       </div>
                     </SettingRow>
@@ -443,7 +443,7 @@ export default function VideoChannelsPage() {
 // Purpose: add getServerSideProps for i18n serverSideTranslations
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-videochannels"])),
   },
 })
 // --- END AI-MODIFIED ---

@@ -70,7 +70,7 @@ export const getServerSideProps: GetServerSideProps<TutorialPageProps> = async (
   return {
     props: {
       tutorial,
-      ...(await serverSideTranslations(locale ?? "en", ["common"])),
+      ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
     },
   }
 }

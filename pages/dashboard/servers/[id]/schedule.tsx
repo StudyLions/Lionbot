@@ -39,6 +39,9 @@ import {
   ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid,
   Tooltip as RechartsTooltip, ResponsiveContainer, Legend,
 } from "recharts"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-schedule.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // ---- Types ----
 
@@ -138,6 +141,8 @@ function StatCard({ label, value, sub, icon, color = "text-primary" }: {
 // ---- Booking Heatmap ----
 
 function BookingHeatmap({ data }: { data: Array<{ dayOfWeek: number; hour: number; count: number }> }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-schedule")
   const grid = useMemo(() => {
     const matrix: number[][] = Array.from({ length: 7 }, () => Array(24).fill(0))
     let max = 0
@@ -193,17 +198,17 @@ function BookingHeatmap({ data }: { data: Array<{ dayOfWeek: number; hour: numbe
       </div>
       {tooltip && (
         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-card border border-border rounded-lg px-3 py-1.5 text-xs text-foreground shadow-lg pointer-events-none whitespace-nowrap z-10">
-          {DAY_LABELS[tooltip.day]} {tooltip.hour}:00 &mdash; <span className="font-bold">{tooltip.count}</span> bookings
+          <Trans t={t} i18nKey="BookingHeatmap.n00Bookings" components={{ c0: <span className="font-bold" /> }} values={{ value: DAY_LABELS[tooltip.day], hour: tooltip.hour, count: tooltip.count }} />
         </div>
       )}
       <div className="flex items-center gap-2 mt-3 justify-end">
-        <span className="text-[10px] text-muted-foreground">Less</span>
+        <Trans t={t} i18nKey="BookingHeatmap.less" components={{ c0: <span className="text-[10px] text-muted-foreground" /> }} />
         <div className="w-4 h-4 rounded-sm bg-card/50" />
         <div className="w-4 h-4 rounded-sm bg-indigo-500/20" />
         <div className="w-4 h-4 rounded-sm bg-indigo-500/40" />
         <div className="w-4 h-4 rounded-sm bg-indigo-500/70" />
         <div className="w-4 h-4 rounded-sm bg-indigo-500" />
-        <span className="text-[10px] text-muted-foreground">More</span>
+        <Trans t={t} i18nKey="BookingHeatmap.more" components={{ c0: <span className="text-[10px] text-muted-foreground" /> }} />
       </div>
     </div>
   )
@@ -227,6 +232,8 @@ function MemberAvatar({ url, name, size = 28 }: { url: string; name: string; siz
 // ---- Main Page ----
 
 export default function SchedulePage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server-schedule")
   const { data: session } = useSession()
   const router = useRouter()
   const { id } = router.query
@@ -281,7 +288,7 @@ export default function SchedulePage() {
 
   useEffect(() => {
     if (panelError && panelUserId) {
-      toast.error("Could not load member details")
+      toast.error(tr("SchedulePage.couldNotLoadMemberDetails"))
       setPanelUserId(null)
     }
   }, [panelError, panelUserId])
@@ -330,9 +337,9 @@ export default function SchedulePage() {
       setConfig(updated)
       setOrigConfig({ ...updated })
       mutateConfig()
-      toast.success("Schedule settings saved — allow 1-2 min for changes to take effect")
+      toast.success(tr("SchedulePage.scheduleSettingsSavedAllow1"))
     } catch {
-      toast.error("Failed to save settings")
+      toast.error(tr("SchedulePage.failedToSaveSettings"))
     }
     setSaving(false)
   }
@@ -352,7 +359,7 @@ export default function SchedulePage() {
   const totalHistoryPages = history ? Math.ceil(history.totalCount / history.pageSize) : 0
 
   return (
-    <Layout SEO={{ title: `Schedule - ${serverName} - LionBot`, description: "Schedule command center" }}>
+    <Layout SEO={{ title: tr("SchedulePage.scheduleLionbot", { serverName }), description: tr("SchedulePage.scheduleCommandCenter") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="admin">
         {/* --- AI-REPLACED (2026-03-24) ---
@@ -366,8 +373,8 @@ export default function SchedulePage() {
         <DashboardShell nav={<ServerNav serverId={guildId} serverName={serverName} isAdmin isMod />}>
         {/* --- END AI-REPLACED --- */}
               <PageHeader
-                title="Schedule"
-                description="Manage scheduled study sessions. Track attendance, view analytics, and configure session rules."
+                title={tr("SchedulePage.schedule")}
+                description={tr("SchedulePage.manageScheduledStudySessionsTrack")}
               />
 
               {/* Tabs */}
@@ -399,16 +406,15 @@ export default function SchedulePage() {
                   <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-indigo-500/10 flex items-center justify-center">
                     <Calendar size={28} className="text-indigo-400" />
                   </div>
-                  <h3 className="text-lg font-semibold text-foreground mb-2">No sessions yet</h3>
+                  <h3 className="text-lg font-semibold text-foreground mb-2">{tr("SchedulePage.noSessionsYet")}</h3>
                   <p className="text-sm text-muted-foreground max-w-md mx-auto mb-4">
-                    Scheduled study sessions let members book hourly time slots in advance. They pay coins to reserve,
-                    then earn rewards for showing up. Configure the lobby and room channels to get started.
+                    {tr("SchedulePage.scheduledStudySessionsLetMembers")}
                   </p>
                   <button
                     onClick={() => setTab("settings")}
                     className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors"
                   >
-                    <Settings size={14} /> Go to Settings
+                    <Settings size={14} />{" "}{tr("SchedulePage.goToSettings")}
                   </button>
                 </div>
               )}
@@ -430,35 +436,35 @@ export default function SchedulePage() {
                       {/* Stat Cards */}
                       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
                         <StatCard
-                          label="Total Sessions"
+                          label={tr("SchedulePage.totalSessions")}
                           value={stats.summary.totalSessions.toLocaleString()}
                           sub={`${stats.summary.sessionsThisWeek} this week`}
                           icon={<Calendar size={18} />}
                           color="text-indigo-400"
                         />
                         <StatCard
-                          label="Total Bookings"
+                          label={tr("SchedulePage.totalBookings")}
                           value={stats.summary.totalBookings.toLocaleString()}
                           sub={`${stats.summary.bookingsThisWeek} this week`}
                           icon={<Users size={18} />}
                           color="text-blue-400"
                         />
                         <StatCard
-                          label="Attendance Rate"
+                          label={tr("SchedulePage.attendanceRate")}
                           value={`${stats.summary.attendanceRate}%`}
                           sub={`${stats.summary.totalAttended} attended, ${stats.summary.totalMissed} missed`}
                           icon={<CheckCircle size={18} />}
                           color={stats.summary.attendanceRate >= 70 ? "text-emerald-400" : stats.summary.attendanceRate >= 40 ? "text-amber-400" : "text-red-400"}
                         />
                         <StatCard
-                          label="Active This Week"
+                          label={tr("SchedulePage.activeThisWeek")}
                           value={stats.summary.activeThisWeek}
                           sub={`${stats.summary.uniqueMembers} all-time members`}
                           icon={<Zap size={18} />}
                           color="text-amber-400"
                         />
                         <StatCard
-                          label="Net Coin Flow"
+                          label={tr("SchedulePage.netCoinFlow")}
                           value={`${stats.coinFlow.netFlow >= 0 ? "+" : ""}${stats.coinFlow.netFlow.toLocaleString()}`}
                           sub={`${stats.coinFlow.totalSpent.toLocaleString()} spent, ${stats.coinFlow.totalEarned.toLocaleString()} earned`}
                           icon={stats.coinFlow.netFlow >= 0 ? <TrendingUp size={18} /> : <TrendingDown size={18} />}
@@ -467,7 +473,7 @@ export default function SchedulePage() {
                       </div>
 
                       {/* Attendance Trend Chart */}
-                      <SectionCard title="Attendance Trend" description="Bookings and attendance over the last 30 days" icon={<BarChart3 size={18} />}>
+                      <SectionCard title={tr("SchedulePage.attendanceTrend")} description={tr("SchedulePage.bookingsAndAttendanceOverThe")} icon={<BarChart3 size={18} />}>
                         {stats.dailyTrend.some((d) => d.bookings > 0) ? (
                           <div className="h-64">
                             <ResponsiveContainer width="100%" height="100%">
@@ -489,28 +495,27 @@ export default function SchedulePage() {
                             </ResponsiveContainer>
                           </div>
                         ) : (
-                          <p className="text-sm text-muted-foreground text-center py-8">No session data in the last 30 days</p>
+                          <p className="text-sm text-muted-foreground text-center py-8">{tr("SchedulePage.noSessionDataInThe")}</p>
                         )}
                       </SectionCard>
 
                       {/* Heatmap + Upcoming side by side */}
                       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <SectionCard title="Booking Heatmap" description="When members prefer to study (UTC)" icon={<Clock size={18} />}>
+                        <SectionCard title={tr("SchedulePage.bookingHeatmap")} description={tr("SchedulePage.whenMembersPreferToStudy")} icon={<Clock size={18} />}>
                           {stats.heatmap.length > 0 ? (
                             <BookingHeatmap data={stats.heatmap} />
                           ) : (
-                            <p className="text-sm text-muted-foreground text-center py-8">No booking data yet</p>
+                            <p className="text-sm text-muted-foreground text-center py-8">{tr("SchedulePage.noBookingDataYet")}</p>
                           )}
                         </SectionCard>
 
-                        <SectionCard title="Upcoming Sessions" description="Sessions in the next 24 hours" icon={<Calendar size={18} />}>
+                        <SectionCard title={tr("SchedulePage.upcomingSessions")} description={tr("SchedulePage.sessionsInTheNext24")} icon={<Calendar size={18} />}>
                           {stats.upcoming.length > 0 ? (
                             <div className="space-y-3">
                               {stats.upcoming.map((s) => (
                                 <div key={s.slotid} className="bg-card/50 rounded-lg p-3">
                                   <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm font-medium text-foreground">{formatSlotTime(s.slotTime)}</span>
-                                    <span className="text-xs text-muted-foreground">{s.memberCount} booked</span>
+                                    <Trans t={tr} i18nKey="SchedulePage.booked" components={{ c0: <span className="text-sm font-medium text-foreground" />, c1: <span className="text-xs text-muted-foreground" /> }} values={{ value: formatSlotTime(s.slotTime), memberCount: s.memberCount }} />
                                   </div>
                                   <div className="flex items-center gap-1 flex-wrap">
                                     {s.members.slice(0, 8).map((m) => (
@@ -528,36 +533,36 @@ export default function SchedulePage() {
                           ) : (
                             <div className="text-center py-8">
                               <Calendar size={24} className="mx-auto text-muted-foreground/40 mb-2" />
-                              <p className="text-sm text-muted-foreground">No upcoming sessions</p>
+                              <p className="text-sm text-muted-foreground">{tr("SchedulePage.noUpcomingSessions")}</p>
                             </div>
                           )}
                         </SectionCard>
                       </div>
 
                       {/* Coin Flow Summary */}
-                      <SectionCard title="Coin Flow" description="How coins move through the schedule system" icon={<Coins size={18} />}>
+                      <SectionCard title={tr("SchedulePage.coinFlow")} description={tr("SchedulePage.howCoinsMoveThroughThe")} icon={<Coins size={18} />}>
                         {/* --- AI-MODIFIED (2026-03-21) --- */}
                         {/* Purpose: Stack coin flow on mobile */}
                         <div className="flex flex-col sm:flex-row items-center justify-around py-4 gap-3 sm:gap-0">
                         {/* --- END AI-MODIFIED --- */}
                           <div className="text-center">
-                            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Booking Costs</p>
+                            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">{tr("SchedulePage.bookingCosts")}</p>
                             <p className="text-2xl font-bold text-red-400">{stats.coinFlow.totalSpent.toLocaleString()}</p>
-                            <p className="text-xs text-muted-foreground">coins collected</p>
+                            <p className="text-xs text-muted-foreground">{tr("SchedulePage.coinsCollected")}</p>
                           </div>
                           <ArrowRight size={24} className="text-muted-foreground/40 rtl:-scale-x-100" />
                           <div className="text-center">
-                            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Rewards Paid</p>
+                            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">{tr("SchedulePage.rewardsPaid")}</p>
                             <p className="text-2xl font-bold text-emerald-400">{stats.coinFlow.totalEarned.toLocaleString()}</p>
-                            <p className="text-xs text-muted-foreground">coins distributed</p>
+                            <p className="text-xs text-muted-foreground">{tr("SchedulePage.coinsDistributed")}</p>
                           </div>
                           <ArrowRight size={24} className="text-muted-foreground/40 rtl:-scale-x-100" />
                           <div className="text-center">
-                            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Net Flow</p>
+                            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">{tr("SchedulePage.netFlow")}</p>
                             <p className={`text-2xl font-bold ${stats.coinFlow.netFlow >= 0 ? "text-emerald-400" : "text-red-400"}`}>
                               {stats.coinFlow.netFlow >= 0 ? "+" : ""}{stats.coinFlow.netFlow.toLocaleString()}
                             </p>
-                            <p className="text-xs text-muted-foreground">{stats.coinFlow.netFlow >= 0 ? "members earn more" : "coin sink"}</p>
+                            <p className="text-xs text-muted-foreground">{stats.coinFlow.netFlow >= 0 ? tr("SchedulePage.membersEarnMore") : tr("SchedulePage.coinSink")}</p>
                           </div>
                         </div>
                       </SectionCard>
@@ -662,7 +667,7 @@ export default function SchedulePage() {
                           <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500" /> 80%+</span>
                           <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500" /> 50-79%</span>
                           <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500" /> &lt;50%</span>
-                          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-blue-500" /> Upcoming</span>
+                          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-blue-500" />{" "}{tr("SchedulePage.upcoming")}</span>
                         </div>
                         {calSelectedDay && sessionsByDay.has(calSelectedDay) && (
                           <div className="bg-card rounded-xl border border-border p-4 space-y-2">
@@ -679,15 +684,10 @@ export default function SchedulePage() {
                                       {start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} — {end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                                     </p>
                                   </div>
-                                  <span className="text-[10px] text-muted-foreground tabular-nums">
-                                    {s.totalAttended}/{s.totalBooked} attended
-                                  </span>
-                                  <span className={[
+                                  <Trans t={tr} i18nKey="SchedulePage.attended" components={{ c0: <span className="text-[10px] text-muted-foreground tabular-nums" />, c1: <span className={[
                                     "text-[10px] font-medium px-2 py-0.5 rounded-full",
                                     s.closedAt ? (s.attendanceRate >= 80 ? "bg-emerald-500/15 text-emerald-400" : s.attendanceRate >= 50 ? "bg-amber-500/15 text-amber-400" : "bg-red-500/15 text-red-400") : "bg-blue-500/15 text-blue-400",
-                                  ].join(" ")}>
-                                    {s.closedAt ? `${s.attendanceRate}%` : "Open"}
-                                  </span>
+                                  ].join(" ")} /> }} values={{ totalAttended: s.totalAttended, totalBooked: s.totalBooked, value: s.closedAt ? `${s.attendanceRate}%` : tr("SchedulePage.open") }} />
                                   <div className="flex -space-x-1.5 rtl:space-x-reverse">
                                     {s.members.slice(0, 5).map((m) => (
                                       <img key={m.userId} src={m.avatarUrl} alt="" className="w-5 h-5 rounded-full ring-1 ring-card" />
@@ -706,7 +706,7 @@ export default function SchedulePage() {
                         {(!calHistory?.sessions || calHistory.sessions.length === 0) && (
                           <div className="text-center py-12">
                             <Calendar size={32} className="mx-auto text-muted-foreground/40 mb-3" />
-                            <p className="text-sm text-muted-foreground">No sessions in this month</p>
+                            <p className="text-sm text-muted-foreground">{tr("SchedulePage.noSessionsInThisMonth")}</p>
                           </div>
                         )}
                       </>
@@ -730,7 +730,7 @@ export default function SchedulePage() {
                     </div>
                   ) : history && history.sessions.length > 0 ? (
                     <>
-                      <p className="text-sm text-muted-foreground">{history.totalCount} total sessions</p>
+                      <p className="text-sm text-muted-foreground">{tr("SchedulePage.totalSessions2", { totalCount: history.totalCount })}</p>
                       {history.sessions.map((s) => {
                         const expanded = expandedSessions.has(s.slotid)
                         const rateColor = s.attendanceRate === 100 ? "text-emerald-400" : s.attendanceRate >= 50 ? "text-amber-400" : "text-red-400"
@@ -746,13 +746,12 @@ export default function SchedulePage() {
                                 <div className="flex items-center gap-2 mb-1">
                                   <span className="text-sm font-medium text-foreground">{formatSlotTime(s.slotTime)}</span>
                                   {isOpen && (
-                                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-medium">LIVE</span>
+                                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-medium">{tr("SchedulePage.live")}</span>
                                   )}
                                 </div>
                                 <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                                  <span>{s.totalBooked} booked</span>
-                                  <span className="text-emerald-400">{s.totalAttended} attended</span>
-                                  {s.totalMissed > 0 && <span className="text-red-400">{s.totalMissed} missed</span>}
+                                  <Trans t={tr} i18nKey="SchedulePage.bookedAttended" components={{ c0: <span />, c1: <span className="text-emerald-400" /> }} values={{ totalBooked: s.totalBooked, totalAttended: s.totalAttended }} />
+                                  {s.totalMissed > 0 && <span className="text-red-400">{tr("SchedulePage.missed", { totalMissed: s.totalMissed })}</span>}
                                 </div>
                               </div>
                               <div className="flex items-center gap-3">
@@ -779,15 +778,15 @@ export default function SchedulePage() {
                                         </button>
                                         <span className="text-xs text-muted-foreground">{formatClock(m.clock)}</span>
                                         {m.attended ? (
-                                          <span className="flex items-center gap-1 text-xs text-emerald-400"><CheckCircle size={12} /> Attended</span>
+                                          <span className="flex items-center gap-1 text-xs text-emerald-400"><CheckCircle size={12} />{" "}{tr("SchedulePage.attended2")}</span>
                                         ) : (
-                                          <span className="flex items-center gap-1 text-xs text-red-400"><XCircle size={12} /> Missed</span>
+                                          <span className="flex items-center gap-1 text-xs text-red-400"><XCircle size={12} />{" "}{tr("SchedulePage.missed2")}</span>
                                         )}
                                       </div>
                                     ))}
                                   </div>
                                 ) : (
-                                  <p className="text-sm text-muted-foreground">No members booked for this session</p>
+                                  <p className="text-sm text-muted-foreground">{tr("SchedulePage.noMembersBookedForThis")}</p>
                                 )}
                               </div>
                             )}
@@ -816,7 +815,7 @@ export default function SchedulePage() {
                     </>
                   ) : (
                     <div className="text-center py-12">
-                      <p className="text-sm text-muted-foreground">No session history found</p>
+                      <p className="text-sm text-muted-foreground">{tr("SchedulePage.noSessionHistoryFound")}</p>
                     </div>
                   )}
                 </div>
@@ -840,7 +839,7 @@ export default function SchedulePage() {
                   ) : stats ? (
                     <>
                       {/* Most Reliable */}
-                      <SectionCard title="Most Reliable" description="Highest attendance rate (minimum 3 sessions)" icon={<Award size={18} />} badge={`${stats.topMembers.mostReliable.length}`}>
+                      <SectionCard title={tr("SchedulePage.mostReliable")} description={tr("SchedulePage.highestAttendanceRateMinimum3")} icon={<Award size={18} />} badge={`${stats.topMembers.mostReliable.length}`}>
                         {stats.topMembers.mostReliable.length > 0 ? (
                           <div className="space-y-1">
                             {stats.topMembers.mostReliable.map((m, i) => (
@@ -851,23 +850,19 @@ export default function SchedulePage() {
                               >
                                 <span className="text-xs font-bold text-muted-foreground w-5">#{i + 1}</span>
                                 <MemberAvatar url={m.avatarUrl} name={m.name} />
-                                <span className="text-sm text-foreground truncate flex-1">{m.name}</span>
-                                <span className="text-xs text-muted-foreground">{m.totalAttended}/{m.totalBooked} sessions</span>
-                                <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                                <Trans t={tr} i18nKey="SchedulePage.sessions" components={{ c0: <span className="text-sm text-foreground truncate flex-1" />, c1: <span className="text-xs text-muted-foreground" />, c2: <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                                   m.rate === 100 ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400"
-                                }`}>
-                                  {m.rate}%
-                                </span>
+                                }`} /> }} values={{ name: m.name, totalAttended: m.totalAttended, totalBooked: m.totalBooked, rate: m.rate }} />
                               </button>
                             ))}
                           </div>
                         ) : (
-                          <p className="text-sm text-muted-foreground text-center py-6">No members with 3+ sessions yet</p>
+                          <p className="text-sm text-muted-foreground text-center py-6">{tr("SchedulePage.noMembersWith3Sessions")}</p>
                         )}
                       </SectionCard>
 
                       {/* Most Active */}
-                      <SectionCard title="Most Active Bookers" description="Members who book the most sessions" icon={<TrendingUp size={18} />} badge={`${stats.topMembers.mostActive.length}`}>
+                      <SectionCard title={tr("SchedulePage.mostActiveBookers")} description={tr("SchedulePage.membersWhoBookTheMost")} icon={<TrendingUp size={18} />} badge={`${stats.topMembers.mostActive.length}`}>
                         {stats.topMembers.mostActive.length > 0 ? (
                           <div className="space-y-1">
                             {stats.topMembers.mostActive.map((m, i) => (
@@ -878,18 +873,17 @@ export default function SchedulePage() {
                               >
                                 <span className="text-xs font-bold text-muted-foreground w-5">#{i + 1}</span>
                                 <MemberAvatar url={m.avatarUrl} name={m.name} />
-                                <span className="text-sm text-foreground truncate flex-1">{m.name}</span>
-                                <span className="text-xs font-bold text-primary">{m.totalBooked} bookings</span>
+                                <Trans t={tr} i18nKey="SchedulePage.bookings" components={{ c0: <span className="text-sm text-foreground truncate flex-1" />, c1: <span className="text-xs font-bold text-primary" /> }} values={{ name: m.name, totalBooked: m.totalBooked }} />
                               </button>
                             ))}
                           </div>
                         ) : (
-                          <p className="text-sm text-muted-foreground text-center py-6">No bookings yet</p>
+                          <p className="text-sm text-muted-foreground text-center py-6">{tr("SchedulePage.noBookingsYet")}</p>
                         )}
                       </SectionCard>
 
                       {/* Biggest No-Shows */}
-                      <SectionCard title="Most No-Shows" description="Members who missed the most sessions" icon={<AlertTriangle size={18} />} badge={`${stats.topMembers.mostNoShows.length}`}>
+                      <SectionCard title={tr("SchedulePage.mostNoShows")} description={tr("SchedulePage.membersWhoMissedTheMost")} icon={<AlertTriangle size={18} />} badge={`${stats.topMembers.mostNoShows.length}`}>
                         {stats.topMembers.mostNoShows.length > 0 ? (
                           <div className="space-y-1">
                             {stats.topMembers.mostNoShows.map((m, i) => (
@@ -900,25 +894,20 @@ export default function SchedulePage() {
                               >
                                 <span className="text-xs font-bold text-muted-foreground w-5">#{i + 1}</span>
                                 <MemberAvatar url={m.avatarUrl} name={m.name} />
-                                <span className="text-sm text-foreground truncate flex-1">{m.name}</span>
-                                <span className="text-xs text-muted-foreground">{m.totalBooked} booked</span>
-                                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-400">
-                                  {m.totalMissed} missed
-                                </span>
+                                <Trans t={tr} i18nKey="SchedulePage.bookedMissed" components={{ c0: <span className="text-sm text-foreground truncate flex-1" />, c1: <span className="text-xs text-muted-foreground" />, c2: <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-400" /> }} values={{ name: m.name, totalBooked: m.totalBooked, totalMissed: m.totalMissed }} />
                               </button>
                             ))}
                           </div>
                         ) : (
-                          <p className="text-sm text-muted-foreground text-center py-6">No missed sessions</p>
+                          <p className="text-sm text-muted-foreground text-center py-6">{tr("SchedulePage.noMissedSessions")}</p>
                         )}
                       </SectionCard>
 
                       {/* Blacklist Info */}
                       {config?.blacklist_role && (
-                        <SectionCard title="Blacklist Settings" description="Auto-restriction for repeated no-shows" icon={<AlertTriangle size={18} />}>
+                        <SectionCard title={tr("SchedulePage.blacklistSettings")} description={tr("SchedulePage.autoRestrictionForRepeatedNo")} icon={<AlertTriangle size={18} />}>
                           <div className="bg-amber-500/5 border border-amber-500/20 rounded-lg p-4 text-sm text-amber-200/80">
-                            Members who miss <span className="font-bold text-amber-400">{config.blacklist_after || "?"}</span> sessions
-                            within 24 hours will automatically receive the blacklist role and be blocked from future bookings.
+                            <Trans t={tr} i18nKey="SchedulePage.membersWhoMissSessionsWithin" components={{ c0: <span className="font-bold text-amber-400" /> }} values={{ value: config.blacklist_after || "?" }} />
                           </div>
                         </SectionCard>
                       )}
@@ -944,7 +933,7 @@ export default function SchedulePage() {
                     </div>
                   ) : !config ? (
                     <div className="text-center py-20">
-                      <p className="text-muted-foreground">Unable to load schedule settings.</p>
+                      <p className="text-muted-foreground">{tr("SchedulePage.unableToLoadScheduleSettings")}</p>
                     </div>
                   ) : (
                     <>
@@ -955,13 +944,13 @@ export default function SchedulePage() {
                       {/* descriptions were vague about which channel type to pick */}
                       {/* --- End original code --- */}
                       <SectionCard
-                        title="Session Channels"
-                        description="Where members wait and where sessions are held"
+                        title={tr("SchedulePage.sessionChannels")}
+                        description={tr("SchedulePage.whereMembersWaitAndWhere")}
                         icon={<Clock size={18} />}
                       >
                         <SettingRow
-                          label="Lobby Channel"
-                          description="Text channel where the bot posts session status embeds, booking announcements, and member pings. Pick a text channel."
+                          label={tr("SchedulePage.lobbyChannel")}
+                          description={tr("SchedulePage.textChannelWhereTheBot")}
                           impactText={stats && stats.summary.sessionsThisWeek > 0 ? `${stats.summary.sessionsThisWeek} sessions announced this week` : undefined}
                         >
                           <ChannelSelect
@@ -969,12 +958,12 @@ export default function SchedulePage() {
                             value={config.lobby_channel}
                             onChange={(v) => setField("lobby_channel", (v as string) || null)}
                             channelTypes={[0, 5]}
-                            placeholder="Select a text channel"
+                            placeholder={tr("SchedulePage.selectATextChannel")}
                           />
                         </SettingRow>
                         <SettingRow
-                          label="Session Room"
-                          description="Voice channel where members join during the session, or a category to auto-create temporary voice channels. Pick a voice channel or category."
+                          label={tr("SchedulePage.sessionRoom")}
+                          description={tr("SchedulePage.voiceChannelWhereMembersJoin")}
                           impactText={config.room_channel ? undefined : "Not set — sessions cannot run without a room"}
                         >
                           <ChannelSelect
@@ -982,12 +971,12 @@ export default function SchedulePage() {
                             value={config.room_channel}
                             onChange={(v) => setField("room_channel", (v as string) || null)}
                             channelTypes={[2, 4]}
-                            placeholder="Select a voice channel or category"
+                            placeholder={tr("SchedulePage.selectAVoiceChannelOr")}
                           />
                         </SettingRow>
                         <SettingRow
-                          label="Schedule Channels"
-                          description="Voice channels where attendance is tracked. Members must be in one of these channels to be counted as attending. If empty, only the Session Room is used."
+                          label={tr("SchedulePage.scheduleChannels")}
+                          description={tr("SchedulePage.voiceChannelsWhereAttendanceIs")}
                         >
                           <ChannelSelect
                             guildId={guildId}
@@ -998,20 +987,20 @@ export default function SchedulePage() {
                             }}
                             channelTypes={[2]}
                             multiple
-                            placeholder="Select voice channels"
+                            placeholder={tr("SchedulePage.selectVoiceChannels")}
                           />
                         </SettingRow>
                       </SectionCard>
                       {/* --- END AI-MODIFIED --- */}
 
                       <SectionCard
-                        title="Rewards"
-                        description="Coins for booking and attending sessions"
+                        title={tr("SchedulePage.rewards")}
+                        description={tr("SchedulePage.coinsForBookingAndAttending")}
                         icon={<Coins size={18} />}
                       >
                         <SettingRow
-                          label="Booking Cost"
-                          description="Coins deducted when a member books a slot"
+                          label={tr("SchedulePage.bookingCost")}
+                          description={tr("SchedulePage.coinsDeductedWhenAMember")}
                           impactText={stats ? `${stats.coinFlow.totalSpent.toLocaleString()} coins collected from bookings all-time` : undefined}
                         >
                           <NumberInput
@@ -1023,8 +1012,8 @@ export default function SchedulePage() {
                           />
                         </SettingRow>
                         <SettingRow
-                          label="Attendance Reward"
-                          description="Coins earned for attending a booked session"
+                          label={tr("SchedulePage.attendanceReward")}
+                          description={tr("SchedulePage.coinsEarnedForAttendingA")}
                           impactText={stats ? `${stats.coinFlow.totalEarned.toLocaleString()} coins paid in rewards all-time` : undefined}
                         >
                           <NumberInput
@@ -1036,8 +1025,8 @@ export default function SchedulePage() {
                           />
                         </SettingRow>
                         <SettingRow
-                          label="Full Group Bonus"
-                          description="Extra coins when every booked member attends"
+                          label={tr("SchedulePage.fullGroupBonus")}
+                          description={tr("SchedulePage.extraCoinsWhenEveryBooked")}
                         >
                           <NumberInput
                             value={config.bonus_reward}
@@ -1050,13 +1039,13 @@ export default function SchedulePage() {
                       </SectionCard>
 
                       <SectionCard
-                        title="Attendance Rules"
-                        description="Minimum attendance and no-show penalties"
+                        title={tr("SchedulePage.attendanceRules")}
+                        description={tr("SchedulePage.minimumAttendanceAndNoShow")}
                         icon={<Clock size={18} />}
                       >
                         <SettingRow
-                          label="Minimum Attendance"
-                          description="Minutes in voice to count as attended (1-60)"
+                          label={tr("SchedulePage.minimumAttendance")}
+                          description={tr("SchedulePage.minutesInVoiceToCount")}
                         >
                           <NumberInput
                             value={config.min_attendance}
@@ -1065,23 +1054,23 @@ export default function SchedulePage() {
                             min={1}
                             max={60}
                             allowNull
-                            placeholder="e.g. 10"
+                            placeholder={tr("SchedulePage.eG10")}
                           />
                         </SettingRow>
                         <SettingRow
-                          label="Blacklist Role"
-                          description="Role assigned after too many no-shows, blocking future bookings"
+                          label={tr("SchedulePage.blacklistRole")}
+                          description={tr("SchedulePage.roleAssignedAfterTooMany")}
                         >
                           <RoleSelect
                             guildId={guildId}
                             value={config.blacklist_role}
                             onChange={(v) => setField("blacklist_role", (v as string) || null)}
-                            placeholder="Select blacklist role"
+                            placeholder={tr("SchedulePage.selectBlacklistRole")}
                           />
                         </SettingRow>
                         <SettingRow
-                          label="Blacklist After"
-                          description="Missed sessions within 24 hours before auto-blacklist"
+                          label={tr("SchedulePage.blacklistAfter")}
+                          description={tr("SchedulePage.missedSessionsWithin24Hours")}
                         >
                           <NumberInput
                             value={config.blacklist_after}
@@ -1089,7 +1078,7 @@ export default function SchedulePage() {
                             min={1}
                             max={24}
                             allowNull
-                            placeholder="e.g. 3"
+                            placeholder={tr("SchedulePage.eG3")}
                           />
                         </SettingRow>
                       </SectionCard>
@@ -1128,6 +1117,6 @@ export default function SchedulePage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-schedule"])),
   },
 })

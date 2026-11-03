@@ -6,6 +6,9 @@
 // ============================================================
 import { Search, X } from "lucide-react"
 import { cn } from "@/lib/utils"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface SearchInputProps {
   value: string
@@ -29,6 +32,8 @@ export default function SearchInput({
   showClear = true,
   autoFocus,
 }: SearchInputProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard")
   // --- AI-MODIFIED (2026-04-25) ---
   // Purpose: Premium polish -- icon turns primary on focus, optional clear (X),
   // sensible aria-label fallback, smooth border + ring transition
@@ -56,7 +61,7 @@ export default function SearchInput({
         <button
           type="button"
           onClick={() => onChange("")}
-          aria-label="Clear search"
+          aria-label={t("SearchInput.clearSearch")}
           className="absolute end-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center h-7 w-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X size={14} />

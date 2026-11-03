@@ -6,6 +6,9 @@
 import { Search, X, ChevronDown } from "lucide-react"
 import { useState, useRef, useEffect, useCallback, ReactNode } from "react"
 import { createPortal } from "react-dom"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export interface SelectOption {
   value: string
@@ -46,6 +49,8 @@ export default function SearchSelect({
   id,
   emptyMessage = "No options found",
 }: SearchSelectProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard")
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState("")
   const [portalStyle, setPortalStyle] = useState<React.CSSProperties>({})
@@ -222,7 +227,7 @@ export default function SearchSelect({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search..."
+              placeholder={t("SearchSelect.search")}
               className="w-full ps-8 pe-3 py-1.5 bg-muted/50 border-0 rounded text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
           </div>
@@ -267,13 +272,13 @@ export default function SearchSelect({
         `}
       >
         <span className={hasValue ? "text-foreground truncate" : "text-muted-foreground truncate"}>
-          {loading ? "Loading..." : hasValue ? selectedLabel : placeholder}
+          {loading ? t("SearchSelect.loading") : hasValue ? selectedLabel : placeholder}
         </span>
         <div className="flex items-center gap-1 flex-shrink-0">
           {/* --- AI-MODIFIED (2026-03-24) --- */}
           {/* Purpose: Changed span to button for keyboard accessibility */}
           {clearable && hasValue && !disabled && (
-            <button type="button" aria-label="Clear selection" onClick={handleClear} className="p-0.5 hover:bg-accent rounded transition-colors">
+            <button type="button" aria-label={t("SearchSelect.clearSelection")} onClick={handleClear} className="p-0.5 hover:bg-accent rounded transition-colors">
               <X size={14} className="text-muted-foreground" />
             </button>
           )}

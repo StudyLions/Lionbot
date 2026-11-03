@@ -1,0 +1,145 @@
+{
+  "BoostShelf": {
+    "monthlyGems": "Monthly Gems",
+    "coinBoost": "Coin Boost",
+    "farmGrowth": "Farm Growth",
+    "dropRate": "Drop Rate",
+    "cardEffects": "Card Effects",
+    "timerThemes": "Timer Themes"
+  },
+  "ColorsTab": {
+    "paletteNodes": "Palette nodes",
+    "clickAnyNodeToRecolor": "Click any node to recolor it. Active = thicker ring.",
+    "linked": "Linked",
+    "independent": "Independent",
+    "eachColorChangesOnlyIts": "Each color changes only its own target",
+    "changingOneColorUpdatesThem": "Changing one color updates them all",
+    "editing": "Editing",
+    "default": "Default",
+    "resetToYourTierDefault": "Reset to your tier default",
+    "hue": "Hue",
+    "saturation": "Saturation",
+    "lightness": "Lightness",
+    "autoFillHarmony": "Auto-fill harmony",
+    "generatesTheOtherFiveColors": "Generates the other five colors from the current pick.",
+    "monochrome": "Monochrome",
+    "recent": "Recent",
+    "presets": "Presets"
+  },
+  "FrameTab": {
+    "borderStyle": "Border style",
+    "howTheEdgeOfYour": "How the edge of your card is decorated. Color follows the “Card glow” pick from the Colors tab."
+  },
+  "LooksGallery": {
+    "curatedLooks": "Curated looks",
+    "oneClickAppliesACoordinated": "One click applies a coordinated palette, particle and border. Tweak from there.",
+    "surpriseMe": "Surprise me",
+    "looksUnlockWithAnyLionheart": "Looks unlock with any LionHeart subscription. You can browse all 12 here, but applying a look needs an active tier."
+  },
+  "MotionTab": {
+    "particleStyle": "Particle style",
+    "pickWhatFallsBehindYour": "Pick what falls behind your card. Each preview is live — no render needed.",
+    "density": "Density",
+    "howManyParticlesToFill": "How many particles to fill the frame.",
+    "speed": "Speed",
+    "howFastTheLoopAnimates": "How fast the loop animates.",
+    "effectLayers": "Effect layers",
+    "toggleIndividualEffectsOnOr": "Toggle individual effects on or off without touching colors.",
+    "allOn": "All on"
+  },
+  "MockEmbed": {
+    "dailyStudySummary": "Daily Study Summary",
+    "youStudied2h14mAcross": "You studied <c0>2h 14m</c0> across 4 sessions.",
+    "text": "<c0>“{{bio}}”</c0>",
+    "streak14Days": "<c0>Streak</c0><c1>14 days</c1>"
+  },
+  "ProfileTab": {
+    "bioStatusText": "Bio / status text",
+    "aShortMessageThatShows": "A short message that shows on your profile card. Up to 50 characters.",
+    "eGGrindingForFinals": "e.g. Grinding for finals\\u2026",
+    "n50Characters": "{{length}}/50 characters",
+    "clear": "Clear",
+    "seasonalEffects": "Seasonal effects",
+    "autoSwitchYourParticleStyle": "Auto-switch your particle style by date — snowflakes in winter, hearts on Valentine's, etc.",
+    "show": "Show",
+    "hide": "Hide",
+    "seasonalCalendar": "{{value}} seasonal calendar",
+    "currentlyActive": "Currently active: <c0>{{label}}</c0>",
+    "embedAccent": "Embed accent",
+    "colorOfBotEmbedsReminders": "Color of bot embeds (reminders, daily summaries, etc.).",
+    "default": "Default",
+    "pomodoroTimer": "Pomodoro timer",
+    "tweakYourTimerSAccent": "Tweak your timer's accent color and the three stage labels.",
+    "accentColor": "Accent color",
+    "usingThemeDefault": "Using theme default",
+    "reset": "Reset",
+    "savesAutomaticallyAMomentAfter": "Saves automatically a moment after you finish typing."
+  },
+  "DiscordChatFrame": {
+    "justHit2h14mOf": "Just hit <c0>2h 14m</c0> of focused study today — here's my profile"
+  },
+  "StatusPill": {
+    "rendering": "Rendering…",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "saveFailed": "Save failed"
+  },
+  "StickyPreview": {
+    "saved": "Saved",
+    "draft": "Draft",
+    "rendering": "<c0>Rendering…</c0>",
+    "livePreviewUnlocksWithLionheart": "Live preview unlocks with LionHeart",
+    "yourDraftSettingsWillRender": "Your draft settings will render here in real time once you subscribe.",
+    "tryAgain": "Try again",
+    "profileCardPreview": "Profile card preview",
+    "single": "Single",
+    "compare": "Compare",
+    "sideBySideSavedVs": "Side-by-side: saved vs draft",
+    "refresh": "Refresh",
+    "reRenderNow": "Re-render now",
+    "downloadGif": "Download GIF",
+    "updatesRenderAutomaticallyAMoment": "Updates render automatically a moment after you tweak something. Saves happen in the background — no Save button needed."
+  },
+  "StudioHero": {
+    "subscriptionManagementIsOnlyAvailable": "Subscription management is only available in production.",
+    "cancelling": "Cancelling",
+    "welcomeToTheStudio": "Welcome to the Studio",
+    "becomeALionheart": "Become a LionHeart",
+    "accessUntilRenewAnyTime": "Access until {{renewalDate}}. Renew any time from Stripe.",
+    "renews": "Renews {{renewalDate}}",
+    "tweakTheLookOfYour": ". Tweak the look of your card on the right — saves automatically.",
+    "month": "· {{symbol}}{{value}}/month",
+    "activeSubscriptionTweakTheLook": "Active subscription. Tweak the look of your card on the right — saves automatically.",
+    "unlockAnimatedProfileEffectsMonthly": "Unlock animated profile effects, monthly gems, farm boosts and a full card-design studio. Support LionBot while getting awesome perks.",
+    "opening": "Opening…",
+    "manageSubscription": "Manage subscription",
+    "surpriseMe": "Surprise me",
+    "applyARandomCuratedLook": "Apply a random curated look",
+    "reset": "Reset",
+    "resetAllCardEffectsTo": "Reset all card effects to default",
+    "viewPlans": "View plans"
+  },
+  "UpgradeCard": {
+    "mo": "{{symbol}}{{price}}<c0>/mo</c0>",
+    "upgrade": "Upgrade",
+    "subscribe": "Subscribe"
+  },
+  "ThankYouCard": {
+    "topTierSupporter": "Top tier supporter",
+    "youReOnLionheartThank": "You're on LionHeart++ — thank you.",
+    "yourSupportKeepsTheBot": "Your support keeps the bot running, the servers warm and the new features shipping. Every animation in your card is a tiny thank-you we drew for you."
+  },
+  "UpgradeMiniCarousel": {
+    "subscribingUnlocksTheLivePreview": "Subscribing unlocks the live preview, all 12 curated looks, the full studio of sliders, and your monthly gem allowance starts the same day."
+  },
+  "SupporterPage": {
+    "couldnTSaveYourChanges": "Couldn't save your changes — will retry on next edit",
+    "couldnTSaveTimerSettings": "Couldn't save timer settings",
+    "applied": "Applied \"{{name}}\"",
+    "surpriseLook": "Surprise look: \"{{name}}\"",
+    "allCardEffectsResetTo": "All card effects reset to defaults",
+    "lionheartStudioLionbotDashboard": "LionHeart Studio - LionBot Dashboard",
+    "customizeYourAnimatedProfileCard": "Customize your animated profile card and manage your LionHeart subscription.",
+    "loadingLionheartStudio": "Loading LionHeart Studio"
+  }
+}

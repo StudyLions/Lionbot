@@ -1,0 +1,24 @@
+{
+  "GemsPage": {
+    "liongemsLionbotDashboard": "LionGems - LionBot Dashboard",
+    "yourLiongemsBalanceAndPremium": "Your LionGems balance and premium benefits",
+    "liongemsAreLionbotSPremium": "LionGems are LionBot's premium currency. Use them to unlock custom profile skins and access exclusive cosmetic features.",
+    "loadingLiongems": "Loading LionGems",
+    "yourBalance": "Your Balance",
+    "gems": "{{value}}<c0>gems</c0>",
+    "getMoreGems": "Get more gems",
+    "quickBuy": "Quick buy",
+    "buy": "<c0>{{label}}</c0><c1>Buy</c1>",
+    "premiumBenefits": "Premium Benefits",
+    "whatYouCanDoWith": "What you can do with LionGems",
+    "buyCustomProfileSkinsFrom": "Buy custom profile skins from the skin shop",
+    "giftGemsToFriendsAnd": "Gift gems to friends and community members",
+    "unlockExclusiveProfileCardCustomizations": "Unlock exclusive profile card customizations",
+    "purchaseGems": "Purchase gems",
+    "transactionHistory": "Transaction History",
+    "recentGemActivity": "Recent gem activity",
+    "noTransactionsYet": "No transactions yet",
+    "yourGemPurchasesAndActivity": "Your gem purchases and activity will appear here.",
+    "noTransactionsFound": "No transactions found"
+  }
+}

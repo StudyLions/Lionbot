@@ -41,6 +41,9 @@ import { useSession } from "next-auth/react"
 import { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-reminders.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface Reminder {
   id: number
@@ -285,6 +288,8 @@ function LiveCountdown({ targetDate }: { targetDate: Date }) {
 }
 
 export default function RemindersPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-reminders")
   const { data: session } = useSession()
   const { data: remindersData, isLoading: loading, mutate } = useDashboard<RemindersResponse>(
     session ? "/api/dashboard/reminders" : null
@@ -451,12 +456,12 @@ export default function RemindersPage() {
           body: JSON.stringify({ reminderId: editingId, ...body }),
         })
         if (res.ok) {
-          toast.success("Reminder updated")
+          toast.success(t("RemindersPage.reminderUpdated"))
           resetForm()
           mutate()
         } else {
           const err = await res.json().catch(() => null)
-          toast.error(err?.error || "Failed to update")
+          toast.error(err?.error || t("RemindersPage.failedToUpdate"))
         }
       } else {
         const res = await fetch("/api/dashboard/reminders", {
@@ -465,16 +470,16 @@ export default function RemindersPage() {
           body: JSON.stringify(body),
         })
         if (res.ok) {
-          toast.success("Reminder created")
+          toast.success(t("RemindersPage.reminderCreated"))
           resetForm()
           mutate()
         } else {
           const err = await res.json().catch(() => null)
-          toast.error(err?.error || "Failed to create")
+          toast.error(err?.error || t("RemindersPage.failedToCreate"))
         }
       }
     } catch {
-      toast.error("Error saving")
+      toast.error(t("RemindersPage.errorSaving"))
     }
     setSaving(false)
   }
@@ -490,11 +495,11 @@ export default function RemindersPage() {
       })
       if (res.ok) {
         mutate()
-        toast.success("Reminder deleted")
+        toast.success(t("RemindersPage.reminderDeleted"))
         setDeleteTarget(null)
-      } else toast.error("Failed to delete")
+      } else toast.error(t("RemindersPage.failedToDelete"))
     } catch {
-      toast.error("Error deleting")
+      toast.error(t("RemindersPage.errorDeleting"))
     }
     setDeleting(false)
   }
@@ -511,11 +516,11 @@ export default function RemindersPage() {
         }),
       })
       if (res.ok) {
-        toast.success("Reminder rescheduled")
+        toast.success(t("RemindersPage.reminderRescheduled"))
         mutate()
-      } else toast.error("Failed to retry")
+      } else toast.error(t("RemindersPage.failedToRetry"))
     } catch {
-      toast.error("Error retrying")
+      toast.error(t("RemindersPage.errorRetrying"))
     }
   }
 
@@ -531,9 +536,9 @@ export default function RemindersPage() {
         const data = await res.json()
         toast.success(`Cleared ${data.deleted} past reminder${data.deleted === 1 ? "" : "s"}`)
         mutate()
-      } else toast.error("Failed to clear")
+      } else toast.error(t("RemindersPage.failedToClear"))
     } catch {
-      toast.error("Error clearing")
+      toast.error(t("RemindersPage.errorClearing"))
     }
     setClearingPast(false)
   }
@@ -557,6 +562,8 @@ export default function RemindersPage() {
   }
 
   const ReminderCard = ({ r }: { r: Reminder }) => {
+    // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+    const { t } = useTranslation("dashboard-reminders")
     const d = new Date(r.remindAt)
     const isPast = d <= now
     const isOverdue = isPast && !r.interval
@@ -571,13 +578,13 @@ export default function RemindersPage() {
         {r.failed && (
           <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2 mb-3 text-xs text-red-400">
             <AlertTriangle size={14} />
-            <span className="flex-1">Delivery failed -- DMs may be closed</span>
+            <Trans t={t} i18nKey="ReminderCard.deliveryFailedDmsMayBe" components={{ c0: <span className="flex-1" /> }} />
             <button
               onClick={() => handleRetry(r)}
               className="flex items-center gap-1 text-red-300 hover:text-white transition-colors font-medium"
             >
               <RotateCcw size={12} />
-              Retry
+              {t("ReminderCard.retry")}
             </button>
             <button
               onClick={() => setDeleteTarget(r.id)}
@@ -622,19 +629,19 @@ export default function RemindersPage() {
 
               {r.interval && isPast && (
                 <span className="text-xs text-muted-foreground">
-                  Next: {new Date(d.getTime() + r.interval * 1000).toLocaleString(undefined, {
+                  {t("ReminderCard.next", { value: new Date(d.getTime() + r.interval * 1000).toLocaleString(undefined, {
                     month: "short",
                     day: "numeric",
                     hour: "2-digit",
                     minute: "2-digit",
-                  })}
+                  }) })}
                 </span>
               )}
             </div>
 
             {r.createdAt && (
               <p className="text-[10px] text-muted-foreground/60 mt-2">
-                Created {relativeTime(new Date(r.createdAt), now)}
+                {t("ReminderCard.created", { value: relativeTime(new Date(r.createdAt), now) })}
               </p>
             )}
           </div>
@@ -644,14 +651,14 @@ export default function RemindersPage() {
             <button
               onClick={() => startEdit(r)}
               className="p-1.5 hover:bg-muted rounded-lg transition-colors text-muted-foreground hover:text-foreground"
-              title="Edit"
+              title={t("ReminderCard.edit")}
             >
               <Pencil size={14} />
             </button>
             <button
               onClick={() => setDeleteTarget(r.id)}
               className="p-1.5 hover:bg-red-500/10 rounded-lg transition-colors text-muted-foreground hover:text-red-400"
-              title="Delete"
+              title={t("ReminderCard.delete")}
             >
               <Trash2 size={14} />
             </button>
@@ -672,7 +679,7 @@ export default function RemindersPage() {
                   className="w-full flex items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors"
                 >
                   <Pencil size={14} />
-                  Edit
+                  {t("ReminderCard.edit")}
                 </button>
                 <button
                   onClick={() => {
@@ -682,7 +689,7 @@ export default function RemindersPage() {
                   className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 transition-colors"
                 >
                   <Trash2 size={14} />
-                  Delete
+                  {t("ReminderCard.delete")}
                 </button>
               </div>
             )}
@@ -697,8 +704,8 @@ export default function RemindersPage() {
   return (
     <Layout
       SEO={{
-        title: "Reminders - LionBot Dashboard",
-        description: "Manage your reminders",
+        title: t("RemindersPage.remindersLionbotDashboard"),
+        description: t("RemindersPage.manageYourReminders"),
       }}
     >
       <AdminGuard>
@@ -707,8 +714,8 @@ export default function RemindersPage() {
         {/* Original: <div className="min-h-screen ..."><div className="max-w-6xl ..."><DashboardNav /><div className="flex-1 min-w-0"> */}
         <DashboardShell nav={<DashboardNav />}>
               <PageHeader
-                title="Reminders"
-                description="LionBot will DM you when it's time. Set one-time or recurring reminders to stay on track."
+                title={t("RemindersPage.reminders")}
+                description={t("RemindersPage.lionbotWillDmYouWhen")}
                 breadcrumbs={[
                   { label: "Dashboard", href: "/dashboard" },
                   { label: "Reminders" },
@@ -736,11 +743,9 @@ export default function RemindersPage() {
               {/* Limit indicator */}
               <div className="mb-5">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs text-muted-foreground">
-                    {totalCount} / {MAX_REMINDERS} reminders
-                  </span>
+                  <Trans t={t} i18nKey="RemindersPage.reminders2" components={{ c0: <span className="text-xs text-muted-foreground" /> }} values={{ totalCount, MAX_REMINDERS }} />
                   {atLimit && (
-                    <span className="text-xs text-red-400 font-medium">Limit reached</span>
+                    <span className="text-xs text-red-400 font-medium">{t("RemindersPage.limitReached")}</span>
                   )}
                 </div>
                 <div className="h-1.5 bg-muted rounded-full overflow-hidden">
@@ -757,7 +762,7 @@ export default function RemindersPage() {
                   <div className="flex gap-2 pb-1">
                     <span className="flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap pe-1">
                       <Zap size={13} />
-                      Quick:
+                      {t("RemindersPage.quick")}
                     </span>
                     {presets.map((p) => (
                       <button
@@ -778,7 +783,7 @@ export default function RemindersPage() {
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-foreground font-semibold flex items-center gap-2">
                       <Bell size={18} className="text-indigo-400" />
-                      {editingId ? "Edit Reminder" : "New Reminder"}
+                      {editingId ? t("RemindersPage.editReminder") : t("RemindersPage.newReminder")}
                     </h3>
                     <button onClick={resetForm} className="p-1 hover:bg-muted rounded-lg transition-colors text-muted-foreground">
                       <X size={16} />
@@ -787,14 +792,14 @@ export default function RemindersPage() {
                   <div className="space-y-4">
                     <input
                       type="text"
-                      placeholder="Title (optional)"
+                      placeholder={t("RemindersPage.titleOptional")}
                       value={form.title}
                       onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
                       className="w-full bg-muted border border-input text-foreground rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition-all"
                     />
                     <div className="relative">
                       <textarea
-                        placeholder="What would you like to be reminded about?"
+                        placeholder={t("RemindersPage.whatWouldYouLikeTo")}
                         value={form.content}
                         rows={3}
                         maxLength={MAX_CONTENT}
@@ -810,7 +815,7 @@ export default function RemindersPage() {
 
                     <div>
                       <label className="text-muted-foreground text-xs font-medium block mb-1.5">
-                        When
+                        {t("RemindersPage.when")}
                       </label>
                       <input
                         type="datetime-local"
@@ -824,7 +829,7 @@ export default function RemindersPage() {
                         <p className="text-xs text-red-400 mt-1">{futureError}</p>
                       )}
                       <p className="text-[11px] text-muted-foreground/60 mt-1.5">
-                        Tip: On Discord, try <code className="bg-muted px-1 rounded">/remindme at 4pm</code> or <code className="bg-muted px-1 rounded">/remindme in 2h</code>
+                        <Trans t={t} i18nKey="RemindersPage.tipOnDiscordTryRemindme" components={{ c0: <code className="bg-muted px-1 rounded" />, c1: <code className="bg-muted px-1 rounded" /> }} />
                       </p>
                     </div>
 
@@ -838,7 +843,7 @@ export default function RemindersPage() {
                           <span className={`absolute top-0.5 ${showRepeat ? "start-[18px]" : "start-0.5"} w-4 h-4 rounded-full bg-white shadow transition-all`} />
                         </button>
                         <label className="text-sm text-foreground cursor-pointer" onClick={() => setShowRepeat(!showRepeat)}>
-                          Repeat this reminder
+                          {t("RemindersPage.repeatThisReminder")}
                         </label>
                       </div>
                       {showRepeat && (
@@ -857,9 +862,9 @@ export default function RemindersPage() {
                               onChange={(e) => setForm((f) => ({ ...f, intervalUnit: e.target.value as "minutes" | "hours" | "days" }))}
                               className="bg-muted border border-input text-foreground rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500/50 outline-none"
                             >
-                              <option value="minutes">minutes</option>
-                              <option value="hours">hours</option>
-                              <option value="days">days</option>
+                              <option value="minutes">{t("RemindersPage.minutes")}</option>
+                              <option value="hours">{t("RemindersPage.hours")}</option>
+                              <option value="days">{t("RemindersPage.days")}</option>
                             </select>
                           </div>
                           {intervalError && (
@@ -868,7 +873,7 @@ export default function RemindersPage() {
                           {form.intervalValue && !intervalError && (
                             <p className="text-xs text-purple-400 mt-1.5 flex items-center gap-1">
                               <Repeat size={11} />
-                              Will repeat {formatInterval(intervalInSeconds()!).toLowerCase()}
+                              {t("RemindersPage.willRepeat", { value: formatInterval(intervalInSeconds()!).toLowerCase() })}
                             </p>
                           )}
                         </div>
@@ -881,13 +886,13 @@ export default function RemindersPage() {
                         disabled={saving || !form.content.trim() || !form.remindAt || !!futureError || !!intervalError}
                         className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-muted disabled:text-muted-foreground text-white rounded-xl text-sm font-medium transition-all active:scale-95"
                       >
-                        {saving ? "Saving..." : editingId ? "Update Reminder" : "Create Reminder"}
+                        {saving ? t("RemindersPage.saving") : editingId ? t("RemindersPage.updateReminder") : t("RemindersPage.createReminder")}
                       </button>
                       <button
                         onClick={resetForm}
                         className="px-5 py-2.5 bg-muted hover:bg-muted/80 text-foreground/80 rounded-xl text-sm font-medium transition-all"
                       >
-                        Cancel
+                        {t("RemindersPage.cancel")}
                       </button>
                     </div>
                   </div>
@@ -902,7 +907,7 @@ export default function RemindersPage() {
                       <Search size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                       <input
                         type="text"
-                        placeholder="Search reminders..."
+                        placeholder={t("RemindersPage.searchReminders")}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="w-full bg-muted border border-input text-foreground rounded-xl ps-9 pe-4 py-2 text-sm focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition-all"
@@ -956,7 +961,7 @@ export default function RemindersPage() {
                         className="ms-auto flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-red-400 whitespace-nowrap transition-colors"
                       >
                         <Trash2 size={12} />
-                        {clearingPast ? "Clearing..." : `Clear ${pastOneTimeCount} past`}
+                        {clearingPast ? t("RemindersPage.clearing") : `Clear ${pastOneTimeCount} past`}
                       </button>
                     )}
 
@@ -966,7 +971,7 @@ export default function RemindersPage() {
                         className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-indigo-500/15 text-indigo-400 rounded-full border border-indigo-500/30"
                       >
                         <CalendarIcon size={11} />
-                        Date filter
+                        {t("RemindersPage.dateFilter")}
                         <X size={11} />
                       </button>
                     )}
@@ -1013,8 +1018,8 @@ export default function RemindersPage() {
                   ) : reminders.length === 0 ? (
                     <EmptyState
                       icon={<Bell size={48} strokeWidth={1} className="text-muted-foreground" />}
-                      title="No reminders yet"
-                      description="Set your first reminder to stay on track."
+                      title={t("RemindersPage.noRemindersYet")}
+                      description={t("RemindersPage.setYourFirstReminderTo")}
                       action={{
                         label: "Create Reminder",
                         onClick: () => {
@@ -1028,8 +1033,8 @@ export default function RemindersPage() {
                     // Purpose: Use shared EmptyState for "no matches" state
                     <EmptyState
                       icon={<Search size={48} strokeWidth={1} />}
-                      title="No matching reminders"
-                      description="Try adjusting your search or filters."
+                      title={t("RemindersPage.noMatchingReminders")}
+                      description={t("RemindersPage.tryAdjustingYourSearchOr")}
                     />
                     // --- END AI-MODIFIED ---
                   ) : (
@@ -1094,9 +1099,9 @@ export default function RemindersPage() {
           open={deleteTarget !== null}
           onConfirm={handleDeleteConfirm}
           onCancel={() => setDeleteTarget(null)}
-          title="Delete reminder?"
-          message="This reminder will be permanently removed. This cannot be undone."
-          confirmLabel="Delete"
+          title={t("RemindersPage.deleteReminder")}
+          message={t("RemindersPage.thisReminderWillBePermanently")}
+          confirmLabel={t("RemindersPage.delete")}
           variant="danger"
           loading={deleting}
         />
@@ -1107,7 +1112,7 @@ export default function RemindersPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-reminders"])),
   },
 })
 // --- END AI-MODIFIED ---

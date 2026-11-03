@@ -23,6 +23,9 @@ import {
 } from "lucide-react"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-tasks.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // --- Types ---
 
@@ -68,6 +71,8 @@ function timeAgo(dateStr: string | null): string {
 // --- Main Component ---
 
 export default function TasksPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("dashboard-tasks")
   const { data: session } = useSession()
   const { data: tasksData, isLoading: loading, mutate } = useDashboard<{ tasks: Task[]; stats: TaskStats }>(
     session ? "/api/dashboard/tasks" : null
@@ -105,7 +110,7 @@ export default function TasksPage() {
         m => stats.totalCompleted >= m && prevTotalCompleted.current < m
       )
       if (crossed) {
-        setMilestoneMsg(`You've completed ${crossed} tasks! Keep it up!`)
+        setMilestoneMsg(tr("TasksPage.youVeCompletedTasksKeep", { crossed }))
         setTimeout(() => setMilestoneMsg(null), 4000)
       }
     }
@@ -128,13 +133,13 @@ export default function TasksPage() {
         setSelectedParentId(null)
         setParentDropdown(false)
         mutate()
-        toast.success(selectedParentId ? "Subtask added" : "Task added")
+        toast.success(selectedParentId ? tr("TasksPage.subtaskAdded") : tr("TasksPage.taskAdded"))
       } else {
         const data = await res.json().catch(() => ({}))
-        toast.error(data.error || "Failed to add task")
+        toast.error(data.error || tr("TasksPage.failedToAddTask"))
       }
     } catch {
-      toast.error("Failed to add task")
+      toast.error(tr("TasksPage.failedToAddTask"))
     }
     setAdding(false)
   }, [newTask, adding, selectedParentId, mutate])
@@ -151,12 +156,12 @@ export default function TasksPage() {
         setSubtaskContent("")
         setAddingSubtaskFor(null)
         mutate()
-        toast.success("Subtask added")
+        toast.success(tr("TasksPage.subtaskAdded"))
       } else {
-        toast.error("Failed to add subtask")
+        toast.error(tr("TasksPage.failedToAddSubtask"))
       }
     } catch {
-      toast.error("Failed to add subtask")
+      toast.error(tr("TasksPage.failedToAddSubtask"))
     }
   }, [subtaskContent, mutate])
 
@@ -177,10 +182,10 @@ export default function TasksPage() {
           toast.success(`${completed ? "Completed" : "Uncompleted"} task + ${data.cascadedCount} subtask${data.cascadedCount > 1 ? "s" : ""}`)
         }
       } else {
-        toast.error("Failed to update task")
+        toast.error(tr("TasksPage.failedToUpdateTask"))
       }
     } catch {
-      toast.error("Failed to update task")
+      toast.error(tr("TasksPage.failedToUpdateTask"))
     }
   }, [mutate])
 
@@ -194,12 +199,12 @@ export default function TasksPage() {
       })
       if (res.ok) {
         mutate()
-        toast.success("Task updated")
+        toast.success(tr("TasksPage.taskUpdated"))
       } else {
-        toast.error("Failed to update task")
+        toast.error(tr("TasksPage.failedToUpdateTask"))
       }
     } catch {
-      toast.error("Failed to update task")
+      toast.error(tr("TasksPage.failedToUpdateTask"))
     }
     setEditingId(null)
     setEditContent("")
@@ -216,12 +221,12 @@ export default function TasksPage() {
       })
       if (res.ok) {
         mutate()
-        toast.success("Task deleted")
+        toast.success(tr("TasksPage.taskDeleted"))
       } else {
-        toast.error("Failed to delete task")
+        toast.error(tr("TasksPage.failedToDeleteTask"))
       }
     } catch {
-      toast.error("Failed to delete task")
+      toast.error(tr("TasksPage.failedToDeleteTask"))
     }
     setDeleting(false)
     setDeleteTarget(null)
@@ -239,10 +244,10 @@ export default function TasksPage() {
         mutate()
         toast.success(`Cleared ${data.deletedCount} completed task${data.deletedCount !== 1 ? "s" : ""}`)
       } else {
-        toast.error("Failed to clear tasks")
+        toast.error(tr("TasksPage.failedToClearTasks"))
       }
     } catch {
-      toast.error("Failed to clear tasks")
+      toast.error(tr("TasksPage.failedToClearTasks"))
     }
     setClearConfirm(false)
   }, [mutate])
@@ -262,10 +267,10 @@ export default function TasksPage() {
         setSelected(new Set())
         setSelectMode(false)
       } else {
-        toast.error("Failed to delete tasks")
+        toast.error(tr("TasksPage.failedToDeleteTasks"))
       }
     } catch {
-      toast.error("Failed to delete tasks")
+      toast.error(tr("TasksPage.failedToDeleteTasks"))
     }
     setBulkDeleteConfirm(false)
   }, [selected, mutate])
@@ -330,7 +335,7 @@ export default function TasksPage() {
   // --- Render ---
 
   return (
-    <Layout SEO={{ title: "Tasks - LionBot Dashboard", description: "Manage your tasks" }}>
+    <Layout SEO={{ title: tr("TasksPage.tasksLionbotDashboard"), description: tr("TasksPage.manageYourTasks") }}>
       <AdminGuard>
         {/* --- AI-REPLACED (2026-03-24) --- */}
         {/* Reason: Migrated to DashboardShell layout wrapper */}
@@ -347,8 +352,8 @@ export default function TasksPage() {
               </div> */}
               {/* --- End original code --- */}
               <PageHeader
-                title="Tasks"
-                description="Track your tasks and mark them complete as you go."
+                title={tr("TasksPage.tasks")}
+                description={tr("TasksPage.trackYourTasksAndMark")}
                 breadcrumbs={[
                   { label: "Dashboard", href: "/dashboard" },
                   { label: "Tasks" },
@@ -360,11 +365,11 @@ export default function TasksPage() {
               {stats && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div className="bg-card rounded-xl border border-border p-3">
-                    <p className="text-xs text-muted-foreground font-medium">Today</p>
+                    <p className="text-xs text-muted-foreground font-medium">{tr("TasksPage.today")}</p>
                     <p className="text-xl font-bold text-foreground">{stats.completedToday}</p>
                   </div>
                   <div className="bg-card rounded-xl border border-border p-3">
-                    <p className="text-xs text-muted-foreground font-medium">This Week</p>
+                    <p className="text-xs text-muted-foreground font-medium">{tr("TasksPage.thisWeek")}</p>
                     <div className="flex items-baseline gap-1.5">
                       <p className="text-xl font-bold text-foreground">{stats.completedThisWeek}</p>
                       {stats.weeklyGoal && (
@@ -381,11 +386,11 @@ export default function TasksPage() {
                     )}
                   </div>
                   <div className="bg-card rounded-xl border border-border p-3">
-                    <p className="text-xs text-muted-foreground font-medium">Active</p>
+                    <p className="text-xs text-muted-foreground font-medium">{tr("TasksPage.active")}</p>
                     <p className="text-xl font-bold text-foreground">{stats.totalActive}</p>
                   </div>
                   <div className="bg-card rounded-xl border border-border p-3">
-                    <p className="text-xs text-muted-foreground font-medium">All-Time</p>
+                    <p className="text-xs text-muted-foreground font-medium">{tr("TasksPage.allTime")}</p>
                     <p className="text-xl font-bold text-foreground flex items-center gap-1.5">
                       {stats.totalCompleted}
                       {stats.totalCompleted >= 100 && <Trophy size={14} className="text-amber-400" />}
@@ -402,7 +407,7 @@ export default function TasksPage() {
                   {/* --- AI-MODIFIED (2026-04-25) --- */}
                   <button
                     type="button"
-                    aria-label="Dismiss milestone"
+                    aria-label={tr("TasksPage.dismissMilestone")}
                     onClick={() => setMilestoneMsg(null)}
                     className="text-muted-foreground hover:text-foreground p-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
@@ -445,7 +450,7 @@ export default function TasksPage() {
                       onClick={() => setClearConfirm(true)}
                       className="px-2.5 py-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                     >
-                      Clear {completedTasks.length} done
+                      {tr("TasksPage.clearDone", { length: completedTasks.length })}
                     </button>
                   )}
                   <button
@@ -461,7 +466,7 @@ export default function TasksPage() {
                     )}
                   >
                     <SquareCheck size={12} className="inline me-1" />
-                    {selectMode ? "Cancel" : "Select"}
+                    {selectMode ? tr("TasksPage.cancel") : tr("TasksPage.select")}
                   </button>
                 </div>
               </div>
@@ -469,15 +474,13 @@ export default function TasksPage() {
               {/* Bulk Action Bar */}
               {selectMode && selected.size > 0 && (
                 <div className="flex items-center gap-3 p-3 rounded-xl border border-primary/20 bg-primary/5">
-                  <span className="text-sm font-medium text-foreground flex-1">
-                    {selected.size} selected
-                  </span>
+                  <Trans t={tr} i18nKey="TasksPage.selected" components={{ c0: <span className="text-sm font-medium text-foreground flex-1" /> }} values={{ size: selected.size }} />
                   <button
                     onClick={() => setBulkDeleteConfirm(true)}
                     className="px-3 py-1.5 rounded-lg bg-destructive/15 text-destructive hover:bg-destructive/25 text-xs font-medium transition-colors"
                   >
                     <Trash2 size={12} className="inline me-1" />
-                    Delete
+                    {tr("TasksPage.delete")}
                   </button>
                 </div>
               )}
@@ -497,7 +500,7 @@ export default function TasksPage() {
                       if (e.key === "Enter") addTask()
                       if (e.key === "Escape") { setNewTask(""); setSelectedParentId(null); setParentDropdown(false) }
                     }}
-                    placeholder="What do you need to do?"
+                    placeholder={tr("TasksPage.whatDoYouNeedTo")}
                     maxLength={100}
                     className="flex-1 bg-transparent text-foreground text-sm placeholder:text-muted-foreground/60 focus:outline-none"
                   />
@@ -516,7 +519,7 @@ export default function TasksPage() {
                     className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:bg-muted disabled:text-muted-foreground text-white rounded-lg text-xs font-medium transition-colors flex items-center gap-1 flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     <Plus size={14} />
-                    {adding ? "..." : "Add"}
+                    {adding ? "..." : tr("TasksPage.add")}
                   </button>
                   {/* --- END AI-MODIFIED --- */}
                 </div>
@@ -525,10 +528,7 @@ export default function TasksPage() {
                   <div className="mt-2 pt-2 border-t border-border/50">
                     {selectedParentId ? (
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-muted-foreground">Adding under:</span>
-                        <span className="text-xs text-foreground font-medium truncate max-w-[140px] sm:max-w-[200px]">
-                          {tasks.find(t => t.id === selectedParentId)?.content}
-                        </span>
+                        <Trans t={tr} i18nKey="TasksPage.addingUnder" components={{ c0: <span className="text-[10px] text-muted-foreground" />, c1: <span className="text-xs text-foreground font-medium truncate max-w-[140px] sm:max-w-[200px]" /> }} values={{ content: tasks.find(t => t.id === selectedParentId)?.content }} />
                         <button
                           onClick={() => { setSelectedParentId(null); setParentDropdown(false) }}
                           className="text-muted-foreground hover:text-foreground p-0.5"
@@ -542,7 +542,7 @@ export default function TasksPage() {
                         className="text-[10px] text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
                       >
                         <ChevronDown size={10} className={cn("transition-transform", parentDropdown && "rotate-180")} />
-                        Add as subtask...
+                        {tr("TasksPage.addAsSubtask")}
                       </button>
                     )}
                     {parentDropdown && !selectedParentId && (
@@ -594,14 +594,14 @@ export default function TasksPage() {
               ) : tasks.length === 0 ? (
                 <EmptyState
                   icon={<CheckSquare size={48} strokeWidth={1} className="text-muted-foreground" />}
-                  title="No tasks yet"
-                  description="Add your first task above to start tracking your goals!"
+                  title={tr("TasksPage.noTasksYet")}
+                  description={tr("TasksPage.addYourFirstTaskAbove")}
                 />
               ) : filteredRootTasks.length === 0 ? (
                 <div className="text-center py-12">
                   <ListChecks size={40} strokeWidth={1} className="text-muted-foreground mx-auto mb-3" />
                   <p className="text-sm text-muted-foreground">
-                    {filter === "active" ? "All done! No active tasks." : "No completed tasks yet."}
+                    {filter === "active" ? tr("TasksPage.allDoneNoActiveTasks") : tr("TasksPage.noCompletedTasksYet")}
                   </p>
                 </div>
               ) : (
@@ -680,7 +680,7 @@ export default function TasksPage() {
                                   if (e.key === "Enter") addSubtask(task.id)
                                   if (e.key === "Escape") { setAddingSubtaskFor(null); setSubtaskContent("") }
                                 }}
-                                placeholder="Add subtask..."
+                                placeholder={tr("TasksPage.addSubtask")}
                                 maxLength={100}
                                 className="flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
                               />
@@ -710,12 +710,7 @@ export default function TasksPage() {
               {tasks.length > 0 && (
                 <div className="bg-card rounded-xl border border-border p-3">
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs text-muted-foreground">
-                      {completedTasks.length} of {tasks.length} complete
-                    </span>
-                    <span className="text-xs font-medium text-foreground">
-                      {tasks.length > 0 ? Math.round((completedTasks.length / tasks.length) * 100) : 0}%
-                    </span>
+                    <Trans t={tr} i18nKey="TasksPage.ofComplete" components={{ c0: <span className="text-xs text-muted-foreground" />, c1: <span className="text-xs font-medium text-foreground" /> }} values={{ length: completedTasks.length, length2: tasks.length, value: tasks.length > 0 ? Math.round((completedTasks.length / tasks.length) * 100) : 0 }} />
                   </div>
                   <div className="h-2 bg-muted rounded-full overflow-hidden">
                     <div
@@ -733,9 +728,9 @@ export default function TasksPage() {
           open={!!deleteTarget}
           onConfirm={confirmDelete}
           onCancel={() => setDeleteTarget(null)}
-          title="Delete task?"
+          title={tr("TasksPage.deleteTask")}
           message={deleteTarget ? `Are you sure you want to delete "${deleteTarget.content}"?` : ""}
-          confirmLabel="Delete"
+          confirmLabel={tr("TasksPage.delete")}
           variant="danger"
           loading={deleting}
         />
@@ -745,9 +740,9 @@ export default function TasksPage() {
           open={clearConfirm}
           onConfirm={clearCompleted}
           onCancel={() => setClearConfirm(false)}
-          title="Clear completed tasks?"
-          message={`This will remove ${completedTasks.length} completed task${completedTasks.length !== 1 ? "s" : ""}. This cannot be undone.`}
-          confirmLabel="Clear All"
+          title={tr("TasksPage.clearCompletedTasks")}
+          message={tr("TasksPage.thisWillRemoveCompletedTask", { length: completedTasks.length, value: completedTasks.length !== 1 ? tr("TasksPage.s") : "" })}
+          confirmLabel={tr("TasksPage.clearAll")}
           variant="danger"
         />
 
@@ -756,9 +751,9 @@ export default function TasksPage() {
           open={bulkDeleteConfirm}
           onConfirm={bulkDelete}
           onCancel={() => setBulkDeleteConfirm(false)}
-          title="Delete selected tasks?"
-          message={`This will remove ${selected.size} task${selected.size !== 1 ? "s" : ""}. This cannot be undone.`}
-          confirmLabel="Delete"
+          title={tr("TasksPage.deleteSelectedTasks")}
+          message={tr("TasksPage.thisWillRemoveTaskThis", { size: selected.size, value: selected.size !== 1 ? tr("TasksPage.s") : "" })}
+          confirmLabel={tr("TasksPage.delete")}
           variant="danger"
         />
       </AdminGuard>
@@ -796,6 +791,8 @@ function TaskRow({
   onSaveEdit, onCancelEdit, onToggleCollapse, onToggleSelect, onAddSubtask,
   editInputRef, isSubtask,
 }: TaskRowProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-tasks")
   return (
     <div
       className={cn(
@@ -875,7 +872,7 @@ function TaskRow({
       {/* Meta: reward badge + timestamp */}
       <div className="flex items-center gap-1.5 flex-shrink-0">
         {task.rewarded && (
-          <span className="flex items-center gap-0.5 text-[10px] text-amber-400/70" title="Coins rewarded">
+          <span className="flex items-center gap-0.5 text-[10px] text-amber-400/70" title={t("TaskRow.coinsRewarded")}>
             <Coins size={10} />
           </span>
         )}
@@ -893,7 +890,7 @@ function TaskRow({
             <button
               onClick={onAddSubtask}
               className="p-1 text-muted-foreground hover:text-foreground rounded hover:bg-muted/50 transition-colors"
-              title="Add subtask"
+              title={t("TaskRow.addSubtask")}
             >
               <Plus size={14} />
             </button>
@@ -901,7 +898,7 @@ function TaskRow({
           <button
             onClick={onDelete}
             className="p-1 text-muted-foreground hover:text-destructive rounded hover:bg-destructive/10 transition-colors"
-            title="Delete"
+            title={t("TaskRow.delete")}
           >
             <Trash2 size={14} />
           </button>
@@ -913,6 +910,6 @@ function TaskRow({
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-tasks"])),
   },
 })

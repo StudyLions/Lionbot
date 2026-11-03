@@ -27,6 +27,9 @@ import {
 } from "lucide-react"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-sticky-messages.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface StickyMessage {
   stickyid: number
@@ -97,6 +100,8 @@ function formFromSticky(s: StickyMessage): StickyForm {
 }
 
 function EmbedPreview({ form }: { form: StickyForm }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-sticky-messages")
   const borderColor = colorIntToHex(form.color)
   const hasContent = form.title || form.content
 
@@ -108,7 +113,7 @@ function EmbedPreview({ form }: { form: StickyForm }) {
     return (
       <div className="rounded-lg bg-card border border-border p-6 text-center">
         <Eye size={20} className="mx-auto text-muted-foreground mb-2" />
-        <p className="text-xs text-muted-foreground">Fill in the title or content to see a preview</p>
+        <p className="text-xs text-muted-foreground">{t("EmbedPreview.fillInTheTitleOr")}</p>
       </div>
     )
   }
@@ -116,7 +121,7 @@ function EmbedPreview({ form }: { form: StickyForm }) {
   return (
     <div className="rounded-lg bg-card border border-border p-4">
       <p className="text-[11px] font-medium text-muted-foreground mb-3 uppercase tracking-wider">
-        Preview — How it looks in Discord
+        {t("EmbedPreview.previewHowItLooksIn")}
       </p>
       {/* --- END AI-MODIFIED --- */}
       <div className="flex gap-3">
@@ -125,8 +130,7 @@ function EmbedPreview({ form }: { form: StickyForm }) {
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-sm font-semibold text-white">LionBot</span>
-            <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded font-medium">BOT</span>
+            <Trans t={t} i18nKey="EmbedPreview.lionbotBot" components={{ c0: <span className="text-sm font-semibold text-white" />, c1: <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded font-medium" /> }} />
           </div>
           <div
             className="rounded-md overflow-hidden border-s-4 bg-[#2b2d31] max-w-md"
@@ -134,7 +138,7 @@ function EmbedPreview({ form }: { form: StickyForm }) {
           >
             <div className="p-3 space-y-1.5">
               <p className="text-[11px] text-gray-400 font-medium">
-                📌 Sticky Message
+                {t("EmbedPreview.stickyMessage")}
               </p>
               {form.title && (
                 <p className="text-sm font-semibold text-white">{form.title}</p>
@@ -146,7 +150,7 @@ function EmbedPreview({ form }: { form: StickyForm }) {
               )}
               {form.image_url && (
                 <div className="mt-2 rounded bg-gray-700/40 h-32 flex items-center justify-center text-xs text-gray-500">
-                  Image: {form.image_url.length > 40 ? form.image_url.slice(0, 40) + "..." : form.image_url}
+                  {t("EmbedPreview.image", { value: form.image_url.length > 40 ? form.image_url.slice(0, 40) + "..." : form.image_url })}
                 </div>
               )}
               {form.footer_text && (
@@ -179,6 +183,8 @@ function StickyEditor({
   isNew: boolean
   serverId: string
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-sticky-messages")
   const update = <K extends keyof StickyForm>(key: K, val: StickyForm[K]) => {
     onChange({ ...form, [key]: val })
   }
@@ -186,12 +192,12 @@ function StickyEditor({
   return (
     <div className="space-y-6">
       <SectionCard
-        title={isNew ? "New Sticky Message" : "Edit Sticky Message"}
+        title={isNew ? t("StickyEditor.newStickyMessage") : t("StickyEditor.editStickyMessage")}
         icon={<Pin size={16} />}
         defaultOpen
       >
         <div className="space-y-4">
-          <SettingRow label="Channel" description="The text channel where this sticky will appear">
+          <SettingRow label={t("StickyEditor.channel")} description={t("StickyEditor.theTextChannelWhereThis")}>
             <ChannelSelect
               guildId={serverId}
               value={form.channelid}
@@ -200,27 +206,27 @@ function StickyEditor({
             />
           </SettingRow>
 
-          <SettingRow label="Title" description="Optional bold heading at the top of the embed (max 256 chars)">
+          <SettingRow label={t("StickyEditor.title")} description={t("StickyEditor.optionalBoldHeadingAtThe")}>
             <TextInput
               value={form.title}
               onChange={(v) => update("title", v)}
               maxLength={256}
-              placeholder="e.g. Server Rules"
+              placeholder={t("StickyEditor.eGServerRules")}
             />
           </SettingRow>
 
-          <SettingRow label="Content" description="The main message body (max 2000 chars)">
+          <SettingRow label={t("StickyEditor.content")} description={t("StickyEditor.theMainMessageBodyMax")}>
             <TextInput
               value={form.content}
               onChange={(v) => update("content", v)}
               maxLength={2000}
-              placeholder="Write your sticky message content here..."
+              placeholder={t("StickyEditor.writeYourStickyMessageContent")}
               multiline
               rows={6}
             />
           </SettingRow>
 
-          <SettingRow label="Embed Color" description="The colored bar on the left side of the embed">
+          <SettingRow label={t("StickyEditor.embedColor")} description={t("StickyEditor.theColoredBarOnThe")}>
             <input
               type="color"
               value={colorIntToHex(form.color)}
@@ -229,7 +235,7 @@ function StickyEditor({
             />
           </SettingRow>
 
-          <SettingRow label="Image URL" description="Optional image displayed in the embed">
+          <SettingRow label={t("StickyEditor.imageUrl")} description={t("StickyEditor.optionalImageDisplayedInThe")}>
             <TextInput
               value={form.image_url}
               onChange={(v) => update("image_url", v)}
@@ -237,18 +243,18 @@ function StickyEditor({
             />
           </SettingRow>
 
-          <SettingRow label="Footer Text" description="Small text at the bottom of the embed (max 256 chars)">
+          <SettingRow label={t("StickyEditor.footerText")} description={t("StickyEditor.smallTextAtTheBottom")}>
             <TextInput
               value={form.footer_text}
               onChange={(v) => update("footer_text", v)}
               maxLength={256}
-              placeholder="e.g. Last updated March 2026"
+              placeholder={t("StickyEditor.eGLastUpdatedMarch")}
             />
           </SettingRow>
 
           <SettingRow
-            label="Repost Interval"
-            description="Minimum seconds between reposts when new messages arrive (30-300)"
+            label={t("StickyEditor.repostInterval")}
+            description={t("StickyEditor.minimumSecondsBetweenRepostsWhen")}
           >
             <NumberInput
               value={form.interval_seconds}
@@ -259,7 +265,7 @@ function StickyEditor({
             />
           </SettingRow>
 
-          <SettingRow label="Enabled" description="Toggle this sticky on or off">
+          <SettingRow label={t("StickyEditor.enabled")} description={t("StickyEditor.toggleThisStickyOnOr")}>
             <Toggle
               checked={form.enabled}
               onChange={(v) => update("enabled", v)}
@@ -275,7 +281,7 @@ function StickyEditor({
         onSave={onSave}
         onReset={onCancel}
         saving={saving}
-        label={isNew ? "Create Sticky" : "Save Changes"}
+        label={isNew ? t("StickyEditor.createSticky") : t("StickyEditor.saveChanges")}
       />
     </div>
   )
@@ -311,6 +317,8 @@ function useGuildChannels(guildId: string | undefined) {
 // --- END AI-MODIFIED ---
 
 export default function StickyMessagesPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-sticky-messages")
   const router = useRouter()
   const serverId = router.query.id as string
   const apiUrl = serverId ? `/api/dashboard/servers/${serverId}/sticky-messages` : null
@@ -353,30 +361,30 @@ export default function StickyMessagesPage() {
     setSaving(true)
     try {
       if (!editing.form.content.trim()) {
-        toast.error("Content is required")
+        toast.error(t("StickyMessagesPage.contentIsRequired"))
         setSaving(false)
         return
       }
       if (!editing.form.channelid) {
-        toast.error("Please select a channel")
+        toast.error(t("StickyMessagesPage.pleaseSelectAChannel"))
         setSaving(false)
         return
       }
 
       if (editing.isNew) {
         await dashboardMutate("POST", apiUrl, editing.form)
-        toast.success("Sticky message created")
+        toast.success(t("StickyMessagesPage.stickyMessageCreated"))
       } else {
         await dashboardMutate("PATCH", apiUrl, {
           stickyid: editing.stickyid,
           ...editing.form,
         })
-        toast.success("Sticky message updated — allow 1-2 min to take effect")
+        toast.success(t("StickyMessagesPage.stickyMessageUpdatedAllow1"))
       }
       setEditing(null)
       invalidate(apiUrl)
     } catch (err: any) {
-      toast.error(err.message || "Failed to save")
+      toast.error(err.message || t("StickyMessagesPage.failedToSave"))
     } finally {
       setSaving(false)
     }
@@ -387,11 +395,11 @@ export default function StickyMessagesPage() {
     setDeleting(true)
     try {
       await dashboardMutate("DELETE", apiUrl, { stickyid: deleteTarget.stickyid })
-      toast.success("Sticky message deleted")
+      toast.success(t("StickyMessagesPage.stickyMessageDeleted"))
       setDeleteTarget(null)
       invalidate(apiUrl)
     } catch (err: any) {
-      toast.error(err.message || "Failed to delete")
+      toast.error(err.message || t("StickyMessagesPage.failedToDelete"))
     } finally {
       setDeleting(false)
     }
@@ -402,9 +410,9 @@ export default function StickyMessagesPage() {
     try {
       await dashboardMutate("PATCH", apiUrl, { stickyid: s.stickyid, enabled })
       invalidate(apiUrl)
-      toast.success(enabled ? "Sticky enabled" : "Sticky disabled")
+      toast.success(enabled ? t("StickyMessagesPage.stickyEnabled") : t("StickyMessagesPage.stickyDisabled"))
     } catch (err: any) {
-      toast.error(err.message || "Failed to toggle")
+      toast.error(err.message || t("StickyMessagesPage.failedToToggle"))
     }
   }, [apiUrl])
 
@@ -412,8 +420,8 @@ export default function StickyMessagesPage() {
   const pageContent = editing ? (
     <>
       <PageHeader
-        title={editing.isNew ? "New Sticky Message" : "Edit Sticky Message"}
-        description="Configure a persistent message that stays at the bottom of a channel"
+        title={editing.isNew ? t("StickyMessagesPage.newStickyMessage") : t("StickyMessagesPage.editStickyMessage")}
+        description={t("StickyMessagesPage.configureAPersistentMessageThat")}
         actions={
           <button
             onClick={cancelEdit}
@@ -436,8 +444,8 @@ export default function StickyMessagesPage() {
   ) : (
     <>
       <PageHeader
-        title="Sticky Messages"
-        description="Keep important messages pinned to the bottom of channels. The bot automatically reposts them whenever someone sends a new message."
+        title={t("StickyMessagesPage.stickyMessages")}
+        description={t("StickyMessagesPage.keepImportantMessagesPinnedTo")}
       />
 
       {isLoading ? (
@@ -448,8 +456,8 @@ export default function StickyMessagesPage() {
         </div>
       ) : !isPremium ? (
         <PremiumGate
-          title="Sticky Messages"
-          subtitle="Keep important announcements, rules, and links always visible at the bottom of any channel — automatically."
+          title={t("StickyMessagesPage.stickyMessages")}
+          subtitle={t("StickyMessagesPage.keepImportantAnnouncementsRulesAnd")}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-8">
             {[
@@ -473,7 +481,7 @@ export default function StickyMessagesPage() {
 
           <div className="rounded-xl bg-gray-800/40 border border-gray-700/40 p-4 sm:p-5">
             <p className="text-[11px] font-medium text-gray-500 mb-3 uppercase tracking-wider">
-              Preview — What it looks like in Discord
+              {t("StickyMessagesPage.previewWhatItLooksLike")}
             </p>
             <div className="flex gap-3">
               <div className="w-8 h-8 rounded-full bg-primary/20 flex-shrink-0 flex items-center justify-center">
@@ -481,21 +489,17 @@ export default function StickyMessagesPage() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-sm font-semibold text-white">LionBot</span>
-                  <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded font-medium">BOT</span>
+                  <Trans t={t} i18nKey="StickyMessagesPage.lionbotBot" components={{ c0: <span className="text-sm font-semibold text-white" />, c1: <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded font-medium" /> }} />
                 </div>
                 <div className="rounded-md overflow-hidden border-s-4 border-s-amber-500 bg-[#2b2d31] max-w-md">
                   <div className="p-3 space-y-1.5">
-                    <p className="text-[11px] text-gray-400 font-medium">📌 Sticky Message</p>
-                    <p className="text-sm font-semibold text-white">Server Rules</p>
+                    <p className="text-[11px] text-gray-400 font-medium">{t("StickyMessagesPage.stickyMessage")}</p>
+                    <p className="text-sm font-semibold text-white">{t("StickyMessagesPage.serverRules")}</p>
                     <p className="text-[13px] text-gray-300 leading-relaxed">
-                      1. Be respectful to all members{"\n"}
-                      2. No spam or self-promotion{"\n"}
-                      3. Use channels for their intended purpose{"\n"}
-                      4. Have fun studying! 📚
+                      {t("StickyMessagesPage.n1BeRespectfulToAll")}
                     </p>
                     <p className="text-[11px] text-gray-500 pt-1 border-t border-gray-700/30 mt-2">
-                      Updated automatically by LionBot
+                      {t("StickyMessagesPage.updatedAutomaticallyByLionbot")}
                     </p>
                   </div>
                 </div>
@@ -506,22 +510,22 @@ export default function StickyMessagesPage() {
       ) : stickies.length === 0 ? (
         <EmptyState
           icon={<Pin size={32} />}
-          title="No Sticky Messages Yet"
-          description="Create your first sticky message to keep important information always visible at the bottom of a channel."
+          title={t("StickyMessagesPage.noStickyMessagesYet")}
+          description={t("StickyMessagesPage.createYourFirstStickyMessage")}
           action={{ label: "Create Sticky", onClick: startNew }}
         />
       ) : (
         <div className="space-y-4">
           <div className="flex justify-between items-center">
             <div className="text-sm text-muted-foreground">
-              {stickies.length}/{limit} sticky messages
+              {t("StickyMessagesPage.stickyMessages2", { length: stickies.length, limit })}
             </div>
             {stickies.length < limit && (
               <button
                 onClick={startNew}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/20 text-primary rounded-md text-sm hover:bg-primary/30 transition-colors"
               >
-                <Plus size={14} /> New Sticky
+                <Plus size={14} />{" "}{t("StickyMessagesPage.newSticky")}
               </button>
             )}
           </div>
@@ -553,20 +557,20 @@ export default function StickyMessagesPage() {
                         <Hash size={14} className="text-muted-foreground" />
                       )}
                       <span className={`text-sm font-medium ${isDeleted ? "text-red-400" : "text-gray-300"}`}>
-                        {isDeleted ? "Deleted Channel" : (channel?.name ?? s.channelid)}
+                        {isDeleted ? t("StickyMessagesPage.deletedChannel") : (channel?.name ?? s.channelid)}
                       </span>
                       {isDeleted ? (
-                        <Badge variant="error">Channel Deleted</Badge>
+                        <Badge variant="error">{t("StickyMessagesPage.channelDeleted")}</Badge>
                       ) : (
                         <Badge variant={s.enabled ? "success" : "default"}>
-                          {s.enabled ? "Active" : "Disabled"}
+                          {s.enabled ? t("StickyMessagesPage.active") : t("StickyMessagesPage.disabled")}
                         </Badge>
                       )}
-                      <Badge variant="info">Every {s.interval_seconds}s</Badge>
+                      <Badge variant="info">{t("StickyMessagesPage.everyS", { interval_seconds: s.interval_seconds })}</Badge>
                     </div>
                     {isDeleted && (
                       <p className="text-xs text-red-400/80 mt-1">
-                        This channel no longer exists. The sticky will not function — you can safely delete it.
+                        {t("StickyMessagesPage.thisChannelNoLongerExists")}
                       </p>
                     )}
                     {s.title && (
@@ -585,14 +589,14 @@ export default function StickyMessagesPage() {
                     <button
                       onClick={() => startEdit(s)}
                       className="p-1.5 text-muted-foreground hover:text-foreground transition-colors"
-                      title="Edit"
+                      title={t("StickyMessagesPage.edit")}
                     >
                       <Pencil size={14} />
                     </button>
                     <button
                       onClick={() => setDeleteTarget(s)}
                       className="p-1.5 text-muted-foreground hover:text-red-400 transition-colors"
-                      title="Delete"
+                      title={t("StickyMessagesPage.delete")}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -609,8 +613,8 @@ export default function StickyMessagesPage() {
         open={!!deleteTarget}
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
-        title="Delete Sticky Message"
-        message={`Are you sure you want to delete the sticky message${deleteTarget?.title ? ` "${deleteTarget.title}"` : ""}? The bot will stop reposting it immediately.`}
+        title={t("StickyMessagesPage.deleteStickyMessage")}
+        message={t("StickyMessagesPage.areYouSureYouWant", { value: deleteTarget?.title ? ` "${deleteTarget.title}"` : "" })}
         variant="danger"
       />
 
@@ -619,11 +623,9 @@ export default function StickyMessagesPage() {
         <div className="mt-6 rounded-lg bg-gray-800/30 border border-gray-700/30 p-4 flex items-start gap-3">
           <Info size={16} className="text-muted-foreground flex-shrink-0 mt-0.5" />
           <div className="text-xs text-muted-foreground leading-relaxed">
-            <p className="font-medium text-gray-400 mb-1">How it works</p>
+            <p className="font-medium text-gray-400 mb-1">{t("StickyMessagesPage.howItWorks")}</p>
             <p>
-              When someone sends a message in a channel with a sticky, the bot deletes the old sticky
-              and reposts it — keeping it as the last message. The interval setting controls how often
-              it can repost (to avoid rate limits). Changes made here take effect within 5 minutes.
+              {t("StickyMessagesPage.whenSomeoneSendsAMessage")}
             </p>
           </div>
         </div>
@@ -633,7 +635,7 @@ export default function StickyMessagesPage() {
   // --- END AI-MODIFIED ---
 
   return (
-    <Layout SEO={{ title: "Sticky Messages", description: "Configure persistent sticky messages for your channels" }}>
+    <Layout SEO={{ title: t("StickyMessagesPage.stickyMessages"), description: t("StickyMessagesPage.configurePersistentStickyMessagesFor") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="admin">
           {/* --- AI-REPLACED (2026-03-24) ---
@@ -660,6 +662,6 @@ export default function StickyMessagesPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-sticky-messages"])),
   },
 })

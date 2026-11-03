@@ -15,6 +15,9 @@ import {
   type ThemeTier,
   type TimerTheme,
 } from "@/constants/TimerThemes"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-session-focus.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface Props {
   currentTheme: string
@@ -81,6 +84,8 @@ export default function TimerThemePicker({
   onSelect,
   onClose,
 }: Props) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-session-focus")
   const [saving, setSaving] = useState<string | null>(null)
 
   const handleSelect = useCallback(
@@ -124,9 +129,9 @@ export default function TimerThemePicker({
 
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-bold text-gray-200">Timer Theme</h3>
+            <h3 className="text-sm font-bold text-gray-200">{t("TimerThemePicker.timerTheme")}</h3>
             <p className="text-xs text-gray-500 mt-0.5">
-              Customize your focus experience
+              {t("TimerThemePicker.customizeYourFocusExperience")}
             </p>
           </div>
           <button
@@ -203,13 +208,8 @@ export default function TimerThemePicker({
           <div className="flex items-center gap-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
             <Crown size={14} className="text-amber-400 flex-shrink-0" />
             <p className="text-[11px] text-amber-300/80">
-              Unlock premium themes with a{" "}
-              <a
-                href="/donate"
-                className="underline hover:text-amber-200 transition-colors"
-              >
-                LionHeart subscription
-              </a>
+              <Trans t={t} i18nKey="TimerThemePicker.unlockPremiumThemesWithA" components={{ c0: <a href="/donate"
+                className="underline hover:text-amber-200 transition-colors" /> }} />
             </p>
           </div>
         )}

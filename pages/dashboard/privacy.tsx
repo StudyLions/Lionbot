@@ -19,6 +19,9 @@ import {
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import Link from "next/link"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-privacy.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface DataCounts {
   voice_sessions: number
@@ -49,6 +52,8 @@ interface PendingRequest {
 }
 
 export default function PrivacyPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-privacy")
   const { data: session } = useSession()
   const [dataCounts, setDataCounts] = useState<DataCounts | null>(null)
   const [loadingCounts, setLoadingCounts] = useState(true)
@@ -94,7 +99,7 @@ export default function PrivacyPage() {
         return
       }
       if (!res.ok) {
-        toast.error("Export failed. Please try again later.")
+        toast.error(t("PrivacyPage.exportFailedPleaseTryAgain"))
         return
       }
       const blob = await res.blob()
@@ -108,10 +113,10 @@ export default function PrivacyPage() {
       a.click()
       document.body.removeChild(a)
       URL.revokeObjectURL(url)
-      toast.success("Your data export has been downloaded.")
+      toast.success(t("PrivacyPage.yourDataExportHasBeen"))
       setExportCooldown("You can export again in 24 hours.")
     } catch {
-      toast.error("Export failed. Please try again later.")
+      toast.error(t("PrivacyPage.exportFailedPleaseTryAgain"))
     } finally {
       setExporting(false)
     }
@@ -127,7 +132,7 @@ export default function PrivacyPage() {
       })
       const data = await res.json()
       if (res.ok) {
-        toast.success("Deletion request submitted.")
+        toast.success(t("PrivacyPage.deletionRequestSubmitted"))
         setPendingRequest({
           requestId: data.requestId,
           status: "PENDING",
@@ -137,10 +142,10 @@ export default function PrivacyPage() {
         setShowConfirm(false)
         setReason("")
       } else {
-        toast.error(data.error || "Something went wrong.")
+        toast.error(data.error || t("PrivacyPage.somethingWentWrong"))
       }
     } catch {
-      toast.error("Network error. Please try again.")
+      toast.error(t("PrivacyPage.networkErrorPleaseTryAgain"))
     } finally {
       setSubmitting(false)
     }
@@ -152,25 +157,25 @@ export default function PrivacyPage() {
       const res = await fetch("/api/privacy/deletion-request", { method: "DELETE" })
       const data = await res.json()
       if (res.ok) {
-        toast.success("Deletion request cancelled.")
+        toast.success(t("PrivacyPage.deletionRequestCancelled"))
         setPendingRequest(null)
       } else {
-        toast.error(data.error || "Something went wrong.")
+        toast.error(data.error || t("PrivacyPage.somethingWentWrong"))
       }
     } catch {
-      toast.error("Network error. Please try again.")
+      toast.error(t("PrivacyPage.networkErrorPleaseTryAgain"))
     } finally {
       setCancelling(false)
     }
   }
 
   return (
-    <Layout SEO={{ title: "Privacy | LionBot Dashboard", description: "View, export, or request deletion of your personal data stored by LionBot." }}>
+    <Layout SEO={{ title: t("PrivacyPage.privacyLionbotDashboard"), description: t("PrivacyPage.viewExportOrRequestDeletion") }}>
       <AdminGuard>
         <DashboardShell nav={<DashboardNav />}>
           <PageHeader
-            title="Privacy & Data"
-            description="View, export, or request deletion of all personal data we store about you."
+            title={t("PrivacyPage.privacyData")}
+            description={t("PrivacyPage.viewExportOrRequestDeletion2")}
             breadcrumbs={[
               { label: "Dashboard", href: "/dashboard" },
               { label: "Privacy" },
@@ -181,10 +186,10 @@ export default function PrivacyPage() {
           <section className="rounded-2xl border border-border bg-card p-6">
             <div className="flex items-center gap-3 mb-4">
               <Database size={20} className="text-blue-400" />
-              <h2 className="text-lg font-semibold text-foreground">Your Data Summary</h2>
+              <h2 className="text-lg font-semibold text-foreground">{t("PrivacyPage.yourDataSummary")}</h2>
             </div>
             <p className="text-sm text-muted-foreground mb-4">
-              Here is an overview of what data we currently store about your account.
+              {t("PrivacyPage.hereIsAnOverviewOf")}
             </p>
             {loadingCounts ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -194,30 +199,30 @@ export default function PrivacyPage() {
               </div>
             ) : dataCounts ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                <CountCard label="Voice Sessions" value={dataCounts.voice_sessions} />
-                <CountCard label="Text Sessions" value={dataCounts.text_sessions} />
-                <CountCard label="Workout Sessions" value={dataCounts.workout_sessions} />
-                <CountCard label="Tasks" value={dataCounts.tasks} />
-                <CountCard label="Reminders" value={dataCounts.reminders} />
-                <CountCard label="Server Memberships" value={dataCounts.server_memberships} />
-                <CountCard label="Coin Transactions" value={dataCounts.coin_transactions} />
-                <CountCard label="Gem Transactions" value={dataCounts.gem_transactions} />
-                <CountCard label="Moderation Tickets" value={dataCounts.moderation_tickets} />
+                <CountCard label={t("PrivacyPage.voiceSessions")} value={dataCounts.voice_sessions} />
+                <CountCard label={t("PrivacyPage.textSessions")} value={dataCounts.text_sessions} />
+                <CountCard label={t("PrivacyPage.workoutSessions")} value={dataCounts.workout_sessions} />
+                <CountCard label={t("PrivacyPage.tasks")} value={dataCounts.tasks} />
+                <CountCard label={t("PrivacyPage.reminders")} value={dataCounts.reminders} />
+                <CountCard label={t("PrivacyPage.serverMemberships")} value={dataCounts.server_memberships} />
+                <CountCard label={t("PrivacyPage.coinTransactions")} value={dataCounts.coin_transactions} />
+                <CountCard label={t("PrivacyPage.gemTransactions")} value={dataCounts.gem_transactions} />
+                <CountCard label={t("PrivacyPage.moderationTickets")} value={dataCounts.moderation_tickets} />
                 {/* --- AI-MODIFIED (2026-09-10) --- */}
                 {/* Purpose: Show optional community-email records in the data summary. */}
-                <CountCard label="Community Email Records" value={dataCounts.email_campaign_deliveries ?? 0} />
-                <CountCard label="Email Opt-in Records" value={dataCounts.email_campaign_subscriptions ?? 0} />
-                <CountCard label="Email Delivery Blocks" value={dataCounts.email_campaign_suppressions ?? 0} />
+                <CountCard label={t("PrivacyPage.communityEmailRecords")} value={dataCounts.email_campaign_deliveries ?? 0} />
+                <CountCard label={t("PrivacyPage.emailOptInRecords")} value={dataCounts.email_campaign_subscriptions ?? 0} />
+                <CountCard label={t("PrivacyPage.emailDeliveryBlocks")} value={dataCounts.email_campaign_suppressions ?? 0} />
                 {/* --- END AI-MODIFIED --- */}
                 {dataCounts.has_pet && (
                   <>
-                    <CountCard label="Pet Inventory" value={dataCounts.pet_inventory_items} />
-                    <CountCard label="Farm Plots" value={dataCounts.farm_plots} />
+                    <CountCard label={t("PrivacyPage.petInventory")} value={dataCounts.pet_inventory_items} />
+                    <CountCard label={t("PrivacyPage.farmPlots")} value={dataCounts.farm_plots} />
                   </>
                 )}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">Could not load data summary.</p>
+              <p className="text-sm text-muted-foreground">{t("PrivacyPage.couldNotLoadDataSummary")}</p>
             )}
           </section>
 
@@ -225,14 +230,13 @@ export default function PrivacyPage() {
           <section className="rounded-2xl border border-border bg-card p-6">
             <div className="flex items-center gap-3 mb-4">
               <FileJson size={20} className="text-green-400" />
-              <h2 className="text-lg font-semibold text-foreground">Download My Data</h2>
+              <h2 className="text-lg font-semibold text-foreground">{t("PrivacyPage.downloadMyData")}</h2>
             </div>
             <p className="text-sm text-muted-foreground mb-2">
-              Download a complete copy of all personal data we store about you in JSON format.
-              This includes your profile, voice sessions, tasks, economy data, pet data, and more.
+              {t("PrivacyPage.downloadACompleteCopyOf")}
             </p>
             <p className="text-xs text-muted-foreground/70 mb-4">
-              You can download your data once every 24 hours. The file may take a moment to generate.
+              {t("PrivacyPage.youCanDownloadYourData")}
             </p>
             {exportCooldown && (
               <p className="text-sm text-amber-400 mb-3">{exportCooldown}</p>
@@ -243,7 +247,7 @@ export default function PrivacyPage() {
               className="flex items-center gap-2 px-5 py-2.5 bg-green-600 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all hover:shadow-lg hover:shadow-green-500/25 active:scale-95"
             >
               <Download size={16} />
-              {exporting ? "Generating export..." : "Download My Data"}
+              {exporting ? t("PrivacyPage.generatingExport") : t("PrivacyPage.downloadMyData")}
             </button>
           </section>
 
@@ -251,7 +255,7 @@ export default function PrivacyPage() {
           <section className="rounded-2xl border-2 border-red-500/20 bg-red-500/5 p-6">
             <div className="flex items-center gap-3 mb-4">
               <Trash2 size={20} className="text-red-400" />
-              <h2 className="text-lg font-semibold text-foreground">Request Data Deletion</h2>
+              <h2 className="text-lg font-semibold text-foreground">{t("PrivacyPage.requestDataDeletion")}</h2>
             </div>
 
             {/* Warning box */}
@@ -259,27 +263,22 @@ export default function PrivacyPage() {
               <div className="flex gap-3">
                 <AlertTriangle size={20} className="text-amber-400 flex-shrink-0 mt-0.5" />
                 <div className="text-sm space-y-2">
-                  <p className="text-amber-200 font-medium">Important: Read before requesting deletion</p>
+                  <p className="text-amber-200 font-medium">{t("PrivacyPage.importantReadBeforeRequestingDeletion")}</p>
                   <ul className="text-muted-foreground space-y-1.5 list-disc ps-4">
                     <li>
-                      If you remain in Discord servers where LionBot is active, the bot will <strong className="text-foreground">automatically recreate your data</strong> when
-                      it detects your activity (joining voice channels, sending messages, etc.).
+                      <Trans t={t} i18nKey="PrivacyPage.ifYouRemainInDiscord" components={{ c0: <strong className="text-foreground" /> }} />
                     </li>
                     <li>
-                      To ensure your data is not re-collected, you should <strong className="text-foreground">leave all servers that have LionBot</strong> before
-                      or after requesting deletion.
+                      <Trans t={t} i18nKey="PrivacyPage.toEnsureYourDataIs" components={{ c0: <strong className="text-foreground" /> }} />
                     </li>
                     <li>
-                      For a complete removal from all aspects of Discord and LionBot, you may also want to <strong className="text-foreground">delete
-                      your Discord account</strong> entirely.
+                      <Trans t={t} i18nKey="PrivacyPage.forACompleteRemovalFrom" components={{ c0: <strong className="text-foreground" /> }} />
                     </li>
                     <li>
-                      There is a <strong className="text-foreground">14-day cooling-off period</strong> during which you can cancel your request.
-                      After that, an admin will review and permanently delete your data.
+                      <Trans t={t} i18nKey="PrivacyPage.thereIsA14Day" components={{ c0: <strong className="text-foreground" /> }} />
                     </li>
                     <li>
-                      Transaction records and moderation tickets will be <strong className="text-foreground">anonymized</strong> (your
-                      identity removed) rather than deleted, to preserve server integrity.
+                      <Trans t={t} i18nKey="PrivacyPage.transactionRecordsAndModerationTickets" components={{ c0: <strong className="text-foreground" /> }} />
                     </li>
                   </ul>
                 </div>
@@ -294,21 +293,17 @@ export default function PrivacyPage() {
                   <div className="flex items-start gap-3">
                     <Clock size={18} className="text-yellow-400 mt-0.5" />
                     <div>
-                      <p className="text-yellow-400 font-medium">Pending Deletion Request</p>
+                      <p className="text-yellow-400 font-medium">{t("PrivacyPage.pendingDeletionRequest")}</p>
                       <p className="text-sm text-muted-foreground mt-1">
-                        Request #{pendingRequest.requestId} submitted on{" "}
-                        {new Date(pendingRequest.requestedAt).toLocaleDateString("en-US", {
+                        {t("PrivacyPage.requestSubmittedOn", { requestId: pendingRequest.requestId, value: new Date(pendingRequest.requestedAt).toLocaleDateString("en-US", {
                           year: "numeric", month: "long", day: "numeric",
-                        })}
+                        }) })}
                       </p>
                       {pendingRequest.cooloffExpiresAt && (
                         <p className="text-sm text-muted-foreground mt-1">
-                          Cooling-off period ends on{" "}
-                          <span className="text-foreground font-medium">
-                            {new Date(pendingRequest.cooloffExpiresAt).toLocaleDateString("en-US", {
+                          <Trans t={t} i18nKey="PrivacyPage.coolingOffPeriodEndsOn" components={{ c0: <span className="text-foreground font-medium" /> }} values={{ value: new Date(pendingRequest.cooloffExpiresAt).toLocaleDateString("en-US", {
                               year: "numeric", month: "long", day: "numeric",
-                            })}
-                          </span>
+                            }) }} />
                         </p>
                       )}
                     </div>
@@ -320,14 +315,14 @@ export default function PrivacyPage() {
                   className="flex items-center gap-2 px-5 py-2.5 bg-gray-600 hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all active:scale-95"
                 >
                   <XCircle size={16} />
-                  {cancelling ? "Cancelling..." : "Cancel Deletion Request"}
+                  {cancelling ? t("PrivacyPage.cancelling") : t("PrivacyPage.cancelDeletionRequest")}
                 </button>
               </div>
             ) : showConfirm ? (
               <div className="space-y-4">
                 <div>
                   <label htmlFor="deletion-reason" className="block text-sm font-medium text-muted-foreground mb-2">
-                    Reason for deletion (optional)
+                    {t("PrivacyPage.reasonForDeletionOptional")}
                   </label>
                   <textarea
                     id="deletion-reason"
@@ -335,7 +330,7 @@ export default function PrivacyPage() {
                     onChange={(e) => setReason(e.target.value)}
                     maxLength={1000}
                     rows={3}
-                    placeholder="You may optionally tell us why you're requesting deletion..."
+                    placeholder={t("PrivacyPage.youMayOptionallyTellUs")}
                     className="w-full rounded-xl bg-card border border-border px-4 py-3 text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-red-500/50 resize-none"
                   />
                 </div>
@@ -346,18 +341,17 @@ export default function PrivacyPage() {
                     className="flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all hover:shadow-lg hover:shadow-red-500/25 active:scale-95"
                   >
                     <Trash2 size={16} />
-                    {submitting ? "Submitting..." : "Confirm Deletion Request"}
+                    {submitting ? t("PrivacyPage.submitting") : t("PrivacyPage.confirmDeletionRequest")}
                   </button>
                   <button
                     onClick={() => { setShowConfirm(false); setReason("") }}
                     className="px-5 py-2.5 bg-gray-700 hover:bg-gray-600 text-white rounded-xl font-medium transition-all active:scale-95"
                   >
-                    Cancel
+                    {t("PrivacyPage.cancel")}
                   </button>
                 </div>
                 <p className="text-xs text-muted-foreground/70">
-                  By clicking &quot;Confirm&quot;, you acknowledge that after the 14-day cooling-off period,
-                  an admin will review and permanently delete all of your data from our systems.
+                  {t("PrivacyPage.byClickingConfirmYouAcknowledge")}
                 </p>
               </div>
             ) : (
@@ -366,18 +360,17 @@ export default function PrivacyPage() {
                 className="flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-medium transition-all hover:shadow-lg hover:shadow-red-500/25 active:scale-95"
               >
                 <Trash2 size={16} />
-                Request Data Deletion
+                {t("PrivacyPage.requestDataDeletion")}
               </button>
             )}
           </section>
 
           {/* Link to privacy policy */}
           <div className="text-center text-sm text-muted-foreground pb-8">
-            Read our full{" "}
+            {t("PrivacyPage.readOurFull")}{" "}
             <Link href="/privacy-policy" className="text-primary hover:underline">
-              Privacy Policy
-            </Link>{" "}
-            for details on what data we collect, how we use it, and your rights.
+              {t("PrivacyPage.privacyPolicy")}
+            </Link>{" "}{t("PrivacyPage.forDetailsOnWhatData")}
           </div>
         </DashboardShell>
       </AdminGuard>
@@ -396,6 +389,6 @@ function CountCard({ label, value }: { label: string; value: number }) {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"]) /* AI-MODIFIED (2026-11-03): + dashboard (shared dashboard UI text) */),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-privacy"]) /* AI-MODIFIED (2026-11-03): + dashboard (shared dashboard UI text) */),
   },
 })

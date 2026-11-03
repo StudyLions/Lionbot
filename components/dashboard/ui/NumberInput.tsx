@@ -24,6 +24,9 @@ interface NumberInputProps {
 // so users can type intermediate values (e.g. clearing "49" to type "120" without
 // the empty/partial value being rejected for being below min)
 import { useState, useEffect } from "react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export default function NumberInput({
   value,
@@ -39,6 +42,8 @@ export default function NumberInput({
   id,
   allowNull = false,
 }: NumberInputProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard")
   const inputId = id || `num-${label?.replace(/\s+/g, "-").toLowerCase() || "default"}`
   const isDefault = defaultValue !== undefined && value === defaultValue
 
@@ -114,9 +119,9 @@ export default function NumberInput({
             type="button"
             onClick={() => onChange(defaultValue)}
             className="text-xs text-muted-foreground hover:text-foreground/80 transition-colors"
-            title={`Reset to default (${defaultValue})`}
+            title={t("NumberInput.resetToDefault", { value: defaultValue })}
           >
-            Default: {defaultValue}
+            {t("NumberInput.default", { value: defaultValue })}
           </button>
         )}
       </div>

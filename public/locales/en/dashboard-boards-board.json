@@ -1,0 +1,61 @@
+{
+  "HistoryPanel": {
+    "activity": "Activity",
+    "noActivityYet": "No activity yet",
+    "loading": "Loading...",
+    "loadMore": "Load more"
+  },
+  "KanbanColumn": {
+    "rename": "Rename",
+    "delete": "Delete",
+    "taskName": "Task name...",
+    "add": "Add",
+    "cancel": "Cancel",
+    "addTask": "Add task"
+  },
+  "MemberPanel": {
+    "memberAdded": "Member added",
+    "failedToAddMember": "Failed to add member",
+    "networkError": "Network error",
+    "roleUpdated": "Role updated",
+    "failedToUpdateRole": "Failed to update role",
+    "memberRemoved": "Member removed",
+    "failedToRemoveMember": "Failed to remove member",
+    "leftTheBoard": "Left the board",
+    "failedToLeave": "Failed to leave",
+    "members": "Members ({{length}})",
+    "addMember": "Add Member",
+    "discordUserId": "Discord User ID",
+    "editor": "Editor",
+    "viewer": "Viewer",
+    "adding": "Adding...",
+    "add": "Add",
+    "you": "(you)",
+    "owner": "Owner",
+    "leaveBoard": "Leave board"
+  },
+  "TaskCard": {
+    "descriptionOptional": "Description (optional)",
+    "save": "Save",
+    "cancel": "Cancel",
+    "unknown": "Unknown"
+  },
+  "BoardPage": {
+    "taskDeleted": "Task deleted",
+    "columnDeleted": "Column deleted",
+    "boardLionbotDashboard": "Board - LionBot Dashboard",
+    "sharedKanbanBoard": "Shared kanban board",
+    "boardNotFound": "Board Not Found",
+    "boardNotFound2": "Board not found",
+    "boardNotFoundOrYou": "Board not found or you don't have access.",
+    "backToBoards": "Back to Boards",
+    "lionbotDashboard": "{{name}} - LionBot Dashboard",
+    "done": "<c0>{{completedTasks}}/{{totalTasks}} done</c0>",
+    "members": "Members",
+    "activity": "Activity",
+    "columnName": "Column name...",
+    "add": "Add",
+    "cancel": "Cancel",
+    "addColumn": "Add Column"
+  }
+}

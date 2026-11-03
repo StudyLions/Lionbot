@@ -10,6 +10,9 @@
 import { useState } from "react";
 import { Shuffle, Lock } from "lucide-react";
 import { CARD_LOOKS, type CardLook } from "@/constants/CardLookPresets";
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-supporter.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface LooksGalleryProps {
   activeLookId?: string | null;
@@ -193,13 +196,15 @@ export default function LooksGallery({
   onSurprise,
   isSupporter,
 }: LooksGalleryProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-supporter")
   return (
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-bold text-foreground">Curated looks</h3>
+          <h3 className="text-sm font-bold text-foreground">{t("LooksGallery.curatedLooks")}</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            One click applies a coordinated palette, particle and border. Tweak from there.
+            {t("LooksGallery.oneClickAppliesACoordinated")}
           </p>
         </div>
         <button
@@ -214,7 +219,7 @@ export default function LooksGallery({
           }}
         >
           <Shuffle size={12} />
-          Surprise me
+          {t("LooksGallery.surpriseMe")}
         </button>
       </div>
 
@@ -234,8 +239,7 @@ export default function LooksGallery({
         <div className="flex items-start gap-2 px-3 py-2.5 rounded-lg bg-muted/30 border border-border/40">
           <Lock size={13} className="text-muted-foreground mt-0.5 flex-shrink-0" />
           <p className="text-[11px] text-muted-foreground leading-relaxed">
-            Looks unlock with any LionHeart subscription. You can browse all 12 here, but
-            applying a look needs an active tier.
+            {t("LooksGallery.looksUnlockWithAnyLionheart")}
           </p>
         </div>
       )}

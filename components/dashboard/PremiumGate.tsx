@@ -12,6 +12,9 @@ import { Crown, MessageSquarePlus } from "lucide-react"
 // Purpose: Import currency hook and helpers for dual-currency support
 import { useCurrency } from "@/hooks/useCurrency"
 import { getServerPremiumPrice } from "@/constants/SubscriptionData"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 interface PremiumGateProps {
@@ -48,6 +51,8 @@ const PLAN_IDS = [
 ]
 
 export default function PremiumGate({ title, subtitle, children }: PremiumGateProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server")
   const router = useRouter()
   const serverId = router.query.id as string | undefined
   const [loading, setLoading] = useState<string | null>(null)
@@ -64,14 +69,14 @@ export default function PremiumGate({ title, subtitle, children }: PremiumGatePr
       })
       const data = await res.json()
       if (!res.ok) {
-        alert(data.error || "Failed to start checkout")
+        alert(data.error || t("PremiumGate.failedToStartCheckout"))
         return
       }
       if (data.url) {
         window.location.href = data.url
       }
     } catch {
-      alert("Something went wrong. Please try again.")
+      alert(t("PremiumGate.somethingWentWrongPleaseTry"))
     } finally {
       setLoading(null)
     }
@@ -201,9 +206,7 @@ export default function PremiumGate({ title, subtitle, children }: PremiumGatePr
             <div className="text-center mb-8">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 mb-5">
                 <Crown size={13} className="text-amber-400 pg-crown-glow" />
-                <span className="text-xs font-semibold text-amber-400 tracking-wide uppercase">
-                  Premium Feature
-                </span>
+                <Trans t={t} i18nKey="PremiumGate.premiumFeature" components={{ c0: <span className="text-xs font-semibold text-amber-400 tracking-wide uppercase" /> }} />
               </div>
               {/* --- AI-MODIFIED (2026-04-25) --- */}
               {/* Purpose: Semantic muted-foreground token for subtitle */}
@@ -227,12 +230,10 @@ export default function PremiumGate({ title, subtitle, children }: PremiumGatePr
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-amber-300">
-                    Built by Community Request
+                    {t("PremiumGate.builtByCommunityRequest")}
                   </p>
                   <p className="text-[13px] text-gray-400 mt-1 leading-relaxed">
-                    This feature was added because a premium server requested it.
-                    Premium servers get to propose and vote on new features they
-                    want built into the bot &mdash; your ideas shape what comes next.
+                    {t("PremiumGate.thisFeatureWasAddedBecause")}
                   </p>
                 </div>
               </div>
@@ -249,7 +250,7 @@ export default function PremiumGate({ title, subtitle, children }: PremiumGatePr
               <div className="flex items-center justify-center mb-4">
                 <div
                   role="group"
-                  aria-label="Billing currency"
+                  aria-label={t("PremiumGate.billingCurrency")}
                   className="inline-flex rounded-full bg-muted/50 border border-border p-0.5"
                 >
                   <button
@@ -262,7 +263,7 @@ export default function PremiumGate({ title, subtitle, children }: PremiumGatePr
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    &euro; EUR
+                    {t("PremiumGate.euroEur")}
                   </button>
                   <button
                     type="button"
@@ -274,7 +275,7 @@ export default function PremiumGate({ title, subtitle, children }: PremiumGatePr
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    $ USD
+                    {t("PremiumGate.usd")}
                   </button>
                 </div>
               </div>
@@ -289,7 +290,7 @@ export default function PremiumGate({ title, subtitle, children }: PremiumGatePr
                     className="pg-btn-shimmer relative inline-flex items-center gap-2.5 px-8 py-3.5 bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-500 text-white rounded-xl text-sm font-bold hover:from-amber-600 hover:via-yellow-600 hover:to-amber-600 transition-all shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     <Crown size={16} />
-                    {loading === plan.id ? "Redirecting..." : `${symbol}${getServerPremiumPrice(plan.id, currency)}${plan.period}`}
+                    {loading === plan.id ? t("PremiumGate.redirecting") : `${symbol}${getServerPremiumPrice(plan.id, currency)}${plan.period}`}
                     {plan.badge && (
                       <span className="ms-1 px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase tracking-wide">
                         {plan.badge}
@@ -299,7 +300,7 @@ export default function PremiumGate({ title, subtitle, children }: PremiumGatePr
                 ))}
               </div>
               <p className="text-center text-xs text-muted-foreground/70 mt-3">
-                Subscription auto-renews. Cancel anytime from your server settings.
+                {t("PremiumGate.subscriptionAutoRenewsCancelAnytime")}
               </p>
             </div>
             {/* --- END AI-MODIFIED (2026-04-25) --- */}

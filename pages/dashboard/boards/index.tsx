@@ -17,6 +17,9 @@ import { KanbanSquare, Plus, Users, CheckSquare, Crown, Pencil, Eye } from "luci
 import CreateBoardModal from "@/components/boards/CreateBoardModal"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-boards.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface BoardMember {
   userId: string
@@ -51,6 +54,8 @@ const ROLE_BADGE: Record<string, { label: string; icon: React.ReactNode; cls: st
 }
 
 export default function BoardsListPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-boards")
   const { data: session } = useSession()
   const { data, isLoading, mutate } = useDashboard<{ boards: Board[] }>(
     session ? "/api/dashboard/boards" : null
@@ -60,12 +65,12 @@ export default function BoardsListPage() {
   const [showCreate, setShowCreate] = useState(false)
 
   return (
-    <Layout SEO={{ title: "Boards - LionBot Dashboard", description: "Shared kanban boards for collaborative tasks" }}>
+    <Layout SEO={{ title: t("BoardsListPage.boardsLionbotDashboard"), description: t("BoardsListPage.sharedKanbanBoardsForCollaborative") }}>
       <AdminGuard>
         <DashboardShell nav={<DashboardNav />} className="max-w-5xl space-y-6">
           <PageHeader
-            title="Boards"
-            description="Shared kanban boards for collaborative work and projects."
+            title={t("BoardsListPage.boards")}
+            description={t("BoardsListPage.sharedKanbanBoardsForCollaborative2")}
             breadcrumbs={[
               { label: "Dashboard", href: "/dashboard" },
               { label: "Boards" },
@@ -81,7 +86,7 @@ export default function BoardsListPage() {
               className="flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition-colors"
             >
               <Plus size={16} />
-              New Board
+              {t("BoardsListPage.newBoard")}
             </button>
           </div>
 
@@ -94,8 +99,8 @@ export default function BoardsListPage() {
           ) : boards.length === 0 ? (
             <EmptyState
               icon={<KanbanSquare size={48} className="text-gray-500" />}
-              title="No boards yet"
-              description="Create your first shared board to collaborate with others on tasks and projects."
+              title={t("BoardsListPage.noBoardsYet")}
+              description={t("BoardsListPage.createYourFirstSharedBoard")}
               action={{ label: "Create Your First Board", onClick: () => setShowCreate(true) }}
             />
           ) : (
@@ -143,7 +148,7 @@ export default function BoardsListPage() {
                             <img
                               key={m.userId}
                               src={getDiscordAvatarUrl(m.userId, m.avatarHash)}
-                              alt={m.name || "Member"}
+                              alt={m.name || t("BoardsListPage.member")}
                               className="w-6 h-6 rounded-full border-2 border-gray-800"
                             />
                           ))}
@@ -173,5 +178,5 @@ export default function BoardsListPage() {
 }
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
-  props: { ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])) },
+  props: { ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-boards"])) },
 })

@@ -11,6 +11,9 @@ import { useRouter } from "next/router"
 import { useState, useEffect } from "react"
 import { cn } from "@/lib/utils"
 import { X } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/common.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface MiniSessionData {
   active: boolean
@@ -25,6 +28,8 @@ interface MiniSessionData {
 const HIDDEN_ROUTES = ["/dashboard/session", "/dashboard/session/focus"]
 
 export default function MiniSessionTimer() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("common")
   const { data: session } = useSession()
   const router = useRouter()
   const [dismissed, setDismissed] = useState(false)
@@ -103,7 +108,7 @@ export default function MiniSessionTimer() {
       <button
         type="button"
         onClick={() => router.push("/dashboard/session")}
-        aria-label={`${stageLabel} -- ${timerText}. Open session view`}
+        aria-label={t("MiniSessionTimer.openSessionView", { stageLabel, timerText })}
         className={cn(
           "flex items-center gap-2.5 ps-3.5 pe-3 py-2 rounded-full",
           "shadow-lg backdrop-blur transition-all duration-200",
@@ -122,7 +127,7 @@ export default function MiniSessionTimer() {
       <button
         type="button"
         onClick={() => setDismissed(true)}
-        aria-label="Dismiss session timer"
+        aria-label={t("MiniSessionTimer.dismissSessionTimer")}
         className={cn(
           "inline-flex items-center justify-center h-8 w-8 rounded-full",
           "shadow-lg backdrop-blur transition-colors",

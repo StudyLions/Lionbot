@@ -1,0 +1,40 @@
+{
+  "ChartTooltip": {
+    "s": "s",
+    "session": "session{{value}}"
+  },
+  "HistoryPage": {
+    "downloadingCsv": "Downloading CSV...",
+    "activityHistoryLionbotDashboard": "Activity History - LionBot Dashboard",
+    "yourSessionHistory": "Your session history",
+    "activityHistory": "Activity History",
+    "viewYourActivitySessionsTrack": "View your activity sessions, track patterns, and export your data.",
+    "currentlyInVoice": "Currently in voice",
+    "camera": "Camera",
+    "stream": "Stream",
+    "sessions": "Sessions",
+    "totalTime": "Total Time",
+    "avgSession": "Avg Session",
+    "longest": "Longest",
+    "bestDay": "Best Day",
+    "servers": "Servers",
+    "activity": "Activity",
+    "server": "Server",
+    "allServers": "All Servers",
+    "clear": "Clear",
+    "exportCsv": "Export CSV",
+    "noSessionsMatchYourFilters": "No sessions match your filters",
+    "noSessionsRecordedYet": "No sessions recorded yet",
+    "tryADifferentDateRange": "Try a different date range, server, or session type.",
+    "joinAVoiceChannelIn": "Join a voice channel in a LionBot server to start tracking!",
+    "s": "s",
+    "session": "<c0>{{value}}</c0><c1>{{length}} session{{value2}} · {{value3}}</c1>",
+    "manual": "Manual",
+    "sessionBreakdown": "Session Breakdown",
+    "voice": "Voice: {{value}}",
+    "camera2": "Camera: {{value}}",
+    "stream2": "Stream: {{value}}",
+    "loadingMore": "Loading more...",
+    "youVeSeenAllSessions": "You've seen all {{value}} sessions"
+  }
+}

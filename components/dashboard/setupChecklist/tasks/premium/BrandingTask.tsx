@@ -13,6 +13,9 @@ import DrawerFooter from "../../DrawerFooter"
 import { useDashboard, dashboardMutate, invalidate } from "@/hooks/useDashboard"
 import { toast } from "@/components/dashboard/ui"
 import type { TaskComponentProps } from "../../SetupChecklist"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface BrandingResponse {
   isPremium: boolean
@@ -36,6 +39,8 @@ const SKIN_META: Record<string, { label: string; swatch: string; subtitle: strin
 }
 
 export default function BrandingTask({ guildId, open, onClose, onComplete, onSkip }: TaskComponentProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   const apiKey = `/api/dashboard/servers/${guildId}/branding`
   const editorUrl = `/dashboard/servers/${guildId}/branding`
   const { data } = useDashboard<BrandingResponse>(open ? apiKey : null)
@@ -63,11 +68,11 @@ export default function BrandingTask({ guildId, open, onClose, onComplete, onSki
       await dashboardMutate("PATCH", apiKey, { baseSkinName: draftSkin })
       invalidate(apiKey)
       invalidate(`/api/dashboard/servers/${guildId}/setup-checklist`)
-      toast.success("Theme saved.")
+      toast.success(t("BrandingTask.themeSaved"))
       onComplete()
       onClose()
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't save \u2014 try again.")
+      toast.error(err?.message || t("BrandingTask.couldnTSaveTryAgain"))
     } finally {
       setSaving(false)
     }
@@ -82,8 +87,8 @@ export default function BrandingTask({ guildId, open, onClose, onComplete, onSki
     <TaskDrawer
       open={open}
       onClose={onClose}
-      title="Card branding"
-      subtitle="Pick the colours used on Leo's profile, leaderboard, and stat cards."
+      title={t("BrandingTask.cardBranding")}
+      subtitle={t("BrandingTask.pickTheColoursUsedOn")}
       icon={Palette}
       returnFocusTo="setup-task-trigger-branding"
       footer={
@@ -106,9 +111,7 @@ export default function BrandingTask({ guildId, open, onClose, onComplete, onSki
       }
     >
       <p className="text-sm text-muted-foreground mb-4">
-        Pick a baseline theme that matches your server's vibe. Each one
-        recolours every Leo image (profile cards, leaderboards, stat
-        graphs, rank-up notifications) consistently.
+        {t("BrandingTask.pickABaselineThemeThat")}
       </p>
 
       <div className="grid grid-cols-2 gap-2 mb-4">
@@ -147,7 +150,7 @@ export default function BrandingTask({ guildId, open, onClose, onComplete, onSki
         rel="noopener noreferrer"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
       >
-        More options (per-card colours, fonts, advanced)
+        {t("BrandingTask.moreOptionsPerCardColours")}
         <ExternalLink size={12} aria-hidden="true" />
       </a>
     </TaskDrawer>

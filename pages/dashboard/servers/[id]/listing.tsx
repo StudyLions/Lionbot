@@ -68,6 +68,9 @@ import {
 } from "@/utils/listingSlug"
 import type { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-listing.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // ── Types ─────────────────────────────────────────────────────
 
@@ -231,6 +234,8 @@ function formFromListing(l: ListingDTO): FormState {
 // ── The main editor ───────────────────────────────────────────
 
 function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate: () => void }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server-listing")
   const router = useRouter()
   const guildId = router.query.id as string
 
@@ -274,7 +279,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
         return { ...prev, secondary_tags: current.filter((t) => t !== tagId) }
       }
       if (current.length >= MAX_SECONDARY_TAGS) {
-        toast.error(`You can pick at most ${MAX_SECONDARY_TAGS} secondary tags.`)
+        toast.error(tr("ListingEditorInner.youCanPickAtMost", { MAX_SECONDARY_TAGS }))
         return prev
       }
       return { ...prev, secondary_tags: [...current, tagId] }
@@ -284,11 +289,11 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
   const handleCoverUpload = useCallback(async (file: File) => {
     const constraints = LISTING_IMAGE_CONSTRAINTS.cover
     if (file.size > constraints.maxBytes) {
-      toast.error(`Cover image must be ${(constraints.maxBytes / 1024 / 1024).toFixed(0)}MB or smaller.`)
+      toast.error(tr("ListingEditorInner.coverImageMustBeMb", { value: (constraints.maxBytes / 1024 / 1024).toFixed(0) }))
       return
     }
     if (!constraints.allowedContentTypes.includes(file.type)) {
-      toast.error("Cover image must be JPG, PNG, or WebP.")
+      toast.error(tr("ListingEditorInner.coverImageMustBeJpg"))
       return
     }
     setCoverUploading(true)
@@ -299,9 +304,9 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
         clientPayload: JSON.stringify({ kind: "cover", filename: file.name }),
       })
       updateField("cover_image_url", result.url)
-      toast.success("Cover image uploaded.")
+      toast.success(tr("ListingEditorInner.coverImageUploaded"))
     } catch (err: any) {
-      toast.error(err?.message || "Cover upload failed.")
+      toast.error(err?.message || tr("ListingEditorInner.coverUploadFailed"))
     } finally {
       setCoverUploading(false)
     }
@@ -309,16 +314,16 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
 
   const handleGalleryUpload = useCallback(async (file: File) => {
     if (form.gallery_images.length >= MAX_GALLERY_IMAGES) {
-      toast.error(`Up to ${MAX_GALLERY_IMAGES} gallery images.`)
+      toast.error(tr("ListingEditorInner.upToGalleryImages", { MAX_GALLERY_IMAGES }))
       return
     }
     const constraints = LISTING_IMAGE_CONSTRAINTS.gallery
     if (file.size > constraints.maxBytes) {
-      toast.error(`Gallery images must be ${(constraints.maxBytes / 1024 / 1024).toFixed(0)}MB or smaller.`)
+      toast.error(tr("ListingEditorInner.galleryImagesMustBeMb", { value: (constraints.maxBytes / 1024 / 1024).toFixed(0) }))
       return
     }
     if (!constraints.allowedContentTypes.includes(file.type)) {
-      toast.error("Gallery images must be JPG, PNG, or WebP.")
+      toast.error(tr("ListingEditorInner.galleryImagesMustBeJpg"))
       return
     }
     setGalleryUploading(true)
@@ -332,9 +337,9 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
         ...prev,
         gallery_images: [...prev.gallery_images, { url: result.url }],
       }))
-      toast.success("Gallery image added.")
+      toast.success(tr("ListingEditorInner.galleryImageAdded"))
     } catch (err: any) {
-      toast.error(err?.message || "Gallery upload failed.")
+      toast.error(err?.message || tr("ListingEditorInner.galleryUploadFailed"))
     } finally {
       setGalleryUploading(false)
     }
@@ -354,7 +359,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
       toast.success(`Invite created: discord.gg/${res.invite_code}`)
       mutate()
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't create the invite.")
+      toast.error(err?.message || tr("ListingEditorInner.couldnTCreateTheInvite"))
     } finally {
       setRegenInvite(false)
     }
@@ -362,7 +367,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
 
   const submitListing = useCallback(async (asSubmit: boolean) => {
     if (asSubmit && !canSubmit) {
-      toast.error("Please complete all required fields and confirm there's no NSFW content.")
+      toast.error(tr("ListingEditorInner.pleaseCompleteAllRequiredFields"))
       return
     }
     setSaving(asSubmit ? "submit" : "draft")
@@ -380,12 +385,12 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
         submit: asSubmit,
       }
       const res = await dashboardMutate("PUT", `/api/dashboard/servers/${guildId}/listing`, body)
-      toast.success(res.message || (asSubmit ? "Submitted for review." : "Saved."))
+      toast.success(res.message || (asSubmit ? tr("ListingEditorInner.submittedForReview") : tr("ListingEditorInner.saved")))
       invalidate(`/api/dashboard/servers/${guildId}/listing`)
       mutate()
       setPreviewKey((k) => k + 1)
     } catch (err: any) {
-      toast.error(err?.message || "Save failed.")
+      toast.error(err?.message || tr("ListingEditorInner.saveFailed"))
     } finally {
       setSaving(null)
     }
@@ -405,8 +410,8 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
   return (
     <>
       <PageHeader
-        title="Feature Your Server"
-        description="Build a stunning public profile for your community. Approved pages are added to lionbot.org/servers and indexed by search engines for serious SEO juice."
+        title={tr("ListingEditorInner.featureYourServer")}
+        description={tr("ListingEditorInner.buildAStunningPublicProfile")}
         breadcrumbs={[
           { label: "Servers", href: "/dashboard/servers" },
           { label: data.guild.name ?? "Server", href: `/dashboard/servers/${guildId}` },
@@ -434,7 +439,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
           <div className="flex items-start gap-3">
             <AlertTriangle size={18} className="text-red-400 flex-shrink-0 mt-0.5" />
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-red-300">We need a few changes:</p>
+              <p className="text-sm font-semibold text-red-300">{tr("ListingEditorInner.weNeedAFewChanges")}</p>
               <p className="text-sm text-red-200/80 mt-1 whitespace-pre-line">{data.listing.rejection_reason}</p>
             </div>
           </div>
@@ -447,9 +452,9 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
             <AlertTriangle size={18} className="text-amber-400 flex-shrink-0 mt-0.5" />
             <div className="min-w-0">
               <p className="text-sm font-semibold text-amber-300">
-                Your premium expired. Listing hides in {data.graceDaysRemaining} day{data.graceDaysRemaining === 1 ? "" : "s"}.
+                {tr("ListingEditorInner.yourPremiumExpiredListingHides", { graceDaysRemaining: data.graceDaysRemaining, value: data.graceDaysRemaining === 1 ? "" : tr("ListingEditorInner.s") })}
               </p>
-              <p className="text-sm text-amber-200/80 mt-1">Renew your server premium subscription to keep your page live.</p>
+              <p className="text-sm text-amber-200/80 mt-1">{tr("ListingEditorInner.renewYourServerPremiumSubscription")}</p>
             </div>
           </div>
         </div>
@@ -460,9 +465,9 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
           <div className="flex items-start gap-3">
             <Info size={18} className="text-blue-400 flex-shrink-0 mt-0.5" />
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-blue-300">Edits are pending re-approval</p>
+              <p className="text-sm font-semibold text-blue-300">{tr("ListingEditorInner.editsArePendingReApproval")}</p>
               <p className="text-sm text-blue-200/80 mt-1">
-                Your live page stays unchanged until we approve the new version.
+                {tr("ListingEditorInner.yourLivePageStaysUnchanged")}
               </p>
             </div>
           </div>
@@ -485,26 +490,24 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
           {/*   with a 2x3 grid of real rendered theme thumbnails. The */}
           {/*   standalone font + blend-mode pickers are gone -- the */}
           {/*   theme implies them now. */}
-          <SectionCard title="The story" description="The words that have to come first: name, slug, tagline, description" icon={<FileText size={16} />} defaultOpen>
+          <SectionCard title={tr("ListingEditorInner.theStory")} description={tr("ListingEditorInner.theWordsThatHaveTo")} icon={<FileText size={16} />} defaultOpen>
             <div className="space-y-4 pt-4">
               <TextInput
-                label="Display name"
+                label={tr("ListingEditorInner.displayName")}
                 value={form.display_name}
                 onChange={(v) => updateField("display_name", v)}
-                placeholder="Your community's public name"
+                placeholder={tr("ListingEditorInner.yourCommunitySPublicName")}
                 maxLength={MAX_DISPLAY_NAME_LENGTH}
               />
               <div>
-                <label className="text-sm font-medium text-muted-foreground">Public URL</label>
+                <label className="text-sm font-medium text-muted-foreground">{tr("ListingEditorInner.publicUrl")}</label>
                 <div className="mt-1 flex items-stretch gap-0 rounded-lg border border-input bg-card overflow-hidden">
-                  <span className="px-3 py-2 text-sm text-muted-foreground bg-muted/40 border-e border-input flex items-center">
-                    lionbot.org/servers/
-                  </span>
+                  <Trans t={tr} i18nKey="ListingEditorInner.lionbotOrgServers" components={{ c0: <span className="px-3 py-2 text-sm text-muted-foreground bg-muted/40 border-e border-input flex items-center" /> }} />
                   <input
                     type="text"
                     value={form.slug}
                     onChange={(e) => handleSlugChange(e.target.value)}
-                    placeholder="study-haven"
+                    placeholder={tr("ListingEditorInner.studyHaven")}
                     maxLength={LISTING_SLUG_MAX_LENGTH}
                     className="flex-1 px-3 py-2 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
                   />
@@ -512,33 +515,32 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
                 {slugError ? (
                   <p className="mt-1 text-xs text-red-400">{slugError.message}</p>
                 ) : (
-                  <p className="mt-1 text-xs text-muted-foreground">Lowercase letters, numbers, hyphens, underscores. Choose carefully -- this is your permanent URL.</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{tr("ListingEditorInner.lowercaseLettersNumbersHyphensUnderscore")}</p>
                 )}
               </div>
               <TextInput
-                label="Tagline (the deck)"
+                label={tr("ListingEditorInner.taglineTheDeck")}
                 value={form.tagline}
                 onChange={(v) => updateField("tagline", v)}
-                placeholder="A one-line italic deck under your headline"
+                placeholder={tr("ListingEditorInner.aOneLineItalicDeck")}
                 maxLength={MAX_TAGLINE_LENGTH}
               />
               <TextInput
-                label="Article body (Markdown supported, gets a drop cap)"
+                label={tr("ListingEditorInner.articleBodyMarkdownSupportedGets")}
                 value={form.description}
                 onChange={(v) => updateField("description", v)}
-                placeholder="Tell visitors why your community is worth joining. Min 20 characters."
+                placeholder={tr("ListingEditorInner.tellVisitorsWhyYourCommunity")}
                 multiline
                 rows={8}
                 maxLength={MAX_DESCRIPTION_LENGTH}
               />
               <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
-                Editorial themes apply a drop cap to the first letter and italicise the deck.
-                Treat this like the opening of a feature article, not a Discord channel description.
+                {tr("ListingEditorInner.editorialThemesApplyADrop")}
               </p>
             </div>
           </SectionCard>
 
-          <SectionCard title="Theme & accent" description="Pick a magazine you'd want your server to be inside" icon={<Palette size={16} />} defaultOpen>
+          <SectionCard title={tr("ListingEditorInner.themeAccent")} description={tr("ListingEditorInner.pickAMagazineYouD")} icon={<Palette size={16} />} defaultOpen>
             <div className="space-y-5 pt-4">
               <EditorialThemePickerGrid
                 selected={form.theme_preset}
@@ -553,10 +555,9 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
               />
 
               <div>
-                <label className="text-sm font-medium text-muted-foreground">Accent colour</label>
+                <label className="text-sm font-medium text-muted-foreground">{tr("ListingEditorInner.accentColour")}</label>
                 <p className="text-[11px] text-muted-foreground/80 mb-2 mt-0.5 leading-relaxed">
-                  Used sparingly: the kicker rule, the Join CTA, and the drop cap.
-                  Picking a theme also picks a sensible default accent for you.
+                  {tr("ListingEditorInner.usedSparinglyTheKickerRule")}
                 </p>
                 <div className="flex items-center gap-3">
                   <input
@@ -564,7 +565,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
                     value={form.accent_color}
                     onChange={(e) => updateField("accent_color", e.target.value.toLowerCase())}
                     className="h-10 w-14 rounded-lg border border-input bg-card cursor-pointer"
-                    aria-label="Accent colour"
+                    aria-label={tr("ListingEditorInner.accentColour")}
                   />
                   <input
                     type="text"
@@ -583,18 +584,16 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
                 onClear={() => updateField("cover_image_url", null)}
               />
               <p className="text-[11px] text-muted-foreground/80 leading-relaxed -mt-1">
-                The cover claims the top of the page (~90vh). Each theme blends it into the
-                article body in its own way: ivory paper fade, duotone neon, monochrome wash, etc.
-                Recommended {COVER_RECOMMENDED_WIDTH}&times;{COVER_RECOMMENDED_HEIGHT} (4:1).
+                {tr("ListingEditorInner.theCoverClaimsTheTop", { COVER_RECOMMENDED_WIDTH, COVER_RECOMMENDED_HEIGHT })}
               </p>
             </div>
           </SectionCard>
 
-          <SectionCard title="Categorisation" description="Help people discover your server" icon={<TagsIcon size={16} />}>
+          <SectionCard title={tr("ListingEditorInner.categorisation")} description={tr("ListingEditorInner.helpPeopleDiscoverYourServer")} icon={<TagsIcon size={16} />}>
           {/* --- END AI-MODIFIED --- */}
             <div className="space-y-4 pt-4">
               <div>
-                <label className="text-sm font-medium text-muted-foreground">Primary category</label>
+                <label className="text-sm font-medium text-muted-foreground">{tr("ListingEditorInner.primaryCategory")}</label>
                 <select
                   value={form.category}
                   onChange={(e) => {
@@ -615,7 +614,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
               </div>
               <div>
                 <div className="flex items-baseline justify-between">
-                  <label className="text-sm font-medium text-muted-foreground">Secondary tags</label>
+                  <label className="text-sm font-medium text-muted-foreground">{tr("ListingEditorInner.secondaryTags")}</label>
                   <span className="text-xs text-muted-foreground">{form.secondary_tags.length}/{MAX_SECONDARY_TAGS}</span>
                 </div>
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -640,7 +639,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
               </div>
               <div className="grid sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground flex items-center gap-1"><MapPin size={12} /> Country</label>
+                  <label className="text-sm font-medium text-muted-foreground flex items-center gap-1"><MapPin size={12} />{" "}{tr("ListingEditorInner.country")}</label>
                   <select
                     value={form.primary_country}
                     onChange={(e) => updateField("primary_country", e.target.value)}
@@ -653,7 +652,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground flex items-center gap-1"><Languages size={12} /> Language</label>
+                  <label className="text-sm font-medium text-muted-foreground flex items-center gap-1"><Languages size={12} />{" "}{tr("ListingEditorInner.language")}</label>
                   <select
                     value={form.primary_language}
                     onChange={(e) => updateField("primary_language", e.target.value)}
@@ -666,7 +665,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Audience age</label>
+                  <label className="text-sm font-medium text-muted-foreground">{tr("ListingEditorInner.audienceAge")}</label>
                   <select
                     value={form.audience_age}
                     onChange={(e) => updateField("audience_age", e.target.value)}
@@ -681,25 +680,25 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
               </div>
               <div className="space-y-1">
                 <Toggle
-                  label="Mark as a study server"
+                  label={tr("ListingEditorInner.markAsAStudyServer")}
                   checked={form.is_study_server}
                   onChange={(v) => updateField("is_study_server", v)}
                 />
-                <p className="text-xs text-muted-foreground ps-[3.5rem]">Servers tagged as study servers get featured in the Study filter on /servers.</p>
+                <p className="text-xs text-muted-foreground ps-[3.5rem]">{tr("ListingEditorInner.serversTaggedAsStudyServers")}</p>
               </div>
             </div>
           </SectionCard>
 
-          <SectionCard title="Discord invite" description="Bot-managed link your visitors click to join" icon={<Sparkles size={16} />}>
+          <SectionCard title={tr("ListingEditorInner.discordInvite")} description={tr("ListingEditorInner.botManagedLinkYourVisitors")} icon={<Sparkles size={16} />}>
             <div className="space-y-4 pt-4">
               {data.listing?.invite_code ? (
                 <div className="p-3 rounded-lg bg-card border border-border flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="text-xs text-muted-foreground">Current invite</div>
-                    <div className="text-sm font-mono text-foreground truncate">discord.gg/{data.listing?.invite_code}</div>
+                    <div className="text-xs text-muted-foreground">{tr("ListingEditorInner.currentInvite")}</div>
+                    <div className="text-sm font-mono text-foreground truncate">{tr("ListingEditorInner.discordGg", { invite_code: data.listing?.invite_code })}</div>
                     {data.listing?.invite_last_rotated && (
                       <div className="text-[11px] text-muted-foreground mt-0.5">
-                        Last rotated {new Date(data.listing.invite_last_rotated).toLocaleDateString()}
+                        {tr("ListingEditorInner.lastRotated", { value: new Date(data.listing.invite_last_rotated).toLocaleDateString() })}
                       </div>
                     )}
                   </div>
@@ -709,25 +708,25 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
                     disabled={regenInvite}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/30 text-xs font-medium text-primary hover:bg-primary/20 transition-colors disabled:opacity-50"
                   >
-                    <RefreshCw size={12} className={regenInvite ? "animate-spin" : ""} /> Regenerate
+                    <RefreshCw size={12} className={regenInvite ? "animate-spin" : ""} />{" "}{tr("ListingEditorInner.regenerate")}
                   </button>
                 </div>
               ) : (
                 <div className="p-4 rounded-lg bg-card border border-dashed border-border text-center">
-                  <p className="text-sm text-muted-foreground mb-3">No invite yet. Leo will create and rotate it for you.</p>
+                  <p className="text-sm text-muted-foreground mb-3">{tr("ListingEditorInner.noInviteYetLeoWill")}</p>
                   <button
                     type="button"
                     onClick={handleRegenerateInvite}
                     disabled={regenInvite}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
                   >
-                    <Sparkles size={14} className={regenInvite ? "animate-pulse" : ""} /> Create invite via Leo
+                    <Sparkles size={14} className={regenInvite ? "animate-pulse" : ""} />{" "}{tr("ListingEditorInner.createInviteViaLeo")}
                   </button>
                 </div>
               )}
               <div className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/20 text-xs text-blue-200/80 leading-relaxed flex items-start gap-2">
                 <Info size={14} className="text-blue-400 flex-shrink-0 mt-0.5" />
-                <p>Make sure Leo has the <strong>Create Invite</strong> permission in your server. Leo will pick a suitable channel automatically.</p>
+                <p><Trans t={tr} i18nKey="ListingEditorInner.makeSureLeoHasThe" components={{ c0: <strong /> }} /></p>
               </div>
             </div>
           </SectionCard>
@@ -737,12 +736,10 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
           {/*   section so admins think of it as a "photo essay", not a */}
           {/*   sub-toggle inside Branding. Each theme treats the photos */}
           {/*   differently (mono / sepia / duotone). */}
-          <SectionCard title="Photo essay" description="Up to 6 full-width images, themed filter applied" icon={<ImageIcon size={16} />}>
+          <SectionCard title={tr("ListingEditorInner.photoEssay")} description={tr("ListingEditorInner.upTo6FullWidth")} icon={<ImageIcon size={16} />}>
             <div className="space-y-4 pt-4">
               <p className="text-xs text-muted-foreground leading-relaxed">
-                On the public page these stack vertically, each at full column width with an
-                italic caption below it. <strong>Kinfolk</strong> and <strong>Frieze</strong> render them in monochrome,
-                <strong> Vogue</strong> in sepia, <strong>Wired</strong> in duotone. <strong>Atlantic</strong> keeps the original colour.
+                <Trans t={tr} i18nKey="ListingEditorInner.onThePublicPageThese" components={{ c0: <strong />, c1: <strong />, c2: <strong />, c3: <strong />, c4: <strong /> }} />
               </p>
               <GalleryUploadField
                 images={form.gallery_images}
@@ -754,34 +751,33 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
           </SectionCard>
           {/* --- END AI-MODIFIED --- */}
 
-          <SectionCard title="Website link (DoFollow SEO)" description="Premium-only backlink to your own site" icon={<Link2 size={16} />}>
+          <SectionCard title={tr("ListingEditorInner.websiteLinkDofollowSeo")} description={tr("ListingEditorInner.premiumOnlyBacklinkToYour")} icon={<Link2 size={16} />}>
             <div className="space-y-4 pt-4">
               <div className="p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-xs text-emerald-200/85 leading-relaxed flex items-start gap-2">
                 <BadgeCheck size={14} className="text-emerald-400 flex-shrink-0 mt-0.5" />
                 <p>
-                  This link is rendered with <code className="font-mono">rel="dofollow"</code>, passing real SEO authority from lionbot.org to your site.
-                  A single quality DoFollow backlink from a high-traffic domain is worth $50&ndash;200/month from typical SEO services. <strong>Premium servers only.</strong>
+                  <Trans t={tr} i18nKey="ListingEditorInner.thisLinkIsRenderedWith" components={{ c0: <code className="font-mono" />, c1: <strong /> }} />
                 </p>
               </div>
               <div className="grid sm:grid-cols-[1fr_220px] gap-3">
                 <TextInput
-                  label="URL"
+                  label={tr("ListingEditorInner.url")}
                   value={form.external_link_url}
                   onChange={(v) => updateField("external_link_url", v)}
                   placeholder="https://your-website.com"
                 />
                 <TextInput
-                  label="Button label"
+                  label={tr("ListingEditorInner.buttonLabel")}
                   value={form.external_link_label}
                   onChange={(v) => updateField("external_link_label", v)}
-                  placeholder="Visit website"
+                  placeholder={tr("ListingEditorInner.visitWebsite")}
                   maxLength={80}
                 />
               </div>
             </div>
           </SectionCard>
 
-          <SectionCard title="What to show on your page" description="Toggle each panel on or off" icon={<Eye size={16} />}>
+          <SectionCard title={tr("ListingEditorInner.whatToShowOnYour")} description={tr("ListingEditorInner.toggleEachPanelOnOr")} icon={<Eye size={16} />}>
             <div className="space-y-2 pt-4">
               {LISTING_SECTIONS.map((s) => {
                 const checked = !!form.sections_enabled[s.key]
@@ -814,15 +810,15 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
             </div>
           </SectionCard>
 
-          <SectionCard title="Submit for review" description="Required: confirm your server has no NSFW content" icon={<Send size={16} />}>
+          <SectionCard title={tr("ListingEditorInner.submitForReview")} description={tr("ListingEditorInner.requiredConfirmYourServerHas")} icon={<Send size={16} />}>
             <div className="space-y-4 pt-4">
               <div className="space-y-1">
                 <Toggle
-                  label="I confirm this server has no NSFW or adult content"
+                  label={tr("ListingEditorInner.iConfirmThisServerHas")}
                   checked={form.nsfw_confirmed}
                   onChange={(v) => updateField("nsfw_confirmed", v)}
                 />
-                <p className="text-xs text-muted-foreground ps-[3.5rem]">Required to submit. This is part of our terms -- false confirmations result in permanent removal.</p>
+                <p className="text-xs text-muted-foreground ps-[3.5rem]">{tr("ListingEditorInner.requiredToSubmitThisIs")}</p>
               </div>
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <button
@@ -831,7 +827,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
                   disabled={saving !== null || !!slugError}
                   className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-input bg-card text-sm font-medium text-foreground hover:bg-accent transition-colors disabled:opacity-50"
                 >
-                  <Save size={14} /> {saving === "draft" ? "Saving..." : "Save draft"}
+                  <Save size={14} /> {saving === "draft" ? tr("ListingEditorInner.saving") : tr("ListingEditorInner.saveDraft")}
                 </button>
                 <button
                   type="button"
@@ -839,12 +835,12 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
                   disabled={saving !== null || !canSubmit}
                   className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
                 >
-                  <Send size={14} /> {saving === "submit" ? "Submitting..." : "Submit for review"}
+                  <Send size={14} /> {saving === "submit" ? tr("ListingEditorInner.submitting") : tr("ListingEditorInner.submitForReview")}
                 </button>
               </div>
               {!canSubmit && (
                 <p className="text-xs text-muted-foreground">
-                  To submit: choose a category, write at least 20 characters of description, fix any URL errors, and confirm no NSFW.
+                  {tr("ListingEditorInner.toSubmitChooseACategory")}
                 </p>
               )}
             </div>
@@ -882,11 +878,9 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
           <div className="sticky top-6 space-y-2">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-[0.2em]">
-                  Live preview
-                </span>
+                <Trans t={tr} i18nKey="ListingEditorInner.livePreview" components={{ c0: <span className="text-xs font-semibold text-muted-foreground uppercase tracking-[0.2em]" /> }} />
                 <p className="text-[11px] text-muted-foreground/70 mt-0.5">
-                  The page as your visitors will see it.
+                  {tr("ListingEditorInner.thePageAsYourVisitors")}
                 </p>
               </div>
               <button
@@ -894,7 +888,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
                 onClick={() => setPreviewKey((k) => k + 1)}
                 className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
               >
-                <RefreshCw size={11} /> Refresh
+                <RefreshCw size={11} />{" "}{tr("ListingEditorInner.refresh")}
               </button>
             </div>
             <div
@@ -906,16 +900,16 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
                   key={previewKey}
                   src={previewUrl}
                   className="w-full h-full"
-                  title="Live preview"
+                  title={tr("ListingEditorInner.livePreview2")}
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-center px-6">
-                  <p className="text-xs text-muted-foreground">Save the listing to see a preview here.</p>
+                  <p className="text-xs text-muted-foreground">{tr("ListingEditorInner.saveTheListingToSee")}</p>
                 </div>
               )}
             </div>
             <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
-              The preview reflects the last <strong>saved</strong> state. Click <em>Save draft</em> in the form to refresh it.
+              <Trans t={tr} i18nKey="ListingEditorInner.thePreviewReflectsTheLast" components={{ c0: <strong />, c1: <em /> }} />
             </p>
           </div>
         </div>
@@ -938,18 +932,20 @@ function CoverUploadField({
   onUpload: (file: File) => void
   onClear: () => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-listing")
   const inputRef = useRef<HTMLInputElement>(null)
   return (
     <div>
-      <label className="text-sm font-medium text-muted-foreground">Cover image</label>
+      <label className="text-sm font-medium text-muted-foreground">{t("CoverUploadField.coverImage")}</label>
       <div className="mt-1 relative aspect-[4/1] w-full rounded-lg overflow-hidden border border-input bg-card">
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={value} alt="Cover preview" className="absolute inset-0 w-full h-full object-cover" />
+          <img src={value} alt={t("CoverUploadField.coverPreview")} className="absolute inset-0 w-full h-full object-cover" />
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4 gap-1">
             <ImageIcon size={24} className="text-muted-foreground/60" />
-            <p className="text-xs text-muted-foreground">Recommended {COVER_RECOMMENDED_WIDTH}&times;{COVER_RECOMMENDED_HEIGHT} (4:1)</p>
+            <p className="text-xs text-muted-foreground">{t("CoverUploadField.recommended41", { COVER_RECOMMENDED_WIDTH, COVER_RECOMMENDED_HEIGHT })}</p>
           </div>
         )}
       </div>
@@ -960,7 +956,7 @@ function CoverUploadField({
           disabled={uploading}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card border border-input text-xs font-medium text-foreground hover:bg-accent transition-colors disabled:opacity-50"
         >
-          <Upload size={12} /> {uploading ? "Uploading..." : value ? "Replace" : "Upload"}
+          <Upload size={12} /> {uploading ? t("CoverUploadField.uploading") : value ? t("CoverUploadField.replace") : t("CoverUploadField.upload")}
         </button>
         {value && (
           <button
@@ -968,7 +964,7 @@ function CoverUploadField({
             onClick={onClear}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card border border-input text-xs font-medium text-muted-foreground hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/30 transition-colors"
           >
-            <Trash2 size={12} /> Remove
+            <Trash2 size={12} />{" "}{t("CoverUploadField.remove")}
           </button>
         )}
         <input
@@ -998,12 +994,14 @@ function GalleryUploadField({
   onUpload: (file: File) => void
   onRemove: (idx: number) => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-listing")
   const inputRef = useRef<HTMLInputElement>(null)
   const canUploadMore = images.length < MAX_GALLERY_IMAGES
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <label className="text-sm font-medium text-muted-foreground">Gallery</label>
+        <label className="text-sm font-medium text-muted-foreground">{t("GalleryUploadField.gallery")}</label>
         <span className="text-xs text-muted-foreground">{images.length}/{MAX_GALLERY_IMAGES}</span>
       </div>
       <div className="mt-2 grid grid-cols-3 gap-2">
@@ -1015,7 +1013,7 @@ function GalleryUploadField({
               type="button"
               onClick={() => onRemove(i)}
               className="absolute top-1 end-1 p-1 rounded bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity"
-              aria-label="Remove gallery image"
+              aria-label={t("GalleryUploadField.removeGalleryImage")}
             >
               <Trash2 size={12} />
             </button>
@@ -1029,7 +1027,7 @@ function GalleryUploadField({
             className="aspect-[3/2] rounded-lg border border-dashed border-input bg-card hover:bg-accent transition-colors flex flex-col items-center justify-center gap-1 text-muted-foreground disabled:opacity-50"
           >
             <Upload size={16} />
-            <span className="text-[11px]">{uploading ? "Uploading..." : "Add image"}</span>
+            <span className="text-[11px]">{uploading ? t("GalleryUploadField.uploading") : t("GalleryUploadField.addImage")}</span>
           </button>
         )}
       </div>
@@ -1063,6 +1061,8 @@ function EditorialThemePickerGrid({
   selected: string
   onSelect: (id: string) => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server-listing")
   // Load all 5 display fonts via a single Google Fonts request the
   // first time the picker mounts. We do this inline (not in <Head>)
   // because the editor wraps this in <DashboardShell>, which is the
@@ -1074,11 +1074,9 @@ function EditorialThemePickerGrid({
         rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Spectral:wght@600;700&family=Inter+Tight:wght@800;900&family=EB+Garamond:wght@500;600&family=Playfair+Display:wght@600;700&display=swap"
       />
-      <label className="text-sm font-medium text-muted-foreground">Editorial theme</label>
+      <label className="text-sm font-medium text-muted-foreground">{tr("EditorialThemePickerGrid.editorialTheme")}</label>
       <p className="text-[11px] text-muted-foreground/80 mb-3 mt-0.5 leading-relaxed">
-        Each theme is a real reskin: a serif/sans pair, a surface treatment, a cover blend,
-        and a rule style. The standalone font picker is gone &mdash; the theme now picks the
-        typography for you. You can still override the accent below.
+        {tr("EditorialThemePickerGrid.eachThemeIsAReal")}
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {LISTING_THEMES.map((t) => {
@@ -1113,7 +1111,7 @@ function EditorialThemePickerGrid({
                     color: t.id === "wired" ? t.defaultAccent : t.mutedText,
                   }}
                 >
-                  Featured · Vol. I
+                  {tr("EditorialThemePickerGrid.featuredVolI")}
                 </div>
                 <div>
                   <div
@@ -1168,7 +1166,7 @@ function EditorialThemePickerGrid({
                 </div>
               </div>
               <div className="px-3 py-2.5 bg-card">
-                <div className="text-xs font-semibold text-foreground">The {t.label}</div>
+                <div className="text-xs font-semibold text-foreground">{tr("EditorialThemePickerGrid.the", { label: t.label })}</div>
                 <div className="text-[11px] text-muted-foreground leading-snug mt-0.5">{t.pitch}</div>
               </div>
             </button>
@@ -1183,6 +1181,8 @@ function EditorialThemePickerGrid({
 // ── Outer wrapper: handles loading + premium gating ───────────
 
 function ListingEditorPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-listing")
   const router = useRouter()
   const { id } = router.query
   const apiKey = id ? `/api/dashboard/servers/${id}/listing` : null
@@ -1193,8 +1193,8 @@ function ListingEditorPage() {
   return (
     <Layout
       SEO={{
-        title: "Feature Your Server - LionBot Dashboard",
-        description: "Design your server's public profile page on LionBot.",
+        title: t("ListingEditorPage.featureYourServerLionbotDashboard"),
+        description: t("ListingEditorPage.designYourServerSPublic"),
       }}
     >
       <AdminGuard>
@@ -1209,13 +1209,13 @@ function ListingEditorPage() {
             )}
             {error && (
               <div className="p-6 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300">
-                Couldn&apos;t load listing data. Please refresh.
+                {t("ListingEditorPage.couldnTLoadListingData")}
               </div>
             )}
             {data && !data.isPremium && (
               <PremiumGate
-                title="Feature Your Server"
-                subtitle="Build a stunning, SEO-friendly public profile for your community at lionbot.org/servers/your-slug. Get a DoFollow backlink, custom branding, and a discoverable listing alongside other premium servers."
+                title={t("ListingEditorPage.featureYourServer")}
+                subtitle={t("ListingEditorPage.buildAStunningSeoFriendly")}
               >
                 <FeatureUpsell />
               </PremiumGate>
@@ -1256,6 +1256,8 @@ function FeatureUpsell() {
 //   technical admins can pick whichever fits their site without
 //   editing CSS.
 function EmbedSnippetCard({ slug }: { slug: string }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-listing")
   const origin = typeof window !== "undefined" ? window.location.origin : "https://lionbot.org"
   const responsive = `<iframe
   src="${origin}/embed/server/${slug}"
@@ -1283,20 +1285,19 @@ function EmbedSnippetCard({ slug }: { slug: string }) {
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch {
-      toast.error("Couldn't copy. Select the text manually.")
+      toast.error(t("EmbedSnippetCard.couldnTCopySelectThe"))
     }
   }, [snippet])
 
   return (
     <SectionCard
-      title="Embed your listing"
-      description="Paste a tiny widget on your own site that links back to your Discord"
+      title={t("EmbedSnippetCard.embedYourListing")}
+      description={t("EmbedSnippetCard.pasteATinyWidgetOn")}
       icon={<ExternalLink size={16} />}
     >
       <div className="space-y-4 pt-4">
         <p className="text-xs text-muted-foreground leading-relaxed">
-          The embed shows your cover, name, tagline, and a Join button. The Join button
-          uses our tracked redirect, so clicks count toward your listing analytics.
+          {t("EmbedSnippetCard.theEmbedShowsYourCover")}
         </p>
 
         <div className="flex gap-2">
@@ -1309,7 +1310,7 @@ function EmbedSnippetCard({ slug }: { slug: string }) {
                 : "bg-card border border-border text-muted-foreground hover:text-foreground"
             }`}
           >
-            Responsive
+            {t("EmbedSnippetCard.responsive")}
           </button>
           <button
             type="button"
@@ -1320,7 +1321,7 @@ function EmbedSnippetCard({ slug }: { slug: string }) {
                 : "bg-card border border-border text-muted-foreground hover:text-foreground"
             }`}
           >
-            Fixed 360x270
+            {t("EmbedSnippetCard.fixed360x270")}
           </button>
         </div>
 
@@ -1333,16 +1334,16 @@ function EmbedSnippetCard({ slug }: { slug: string }) {
             onClick={copy}
             className="absolute top-2 end-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-card border border-border text-[11px] text-muted-foreground hover:text-foreground"
           >
-            {copied ? <><Check size={11} /> Copied</> : <><Save size={11} /> Copy</>}
+            {copied ? <><Check size={11} />{" "}{t("EmbedSnippetCard.copied")}</> : <><Save size={11} />{" "}{t("EmbedSnippetCard.copy")}</>}
           </button>
         </div>
 
         <details className="rounded-lg border border-border bg-card/40 px-3 py-2">
-          <summary className="cursor-pointer text-xs font-medium text-foreground">Preview</summary>
+          <summary className="cursor-pointer text-xs font-medium text-foreground">{t("EmbedSnippetCard.preview")}</summary>
           <div className="mt-3 flex justify-center">
             <iframe
               src={`${origin}/embed/server/${slug}`}
-              title="Embed preview"
+              title={t("EmbedSnippetCard.embedPreview")}
               className="border-0 rounded-xl"
               style={{ width: 360, height: 280 }}
               loading="lazy"
@@ -1373,20 +1374,22 @@ interface AnalyticsResponse {
 }
 
 function ListingAnalyticsCard({ guildId }: { guildId: string }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-listing")
   const { data, error } = useDashboard<AnalyticsResponse>(
     guildId ? `/api/dashboard/servers/${guildId}/listing/analytics` : null,
   )
 
   return (
     <SectionCard
-      title="Performance"
-      description="Visits, invite clicks, and where your traffic comes from"
+      title={t("ListingAnalyticsCard.performance")}
+      description={t("ListingAnalyticsCard.visitsInviteClicksAndWhere")}
       icon={<BadgeCheck size={16} />}
     >
       <div className="space-y-5 pt-4">
         {error && (
           <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
-            Couldn&apos;t load analytics right now. Please refresh.
+            {t("ListingAnalyticsCard.couldnTLoadAnalyticsRight")}
           </div>
         )}
         {!data && !error && (
@@ -1399,31 +1402,26 @@ function ListingAnalyticsCard({ guildId }: { guildId: string }) {
         {data && (
           <>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <StatTile label="Views (all time)" value={data.totals.all_time_views} />
-              <StatTile label="Invite clicks (all time)" value={data.totals.all_time_invite_clicks} />
-              <StatTile label="Views (7d)" value={data.totals.last7d.views} />
-              <StatTile label="Invite clicks (7d)" value={data.totals.last7d.invite_clicks} />
+              <StatTile label={t("ListingAnalyticsCard.viewsAllTime")} value={data.totals.all_time_views} />
+              <StatTile label={t("ListingAnalyticsCard.inviteClicksAllTime")} value={data.totals.all_time_invite_clicks} />
+              <StatTile label={t("ListingAnalyticsCard.views7d")} value={data.totals.last7d.views} />
+              <StatTile label={t("ListingAnalyticsCard.inviteClicks7d")} value={data.totals.last7d.invite_clicks} />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                  Last 14 days
-                </span>
-                <span className="text-[11px] text-muted-foreground">
-                  views &middot; invite clicks &middot; outbound clicks
-                </span>
+                <Trans t={t} i18nKey="ListingAnalyticsCard.last14DaysViewsInvite" components={{ c0: <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide" />, c1: <span className="text-[11px] text-muted-foreground" /> }} />
               </div>
               <Sparkline series={data.daily} />
             </div>
 
             <div>
               <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
-                Top referrers (30d)
+                {t("ListingAnalyticsCard.topReferrers30d")}
               </div>
               {data.top_referrers.length === 0 ? (
                 <p className="text-xs text-muted-foreground">
-                  No tracked referrers yet. Share your listing to start collecting data.
+                  {t("ListingAnalyticsCard.noTrackedReferrersYetShare")}
                 </p>
               ) : (
                 <ul className="divide-y divide-border rounded-lg border border-border bg-card/40">
@@ -1462,6 +1460,8 @@ function Sparkline({
 }: {
   series: { date: string; views: number; invite_clicks: number; external_clicks: number }[]
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-listing")
   // We render three overlaid sparklines (views in primary, invite
   // clicks in green, external clicks in muted) so admins can compare
   // trend lines side-by-side without us shipping a chart library.
@@ -1495,9 +1495,9 @@ function Sparkline({
         <path d={pathFor("external_clicks")} stroke="hsl(220 9% 46%)" strokeWidth="2" fill="none" />
       </svg>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
-        <LegendDot color="hsl(217 91% 60%)" label="Page views" />
-        <LegendDot color="hsl(142 71% 45%)" label="Invite clicks" />
-        <LegendDot color="hsl(220 9% 46%)" label="Website clicks" />
+        <LegendDot color="hsl(217 91% 60%)" label={t("Sparkline.pageViews")} />
+        <LegendDot color="hsl(142 71% 45%)" label={t("Sparkline.inviteClicks")} />
+        <LegendDot color="hsl(220 9% 46%)" label={t("Sparkline.websiteClicks")} />
       </div>
     </div>
   )
@@ -1528,22 +1528,24 @@ function PromotionCard({
   promotedUntil: string | null
   onPromoted: () => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-listing")
   const [busy, setBusy] = useState(false)
   const isPromoted = promotedUntil && new Date(promotedUntil) > new Date()
 
   const handlePromote = useCallback(async () => {
     if (busy) return
     const ok = window.confirm(
-      `Spend ${PROMO_COST} gems to feature your server at the top of /servers for ${PROMO_HOURS} hours?`,
+      t("PromotionCard.spendGemsToFeatureYour", { PROMO_COST, PROMO_HOURS }),
     )
     if (!ok) return
     setBusy(true)
     try {
       const res = await dashboardMutate("POST", `/api/dashboard/servers/${guildId}/listing/promote`)
-      toast.success(`Boosted! Now featured until ${new Date(res.promoted_until).toLocaleString()}`)
+      toast.success(t("PromotionCard.boostedNowFeaturedUntil", { value: new Date(res.promoted_until).toLocaleString() }))
       onPromoted()
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't promote your listing.")
+      toast.error(err?.message || t("PromotionCard.couldnTPromoteYourListing"))
     } finally {
       setBusy(false)
     }
@@ -1551,35 +1553,29 @@ function PromotionCard({
 
   return (
     <SectionCard
-      title="Boost your listing"
-      description={`Top of /servers for ${PROMO_HOURS} hours, paid with LionGems`}
+      title={t("PromotionCard.boostYourListing")}
+      description={t("PromotionCard.topOfServersForHours", { PROMO_HOURS })}
       icon={<Sparkles size={16} />}
     >
       <div className="space-y-4 pt-4">
         {isPromoted ? (
           <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2.5 text-xs text-amber-200">
             <Sparkles size={12} className="inline -mt-0.5 me-1" />
-            Currently featured until{" "}
-            <strong className="font-semibold">
-              {new Date(promotedUntil!).toLocaleString()}
-            </strong>
-            . You can extend the boost by buying another window now.
+            <Trans t={t} i18nKey="PromotionCard.currentlyFeaturedUntilYouCan" components={{ c0: <strong className="font-semibold" /> }} values={{ value: new Date(promotedUntil!).toLocaleString() }} />
           </div>
         ) : (
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Featured listings sit in the &quot;Promoted&quot; carousel at the top of the
-            directory and outrank approved listings in the main grid. Each boost is
-            additive &mdash; buy multiple to stack the duration.
+            {t("PromotionCard.featuredListingsSitInThe")}
           </p>
         )}
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <div className="text-xs text-muted-foreground">Cost</div>
+            <div className="text-xs text-muted-foreground">{t("PromotionCard.cost")}</div>
             <div className="text-base font-bold text-foreground">
-              {PROMO_COST.toLocaleString()} gems
+              {t("PromotionCard.gems", { PROMO_COST: PROMO_COST.toLocaleString() })}
             </div>
             <div className="text-[11px] text-muted-foreground/70">
-              for {PROMO_HOURS} hours of featured placement
+              {t("PromotionCard.forHoursOfFeaturedPlacement", { PROMO_HOURS })}
             </div>
           </div>
           <button
@@ -1589,7 +1585,7 @@ function PromotionCard({
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-amber-500 text-amber-950 text-sm font-bold hover:bg-amber-400 transition-colors disabled:opacity-50"
           >
             <Sparkles size={14} />
-            {busy ? "Boosting..." : isPromoted ? "Extend boost" : "Boost now"}
+            {busy ? t("PromotionCard.boosting") : isPromoted ? t("PromotionCard.extendBoost") : t("PromotionCard.boostNow")}
           </button>
         </div>
       </div>
@@ -1617,7 +1613,7 @@ export const getServerSideProps: GetServerSideProps = async ({ locale }) => {
   }
   return {
     props: {
-      ...(await serverSideTranslations(locale ?? "en", ["common"])),
+      ...(await serverSideTranslations(locale ?? "en", ["common", "server-listing", "server", "dashboard"])),
     },
   }
 }

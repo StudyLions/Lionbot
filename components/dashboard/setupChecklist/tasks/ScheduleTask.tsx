@@ -27,6 +27,9 @@ import Toggle from "@/components/dashboard/ui/Toggle"
 import { useDashboard, dashboardMutate, invalidate } from "@/hooks/useDashboard"
 import { toast } from "@/components/dashboard/ui"
 import type { TaskComponentProps } from "../SetupChecklist"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface ScheduleData {
   lobby_channel: string | null
@@ -44,6 +47,8 @@ interface BotPermResp {
 const RECOMMENDED = { cost: 250, reward: 200, bonus: 100 }
 
 export default function ScheduleTask({ guildId, open, onClose, onComplete, onSkip }: TaskComponentProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   const apiKey = `/api/dashboard/servers/${guildId}/schedule`
   const permsKey = `/api/dashboard/servers/${guildId}/bot-permissions`
   const { data } = useDashboard<ScheduleData & Record<string, any>>(open ? apiKey : null)
@@ -102,7 +107,7 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
     // Purpose: Validate that required channels are set when enabling the feature.
     // Without both channels the bot silently does nothing.
     if (enabled && (!draft.lobby_channel || !draft.room_channel)) {
-      toast.error("Pick a lobby channel and a sessions category before saving.")
+      toast.error(t("ScheduleTask.pickALobbyChannelAnd"))
       return
     }
     // --- END AI-MODIFIED ---
@@ -111,11 +116,11 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
       await dashboardMutate("PATCH", apiKey, draft)
       invalidate(apiKey)
       invalidate(`/api/dashboard/servers/${guildId}/setup-checklist`)
-      toast.success("Saved.")
+      toast.success(t("ScheduleTask.saved"))
       onComplete()
       onClose()
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't save \u2014 try again.")
+      toast.error(err?.message || t("ScheduleTask.couldnTSaveTryAgain"))
     } finally {
       setSaving(false)
     }
@@ -171,11 +176,11 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
       if (fresh?.bot_present) {
         globalMutate("/api/dashboard/servers")
       } else {
-        toast("Still can't see the bot. If you just kicked + re-invited it, give Discord ~10 seconds.")
+        toast(t("ScheduleTask.stillCanTSeeThe"))
       }
       // --- END AI-MODIFIED ---
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't re-check the bot \u2014 try again in a moment.")
+      toast.error(err?.message || t("ScheduleTask.couldnTReCheckThe"))
     } finally {
       setRetryingPerms(false)
     }
@@ -186,8 +191,8 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
     <TaskDrawer
       open={open}
       onClose={onClose}
-      title="Accountability sessions"
-      subtitle="Members book a 1-hour session slot, show up on time, earn rewards."
+      title={t("ScheduleTask.accountabilitySessions")}
+      subtitle={t("ScheduleTask.membersBookA1Hour")}
       icon={Calendar}
       returnFocusTo="setup-task-trigger-schedule"
       footer={
@@ -211,10 +216,10 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
       }
     >
       <p className="text-sm text-muted-foreground mb-4">
-        Used by groups that want a structured, scheduled co-working rhythm. Skip if you just want free-form voice time.
+        {t("ScheduleTask.usedByGroupsThatWant")}
       </p>
 
-      <SettingRow label="Turn on accountability sessions" help="When off, the booking system is hidden from members.">
+      <SettingRow label={t("ScheduleTask.turnOnAccountabilitySessions")} help="When off, the booking system is hidden from members.">
         <Toggle checked={enabled} onChange={toggleEnabled} disabled={saving} />
       </SettingRow>
 
@@ -246,7 +251,7 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
           )}
 
           <SettingRow
-            label="Lobby voice channel"
+            label={t("ScheduleTask.lobbyVoiceChannel")}
             jargon={["lobby", "voice_category"]}
             help="Where members wait before sessions start. Pick a voice channel."
             required
@@ -256,13 +261,13 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
               value={draft.lobby_channel}
               onChange={(v) => update("lobby_channel", typeof v === "string" ? v : null)}
               channelTypes={[2]}
-              placeholder="Pick a voice channel"
+              placeholder={t("ScheduleTask.pickAVoiceChannel")}
               disabled={saving}
             />
           </SettingRow>
 
           <SettingRow
-            label="Sessions category"
+            label={t("ScheduleTask.sessionsCategory")}
             jargon={["category", "voice_category"]}
             help="The voice category the bot creates session rooms inside."
             required
@@ -272,13 +277,13 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
               value={draft.room_channel}
               onChange={(v) => update("room_channel", typeof v === "string" ? v : null)}
               channelTypes={[4]}
-              placeholder="Pick a voice category"
+              placeholder={t("ScheduleTask.pickAVoiceCategory")}
               disabled={saving}
             />
           </SettingRow>
 
           <SettingRow
-            label="Booking cost (LionCoins)"
+            label={t("ScheduleTask.bookingCostLioncoins")}
             jargon="lioncoin"
             help="What a member pays to book a slot. Higher means slots feel committal; lower means casual."
             recommended={
@@ -297,12 +302,12 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
               step={25}
               unit="coins"
               recommended={RECOMMENDED.cost}
-              label="Booking cost"
+              label={t("ScheduleTask.bookingCost")}
             />
           </SettingRow>
 
           <SettingRow
-            label="Attendance reward"
+            label={t("ScheduleTask.attendanceReward")}
             help="Coins earned for showing up on time."
             recommended={
               <RecommendedPill
@@ -320,12 +325,12 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
               step={25}
               unit="coins"
               recommended={RECOMMENDED.reward}
-              label="Attendance reward"
+              label={t("ScheduleTask.attendanceReward")}
             />
           </SettingRow>
 
           <SettingRow
-            label="Streak bonus"
+            label={t("ScheduleTask.streakBonus")}
             help="Extra coins for consistent attendance across sessions."
             recommended={
               <RecommendedPill
@@ -343,7 +348,7 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
               step={25}
               unit="coins"
               recommended={RECOMMENDED.bonus}
-              label="Streak bonus"
+              label={t("ScheduleTask.streakBonus")}
             />
           </SettingRow>
         </>

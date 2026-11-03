@@ -28,6 +28,9 @@ import {
   Laptop, Globe, RotateCcw, AlertTriangle,
   Download, X, Pencil, Sparkles, Flame, Trophy, Heart, BookOpenCheck,
 } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-anki.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface DeviceRow {
   device_id: string
@@ -106,16 +109,18 @@ function NeedBar({ label, value }: { label: string; value: number }) {
 }
 
 export default function AnkiDashboardPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-anki")
   return (
     <AdminGuard>
       <Layout
         SEO={{
-          title: "Anki Devices | LionBot",
-          description: "Manage Anki addons paired to your LionBot account.",
+          title: t("AnkiDashboardPage.ankiDevicesLionbot"),
+          description: t("AnkiDashboardPage.manageAnkiAddonsPairedTo"),
         }}
       >
         <Head>
-          <title>Anki Devices | LionBot</title>
+          <title>{t("AnkiDashboardPage.ankiDevicesLionbot")}</title>
         </Head>
         <div className="flex flex-col lg:flex-row min-h-screen bg-background">
           <DashboardNav />
@@ -129,6 +134,8 @@ export default function AnkiDashboardPage() {
 }
 
 function PageInner() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-anki")
   const { status: sessionStatus } = useSession()
 
   const [devices, setDevices] = useState<DeviceRow[] | null>(null)
@@ -165,7 +172,7 @@ function PageInner() {
   }, [sessionStatus, loadAll])
 
   async function onRevoke(deviceId: string) {
-    if (!confirm("Sign out this device? The addon will need to re-pair.")) return
+    if (!confirm(t("PageInner.signOutThisDeviceThe"))) return
     setBusy(deviceId)
     try {
       const res = await fetch("/api/anki/devices?action=revoke", {
@@ -175,7 +182,7 @@ function PageInner() {
       })
       if (!res.ok) {
         const d = await res.json().catch(() => ({}))
-        alert(d.message || "Couldn't sign out that device")
+        alert(d.message || t("PageInner.couldnTSignOutThat"))
       } else {
         await loadAll()
       }
@@ -185,7 +192,7 @@ function PageInner() {
   }
 
   async function onRevokeAll() {
-    if (!confirm("Sign out ALL of your Anki devices? They'll all need to re-pair.")) return
+    if (!confirm(t("PageInner.signOutAllOfYour"))) return
     setBusy("all")
     try {
       const res = await fetch("/api/anki/devices?action=revoke_all", {
@@ -193,7 +200,7 @@ function PageInner() {
       })
       if (!res.ok) {
         const d = await res.json().catch(() => ({}))
-        alert(d.message || "Couldn't sign out devices")
+        alert(d.message || t("PageInner.couldnTSignOutDevices"))
       } else {
         await loadAll()
       }
@@ -214,7 +221,7 @@ function PageInner() {
       })
       if (!res.ok) {
         const d = await res.json().catch(() => ({}))
-        alert(d.message || "Couldn't rename")
+        alert(d.message || t("PageInner.couldnTRename"))
       } else {
         await loadAll()
       }
@@ -223,16 +230,16 @@ function PageInner() {
     }
   }
 
-  if (sessionStatus === "loading") return <div className="py-20 text-center text-muted-foreground">Loading…</div>
+  if (sessionStatus === "loading") return <div className="py-20 text-center text-muted-foreground">{t("PageInner.loading")}</div>
   if (sessionStatus !== "authenticated") return null // AdminGuard handles redirect
 
   return (
     <div className="space-y-6">
       <header className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">Anki devices</h1>
+          <h1 className="text-2xl font-semibold text-foreground">{t("PageInner.ankiDevices")}</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Manage Anki addons paired to your LionBot account.
+            {t("PageInner.manageAnkiAddonsPairedTo")}
           </p>
         </div>
       </header>
@@ -241,7 +248,7 @@ function PageInner() {
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 flex items-start gap-3">
           <AlertTriangle size={18} className="text-amber-500 mt-0.5" />
           <div className="text-sm">
-            <p className="text-foreground font-medium">Couldn&apos;t load some data</p>
+            <p className="text-foreground font-medium">{t("PageInner.couldnTLoadSomeData")}</p>
             <p className="text-muted-foreground">{loadError}</p>
           </div>
         </div>
@@ -249,24 +256,24 @@ function PageInner() {
 
       <section className="rounded-xl border border-border bg-card p-5">
         <h2 className="text-base font-medium text-foreground flex items-center gap-2">
-          <Sparkles size={16} /> Your Anki impact
+          <Sparkles size={16} />{" "}{t("PageInner.yourAnkiImpact")}
         </h2>
         {summary ? (
           <>
             <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <StatTile label="Reviews today" value={summary.stats.cards.today} icon={<BookOpenCheck size={14} />} />
-              <StatTile label="This week" value={summary.stats.cards.week} />
-              <StatTile label="All time" value={summary.stats.cards.all_time} />
-              <StatTile label="Day streak" value={summary.stats.streak.days} icon={<Flame size={14} />} accent />
+              <StatTile label={t("PageInner.reviewsToday")} value={summary.stats.cards.today} icon={<BookOpenCheck size={14} />} />
+              <StatTile label={t("PageInner.thisWeek")} value={summary.stats.cards.week} />
+              <StatTile label={t("PageInner.allTime")} value={summary.stats.cards.all_time} />
+              <StatTile label={t("PageInner.dayStreak")} value={summary.stats.streak.days} icon={<Flame size={14} />} accent />
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-muted-foreground">
               {summary.stats.rank.all_time != null && (
                 <span className="flex items-center gap-1.5">
-                  <Trophy size={14} className="text-amber-500" /> Global rank #{summary.stats.rank.all_time.toLocaleString()}
+                  <Trophy size={14} className="text-amber-500" />{" "}{t("PageInner.globalRank", { all_time: summary.stats.rank.all_time.toLocaleString() })}
                 </span>
               )}
               <span className="flex items-center gap-1.5">
-                <Globe size={14} /> Reviews earn gold + XP for your LionGotchi on every server
+                <Globe size={14} />{" "}{t("PageInner.reviewsEarnGoldXpFor")}
               </span>
             </div>
             {summary.pet && (
@@ -274,23 +281,21 @@ function PageInner() {
                 <div className="flex items-center gap-2.5">
                   <Heart size={18} className="text-rose-400" />
                   <div>
-                    <p className="text-sm font-medium text-foreground">{summary.pet.name || "Your LionGotchi"}</p>
-                    <p className="text-xs text-muted-foreground">Level {summary.pet.level}</p>
+                    <p className="text-sm font-medium text-foreground">{summary.pet.name || t("PageInner.yourLiongotchi")}</p>
+                    <p className="text-xs text-muted-foreground">{t("PageInner.level", { level: summary.pet.level })}</p>
                   </div>
                 </div>
                 <div className="flex-1 min-w-[200px] grid grid-cols-3 gap-3">
-                  <NeedBar label="Food" value={summary.pet.food} />
-                  <NeedBar label="Bath" value={summary.pet.bath} />
-                  <NeedBar label="Sleep" value={summary.pet.sleep} />
+                  <NeedBar label={t("PageInner.food")} value={summary.pet.food} />
+                  <NeedBar label={t("PageInner.bath")} value={summary.pet.bath} />
+                  <NeedBar label={t("PageInner.sleep")} value={summary.pet.sleep} />
                 </div>
               </div>
             )}
           </>
         ) : (
           <p className="text-sm text-muted-foreground mt-2">
-            Anki reviews are global — they earn gold and XP for your LionGotchi and
-            count toward the global Anki leaderboard, on every server you&apos;re in.
-            Review some cards in Anki to see your stats here.
+            {t("PageInner.ankiReviewsAreGlobalThey")}
           </p>
         )}
       </section>
@@ -298,7 +303,7 @@ function PageInner() {
       <section className="rounded-xl border border-border bg-card overflow-hidden">
         <div className="p-5 border-b border-border flex items-center justify-between">
           <h2 className="text-base font-medium text-foreground flex items-center gap-2">
-            <Laptop size={16} /> Connected devices
+            <Laptop size={16} />{" "}{t("PageInner.connectedDevices")}
           </h2>
           {devices && devices.some((d) => !d.revoked_at) && (
             <button
@@ -307,7 +312,7 @@ function PageInner() {
               onClick={onRevokeAll}
               className="inline-flex items-center gap-1.5 rounded-md border border-border bg-transparent px-2.5 py-1 text-xs text-muted-foreground hover:bg-secondary/50 transition-colors"
             >
-              <RotateCcw size={12} /> Sign out everywhere
+              <RotateCcw size={12} />{" "}{t("PageInner.signOutEverywhere")}
             </button>
           )}
         </div>
@@ -320,7 +325,7 @@ function PageInner() {
             </div>
           ) : devices.length === 0 ? (
             <div className="p-8 text-center text-sm text-muted-foreground">
-              No Anki devices paired yet. Install the addon to get started.
+              {t("PageInner.noAnkiDevicesPairedYet")}
             </div>
           ) : (
             devices.map((d) => (
@@ -332,7 +337,7 @@ function PageInner() {
                     </span>
                     {d.revoked_at && (
                       <span className="text-[10px] uppercase tracking-wider rounded-sm bg-amber-500/15 text-amber-500 px-1.5 py-0.5">
-                        Revoked
+                        {t("PageInner.revoked")}
                       </span>
                     )}
                     {!d.revoked_at && d.os_platform && (
@@ -342,24 +347,22 @@ function PageInner() {
                     )}
                     {!d.revoked_at && d.addon_version && (
                       <span className="text-[10px] uppercase tracking-wider rounded-sm bg-secondary/60 text-muted-foreground px-1.5 py-0.5">
-                        v{d.addon_version}
+                        {t("PageInner.v", { addon_version: d.addon_version })}
                       </span>
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Paired {formatRelative(d.created_at)}
+                    {t("PageInner.paired", { value: formatRelative(d.created_at) })}
                     {d.revoked_at ? (
                       <>
-                        {" "}
-                        · Revoked {formatRelative(d.revoked_at)}
+                        {" "}{t("PageInner.revoked2", { value: formatRelative(d.revoked_at) })}
                         {d.revoked_reason && (
                           <span className="italic"> ({d.revoked_reason})</span>
                         )}
                       </>
                     ) : (
                       <>
-                        {" "}
-                        · Last seen {formatRelative(d.last_seen_at)}
+                        {" "}{t("PageInner.lastSeen", { value: formatRelative(d.last_seen_at) })}
                       </>
                     )}
                   </p>
@@ -370,7 +373,7 @@ function PageInner() {
                       type="button"
                       onClick={() => onRename(d.device_id, d.device_name)}
                       disabled={busy === d.device_id}
-                      title="Rename"
+                      title={t("PageInner.rename")}
                       className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors disabled:opacity-50"
                     >
                       <Pencil size={14} />
@@ -379,7 +382,7 @@ function PageInner() {
                       type="button"
                       onClick={() => onRevoke(d.device_id)}
                       disabled={busy === d.device_id}
-                      title="Sign out this device"
+                      title={t("PageInner.signOutThisDevice")}
                       className="p-2 rounded-md text-muted-foreground hover:text-amber-500 hover:bg-secondary/50 transition-colors disabled:opacity-50"
                     >
                       <X size={14} />
@@ -395,17 +398,17 @@ function PageInner() {
       <section className="rounded-xl border border-border bg-card p-5 flex items-center justify-between gap-4">
         <div>
           <h3 className="text-sm font-medium text-foreground">
-            Don&apos;t have the addon yet?
+            {t("PageInner.donTHaveTheAddon")}
           </h3>
           <p className="text-xs text-muted-foreground mt-1">
-            Install LionGotchi for Anki to start earning rewards from your reviews.
+            {t("PageInner.installLiongotchiForAnkiTo")}
           </p>
         </div>
         <a
           href="/anki/download"
           className="inline-flex items-center gap-2 rounded-md bg-foreground text-background px-4 py-2 text-sm font-medium hover:opacity-90 transition-opacity"
         >
-          <Download size={14} /> Download
+          <Download size={14} />{" "}{t("PageInner.download")}
         </a>
       </section>
     </div>
@@ -418,7 +421,7 @@ function PageInner() {
 // page would show raw keys instead of English.
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-anki"])),
   },
 })
 // --- END AI-MODIFIED ---

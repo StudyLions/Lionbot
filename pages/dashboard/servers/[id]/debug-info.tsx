@@ -20,6 +20,9 @@ import {
   Shield, Coins, Trophy, Timer, Volume2, Pin,
   ListChecks, Bug, Server, Crown, Zap, Eye,
 } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-debug-info.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface DiscordChannel {
   id: string; name: string; type: number; parent_id: string | null
@@ -76,18 +79,22 @@ function Section({ title, icon, badge, defaultOpen = true, children }: {
 function Row({ label, value, mono, error, warn }: {
   label: string; value: React.ReactNode; mono?: boolean; error?: boolean; warn?: boolean
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-debug-info")
   return (
     <div className={`flex items-start gap-2 py-1.5 ${error ? "bg-red-900/20 -mx-2 px-2 rounded" : warn ? "bg-amber-900/20 -mx-2 px-2 rounded" : ""}`}>
       <span className="text-muted-foreground text-sm min-w-[160px] shrink-0">{label}</span>
       <span className={`text-sm ${mono ? "font-mono" : ""} ${error ? "text-red-300" : warn ? "text-amber-300" : "text-foreground"}`}>
-        {value ?? <span className="text-muted-foreground/70 italic">Not set</span>}
+        {value ?? <span className="text-muted-foreground/70 italic">{t("Row.notSet")}</span>}
       </span>
     </div>
   )
 }
 
 function IdVal({ id, name, prefix }: { id: string | null; name?: string; prefix?: string }) {
-  if (!id) return <span className="text-gray-500 italic">Not set</span>
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-debug-info")
+  if (!id) return <span className="text-gray-500 italic">{t("IdVal.notSet")}</span>
   return (
     <span className="font-mono text-sm">
       {name ? <><span className="text-gray-300">{prefix}{name}</span> <span className="text-gray-500">({id})</span></> : id}
@@ -96,7 +103,9 @@ function IdVal({ id, name, prefix }: { id: string | null; name?: string; prefix?
 }
 
 function IdList({ ids, names, prefix = "" }: { ids: string[]; names: Map<string, string>; prefix?: string }) {
-  if (ids.length === 0) return <span className="text-gray-500 italic">None</span>
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-debug-info")
+  if (ids.length === 0) return <span className="text-gray-500 italic">{t("IdList.none")}</span>
   return (
     <div className="flex flex-wrap gap-1">
       {ids.map(id => (
@@ -119,6 +128,8 @@ function PermRow({ name, has, features }: { name: string; has: boolean; features
 }
 
 export default function DebugInfoPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server-debug-info")
   const { data: session } = useSession()
   const router = useRouter()
   const { id } = router.query
@@ -347,22 +358,22 @@ export default function DebugInfoPage() {
     const text = generateCopyText()
     try {
       await navigator.clipboard.writeText(text)
-      toast.success("Debug info copied to clipboard!")
+      toast.success(tr("DebugInfoPage.debugInfoCopiedToClipboard"))
     } catch {
-      toast.error("Failed to copy — try again")
+      toast.error(tr("DebugInfoPage.failedToCopyTryAgain"))
     }
   }, [generateCopyText])
 
   const d = data
 
   return (
-    <Layout SEO={{ title: `Debug Info - ${d?.server?.name || "Server"} - LionBot`, description: "Server debug information" }}>
+    <Layout SEO={{ title: `Debug Info - ${d?.server?.name || "Server"} - LionBot`, description: tr("DebugInfoPage.serverDebugInformation") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="moderator">
           <DashboardShell nav={<ServerNav serverId={guildId} serverName={d?.server?.name || "..."} isAdmin isMod />}>
             <PageHeader
-              title="Server Debug Info"
-              description="Complete diagnostic snapshot of your server's LionBot configuration. Copy and share with the dev team when reporting issues."
+              title={tr("DebugInfoPage.serverDebugInfo")}
+              description={tr("DebugInfoPage.completeDiagnosticSnapshotOfYour")}
             />
 
             <div className="mb-4 flex gap-2">
@@ -372,7 +383,7 @@ export default function DebugInfoPage() {
                 className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded-lg font-medium transition-colors text-sm"
               >
                 <Copy size={16} />
-                Copy All Debug Info
+                {tr("DebugInfoPage.copyAllDebugInfo")}
               </button>
               <a
                 href="https://discord.gg/the-study-lions-780195610154237993"
@@ -381,7 +392,7 @@ export default function DebugInfoPage() {
                 className="flex items-center gap-2 px-4 py-2.5 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded-lg font-medium transition-colors text-sm"
               >
                 <Bug size={16} />
-                Report a Bug
+                {tr("DebugInfoPage.reportABug")}
                 <ExternalLink size={12} className="text-gray-400" />
               </a>
             </div>
@@ -396,18 +407,18 @@ export default function DebugInfoPage() {
               <div className="space-y-3">
 
                 {/* 1. Server Identity */}
-                <Section title="Server Identity" icon={<Server size={16} />}>
-                  <Row label="Server ID" value={d.server.guildid} mono />
-                  <Row label="Name" value={d.server.name} />
-                  <Row label="First Joined" value={d.server.first_joined_at ? new Date(d.server.first_joined_at).toLocaleString() : null} />
-                  {d.server.left_at && <Row label="Bot Left At" value={new Date(d.server.left_at).toLocaleString()} warn />}
-                  <Row label="Timezone" value={d.server.timezone} />
-                  <Row label="Locale" value={d.server.locale ? `${d.server.locale}${d.server.force_locale ? " (forced)" : ""}` : null} />
-                  <Row label="Season Start" value={d.server.season_start ? new Date(d.server.season_start).toLocaleDateString() : null} />
+                <Section title={tr("DebugInfoPage.serverIdentity")} icon={<Server size={16} />}>
+                  <Row label={tr("DebugInfoPage.serverId")} value={d.server.guildid} mono />
+                  <Row label={tr("DebugInfoPage.name")} value={d.server.name} />
+                  <Row label={tr("DebugInfoPage.firstJoined")} value={d.server.first_joined_at ? new Date(d.server.first_joined_at).toLocaleString() : null} />
+                  {d.server.left_at && <Row label={tr("DebugInfoPage.botLeftAt")} value={new Date(d.server.left_at).toLocaleString()} warn />}
+                  <Row label={tr("DebugInfoPage.timezone")} value={d.server.timezone} />
+                  <Row label={tr("DebugInfoPage.locale")} value={d.server.locale ? `${d.server.locale}${d.server.force_locale ? " (forced)" : ""}` : null} />
+                  <Row label={tr("DebugInfoPage.seasonStart")} value={d.server.season_start ? new Date(d.server.season_start).toLocaleDateString() : null} />
                   <div className="border-t border-gray-700/30 mt-2 pt-2">
-                    <Row label="Shard" value={`${d.shard.shard_number} of ${d.shard.shard_count}`} />
-                    <Row label="Shard Last Login" value={d.shard.last_login ? new Date(d.shard.last_login).toLocaleString() : null} />
-                    <Row label="Guilds on Shard" value={d.shard.guild_count?.toLocaleString()} />
+                    <Row label={tr("DebugInfoPage.shard")} value={`${d.shard.shard_number} of ${d.shard.shard_count}`} />
+                    <Row label={tr("DebugInfoPage.shardLastLogin")} value={d.shard.last_login ? new Date(d.shard.last_login).toLocaleString() : null} />
+                    <Row label={tr("DebugInfoPage.guildsOnShard")} value={d.shard.guild_count?.toLocaleString()} />
                   </div>
                 </Section>
 
@@ -415,35 +426,35 @@ export default function DebugInfoPage() {
                 {d.blacklist.blacklisted && (
                   <div className="bg-red-900/30 border border-red-700/50 rounded-lg px-4 py-3">
                     <div className="flex items-center gap-2 text-red-300 font-medium mb-1">
-                      <AlertTriangle size={16} /> This server is BLACKLISTED
+                      <AlertTriangle size={16} />{" "}{tr("DebugInfoPage.thisServerIsBlacklisted")}
                     </div>
-                    <div className="text-sm text-red-200">Reason: {d.blacklist.reason}</div>
-                    {d.blacklist.created_at && <div className="text-xs text-red-400 mt-1">Since: {new Date(d.blacklist.created_at).toLocaleString()}</div>}
+                    <div className="text-sm text-red-200">{tr("DebugInfoPage.reason")}{" "}{d.blacklist.reason}</div>
+                    {d.blacklist.created_at && <div className="text-xs text-red-400 mt-1">{tr("DebugInfoPage.since", { value: new Date(d.blacklist.created_at).toLocaleString() })}</div>}
                   </div>
                 )}
 
                 {/* 2. Premium */}
-                <Section title="Premium Status" icon={<Crown size={16} />} badge={d.premium.is_active ? "Active" : d.premium.premium_until ? "Expired" : "None"}>
-                  <Row label="Status" value={
+                <Section title={tr("DebugInfoPage.premiumStatus")} icon={<Crown size={16} />} badge={d.premium.is_active ? tr("DebugInfoPage.active") : d.premium.premium_until ? tr("DebugInfoPage.expired") : tr("DebugInfoPage.none")}>
+                  <Row label={tr("DebugInfoPage.status")} value={
                     d.premium.is_active
                       ? <span className="text-green-400">Active</span>
                       : d.premium.premium_until
                         ? <span className="text-red-400">Expired</span>
                         : <span className="text-gray-500">Never activated</span>
                   } />
-                  {d.premium.premium_since && <Row label="Since" value={new Date(d.premium.premium_since).toLocaleString()} />}
-                  {d.premium.premium_until && <Row label="Until" value={new Date(d.premium.premium_until).toLocaleString()} />}
-                  {d.premium.custom_skin_id && <Row label="Custom Skin ID" value={d.premium.custom_skin_id} mono />}
+                  {d.premium.premium_since && <Row label={tr("DebugInfoPage.since2")} value={new Date(d.premium.premium_since).toLocaleString()} />}
+                  {d.premium.premium_until && <Row label={tr("DebugInfoPage.until")} value={new Date(d.premium.premium_until).toLocaleString()} />}
+                  {d.premium.custom_skin_id && <Row label={tr("DebugInfoPage.customSkinId")} value={d.premium.custom_skin_id} mono />}
                   {d.premium.subscriptions?.map((sub: any) => (
                     <Row key={sub.id} label={`Subscription (${sub.plan})`} value={`${sub.status} — by user ${sub.userid}`} />
                   ))}
                   {d.premium.lionheart?.map((lh: any, i: number) => (
-                    <Row key={i} label="LionHeart Contributor" value={`User ${lh.userid}`} />
+                    <Row key={i} label={tr("DebugInfoPage.lionheartContributor")} value={`User ${lh.userid}`} />
                   ))}
                 </Section>
 
                 {/* 3. Bot Permissions */}
-                <Section title="Bot Permissions" icon={<Shield size={16} />} badge={permBits !== null ? Object.entries(PERM_FLAGS).filter(([, { bit }]) => !hasPerm(bit)).length === 0 ? "All OK" : `${Object.entries(PERM_FLAGS).filter(([, { bit }]) => !hasPerm(bit)).length} missing` : "?"}>
+                <Section title={tr("DebugInfoPage.botPermissions")} icon={<Shield size={16} />} badge={permBits !== null ? Object.entries(PERM_FLAGS).filter(([, { bit }]) => !hasPerm(bit)).length === 0 ? tr("DebugInfoPage.allOk") : `${Object.entries(PERM_FLAGS).filter(([, { bit }]) => !hasPerm(bit)).length} missing` : "?"}>
                   {permBits !== null ? (
                     <div className="space-y-0.5 pt-2">
                       {Object.entries(PERM_FLAGS).map(([name, { bit, features }]) => (
@@ -451,12 +462,12 @@ export default function DebugInfoPage() {
                       ))}
                     </div>
                   ) : (
-                    <div className="text-gray-400 text-sm py-2">Could not fetch bot permissions from Discord API</div>
+                    <div className="text-gray-400 text-sm py-2">{tr("DebugInfoPage.couldNotFetchBotPermissions")}</div>
                   )}
                 </Section>
 
                 {/* 4. Quick Stats */}
-                <Section title="Quick Stats" icon={<Zap size={16} />}>
+                <Section title={tr("DebugInfoPage.quickStats")} icon={<Zap size={16} />}>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
                     {[
                       { label: "Members", value: d.stats.members },
@@ -477,7 +488,7 @@ export default function DebugInfoPage() {
                 </Section>
 
                 {/* 5. Channels */}
-                <Section title="Configured Channels" icon={<Eye size={16} />}>
+                <Section title={tr("DebugInfoPage.configuredChannels")} icon={<Eye size={16} />}>
                   <div className="pt-2 space-y-1">
                     {([
                       ["Event Log", d.channels.event_log_channel],
@@ -520,7 +531,7 @@ export default function DebugInfoPage() {
                 </Section>
 
                 {/* 6. Roles */}
-                <Section title="Configured Roles" icon={<Shield size={16} />}>
+                <Section title={tr("DebugInfoPage.configuredRoles")} icon={<Shield size={16} />}>
                   <div className="pt-2 space-y-1">
                     {([
                       ["Admin Role", d.roles.admin_role],
@@ -543,20 +554,20 @@ export default function DebugInfoPage() {
                 </Section>
 
                 {/* 7. Feature Toggles */}
-                <Section title="Feature Toggles" icon={<Zap size={16} />}>
+                <Section title={tr("DebugInfoPage.featureToggles")} icon={<Zap size={16} />}>
                   <div className="pt-2 grid grid-cols-2 gap-x-6 gap-y-1">
                     {Object.entries(d.feature_toggles).map(([key, val]) => (
                       <div key={key} className="flex items-center gap-2 py-0.5">
                         <span className={`w-2 h-2 rounded-full shrink-0 ${val ? "bg-green-400" : key === "rank_type" ? "bg-gray-500" : "bg-gray-600"}`} />
                         <span className="text-sm text-gray-300">{key.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}</span>
-                        <span className="text-xs text-gray-500 ms-auto">{typeof val === "boolean" ? (val ? "ON" : "OFF") : val || "—"}</span>
+                        <span className="text-xs text-gray-500 ms-auto">{typeof val === "boolean" ? (val ? tr("DebugInfoPage.on") : tr("DebugInfoPage.off")) : val || "—"}</span>
                       </div>
                     ))}
                   </div>
                 </Section>
 
                 {/* 8. Economy */}
-                <Section title="Economy Settings" icon={<Coins size={16} />}>
+                <Section title={tr("DebugInfoPage.economySettings")} icon={<Coins size={16} />}>
                   <div className="pt-2 grid grid-cols-2 gap-x-6 gap-y-1">
                     {Object.entries(d.economy).map(([key, val]) => (
                       <Row key={key} label={key.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())} value={val != null ? String(val) : null} />
@@ -566,19 +577,19 @@ export default function DebugInfoPage() {
 
                 {/* 9. Ranks */}
                 {(d.ranks.voice?.length > 0 || d.ranks.msg?.length > 0 || d.ranks.xp?.length > 0) && (
-                  <Section title="Rank Configuration" icon={<Trophy size={16} />} badge={`${d.ranks.voice.length + d.ranks.msg.length + d.ranks.xp.length} tiers`}>
+                  <Section title={tr("DebugInfoPage.rankConfiguration")} icon={<Trophy size={16} />} badge={`${d.ranks.voice.length + d.ranks.msg.length + d.ranks.xp.length} tiers`}>
                     {["voice", "msg", "xp"].map(type => {
                       const ranks = d.ranks[type]
                       if (!ranks || ranks.length === 0) return null
                       return (
                         <div key={type} className="pt-2">
-                          <div className="text-xs font-medium text-gray-400 uppercase mb-1">{type} Ranks ({ranks.length})</div>
+                          <div className="text-xs font-medium text-gray-400 uppercase mb-1">{tr("DebugInfoPage.ranks", { type })}{ranks.length})</div>
                           <div className="space-y-1">
                             {ranks.map((r: any) => (
                               <div key={r.rankid} className="flex items-center gap-3 text-sm">
                                 <IdVal id={r.roleid} name={rlName(r.roleid)} prefix="@" />
-                                <span className="text-gray-400">req: {r.required.toLocaleString()}</span>
-                                <span className="text-gray-400">reward: {r.reward}</span>
+                                <span className="text-gray-400">{tr("DebugInfoPage.req")}{" "}{r.required.toLocaleString()}</span>
+                                <span className="text-gray-400">{tr("DebugInfoPage.reward")}{" "}{r.reward}</span>
                               </div>
                             ))}
                           </div>
@@ -590,15 +601,15 @@ export default function DebugInfoPage() {
 
                 {/* 10. Pomodoro */}
                 {d.pomodoro.timers?.length > 0 && (
-                  <Section title="Pomodoro Timers" icon={<Timer size={16} />} badge={d.pomodoro.timers.length}>
+                  <Section title={tr("DebugInfoPage.pomodoroTimers")} icon={<Timer size={16} />} badge={d.pomodoro.timers.length}>
                     {d.pomodoro.timers.map((t: any) => (
                       <div key={t.channelid} className="pt-2 border-t border-gray-700/30 first:border-0 first:pt-1">
-                        <Row label="Channel" value={<IdVal id={t.channelid} name={chName(t.channelid)} prefix="#" />} />
-                        <Row label="Focus / Break" value={`${t.focus_length}m / ${t.break_length}m`} />
-                        {t.notification_channelid && <Row label="Notification Channel" value={<IdVal id={t.notification_channelid} name={chName(t.notification_channelid)} prefix="#" />} />}
-                        {t.manager_roleid && <Row label="Manager Role" value={<IdVal id={t.manager_roleid} name={rlName(t.manager_roleid)} prefix="@" />} />}
-                        <Row label="Voice Alerts" value={t.voice_alerts ? "Yes" : "No"} />
-                        <Row label="Auto-Restart" value={t.auto_restart ? "Yes" : "No"} />
+                        <Row label={tr("DebugInfoPage.channel")} value={<IdVal id={t.channelid} name={chName(t.channelid)} prefix="#" />} />
+                        <Row label={tr("DebugInfoPage.focusBreak")} value={`${t.focus_length}m / ${t.break_length}m`} />
+                        {t.notification_channelid && <Row label={tr("DebugInfoPage.notificationChannel")} value={<IdVal id={t.notification_channelid} name={chName(t.notification_channelid)} prefix="#" />} />}
+                        {t.manager_roleid && <Row label={tr("DebugInfoPage.managerRole")} value={<IdVal id={t.manager_roleid} name={rlName(t.manager_roleid)} prefix="@" />} />}
+                        <Row label={tr("DebugInfoPage.voiceAlerts")} value={t.voice_alerts ? "Yes" : "No"} />
+                        <Row label={tr("DebugInfoPage.autoRestart")} value={t.auto_restart ? "Yes" : "No"} />
                       </div>
                     ))}
                   </Section>
@@ -606,15 +617,15 @@ export default function DebugInfoPage() {
 
                 {/* 11. Schedule */}
                 {d.schedule && (
-                  <Section title="Schedule Configuration" icon={<ListChecks size={16} />}>
+                  <Section title={tr("DebugInfoPage.scheduleConfiguration")} icon={<ListChecks size={16} />}>
                     <div className="pt-2">
-                      <Row label="Lobby Channel" value={<IdVal id={d.schedule.lobby_channel} name={chName(d.schedule.lobby_channel)} prefix="#" />} />
-                      <Row label="Room Channel" value={<IdVal id={d.schedule.room_channel} name={chName(d.schedule.room_channel)} prefix="#" />} />
-                      <Row label="Cost" value={d.schedule.schedule_cost} />
-                      <Row label="Reward" value={d.schedule.reward} />
-                      <Row label="Bonus Reward" value={d.schedule.bonus_reward} />
-                      <Row label="Min Attendance" value={d.schedule.min_attendance ? `${d.schedule.min_attendance} min` : null} />
-                      <Row label="Blacklist Role" value={<IdVal id={d.schedule.blacklist_role} name={rlName(d.schedule.blacklist_role)} prefix="@" />} />
+                      <Row label={tr("DebugInfoPage.lobbyChannel")} value={<IdVal id={d.schedule.lobby_channel} name={chName(d.schedule.lobby_channel)} prefix="#" />} />
+                      <Row label={tr("DebugInfoPage.roomChannel")} value={<IdVal id={d.schedule.room_channel} name={chName(d.schedule.room_channel)} prefix="#" />} />
+                      <Row label={tr("DebugInfoPage.cost")} value={d.schedule.schedule_cost} />
+                      <Row label={tr("DebugInfoPage.reward2")} value={d.schedule.reward} />
+                      <Row label={tr("DebugInfoPage.bonusReward")} value={d.schedule.bonus_reward} />
+                      <Row label={tr("DebugInfoPage.minAttendance")} value={d.schedule.min_attendance ? `${d.schedule.min_attendance} min` : null} />
+                      <Row label={tr("DebugInfoPage.blacklistRole")} value={<IdVal id={d.schedule.blacklist_role} name={rlName(d.schedule.blacklist_role)} prefix="@" />} />
                       {d.schedule.extra_channels?.length > 0 && (
                         <Row label={`Extra Channels (${d.schedule.extra_channels.length})`} value={<IdList ids={d.schedule.extra_channels} names={channelMap} prefix="#" />} />
                       )}
@@ -624,16 +635,16 @@ export default function DebugInfoPage() {
 
                 {/* 12. Role Menus */}
                 {d.role_menus?.length > 0 && (
-                  <Section title="Role Menus" icon={<ListChecks size={16} />} badge={d.role_menus.length}>
+                  <Section title={tr("DebugInfoPage.roleMenus")} icon={<ListChecks size={16} />} badge={d.role_menus.length}>
                     {d.role_menus.map((m: any) => (
                       <div key={m.menuid} className="pt-2 border-t border-gray-700/30 first:border-0 first:pt-1">
-                        <Row label="Menu" value={`${m.name} (#${m.menuid})`} />
-                        <Row label="Channel" value={<IdVal id={m.channelid} name={chName(m.channelid)} prefix="#" />} />
-                        {m.messageid && <Row label="Message ID" value={m.messageid} mono />}
-                        <Row label="Type" value={m.menutype} />
-                        <Row label="Roles" value={m.role_count} />
-                        <Row label="Enabled" value={m.enabled ? "Yes" : "No"} />
-                        {m.event_log && <Row label="Event Log" value="Enabled" />}
+                        <Row label={tr("DebugInfoPage.menu")} value={`${m.name} (#${m.menuid})`} />
+                        <Row label={tr("DebugInfoPage.channel")} value={<IdVal id={m.channelid} name={chName(m.channelid)} prefix="#" />} />
+                        {m.messageid && <Row label={tr("DebugInfoPage.messageId")} value={m.messageid} mono />}
+                        <Row label={tr("DebugInfoPage.type")} value={m.menutype} />
+                        <Row label={tr("DebugInfoPage.roles")} value={m.role_count} />
+                        <Row label={tr("DebugInfoPage.enabled")} value={m.enabled ? "Yes" : "No"} />
+                        {m.event_log && <Row label={tr("DebugInfoPage.eventLog")} value="Enabled" />}
                       </div>
                     ))}
                   </Section>
@@ -641,31 +652,31 @@ export default function DebugInfoPage() {
 
                 {/* 13. Autopost */}
                 {(d.autopost.configs?.length > 0 || d.autopost.recent_history?.length > 0) && (
-                  <Section title="Leaderboard Autopost" icon={<Trophy size={16} />} badge={d.autopost.configs?.length}>
+                  <Section title={tr("DebugInfoPage.leaderboardAutopost")} icon={<Trophy size={16} />} badge={d.autopost.configs?.length}>
                     {d.autopost.configs.map((c: any) => (
                       <div key={c.configid} className="pt-2 border-t border-gray-700/30 first:border-0 first:pt-1">
-                        <Row label="Config" value={`${c.config_name} (#${c.configid})`} />
-                        <Row label="Type / Freq" value={`${c.lb_type} / ${c.frequency}`} />
-                        <Row label="Post Channel" value={<IdVal id={c.post_channel} name={chName(c.post_channel)} prefix="#" />} />
-                        <Row label="Enabled" value={c.enabled ? "Yes" : "No"} />
-                        {c.last_posted_at && <Row label="Last Posted" value={new Date(c.last_posted_at).toLocaleString()} />}
+                        <Row label={tr("DebugInfoPage.config")} value={`${c.config_name} (#${c.configid})`} />
+                        <Row label={tr("DebugInfoPage.typeFreq")} value={`${c.lb_type} / ${c.frequency}`} />
+                        <Row label={tr("DebugInfoPage.postChannel")} value={<IdVal id={c.post_channel} name={chName(c.post_channel)} prefix="#" />} />
+                        <Row label={tr("DebugInfoPage.enabled")} value={c.enabled ? "Yes" : "No"} />
+                        {c.last_posted_at && <Row label={tr("DebugInfoPage.lastPosted")} value={new Date(c.last_posted_at).toLocaleString()} />}
                       </div>
                     ))}
                     {d.autopost.recent_history?.length > 0 && (
                       <div className="pt-3">
-                        <div className="text-xs font-medium text-gray-400 uppercase mb-2">Recent History</div>
+                        <div className="text-xs font-medium text-gray-400 uppercase mb-2">{tr("DebugInfoPage.recentHistory")}</div>
                         {d.autopost.recent_history.map((h: any) => (
                           <div key={h.historyid} className={`text-sm py-1 ${h.status !== "success" ? "text-red-300" : "text-gray-300"}`}>
                             {new Date(h.posted_at).toLocaleString()} — {h.status}
                             {h.error_message && <span className="text-red-400 ms-1">({h.error_message})</span>}
-                            <span className="text-gray-500 ms-2">roles +{h.roles_added}/-{h.roles_removed} coins:{h.coins_awarded} DMs:{h.dms_sent}/{h.dms_failed}f</span>
+                            <span className="text-gray-500 ms-2">{tr("DebugInfoPage.roles2")}{h.roles_added}/-{h.roles_removed}{" "}{tr("DebugInfoPage.coins")}{h.coins_awarded}{" "}{tr("DebugInfoPage.dms")}{h.dms_sent}/{h.dms_failed}{tr("DebugInfoPage.f")}</span>
                           </div>
                         ))}
                       </div>
                     )}
                     {d.autopost.pending_queue?.length > 0 && (
                       <div className="pt-2">
-                        <div className="text-xs font-medium text-amber-400 uppercase mb-1">Pending/Failed Queue</div>
+                        <div className="text-xs font-medium text-amber-400 uppercase mb-1">{tr("DebugInfoPage.pendingFailedQueue")}</div>
                         {d.autopost.pending_queue.map((q: any) => (
                           <Row key={q.queueid} label={q.action_type} value={`${q.status} — ${new Date(q.created_at).toLocaleString()}`} warn />
                         ))}
@@ -676,10 +687,10 @@ export default function DebugInfoPage() {
 
                 {/* 14. Ambient Sounds & Sticky */}
                 {(d.ambient_sounds.configs?.length > 0 || d.sticky_messages?.length > 0) && (
-                  <Section title="Ambient Sounds & Sticky Messages" icon={<Volume2 size={16} />}>
+                  <Section title={tr("DebugInfoPage.ambientSoundsStickyMessages")} icon={<Volume2 size={16} />}>
                     {d.ambient_sounds.configs?.length > 0 && (
                       <div className="pt-2">
-                        <div className="text-xs font-medium text-gray-400 uppercase mb-1">Ambient Sounds</div>
+                        <div className="text-xs font-medium text-gray-400 uppercase mb-1">{tr("DebugInfoPage.ambientSounds")}</div>
                         {d.ambient_sounds.configs.map((c: any) => (
                           <Row
                             key={c.bot_number}
@@ -695,7 +706,7 @@ export default function DebugInfoPage() {
                     )}
                     {d.ambient_sounds.bot_heartbeats?.length > 0 && (
                       <div className="pt-2">
-                        <div className="text-xs font-medium text-gray-400 uppercase mb-1">SoundsBot Heartbeats</div>
+                        <div className="text-xs font-medium text-gray-400 uppercase mb-1">{tr("DebugInfoPage.soundsbotHeartbeats")}</div>
                         {d.ambient_sounds.bot_heartbeats.map((h: any) => {
                           const ago = h.last_seen ? Math.round((Date.now() - new Date(h.last_seen).getTime()) / 1000) : null
                           return (
@@ -711,7 +722,7 @@ export default function DebugInfoPage() {
                     )}
                     {d.sticky_messages?.length > 0 && (
                       <div className="pt-2 border-t border-gray-700/30">
-                        <div className="text-xs font-medium text-gray-400 uppercase mb-1">Sticky Messages ({d.sticky_messages.length})</div>
+                        <div className="text-xs font-medium text-gray-400 uppercase mb-1">{tr("DebugInfoPage.stickyMessages")}{d.sticky_messages.length})</div>
                         {d.sticky_messages.map((sm: any) => (
                           <Row key={sm.stickyid} label={<IdVal id={sm.channelid} name={chName(sm.channelid)} prefix="#" /> as any} value={`${sm.enabled ? "Enabled" : "Disabled"} — every ${sm.interval_seconds}s`} />
                         ))}
@@ -722,7 +733,7 @@ export default function DebugInfoPage() {
 
                 {/* 15. Webhooks */}
                 {d.webhook_status?.length > 0 && (
-                  <Section title="Webhook Status" icon={<Zap size={16} />} badge={d.webhook_status.length} defaultOpen={false}>
+                  <Section title={tr("DebugInfoPage.webhookStatus")} icon={<Zap size={16} />} badge={d.webhook_status.length} defaultOpen={false}>
                     {d.webhook_status.map((w: any) => (
                       <Row key={w.channelid} label={<IdVal id={w.channelid} name={chName(w.channelid)} prefix="#" /> as any} value={`Webhook ID: ${w.webhookid}`} mono />
                     ))}
@@ -730,7 +741,7 @@ export default function DebugInfoPage() {
                 )}
 
                 {/* 16. Ongoing Sessions & Recent Activity */}
-                <Section title="Ongoing Voice Sessions" icon={<Clock size={16} />} badge={d.ongoing_sessions?.length || 0} defaultOpen={d.ongoing_sessions?.length > 0}>
+                <Section title={tr("DebugInfoPage.ongoingVoiceSessions")} icon={<Clock size={16} />} badge={d.ongoing_sessions?.length || 0} defaultOpen={d.ongoing_sessions?.length > 0}>
                   {d.ongoing_sessions?.length > 0 ? (
                     <div className="pt-2 space-y-1 max-h-64 overflow-y-auto">
                       {d.ongoing_sessions.map((s: any, i: number) => {
@@ -747,19 +758,19 @@ export default function DebugInfoPage() {
                       })}
                     </div>
                   ) : (
-                    <div className="text-gray-500 text-sm py-2">No ongoing voice sessions</div>
+                    <div className="text-gray-500 text-sm py-2">{tr("DebugInfoPage.noOngoingVoiceSessions")}</div>
                   )}
                 </Section>
 
-                <Section title="Recent Activity" icon={<ListChecks size={16} />} defaultOpen={false}>
+                <Section title={tr("DebugInfoPage.recentActivity")} icon={<ListChecks size={16} />} defaultOpen={false}>
                   {d.recent_activity.tickets?.length > 0 && (
                     <div className="pt-2">
-                      <div className="text-xs font-medium text-gray-400 uppercase mb-1">Recent Tickets</div>
+                      <div className="text-xs font-medium text-gray-400 uppercase mb-1">{tr("DebugInfoPage.recentTickets")}</div>
                       {d.recent_activity.tickets.map((t: any) => (
                         <div key={t.ticketid} className="text-sm text-gray-300 py-0.5">
                           <span className={`px-1.5 py-0.5 rounded text-xs ${t.ticket_state === "OPEN" ? "bg-red-900/40 text-red-300" : "bg-gray-700 text-gray-400"}`}>{t.ticket_state}</span>
-                          {" "}{t.ticket_type} — target: <span className="font-mono text-xs">{t.targetid}</span> by <span className="font-mono text-xs">{t.moderator_id}</span>
-                          {t.auto && " [auto]"}
+                          {" "}{t.ticket_type}{" "}{tr("DebugInfoPage.target")}{" "}<span className="font-mono text-xs">{t.targetid}</span>{" "}{tr("DebugInfoPage.by")}{" "}<span className="font-mono text-xs">{t.moderator_id}</span>
+                          {t.auto && " " + tr("DebugInfoPage.auto") + ""}
                           <span className="text-gray-500 ms-2">{t.created_at ? new Date(t.created_at).toLocaleString() : ""}</span>
                         </div>
                       ))}
@@ -767,10 +778,10 @@ export default function DebugInfoPage() {
                   )}
                   {d.recent_activity.admin_transactions?.length > 0 && (
                     <div className="pt-2 border-t border-gray-700/30">
-                      <div className="text-xs font-medium text-gray-400 uppercase mb-1">Recent Admin Coin Actions</div>
+                      <div className="text-xs font-medium text-gray-400 uppercase mb-1">{tr("DebugInfoPage.recentAdminCoinActions")}</div>
                       {d.recent_activity.admin_transactions.map((t: any) => (
                         <div key={t.transactionid} className="text-sm text-gray-300 py-0.5">
-                          {t.transactiontype} — {t.amount > 0 ? "+" : ""}{t.amount} coins by <span className="font-mono text-xs">{t.actorid}</span>
+                          {t.transactiontype} — {t.amount > 0 ? "+" : ""}{t.amount}{" "}{tr("DebugInfoPage.coinsBy")}{" "}<span className="font-mono text-xs">{t.actorid}</span>
                           <span className="text-gray-500 ms-2">{t.created_at ? new Date(t.created_at).toLocaleString() : ""}</span>
                         </div>
                       ))}
@@ -778,10 +789,10 @@ export default function DebugInfoPage() {
                   )}
                   {d.recent_activity.room_admin_log?.length > 0 && (
                     <div className="pt-2 border-t border-gray-700/30">
-                      <div className="text-xs font-medium text-gray-400 uppercase mb-1">Recent Room Admin Actions</div>
+                      <div className="text-xs font-medium text-gray-400 uppercase mb-1">{tr("DebugInfoPage.recentRoomAdminActions")}</div>
                       {d.recent_activity.room_admin_log.map((l: any) => (
                         <div key={l.logid} className="text-sm text-gray-300 py-0.5">
-                          {l.action} in <span className="font-mono text-xs">{chName(l.channelid) ? `#${chName(l.channelid)}` : l.channelid}</span> by <span className="font-mono text-xs">{l.adminid}</span>
+                          {l.action}{" "}{tr("DebugInfoPage.in")}{" "}<span className="font-mono text-xs">{chName(l.channelid) ? `#${chName(l.channelid)}` : l.channelid}</span>{" "}{tr("DebugInfoPage.by")}{" "}<span className="font-mono text-xs">{l.adminid}</span>
                           <span className="text-gray-500 ms-2">{new Date(l.created_at).toLocaleString()}</span>
                         </div>
                       ))}
@@ -789,11 +800,11 @@ export default function DebugInfoPage() {
                   )}
                   {d.recent_activity.manual_session_log?.length > 0 && (
                     <div className="pt-2 border-t border-gray-700/30">
-                      <div className="text-xs font-medium text-gray-400 uppercase mb-1">Recent Manual Session Edits</div>
+                      <div className="text-xs font-medium text-gray-400 uppercase mb-1">{tr("DebugInfoPage.recentManualSessionEdits")}</div>
                       {d.recent_activity.manual_session_log.map((l: any) => (
                         <div key={l.id} className="text-sm text-gray-300 py-0.5">
-                          {l.action} — user <span className="font-mono text-xs">{l.userid}</span>
-                          {l.old_duration != null && l.new_duration != null && <span className="text-gray-400"> ({Math.round(l.old_duration / 60)}m → {Math.round(l.new_duration / 60)}m)</span>}
+                          {l.action}{" "}{tr("DebugInfoPage.user")}{" "}<span className="font-mono text-xs">{l.userid}</span>
+                          {l.old_duration != null && l.new_duration != null && <span className="text-gray-400">{" "}{tr("DebugInfoPage.mM", { Math: Math.round(l.old_duration / 60), Math2: Math.round(l.new_duration / 60) })}</span>}
                           {l.reason && <span className="text-gray-400"> "{l.reason}"</span>}
                           <span className="text-gray-500 ms-2">{new Date(l.created_at).toLocaleString()}</span>
                         </div>
@@ -801,13 +812,13 @@ export default function DebugInfoPage() {
                     </div>
                   )}
                   {(!d.recent_activity.tickets?.length && !d.recent_activity.admin_transactions?.length && !d.recent_activity.room_admin_log?.length && !d.recent_activity.manual_session_log?.length) && (
-                    <div className="text-gray-500 text-sm py-2">No recent activity</div>
+                    <div className="text-gray-500 text-sm py-2">{tr("DebugInfoPage.noRecentActivity")}</div>
                   )}
                 </Section>
 
               </div>
             ) : (
-              <div className="text-gray-400 text-center py-8">Failed to load debug info</div>
+              <div className="text-gray-400 text-center py-8">{tr("DebugInfoPage.failedToLoadDebugInfo")}</div>
             )}
           </DashboardShell>
         </ServerGuard>
@@ -818,6 +829,6 @@ export default function DebugInfoPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-debug-info"])),
   },
 })

@@ -7,12 +7,15 @@
 //      serverSideTranslations(...) (then even English is missing).
 // Static and approximate (regex based), but strict about what it can see.
 // Dynamic keys (t(variable), t(`a.${b}`)) are skipped and counted.
-// Run: node scripts/i18n-check-keys.cjs   (exit 1 on problems)
+// Run: node scripts/i18n-check-keys.cjs         (exit 1 on problems)
+//      node scripts/i18n-check-keys.cjs --fix   (adds missing namespaces to
+//        pages' serverSideTranslations lists and to next-i18next.config.js ns)
 // ============================================================
 const fs = require("fs")
 const path = require("path")
 
 const ROOT = path.resolve(__dirname, "..")
+const FIX = process.argv.includes("--fix")
 const EN_DIR = path.join(ROOT, "public", "locales", "en")
 const SOURCE_DIRS = ["pages", "components", "lib", "hooks", "utils", "constants", "data"]
 const EXTENSIONS = [".tsx", ".ts", ".jsx", ".js"]
@@ -189,10 +192,41 @@ function main() {
     const needed = treeNamespaces(file)
     if (!needed.size) continue
     const call = src.match(/serverSideTranslations\(\s*[^,]+,\s*(\[[^\]]*\])/)
+    // A page whose server side only redirects never renders (e.g. the old setup wizard).
+    if (!call && /redirect:\s*\{/.test(src) && !/props:\s*\{/.test(src)) continue
     const loaded = call ? new Set(parseNsList(call[1])) : new Set()
     const missing = [...needed].filter((n) => !loaded.has(n))
+    if (missing.length && FIX && call) {
+      const raw = fs.readFileSync(file, "utf8")
+      const m = raw.match(/serverSideTranslations\(\s*[^,]+,\s*\[([^\]]*)\]/)
+      const list = [...parseNsList(m[1]), ...missing]
+      const fixed = raw.replace(m[0], m[0].slice(0, m[0].indexOf("[")) + "[" + list.map((n) => JSON.stringify(n)).join(", ") + "]")
+      fs.writeFileSync(file, fixed)
+      console.log(`fixed ${rel}: + ${missing.join(", ")}`)
+      continue
+    }
     if (missing.length) problems.push(`${rel}: uses namespace(s) ${missing.join(", ")} but serverSideTranslations loads [${[...loaded].join(", ")}]`)
   }
+
+  // 4. next-i18next.config.js lists every English namespace (the server only
+  //    loads namespaces listed there).
+  const cfgPath = path.join(ROOT, "next-i18next.config.js")
+  const cfgSrc = fs.readFileSync(cfgPath, "utf8")
+  const nsMatch = cfgSrc.match(/\n\s*ns:\s*\[([^\]]*)\]/)
+  const cfgNs = nsMatch ? parseNsList(nsMatch[1]) : []
+  const enNs = Object.keys(en)
+  const notListed = enNs.filter((n) => !cfgNs.includes(n))
+  const noFile = cfgNs.filter((n) => !enNs.includes(n))
+  if (notListed.length && FIX && nsMatch) {
+    const all = [...cfgNs, ...notListed.sort()]
+    const lines = []
+    for (let i = 0; i < all.length; i += 6) lines.push("    " + all.slice(i, i + 6).map((n) => JSON.stringify(n)).join(", ") + ",")
+    fs.writeFileSync(cfgPath, cfgSrc.replace(nsMatch[0], `\n  ns: [\n${lines.join("\n")}\n  ]`))
+    console.log(`fixed next-i18next.config.js ns: + ${notListed.join(", ")}`)
+  } else if (notListed.length) {
+    problems.push(`next-i18next.config.js: ns is missing ${notListed.join(", ")} (the server would never load them)`)
+  }
+  if (noFile.length) problems.push(`next-i18next.config.js: ns lists ${noFile.join(", ")} but public/locales/en has no such file`)
 
   // 3. Every namespace a page loads exists in English.
   for (const [file, src] of sources) {

@@ -5,6 +5,9 @@
 // ============================================================
 import { useEffect, useState, useRef } from "react"
 import { cn } from "@/lib/utils"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export interface CountdownRingProps {
   totalSeconds: number
@@ -23,6 +26,8 @@ export default function CountdownRing({
   className,
   showLabel = true,
 }: CountdownRingProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard")
   const [remaining, setRemaining] = useState(remainingSeconds)
   const prevStageRef = useRef(stage)
   const [transitioning, setTransitioning] = useState(false)
@@ -116,7 +121,7 @@ export default function CountdownRing({
             {formatted}
           </span>
           {!stage && (
-            <span className="text-[10px] text-muted-foreground mt-1">STOPPED</span>
+            <span className="text-[10px] text-muted-foreground mt-1">{t("CountdownRing.stopped")}</span>
           )}
         </div>
       </div>

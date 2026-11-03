@@ -5,6 +5,9 @@
 // ============================================================
 import { useEffect, useState } from "react"
 import SearchSelect from "./SearchSelect"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface DiscordRole {
   id: string
@@ -52,6 +55,8 @@ export default function RoleSelect({
   excludeManaged = true,
   excludeEveryone = true,
 }: RoleSelectProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard")
   const [roles, setRoles] = useState<DiscordRole[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
@@ -95,7 +100,7 @@ export default function RoleSelect({
     return (
       <div className="text-sm text-red-400">
         {label && <span className="block text-gray-300 font-medium mb-1">{label}</span>}
-        Couldn&apos;t load roles.{" "}
+        {t("RoleSelect.couldnTLoadRoles")}{" "}
         <button
           type="button"
           className="underline hover:text-red-300 transition-colors"
@@ -109,7 +114,7 @@ export default function RoleSelect({
               .catch((e) => setError(e.message))
               .finally(() => setLoading(false))
           }}
-        >Try again</button>
+        >{t("RoleSelect.tryAgain")}</button>
       </div>
     )
   }
@@ -125,7 +130,7 @@ export default function RoleSelect({
       disabled={disabled}
       loading={loading}
       multiple={multiple}
-      emptyMessage="No roles found. Make sure the bot is in this server."
+      emptyMessage={t("RoleSelect.noRolesFoundMakeSure")}
     />
   )
 }

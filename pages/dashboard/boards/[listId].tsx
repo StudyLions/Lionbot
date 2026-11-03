@@ -26,6 +26,9 @@ import HistoryPanel from "@/components/boards/HistoryPanel"
 import ColorPicker from "@/components/boards/ColorPicker"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-boards-board.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface BoardMember {
   userId: string
@@ -50,6 +53,8 @@ interface BoardData {
 }
 
 export default function BoardPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("dashboard-boards-board")
   const { data: session } = useSession()
   const router = useRouter()
   const listId = router.query.listId as string
@@ -124,7 +129,7 @@ export default function BoardPage() {
     try {
       await apiFetch("/tasks", "DELETE", { taskId })
       mutate()
-      toast.success("Task deleted")
+      toast.success(tr("BoardPage.taskDeleted"))
     } catch (e: any) {
       toast.error(e.message)
     }
@@ -152,7 +157,7 @@ export default function BoardPage() {
     try {
       await apiFetch("/columns", "DELETE", { columnId })
       mutate()
-      toast.success("Column deleted")
+      toast.success(tr("BoardPage.columnDeleted"))
     } catch (e: any) {
       toast.error(e.message)
     }
@@ -206,7 +211,7 @@ export default function BoardPage() {
 
   if (isLoading) {
     return (
-      <Layout SEO={{ title: "Board - LionBot Dashboard", description: "Shared kanban board" }}>
+      <Layout SEO={{ title: tr("BoardPage.boardLionbotDashboard"), description: tr("BoardPage.sharedKanbanBoard") }}>
         <AdminGuard>
           <DashboardShell nav={<DashboardNav />} className="max-w-full space-y-4">
             <Skeleton className="h-8 w-48" />
@@ -221,13 +226,13 @@ export default function BoardPage() {
 
   if (!board) {
     return (
-      <Layout SEO={{ title: "Board Not Found", description: "Board not found" }}>
+      <Layout SEO={{ title: tr("BoardPage.boardNotFound"), description: tr("BoardPage.boardNotFound2") }}>
         <AdminGuard>
           <DashboardShell nav={<DashboardNav />} className="max-w-3xl">
             <div className="text-center py-20">
-              <p className="text-lg text-muted-foreground">Board not found or you don&apos;t have access.</p>
+              <p className="text-lg text-muted-foreground">{tr("BoardPage.boardNotFoundOrYou")}</p>
               <button onClick={() => router.push("/dashboard/boards")} className="mt-4 text-indigo-400 hover:underline">
-                Back to Boards
+                {tr("BoardPage.backToBoards")}
               </button>
             </div>
           </DashboardShell>
@@ -240,7 +245,7 @@ export default function BoardPage() {
   const completedTasks = board.columns.reduce((s, c) => s + c.tasks.filter((t) => t.completed).length, 0) + board.unassignedTasks.filter((t) => t.completed).length
 
   return (
-    <Layout SEO={{ title: `${board.name} - LionBot Dashboard`, description: "Shared kanban board" }}>
+    <Layout SEO={{ title: tr("BoardPage.lionbotDashboard", { name: board.name }), description: tr("BoardPage.sharedKanbanBoard") }}>
       <AdminGuard>
         <DashboardShell nav={<DashboardNav />} className="max-w-full space-y-4">
           <div className="flex items-center gap-3 mb-1">
@@ -251,9 +256,7 @@ export default function BoardPage() {
               <div className="flex items-center gap-3">
                 {board.color && <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: board.color }} />}
                 <h1 className="text-xl font-bold text-foreground truncate">{board.name}</h1>
-                <span className="text-sm text-muted-foreground shrink-0">
-                  {completedTasks}/{totalTasks} done
-                </span>
+                <Trans t={tr} i18nKey="BoardPage.done" components={{ c0: <span className="text-sm text-muted-foreground shrink-0" /> }} values={{ completedTasks, totalTasks }} />
               </div>
               {board.description && (
                 <p className="text-xs text-muted-foreground mt-0.5 truncate">{board.description}</p>
@@ -275,13 +278,13 @@ export default function BoardPage() {
                 onClick={() => setMemberPanel(true)}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-gray-300 hover:text-white hover:bg-gray-800 transition-colors border border-gray-700"
               >
-                <Users size={14} /> Members
+                <Users size={14} />{" "}{tr("BoardPage.members")}
               </button>
               <button
                 onClick={() => setHistoryPanel(true)}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-gray-300 hover:text-white hover:bg-gray-800 transition-colors border border-gray-700"
               >
-                <History size={14} /> Activity
+                <History size={14} />{" "}{tr("BoardPage.activity")}
               </button>
             </div>
           </div>
@@ -317,7 +320,7 @@ export default function BoardPage() {
                       <input
                         value={newColName}
                         onChange={(e) => setNewColName(e.target.value)}
-                        placeholder="Column name..."
+                        placeholder={tr("BoardPage.columnName")}
                         maxLength={30}
                         className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-1.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500"
                         autoFocus
@@ -325,8 +328,8 @@ export default function BoardPage() {
                       />
                       <ColorPicker value={newColColor} onChange={setNewColColor} />
                       <div className="flex gap-2">
-                        <button onClick={handleAddColumn} className="text-sm px-3 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500">Add</button>
-                        <button onClick={() => setAddingColumn(false)} className="text-sm px-3 py-1.5 text-gray-400 hover:text-gray-200">Cancel</button>
+                        <button onClick={handleAddColumn} className="text-sm px-3 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500">{tr("BoardPage.add")}</button>
+                        <button onClick={() => setAddingColumn(false)} className="text-sm px-3 py-1.5 text-gray-400 hover:text-gray-200">{tr("BoardPage.cancel")}</button>
                       </div>
                     </div>
                   ) : (
@@ -334,7 +337,7 @@ export default function BoardPage() {
                       onClick={() => setAddingColumn(true)}
                       className="flex items-center justify-center gap-2 w-full h-12 rounded-xl border border-dashed border-gray-700 text-gray-500 hover:text-gray-300 hover:border-gray-600 transition-colors text-sm"
                     >
-                      <Plus size={16} /> Add Column
+                      <Plus size={16} />{" "}{tr("BoardPage.addColumn")}
                     </button>
                   )}
                 </div>
@@ -379,5 +382,5 @@ function getDiscordAvatarUrl(userId: string, hash: string | null) {
 }
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
-  props: { ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])) },
+  props: { ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-boards-board"])) },
 })

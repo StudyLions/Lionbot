@@ -32,6 +32,9 @@ import {
 // --- END AI-MODIFIED ---
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-liongotchi.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface LGConfig {
   lg_enabled: boolean | null
@@ -54,6 +57,8 @@ const DEFAULTS: LGConfig = {
 const DISPLAY_NAME_REGEX = /^[a-zA-Z0-9 ]*$/
 
 export default function LionGotchiSettings() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-liongotchi")
   const { data: session } = useSession()
   const router = useRouter()
   const { id } = router.query
@@ -185,9 +190,9 @@ export default function LionGotchiSettings() {
 
       setOriginal({ ...config })
       mutate()
-      toast.success(`Saved ${Object.keys(changes).length} LionGotchi setting${Object.keys(changes).length !== 1 ? "s" : ""} — allow 1-2 min for changes to take effect`)
+      toast.success(t("LionGotchiSettings.savedLiongotchiSettingAllow1", { length: Object.keys(changes).length, value: Object.keys(changes).length !== 1 ? t("LionGotchiSettings.s") : "" }))
     } catch {
-      toast.error("Failed to save. Check your permissions.")
+      toast.error(t("LionGotchiSettings.failedToSaveCheckYour"))
     }
     setSaving(false)
   }
@@ -207,11 +212,11 @@ export default function LionGotchiSettings() {
   const handleDisplayNameChange = (value: string | null) => {
     const v = value ?? ""
     if (v.length > 12) {
-      setDisplayNameError("Display name must be 12 characters or fewer")
+      setDisplayNameError(t("LionGotchiSettings.displayNameMustBe12"))
       return
     }
     if (!DISPLAY_NAME_REGEX.test(v)) {
-      setDisplayNameError("Only English letters, numbers, and spaces allowed")
+      setDisplayNameError(t("LionGotchiSettings.onlyEnglishLettersNumbersAnd"))
       return
     }
     setDisplayNameError(null)
@@ -221,7 +226,7 @@ export default function LionGotchiSettings() {
   const lgEnabled = config?.lg_enabled ?? true
 
   return (
-    <Layout SEO={{ title: `LionGotchi Settings - LionBot`, description: "LionGotchi server settings" }}>
+    <Layout SEO={{ title: t("LionGotchiSettings.liongotchiSettingsLionbot"), description: t("LionGotchiSettings.liongotchiServerSettings") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="admin">
         {/* --- AI-REPLACED (2026-03-24) ---
@@ -237,8 +242,8 @@ export default function LionGotchiSettings() {
         {/* --- END AI-MODIFIED --- */}
         {/* --- END AI-REPLACED --- */}
               <PageHeader
-                title="LionGotchi Settings"
-                description="Configure how LionGotchi works in your server. These settings control pet activity, drop notifications, and what your server looks like on users' Gameboy screens."
+                title={t("LionGotchiSettings.liongotchiSettings")}
+                description={t("LionGotchiSettings.configureHowLiongotchiWorksIn")}
               />
 
               {loading && (
@@ -254,7 +259,7 @@ export default function LionGotchiSettings() {
 
               {error && (
                 <div className="mt-6 bg-red-500/10 border border-red-500/30 rounded-xl p-4 text-red-400 text-sm">
-                  Failed to load LionGotchi settings. Make sure you have administrator permissions.
+                  {t("LionGotchiSettings.failedToLoadLiongotchiSettings")}
                 </div>
               )}
 
@@ -263,13 +268,13 @@ export default function LionGotchiSettings() {
 
                   {/* General */}
                   <SectionCard
-                    title="General"
-                    description="Master toggle and server display name"
+                    title={t("LionGotchiSettings.general")}
+                    description={t("LionGotchiSettings.masterToggleAndServerDisplay")}
                     icon={<PawPrint size={18} />}
                   >
                     <SettingRow
-                      label="Enable LionGotchi"
-                      description="When disabled, all pet activity (XP, gold, drops, teasers) is paused for everyone in this server"
+                      label={t("LionGotchiSettings.enableLiongotchi")}
+                      description={t("LionGotchiSettings.whenDisabledAllPetActivity")}
                       isModified={isModified("lg_enabled")}
                     >
                       <Toggle
@@ -279,9 +284,9 @@ export default function LionGotchiSettings() {
                     </SettingRow>
 
                     <SettingRow
-                      label="Server Display Name"
-                      description="Custom name shown on users' Gameboy screens (max 12 characters, English letters/numbers/spaces only). If empty, your Discord server name is used."
-                      tooltip="This appears on the Gameboy GUI next to the pet name. Keep it short and recognizable."
+                      label={t("LionGotchiSettings.serverDisplayName")}
+                      description={t("LionGotchiSettings.customNameShownOnUsers")}
+                      tooltip={t("LionGotchiSettings.thisAppearsOnTheGameboy")}
                       defaultBadge="Discord server name"
                       isModified={isModified("lg_guild_display_name")}
                     >
@@ -289,14 +294,14 @@ export default function LionGotchiSettings() {
                         <TextInput
                           value={config.lg_guild_display_name || ""}
                           onChange={handleDisplayNameChange}
-                          placeholder="e.g. StudyHQ"
+                          placeholder={t("LionGotchiSettings.eGStudyhq")}
                           maxLength={12}
                         />
                         {displayNameError && (
                           <p className="mt-1 text-xs text-red-400">{displayNameError}</p>
                         )}
                         <p className="mt-1 text-[11px] text-muted-foreground">
-                          {(config.lg_guild_display_name || "").length}/12 characters
+                          {t("LionGotchiSettings.n12Characters", { length: (config.lg_guild_display_name || "").length })}
                         </p>
                       </div>
                     </SettingRow>
@@ -304,23 +309,23 @@ export default function LionGotchiSettings() {
 
                   {/* Drop Notifications */}
                   <SectionCard
-                    title="Drop Notifications"
-                    description="Control where and how item drop alerts appear"
+                    title={t("LionGotchiSettings.dropNotifications")}
+                    description={t("LionGotchiSettings.controlWhereAndHowItem")}
                     icon={<Bell size={18} />}
                   >
                     {!lgEnabled && (
                       <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20 mb-3">
                         <Power size={14} className="text-amber-400 flex-shrink-0 mt-0.5" />
                         <p className="text-xs text-amber-300/90 leading-relaxed">
-                          LionGotchi is disabled for this server. These settings will take effect when you re-enable it.
+                          {t("LionGotchiSettings.liongotchiIsDisabledForThis")}
                         </p>
                       </div>
                     )}
 
                     <SettingRow
-                      label="Drop Channel"
-                      description="Channel where item drop notifications are sent. If not set, drops appear in the user's active channel."
-                      tooltip="Setting a dedicated drop channel keeps other channels clean. Drop notifications sent to this channel won't auto-delete."
+                      label={t("LionGotchiSettings.dropChannel")}
+                      description={t("LionGotchiSettings.channelWhereItemDropNotifications")}
+                      tooltip={t("LionGotchiSettings.settingADedicatedDropChannel")}
                       isModified={isModified("lg_drop_channel")}
                     >
                       <ChannelSelect
@@ -328,14 +333,14 @@ export default function LionGotchiSettings() {
                         value={config.lg_drop_channel ?? null}
                         onChange={(v) => set("lg_drop_channel", (v as string) || null)}
                         channelTypes={[0, 5]}
-                        placeholder="User's active channel"
+                        placeholder={t("LionGotchiSettings.userSActiveChannel")}
                       />
                     </SettingRow>
 
                     <SettingRow
-                      label="Auto-Delete Timer"
-                      description="Seconds before drop notifications auto-delete (10-600). Leave empty for default behavior (30s in active channel, permanent in drop channel)."
-                      tooltip="Lower values keep channels cleaner. Higher values give users more time to see their drops."
+                      label={t("LionGotchiSettings.autoDeleteTimer")}
+                      description={t("LionGotchiSettings.secondsBeforeDropNotificationsAuto")}
+                      tooltip={t("LionGotchiSettings.lowerValuesKeepChannelsCleaner")}
                       defaultBadge="30s active / permanent drop ch"
                       isModified={isModified("lg_drop_delete_after")}
                     >
@@ -346,30 +351,30 @@ export default function LionGotchiSettings() {
                         min={10}
                         max={600}
                         allowNull
-                        placeholder="Default"
+                        placeholder={t("LionGotchiSettings.default")}
                       />
                     </SettingRow>
                   </SectionCard>
 
                   {/* Activity & Access */}
                   <SectionCard
-                    title="Activity & Access"
-                    description="Control who earns pet rewards and teaser messages"
+                    title={t("LionGotchiSettings.activityAccess")}
+                    description={t("LionGotchiSettings.controlWhoEarnsPetRewards")}
                     icon={<Shield size={18} />}
                   >
                     {!lgEnabled && (
                       <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20 mb-3">
                         <Power size={14} className="text-amber-400 flex-shrink-0 mt-0.5" />
                         <p className="text-xs text-amber-300/90 leading-relaxed">
-                          LionGotchi is disabled for this server. These settings will take effect when you re-enable it.
+                          {t("LionGotchiSettings.liongotchiIsDisabledForThis")}
                         </p>
                       </div>
                     )}
 
                     <SettingRow
-                      label="Activity Role"
-                      description="Only members with this role earn pet XP, gold, and item drops in this server. Leave empty to allow all members."
-                      tooltip="Useful for restricting LionGotchi to verified members, study-role holders, or premium members."
+                      label={t("LionGotchiSettings.activityRole")}
+                      description={t("LionGotchiSettings.onlyMembersWithThisRole")}
+                      tooltip={t("LionGotchiSettings.usefulForRestrictingLiongotchiTo")}
                       defaultBadge="All members"
                       isModified={isModified("lg_activity_role")}
                     >
@@ -377,16 +382,16 @@ export default function LionGotchiSettings() {
                         guildId={guildId}
                         value={config.lg_activity_role ?? null}
                         onChange={(v) => set("lg_activity_role", (v as string) || null)}
-                        placeholder="All members (no restriction)"
+                        placeholder={t("LionGotchiSettings.allMembersNoRestriction")}
                         excludeManaged
                         excludeEveryone
                       />
                     </SettingRow>
 
                     <SettingRow
-                      label="Teaser Messages"
-                      description="Occasionally show 'Get a pet!' messages to members who don't have a LionGotchi yet"
-                      tooltip="Teasers have a 5% chance of appearing when a non-pet user is active. They encourage members to adopt a pet."
+                      label={t("LionGotchiSettings.teaserMessages")}
+                      description={t("LionGotchiSettings.occasionallyShowGetAPet")}
+                      tooltip={t("LionGotchiSettings.teasersHaveA5Chance")}
                       isModified={isModified("lg_teaser_enabled")}
                     >
                       <Toggle
@@ -417,6 +422,6 @@ export default function LionGotchiSettings() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-liongotchi"])),
   },
 })

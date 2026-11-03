@@ -23,6 +23,9 @@ import {
   Moon,
   Pin,
 } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface PowerLink {
   href: string
@@ -93,6 +96,8 @@ interface Props {
 }
 
 export default function PowerUserSection({ guildId }: Props) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   const [open, setOpen] = useState(false)
   const links = buildLinks(guildId)
 
@@ -105,9 +110,9 @@ export default function PowerUserSection({ guildId }: Props) {
         aria-expanded={open}
       >
         <div>
-          <div className="text-sm font-medium text-foreground/90">Power-user settings</div>
+          <div className="text-sm font-medium text-foreground/90">{t("PowerUserSection.powerUserSettings")}</div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Less common knobs. Most servers don't need these.
+            {t("PowerUserSection.lessCommonKnobsMostServers")}
           </p>
         </div>
         {open ? (

@@ -27,6 +27,9 @@ import {
   Coins,
   Info,
 } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-members.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export type ResetTimeFrame =
   | { kind: "all" }
@@ -206,6 +209,8 @@ function formatRelativeFromNow(iso: string | null): string {
 export default function ResetMemberStatsModal({
   open, onClose, serverId, serverName, memberUserId, memberName, loading, onConfirm,
 }: Props) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-members")
   const [presetId, setPresetId] = useState("all")
   const [customStart, setCustomStart] = useState("")
   const [customEnd, setCustomEnd] = useState("")
@@ -283,14 +288,14 @@ export default function ResetMemberStatsModal({
         const data = await res.json()
         if (!res.ok) {
           setPreview(null)
-          setPreviewError(data?.error || "Preview failed")
+          setPreviewError(data?.error || t("ResetMemberStatsModal.previewFailed"))
         } else {
           setPreview(data as ResetPreview)
         }
       } catch (e: any) {
         if (myReqId !== reqIdRef.current) return
         setPreview(null)
-        setPreviewError(e?.message || "Preview failed")
+        setPreviewError(e?.message || t("ResetMemberStatsModal.previewFailed"))
       } finally {
         if (myReqId === reqIdRef.current) setPreviewLoading(false)
       }
@@ -350,7 +355,7 @@ export default function ResetMemberStatsModal({
           onClick={onClose}
           disabled={loading}
           className="absolute top-3 end-3 text-muted-foreground hover:text-foreground transition-colors"
-          aria-label="Close"
+          aria-label={t("ResetMemberStatsModal.close")}
         >
           <X size={18} />
         </button>
@@ -361,22 +366,21 @@ export default function ResetMemberStatsModal({
             </div>
             <div className="min-w-0">
               <h3 className="text-base font-semibold text-foreground">
-                Reset stats &mdash; {memberName} <span className="text-muted-foreground font-normal">in {serverName}</span>
+                <Trans t={t} i18nKey="ResetMemberStatsModal.resetStatsIn" components={{ c0: <span className="text-muted-foreground font-normal" /> }} values={{ memberName, serverName }} />
               </h3>
-              <p className="text-xs text-muted-foreground/70 mt-0.5">User ID: <span className="font-mono">{memberUserId}</span></p>
+              <p className="text-xs text-muted-foreground/70 mt-0.5"><Trans t={t} i18nKey="ResetMemberStatsModal.userId" components={{ c0: <span className="font-mono" /> }} values={{ memberUserId }} /></p>
             </div>
           </div>
 
           <div className="flex items-start gap-2 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-xs text-red-200 mb-4">
             <AlertTriangle size={14} className="flex-shrink-0 mt-0.5" />
             <span>
-              This permanently deletes the selected data for <strong>this member only</strong>, in <strong>this server only</strong>.
-              It cannot be undone.
+              <Trans t={t} i18nKey="ResetMemberStatsModal.thisPermanentlyDeletesTheSelected" components={{ c0: <strong />, c1: <strong /> }} />
             </span>
           </div>
 
           <div className="mb-4">
-            <p className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium mb-2">Time frame</p>
+            <p className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium mb-2">{t("ResetMemberStatsModal.timeFrame")}</p>
             <div className="flex flex-wrap gap-2">
               {TIME_FRAME_PRESETS.map((p) => (
                 <button
@@ -396,7 +400,7 @@ export default function ResetMemberStatsModal({
             {presetId === "custom" && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
                 <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-                  Start
+                  {t("ResetMemberStatsModal.start")}
                   <input
                     type="datetime-local"
                     value={customStart}
@@ -405,7 +409,7 @@ export default function ResetMemberStatsModal({
                   />
                 </label>
                 <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-                  End
+                  {t("ResetMemberStatsModal.end")}
                   <input
                     type="datetime-local"
                     value={customEnd}
@@ -414,14 +418,14 @@ export default function ResetMemberStatsModal({
                   />
                 </label>
                 {!tfValid && (customStart || customEnd) && (
-                  <p className="sm:col-span-2 text-xs text-red-300">End must be after start.</p>
+                  <p className="sm:col-span-2 text-xs text-red-300">{t("ResetMemberStatsModal.endMustBeAfterStart")}</p>
                 )}
               </div>
             )}
           </div>
 
           <div className="mb-4">
-            <p className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium mb-2">What to reset</p>
+            <p className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium mb-2">{t("ResetMemberStatsModal.whatToReset")}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {CATEGORIES.map((cat) => {
                 const disabled = !cat.timeFramed && !isAllTime
@@ -437,7 +441,7 @@ export default function ResetMemberStatsModal({
                         ? "bg-red-500/10 border-red-500/30"
                         : "bg-muted/30 border-border hover:border-red-500/30"
                     }`}
-                    title={disabled ? "Only supports All time -- switch the time frame to All time to enable." : undefined}
+                    title={disabled ? t("ResetMemberStatsModal.onlySupportsAllTimeSwitch") : undefined}
                   >
                     <input
                       type="checkbox"
@@ -455,7 +459,7 @@ export default function ResetMemberStatsModal({
                       {selections[cat.key] && !disabled && (
                         <p className="text-[11px] text-red-300/80 mt-1 font-mono">
                           {previewLoading
-                            ? "Loading..."
+                            ? t("ResetMemberStatsModal.loading")
                             : previewLine ?? "--"}
                         </p>
                       )}
@@ -468,19 +472,19 @@ export default function ResetMemberStatsModal({
 
           <div className="mb-4 p-3 rounded-lg bg-muted/30 border border-border">
             <div className="flex items-center justify-between mb-1">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Preview ({describeTimeFrame(timeFrame)})</p>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">{t("ResetMemberStatsModal.preview", { value: describeTimeFrame(timeFrame) })}</p>
               {previewLoading && <Loader2 size={12} className="text-muted-foreground animate-spin" />}
             </div>
             {!anySelected ? (
-              <p className="text-xs text-muted-foreground">Select at least one category above to see what will be deleted.</p>
+              <p className="text-xs text-muted-foreground">{t("ResetMemberStatsModal.selectAtLeastOneCategory")}</p>
             ) : previewError ? (
               <p className="text-xs text-red-300">{previewError}</p>
             ) : !preview ? (
-              <p className="text-xs text-muted-foreground">{previewLoading ? "Calculating..." : "No preview yet."}</p>
+              <p className="text-xs text-muted-foreground">{previewLoading ? t("ResetMemberStatsModal.calculating") : t("ResetMemberStatsModal.noPreviewYet")}</p>
             ) : (
               <div className="space-y-1">
                 {!previewHasAnyData && (
-                  <p className="text-xs text-muted-foreground">Nothing matches the current selection in this time frame.</p>
+                  <p className="text-xs text-muted-foreground">{t("ResetMemberStatsModal.nothingMatchesTheCurrentSelection")}</p>
                 )}
                 {preview.activeSession.exists && selections.voiceSessions && (
                   <div
@@ -500,15 +504,13 @@ export default function ResetMemberStatsModal({
                 )}
                 {(willClearBadge || willClearVoiceRank || willClearXpRank) && (
                   <p className="text-[11px] text-muted-foreground/80">
-                    Will also auto-clear:{" "}
-                    {[
+                    {t("ResetMemberStatsModal.willAlsoAutoClear", { value: [
                       willClearBadge ? "last activity badge" : null,
                       willClearVoiceRank ? "cached voice rank" : null,
                       willClearXpRank ? "cached XP rank" : null,
                     ]
                       .filter(Boolean)
-                      .join(", ")}
-                    .
+                      .join(", ") })}
                   </p>
                 )}
               </div>
@@ -516,24 +518,24 @@ export default function ResetMemberStatsModal({
           </div>
 
           <div className="mb-3">
-            <label className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium block mb-1">Reason (required, logged for audit)</label>
+            <label className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium block mb-1">{t("ResetMemberStatsModal.reasonRequiredLoggedForAudit")}</label>
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="e.g. Member requested fresh start after fixing tracker issue"
+              placeholder={t("ResetMemberStatsModal.eGMemberRequestedFresh")}
               rows={2}
               className="w-full px-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-red-500/50 resize-none"
               maxLength={1000}
               disabled={loading}
             />
             {!reasonValid && reason.length > 0 && (
-              <p className="text-[11px] text-red-300 mt-0.5">Reason must be at least 3 characters.</p>
+              <p className="text-[11px] text-red-300 mt-0.5">{t("ResetMemberStatsModal.reasonMustBeAtLeast")}</p>
             )}
           </div>
 
           <div className="mb-4">
             <label className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium block mb-1">
-              Type <span className="font-mono text-foreground">{memberName}</span> to confirm
+              <Trans t={t} i18nKey="ResetMemberStatsModal.typeToConfirm" components={{ c0: <span className="font-mono text-foreground" /> }} values={{ memberName }} />
             </label>
             <input
               type="text"
@@ -553,7 +555,7 @@ export default function ResetMemberStatsModal({
               disabled={loading}
               className="px-4 py-2 text-sm text-muted-foreground bg-muted hover:bg-accent rounded-lg transition-colors"
             >
-              Cancel
+              {t("ResetMemberStatsModal.cancel")}
             </button>
             <button
               onClick={handleSubmit}
@@ -562,11 +564,11 @@ export default function ResetMemberStatsModal({
             >
               {loading ? (
                 <>
-                  <Loader2 size={14} className="animate-spin" /> Resetting...
+                  <Loader2 size={14} className="animate-spin" />{" "}{t("ResetMemberStatsModal.resetting")}
                 </>
               ) : (
                 <>
-                  <RotateCcw size={14} /> Reset stats
+                  <RotateCcw size={14} />{" "}{t("ResetMemberStatsModal.resetStats")}
                 </>
               )}
             </button>

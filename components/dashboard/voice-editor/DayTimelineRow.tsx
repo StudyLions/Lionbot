@@ -10,6 +10,9 @@ import { cn } from "@/lib/utils"
 import type { VoiceEditorSession } from "@/lib/voiceEditorTimeline"
 import { filterSessionsForDay, layoutSessionBar, localDayKey } from "@/lib/voiceEditorTimeline"
 import SessionBlock from "./SessionBlock"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-voice-editor.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 const TICKS = [0, 3, 6, 9, 12, 15, 18, 21, 24]
 
@@ -36,6 +39,8 @@ export default function DayTimelineRow({
   onSessionClick,
   onResizeCommit,
 }: DayTimelineRowProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("dashboard-voice-editor")
   const dayKey = localDayKey(day)
   const daySessions = filterSessionsForDay(allSessions, day)
   const label = day.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })
@@ -54,7 +59,7 @@ export default function DayTimelineRow({
         )}
       >
         {label}
-        {isToday && <span className="block text-[10px] text-primary/80 font-normal">Today</span>}
+        {isToday && <span className="block text-[10px] text-primary/80 font-normal">{tr("DayTimelineRow.today")}</span>}
       </div>
       <div className="flex-1 min-w-0 flex flex-col gap-0.5">
         <div className="relative h-5 flex text-[9px] text-muted-foreground/70 select-none">

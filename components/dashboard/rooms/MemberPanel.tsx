@@ -14,6 +14,9 @@ import { dashboardMutate } from "@/hooks/useDashboard"
 import { toast, ConfirmModal } from "@/components/dashboard/ui"
 import { formatDuration } from "./types"
 import type { RoomMember } from "./types"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-rooms.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export default function MemberPanel({
   channelId,
@@ -28,6 +31,8 @@ export default function MemberPanel({
   isOwner: boolean
   onMutate: () => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-rooms")
   const [showInvite, setShowInvite] = useState(false)
   const [inviteId, setInviteId] = useState("")
   const [inviteLoading, setInviteLoading] = useState(false)
@@ -44,12 +49,12 @@ export default function MemberPanel({
       await dashboardMutate("POST", `/api/dashboard/rooms/${channelId}/invite`, {
         userId: trimmed,
       })
-      toast.success("Member invited! Discord permissions will update within a few minutes.")
+      toast.success(t("MemberPanel.memberInvitedDiscordPermissionsWill"))
       setInviteId("")
       setShowInvite(false)
       onMutate()
     } catch (err: any) {
-      toast.error(err.message || "Failed to invite member")
+      toast.error(err.message || t("MemberPanel.failedToInviteMember"))
     } finally {
       setInviteLoading(false)
     }
@@ -62,11 +67,11 @@ export default function MemberPanel({
       await dashboardMutate("POST", `/api/dashboard/rooms/${channelId}/kick`, {
         userId: kickTarget.userId,
       })
-      toast.success(`${kickTarget.displayName} has been removed. Discord permissions will update shortly.`)
+      toast.success(t("MemberPanel.hasBeenRemovedDiscordPermissions", { displayName: kickTarget.displayName }))
       setKickTarget(null)
       onMutate()
     } catch (err: any) {
-      toast.error(err.message || "Failed to kick member")
+      toast.error(err.message || t("MemberPanel.failedToKickMember"))
     } finally {
       setKickLoading(false)
     }
@@ -79,11 +84,11 @@ export default function MemberPanel({
       await dashboardMutate("POST", `/api/dashboard/rooms/${channelId}/transfer`, {
         userId: transferTarget.userId,
       })
-      toast.success(`Ownership transferred to ${transferTarget.displayName}!`)
+      toast.success(t("MemberPanel.ownershipTransferredTo", { displayName: transferTarget.displayName }))
       setTransferTarget(null)
       onMutate()
     } catch (err: any) {
-      toast.error(err.message || "Failed to transfer ownership")
+      toast.error(err.message || t("MemberPanel.failedToTransferOwnership"))
     } finally {
       setTransferLoading(false)
     }
@@ -95,14 +100,14 @@ export default function MemberPanel({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-          <Users size={14} className="text-blue-400" /> Members ({members.length}/{memberCap})
+          <Users size={14} className="text-blue-400" />{" "}{t("MemberPanel.members", { length: members.length, memberCap })}
         </h4>
         {isOwner && members.length < memberCap && (
           <button
             onClick={() => setShowInvite(!showInvite)}
             className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg bg-blue-500/15 text-blue-300 hover:bg-blue-500/25 border border-blue-500/20 transition-colors"
           >
-            <UserPlus size={12} /> Invite
+            <UserPlus size={12} />{" "}{t("MemberPanel.invite")}
           </button>
         )}
       </div>
@@ -112,7 +117,7 @@ export default function MemberPanel({
           <input
             value={inviteId}
             onChange={(e) => setInviteId(e.target.value)}
-            placeholder="Discord User ID"
+            placeholder={t("MemberPanel.discordUserId")}
             className="flex-1 px-3 py-2 text-sm rounded-lg bg-muted border border-border text-foreground placeholder:text-muted-foreground focus:border-blue-500/50 focus:outline-none"
             onKeyDown={(e) => e.key === "Enter" && handleInvite()}
           />
@@ -121,7 +126,7 @@ export default function MemberPanel({
             disabled={inviteLoading || !inviteId.trim()}
             className="px-3 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-50 transition-colors"
           >
-            Add
+            {t("MemberPanel.add")}
           </button>
           <button
             onClick={() => {
@@ -171,7 +176,7 @@ export default function MemberPanel({
               <button
                 onClick={() => setKickTarget(m)}
                 className="p-1 rounded text-muted-foreground/0 group-hover:text-red-400 hover:bg-red-500/10 transition-all"
-                title={`Remove ${m.displayName}`}
+                title={t("MemberPanel.remove", { displayName: m.displayName })}
               >
                 <X size={14} />
               </button>
@@ -191,9 +196,9 @@ export default function MemberPanel({
         open={!!kickTarget}
         onCancel={() => setKickTarget(null)}
         onConfirm={handleKick}
-        title="Remove Member?"
-        message={`Remove ${kickTarget?.displayName} from this room? They will lose access until you invite them again. Discord permissions update within a few minutes.`}
-        confirmLabel="Remove"
+        title={t("MemberPanel.removeMember")}
+        message={t("MemberPanel.removeFromThisRoomThey", { displayName: kickTarget?.displayName })}
+        confirmLabel={t("MemberPanel.remove2")}
         variant="danger"
         loading={kickLoading}
       />
@@ -202,9 +207,9 @@ export default function MemberPanel({
         open={!!transferTarget}
         onCancel={() => setTransferTarget(null)}
         onConfirm={handleTransfer}
-        title="Transfer Ownership?"
-        message={`Transfer room ownership to ${transferTarget?.displayName}? You will become a regular member and they will become the owner. This cannot be undone from the dashboard.`}
-        confirmLabel="Transfer"
+        title={t("MemberPanel.transferOwnership")}
+        message={t("MemberPanel.transferRoomOwnershipToYou", { displayName: transferTarget?.displayName })}
+        confirmLabel={t("MemberPanel.transfer")}
         variant="danger"
         loading={transferLoading}
       />
@@ -219,6 +224,8 @@ function TransferSection({
   members: RoomMember[]
   onSelect: (m: RoomMember) => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-rooms")
   const [open, setOpen] = useState(false)
 
   if (!open) {
@@ -227,14 +234,14 @@ function TransferSection({
         onClick={() => setOpen(true)}
         className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
       >
-        <ArrowRightLeft size={12} /> Transfer ownership...
+        <ArrowRightLeft size={12} />{" "}{t("TransferSection.transferOwnership")}
       </button>
     )
   }
 
   return (
     <div className="p-3 rounded-lg bg-card/50 border border-border/50 space-y-2">
-      <p className="text-xs text-muted-foreground">Select the new owner:</p>
+      <p className="text-xs text-muted-foreground">{t("TransferSection.selectTheNewOwner")}</p>
       <div className="space-y-1">
         {members.map((m) => (
           <button
@@ -257,7 +264,7 @@ function TransferSection({
         onClick={() => setOpen(false)}
         className="text-xs text-muted-foreground hover:text-foreground transition-colors"
       >
-        Cancel
+        {t("TransferSection.cancel")}
       </button>
     </div>
   )

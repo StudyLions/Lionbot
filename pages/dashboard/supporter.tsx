@@ -58,6 +58,9 @@ import { isSubscriptionEntitled } from "@/utils/subscriptionEntitlement";
 // --- AI-MODIFIED (2026-04-25) ---
 // Purpose: Use shared Skeleton primitive for consistent loading states
 import { Skeleton } from "@/components/ui/skeleton";
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-supporter.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 const RENDER_DEBOUNCE_MS = 800;
@@ -135,6 +138,8 @@ function detectActiveLook(prefs: CardPreferences): string | null {
 }
 
 export default function SupporterPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-supporter")
   const { data: session } = useSession();
 
   const { data: sub, isLoading: subLoading } = useDashboard<SubscriptionData>(
@@ -319,7 +324,7 @@ export default function SupporterPage() {
         savedPillTimerRef.current = setTimeout(() => setSaveStatus("idle"), SAVED_PILL_TTL_MS);
       } catch {
         setSaveStatus("error");
-        toast.error("Couldn't save your changes \u2014 will retry on next edit");
+        toast.error(t("SupporterPage.couldnTSaveYourChanges"));
       }
     }, SAVE_DEBOUNCE_MS);
 
@@ -338,7 +343,7 @@ export default function SupporterPage() {
         await dashboardMutate("PATCH", "/api/dashboard/focus-preferences", timerPrefsRef.current);
         setSavedTimerPrefs(timerPrefsRef.current);
       } catch {
-        toast.error("Couldn't save timer settings");
+        toast.error(t("SupporterPage.couldnTSaveTimerSettings"));
       }
     }, SAVE_DEBOUNCE_MS);
     return () => {
@@ -369,7 +374,7 @@ export default function SupporterPage() {
     (look: CardLook) => {
       if (!isSupporter) return;
       setPrefs((p) => ({ ...p, ...look.prefs }));
-      toast.success(`Applied "${look.name}"`);
+      toast.success(t("SupporterPage.applied", { name: look.name }));
       setTab("colors");
     },
     [isSupporter]
@@ -379,13 +384,13 @@ export default function SupporterPage() {
     if (!isSupporter) return;
     const look = randomLook();
     setPrefs((p) => ({ ...p, ...look.prefs }));
-    toast.success(`Surprise look: "${look.name}"`);
+    toast.success(t("SupporterPage.surpriseLook", { name: look.name }));
   }, [isSupporter]);
 
   const onResetAll = useCallback(() => {
     if (!isSupporter) return;
     setPrefs(DEFAULT_CARD_PREFS);
-    toast.success("All card effects reset to defaults");
+    toast.success(t("SupporterPage.allCardEffectsResetTo"));
   }, [isSupporter]);
 
   const onManualRefresh = useCallback(() => {
@@ -397,8 +402,8 @@ export default function SupporterPage() {
   return (
     <Layout
       SEO={{
-        title: "LionHeart Studio - LionBot Dashboard",
-        description: "Customize your animated profile card and manage your LionHeart subscription.",
+        title: t("SupporterPage.lionheartStudioLionbotDashboard"),
+        description: t("SupporterPage.customizeYourAnimatedProfileCard"),
       }}
     >
       <AdminGuard>
@@ -406,7 +411,7 @@ export default function SupporterPage() {
           {loading || !sub ? (
             // --- AI-MODIFIED (2026-04-25) ---
             // Purpose: Use shared Skeleton primitive for consistent loading shapes
-            <div className="space-y-6" aria-busy="true" aria-live="polite" aria-label="Loading LionHeart Studio">
+            <div className="space-y-6" aria-busy="true" aria-live="polite" aria-label={t("SupporterPage.loadingLionheartStudio")}>
               <Skeleton className="rounded-3xl h-48" />
               <div className="grid lg:grid-cols-[minmax(320px,400px)_1fr] gap-6">
                 <Skeleton className="rounded-2xl h-80" />
@@ -504,6 +509,6 @@ export default function SupporterPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-supporter"])),
   },
 });

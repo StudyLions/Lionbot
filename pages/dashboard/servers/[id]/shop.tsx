@@ -27,6 +27,9 @@ import {
 } from "lucide-react"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-shop.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface ShopItem {
   itemId: number
@@ -59,6 +62,8 @@ interface DiscordRole {
 }
 
 export default function ShopPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-shop")
   const { data: session } = useSession()
   const router = useRouter()
   const { id } = router.query
@@ -134,8 +139,8 @@ export default function ShopPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ itemId: item.itemId, purchasable: !item.purchasable }),
       })
-      if (res.ok) { toast.success(item.purchasable ? "Item hidden from shop" : "Item visible in shop"); mutate() }
-    } catch { toast.error("Failed to update") }
+      if (res.ok) { toast.success(item.purchasable ? t("ShopPage.itemHiddenFromShop") : t("ShopPage.itemVisibleInShop")); mutate() }
+    } catch { toast.error(t("ShopPage.failedToUpdate")) }
   }
 
   const savePrice = async (itemId: number) => {
@@ -148,8 +153,8 @@ export default function ShopPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ itemId, price }),
       })
-      if (res.ok) { toast.success("Price updated — allow 1-2 min to take effect"); setEditingId(null); mutate() }
-    } catch { toast.error("Failed to update price") }
+      if (res.ok) { toast.success(t("ShopPage.priceUpdatedAllow12")); setEditingId(null); mutate() }
+    } catch { toast.error(t("ShopPage.failedToUpdatePrice")) }
     setSaving(false)
   }
 
@@ -162,8 +167,8 @@ export default function ShopPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ itemId: deleteTarget.itemId }),
       })
-      if (res.ok) { toast.success("Item removed"); mutate() }
-    } catch { toast.error("Failed to delete") }
+      if (res.ok) { toast.success(t("ShopPage.itemRemoved")); mutate() }
+    } catch { toast.error(t("ShopPage.failedToDelete")) }
     setDeleting(false)
     setDeleteTarget(null)
   }
@@ -183,7 +188,7 @@ export default function ShopPage() {
       })
       if (!roleRes.ok) {
         const err = await roleRes.json()
-        toast.error(err.error || "Failed to create role")
+        toast.error(err.error || t("ShopPage.failedToCreateRole"))
         setSaving(false)
         return
       }
@@ -194,7 +199,7 @@ export default function ShopPage() {
         body: JSON.stringify({ roleId: createdRole.id, price, itemType: "COLOUR_ROLE" }),
       })
       if (shopRes.ok) {
-        toast.success("Colour role added to shop")
+        toast.success(t("ShopPage.colourRoleAddedToShop"))
         setAddColourForm({ roleName: "", color: "#3b82f6", price: "" })
         clearRoleCache(guildId)
         setRolesLoaded(false)
@@ -202,9 +207,9 @@ export default function ShopPage() {
         mutate()
       } else {
         const err = await shopRes.json()
-        toast.error(err.error || "Failed to add item to shop")
+        toast.error(err.error || t("ShopPage.failedToAddItemTo"))
       }
-    } catch { toast.error("Error adding item") }
+    } catch { toast.error(t("ShopPage.errorAddingItem")) }
     setSaving(false)
   }
 
@@ -220,19 +225,19 @@ export default function ShopPage() {
         body: JSON.stringify({ itemType: "ROOM_RENTAL", duration, price }),
       })
       if (res.ok) {
-        toast.success("Room rental package added")
+        toast.success(t("ShopPage.roomRentalPackageAdded"))
         setAddRoomForm({ duration: "", price: "" })
         mutate()
       } else {
         const err = await res.json()
-        toast.error(err.error || "Failed to add package")
+        toast.error(err.error || t("ShopPage.failedToAddPackage"))
       }
-    } catch { toast.error("Error adding package") }
+    } catch { toast.error(t("ShopPage.errorAddingPackage")) }
     setSaving(false)
   }
 
   return (
-    <Layout SEO={{ title: `Shop - ${serverName} - LionBot`, description: "Server shop" }}>
+    <Layout SEO={{ title: t("ShopPage.shopLionbot", { serverName }), description: t("ShopPage.serverShop") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="member">
         {/* --- AI-REPLACED (2026-03-24) ---
@@ -246,17 +251,15 @@ export default function ShopPage() {
         <DashboardShell nav={<ServerNav serverId={guildId} serverName={serverName} isAdmin={isAdmin} isMod={isMod} />}>
         {/* --- END AI-REPLACED --- */}
             <PageHeader
-              title="Shop"
-              description="Browse items available for purchase with LionCoins."
+              title={t("ShopPage.shop")}
+              description={t("ShopPage.browseItemsAvailableForPurchase")}
             />
 
             {/* User Balance */}
             {!loading && (
               <div className="mb-6 flex items-center gap-3 bg-card/50 border border-border rounded-xl px-5 py-3">
                 <Coins size={20} className="text-amber-400" />
-                <span className="text-sm text-muted-foreground">Your balance:</span>
-                <span className="text-lg font-bold text-warning">{userBalance.toLocaleString()}</span>
-                <span className="text-sm text-muted-foreground">coins</span>
+                <Trans t={t} i18nKey="ShopPage.yourBalanceCoins" components={{ c0: <span className="text-sm text-muted-foreground" />, c1: <span className="text-lg font-bold text-warning" />, c2: <span className="text-sm text-muted-foreground" /> }} values={{ userBalance: userBalance.toLocaleString() }} />
               </div>
             )}
 
@@ -270,7 +273,7 @@ export default function ShopPage() {
                 <div className="mb-8">
                   <h2 className="text-base font-semibold text-foreground flex items-center gap-2 mb-4">
                     <Palette size={18} className="text-purple-400" />
-                    Colour Roles
+                    {t("ShopPage.colourRoles")}
                   </h2>
                   {colourItems.length === 0 ? (
                     // --- AI-MODIFIED (2026-04-25) ---
@@ -279,8 +282,8 @@ export default function ShopPage() {
                       <EmptyState
                         compact
                         icon={<Palette size={36} strokeWidth={1.25} />}
-                        title="No colour roles yet"
-                        description="Add some colour role items so members can buy a vibe."
+                        title={t("ShopPage.noColourRolesYet")}
+                        description={t("ShopPage.addSomeColourRoleItems")}
                       />
                     </div>
                     // --- END AI-MODIFIED ---
@@ -297,10 +300,10 @@ export default function ShopPage() {
                           />
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-foreground truncate">
-                              {item.roleId ? getRoleName(item.roleId) : "Unknown Role"}
+                              {item.roleId ? getRoleName(item.roleId) : t("ShopPage.unknownRole")}
                             </p>
                             {item.owned && (
-                              <Badge variant="success">Owned</Badge>
+                              <Badge variant="success">{t("ShopPage.owned")}</Badge>
                             )}
                           </div>
                           <div className="flex items-center gap-1.5 px-3 py-1.5 bg-muted/50 rounded-lg text-sm text-warning">
@@ -317,10 +320,10 @@ export default function ShopPage() {
                   <div className="mb-8">
                     <h2 className="text-base font-semibold text-foreground flex items-center gap-2 mb-4">
                       <DoorOpen size={18} className="text-teal-400" />
-                      Room Rentals
+                      {t("ShopPage.roomRentals")}
                       {roomConfig.enabled && (
                         <span className="text-xs font-normal text-muted-foreground ms-2">
-                          Daily rent: {roomConfig.dailyRent.toLocaleString()} coins &middot; Max {roomConfig.memberCap} members
+                          {t("ShopPage.dailyRentCoinsMaxMembers", { dailyRent: roomConfig.dailyRent.toLocaleString(), memberCap: roomConfig.memberCap })}
                         </span>
                       )}
                     </h2>
@@ -328,8 +331,8 @@ export default function ShopPage() {
                       <div className="bg-card/30 border border-border/50 rounded-xl p-6 text-center">
                         <p className="text-sm text-muted-foreground">
                           {roomConfig.enabled
-                            ? "No room rental packages available yet."
-                            : "Private rooms are not enabled on this server."}
+                            ? t("ShopPage.noRoomRentalPackagesAvailable")
+                            : t("ShopPage.privateRoomsAreNotEnabled")}
                         </p>
                       </div>
                     ) : (
@@ -343,18 +346,18 @@ export default function ShopPage() {
                                 </div>
                                 <div>
                                   <p className="text-sm font-medium text-foreground">
-                                    {item.duration === 1 ? "1 Day" : `${item.duration} Days`}
+                                    {item.duration === 1 ? t("ShopPage.n1Day") : `${item.duration} Days`}
                                   </p>
-                                  <p className="text-xs text-muted-foreground">Private voice room</p>
+                                  <p className="text-xs text-muted-foreground">{t("ShopPage.privateVoiceRoom")}</p>
                                 </div>
                               </div>
                             </div>
                             <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/50">
                               <div className="flex items-center gap-1.5 text-warning text-sm font-medium">
-                                <Coins size={14} /> {item.price.toLocaleString()} coins
+                                <Coins size={14} /> {t("ShopPage.coins", { price: item.price.toLocaleString() })}
                               </div>
                               {!roomConfig.enabled && (
-                                <Badge variant="warning">Rooms Disabled</Badge>
+                                <Badge variant="warning">{t("ShopPage.roomsDisabled")}</Badge>
                               )}
                             </div>
                           </div>
@@ -368,7 +371,7 @@ export default function ShopPage() {
                 {items.some((i) => i.purchasable) && (
                   <div className="bg-primary/10 border border-primary/20 rounded-xl p-4 text-center mb-8">
                     <p className="text-sm text-foreground">
-                      Use <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono">/shop open</code> in Discord to purchase items
+                      <Trans t={t} i18nKey="ShopPage.useShopOpenInDiscord" components={{ c0: <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono" /> }} />
                     </p>
                   </div>
                 )}
@@ -381,7 +384,7 @@ export default function ShopPage() {
                       className="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors mb-4"
                     >
                       <Settings size={16} />
-                      Shop Management
+                      {t("ShopPage.shopManagement")}
                       {showAdminSection ? <ChevronDown size={14} /> : <ChevronRight className="rtl:-scale-x-100" size={14} />}
                     </button>
 
@@ -390,7 +393,7 @@ export default function ShopPage() {
                         {/* Admin: Colour Roles */}
                         <div>
                           <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
-                            <Palette size={14} className="text-purple-400" /> Manage Colour Roles
+                            <Palette size={14} className="text-purple-400" />{" "}{t("ShopPage.manageColourRoles")}
                           </h3>
 
                           {colourItems.length > 0 && (
@@ -398,7 +401,7 @@ export default function ShopPage() {
                               {colourItems.map((item) => (
                                 <div key={item.itemId} className={`bg-card/50 border rounded-xl p-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3 transition-all ${item.purchasable ? "border-border" : "border-red-500/20 opacity-60"}`}>
                                   <div className="flex-1 min-w-0 flex items-center gap-2">
-                                    <Badge variant={item.purchasable ? "success" : "error"}>{item.purchasable ? "Visible" : "Hidden"}</Badge>
+                                    <Badge variant={item.purchasable ? "success" : "error"}>{item.purchasable ? t("ShopPage.visible") : t("ShopPage.hidden")}</Badge>
                                     <span className="text-xs text-muted-foreground font-mono truncate">
                                       {item.roleId ? getRoleName(item.roleId) : `ID: ${item.roleId}`}
                                     </span>
@@ -433,30 +436,30 @@ export default function ShopPage() {
 
                           <div className="bg-card/50 border border-border rounded-xl p-4">
                             <h4 className="text-xs font-semibold text-foreground mb-3 flex items-center gap-1.5">
-                              <Plus size={14} /> Add Colour Role
+                              <Plus size={14} />{" "}{t("ShopPage.addColourRole")}
                             </h4>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <ColorPicker
                                 value={addColourForm.color}
                                 onChange={(c) => setAddColourForm((f) => ({ ...f, color: c }))}
-                                label="Role colour"
+                                label={t("ShopPage.roleColour")}
                               />
                               <div>
-                                <label className="block text-xs font-medium text-foreground/80 mb-1">Role name</label>
+                                <label className="block text-xs font-medium text-foreground/80 mb-1">{t("ShopPage.roleName")}</label>
                                 <input type="text" value={addColourForm.roleName} onChange={(e) => setAddColourForm((f) => ({ ...f, roleName: e.target.value }))}
-                                  placeholder="e.g. Blue Member"
+                                  placeholder={t("ShopPage.eGBlueMember")}
                                   className="w-full bg-card border border-border text-foreground rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
                               </div>
                               <div>
-                                <label className="block text-xs font-medium text-foreground/80 mb-1">Price</label>
+                                <label className="block text-xs font-medium text-foreground/80 mb-1">{t("ShopPage.price")}</label>
                                 <input type="number" value={addColourForm.price} onChange={(e) => setAddColourForm((f) => ({ ...f, price: e.target.value }))}
-                                  placeholder="e.g. 5000"
+                                  placeholder={t("ShopPage.eG5000")}
                                   className="w-full bg-card border border-border text-foreground rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
                               </div>
                             </div>
                             <button onClick={addColourItem} disabled={saving || !addColourForm.roleName?.trim() || !addColourForm.price}
                               className="mt-3 flex items-center gap-2 px-3 py-1.5 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-foreground rounded-lg text-xs font-medium transition-all">
-                              <Plus size={14} /> {saving ? "Adding..." : "Add Colour Role"}
+                              <Plus size={14} /> {saving ? t("ShopPage.adding") : t("ShopPage.addColourRole")}
                             </button>
                           </div>
                         </div>
@@ -464,16 +467,16 @@ export default function ShopPage() {
                         {/* Admin: Room Rentals */}
                         <div>
                           <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
-                            <DoorOpen size={14} className="text-teal-400" /> Manage Room Rentals
+                            <DoorOpen size={14} className="text-teal-400" />{" "}{t("ShopPage.manageRoomRentals")}
                             {!roomConfig.enabled && (
-                              <Badge variant="warning">Rooms not configured</Badge>
+                              <Badge variant="warning">{t("ShopPage.roomsNotConfigured")}</Badge>
                             )}
                           </h3>
 
                           {!roomConfig.enabled && (
                             <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-3 mb-3">
                               <p className="text-xs text-yellow-200/80">
-                                Private rooms are not configured. Set a room category with <code className="bg-muted px-1 rounded">/admin config rooms</code> in Discord to enable room rentals.
+                                <Trans t={t} i18nKey="ShopPage.privateRoomsAreNotConfigured" components={{ c0: <code className="bg-muted px-1 rounded" /> }} />
                               </p>
                             </div>
                           )}
@@ -483,10 +486,8 @@ export default function ShopPage() {
                               {roomItems.map((item) => (
                                 <div key={item.itemId} className={`bg-card/50 border rounded-xl p-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3 transition-all ${item.purchasable ? "border-border" : "border-red-500/20 opacity-60"}`}>
                                   <div className="flex-1 min-w-0 flex items-center gap-2">
-                                    <Badge variant={item.purchasable ? "success" : "error"}>{item.purchasable ? "Visible" : "Hidden"}</Badge>
-                                    <span className="text-xs text-foreground font-medium">
-                                      {item.duration === 1 ? "1-Day" : `${item.duration}-Day`} Room
-                                    </span>
+                                    <Badge variant={item.purchasable ? "success" : "error"}>{item.purchasable ? t("ShopPage.visible") : t("ShopPage.hidden")}</Badge>
+                                    <Trans t={t} i18nKey="ShopPage.room" components={{ c0: <span className="text-xs text-foreground font-medium" /> }} values={{ value: item.duration === 1 ? t("ShopPage.n1Day2") : `${item.duration}-Day` }} />
                                   </div>
                                   <div className="flex items-center gap-2">
                                     {editingId === item.itemId ? (
@@ -518,27 +519,27 @@ export default function ShopPage() {
 
                           <div className="bg-card/50 border border-border rounded-xl p-4">
                             <h4 className="text-xs font-semibold text-foreground mb-3 flex items-center gap-1.5">
-                              <Plus size={14} /> Add Room Rental Package
+                              <Plus size={14} />{" "}{t("ShopPage.addRoomRentalPackage")}
                             </h4>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-xs font-medium text-foreground/80 mb-1">Duration (days)</label>
+                                <label className="block text-xs font-medium text-foreground/80 mb-1">{t("ShopPage.durationDays")}</label>
                                 <input type="number" min="1" max="30" value={addRoomForm.duration}
                                   onChange={(e) => setAddRoomForm((f) => ({ ...f, duration: e.target.value }))}
-                                  placeholder="e.g. 7"
+                                  placeholder={t("ShopPage.eG7")}
                                   className="w-full bg-card border border-border text-foreground rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
                               </div>
                               <div>
-                                <label className="block text-xs font-medium text-foreground/80 mb-1">Price (coins)</label>
+                                <label className="block text-xs font-medium text-foreground/80 mb-1">{t("ShopPage.priceCoins")}</label>
                                 <input type="number" min="0" value={addRoomForm.price}
                                   onChange={(e) => setAddRoomForm((f) => ({ ...f, price: e.target.value }))}
-                                  placeholder="e.g. 3000"
+                                  placeholder={t("ShopPage.eG3000")}
                                   className="w-full bg-card border border-border text-foreground rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
                               </div>
                             </div>
                             <button onClick={addRoomItem} disabled={saving || !addRoomForm.duration || !addRoomForm.price}
                               className="mt-3 flex items-center gap-2 px-3 py-1.5 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-foreground rounded-lg text-xs font-medium transition-all">
-                              <Plus size={14} /> {saving ? "Adding..." : "Add Room Package"}
+                              <Plus size={14} /> {saving ? t("ShopPage.adding") : t("ShopPage.addRoomPackage")}
                             </button>
                           </div>
                         </div>
@@ -551,16 +552,16 @@ export default function ShopPage() {
                 {items.length === 0 && !isAdmin && (
                   <EmptyState
                     icon={<ShoppingBag size={48} strokeWidth={1} />}
-                    title="Shop is empty"
-                    description="This server hasn't set up any shop items yet."
+                    title={t("ShopPage.shopIsEmpty")}
+                    description={t("ShopPage.thisServerHasnTSet")}
                   />
                 )}
 
                 {items.length === 0 && isAdmin && !showAdminSection && (
                   <EmptyState
                     icon={<ShoppingBag size={48} strokeWidth={1} />}
-                    title="No shop items yet"
-                    description="Open Shop Management below to add colour roles or room rental packages."
+                    title={t("ShopPage.noShopItemsYet")}
+                    description={t("ShopPage.openShopManagementBelowTo")}
                   />
                 )}
               </>
@@ -573,12 +574,12 @@ export default function ShopPage() {
           open={!!deleteTarget}
           onConfirm={confirmDelete}
           onCancel={() => setDeleteTarget(null)}
-          title="Remove Shop Item"
+          title={t("ShopPage.removeShopItem")}
           message={deleteTarget?.itemType === "ROOM_RENTAL"
-            ? "This will remove this room rental package from the shop."
-            : "This will remove this item from the shop. Members who already purchased the role will keep it."
+            ? t("ShopPage.thisWillRemoveThisRoom")
+            : t("ShopPage.thisWillRemoveThisItem")
           }
-          confirmLabel="Remove Item"
+          confirmLabel={t("ShopPage.removeItem")}
           variant="danger"
           loading={deleting}
         />
@@ -590,6 +591,6 @@ export default function ShopPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-shop"])),
   },
 })

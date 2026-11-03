@@ -16,6 +16,9 @@
 // ============================================================
 import { useEffect, useMemo, useState } from "react"
 import { AlertTriangle, Loader2, ShieldOff, Video, MonitorPlay, X, Info } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export type BlacklistType = "STUDY_BAN" | "SCREEN_BAN"
 
@@ -69,6 +72,8 @@ export default function ClearBlacklistsModal({
   activeCounts,
   onComplete,
 }: Props) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server")
   const [selected, setSelected] = useState<Set<BlacklistType>>(new Set([defaultType]))
   const [reason, setReason] = useState("")
   const [confirmText, setConfirmText] = useState("")
@@ -138,7 +143,7 @@ export default function ClearBlacklistsModal({
       setResult(data as ClearAllResult)
       onComplete?.(data as ClearAllResult)
     } catch (err: any) {
-      setError(err?.message || "Failed to clear blacklists")
+      setError(err?.message || tr("ClearBlacklistsModal.failedToClearBlacklists"))
     } finally {
       setSubmitting(false)
     }
@@ -159,9 +164,9 @@ export default function ClearBlacklistsModal({
               <ShieldOff size={20} />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-foreground">Clear active blacklists</h3>
+              <h3 className="text-base font-semibold text-foreground">{tr("ClearBlacklistsModal.clearActiveBlacklists")}</h3>
               <p className="text-xs text-muted-foreground">
-                in <span className="text-foreground">{serverName}</span>
+                <Trans t={tr} i18nKey="ClearBlacklistsModal.in" components={{ c0: <span className="text-foreground" /> }} values={{ serverName }} />
               </p>
             </div>
           </div>
@@ -180,15 +185,13 @@ export default function ClearBlacklistsModal({
               <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3 flex items-start gap-2.5">
                 <AlertTriangle size={16} className="text-amber-400 mt-0.5 shrink-0" />
                 <div className="text-xs text-amber-200/90 leading-relaxed">
-                  This will <span className="font-semibold text-amber-100">pardon every active blacklist record</span>{" "}
-                  for the selected types, and remove the configured blacklist role from each affected member in
-                  Discord. The pardoned records stay visible in moderation history.
+                  <Trans t={tr} i18nKey="ClearBlacklistsModal.thisWillPardonEveryActive" components={{ c0: <span className="font-semibold text-amber-100" /> }} />
                 </div>
               </div>
 
               <div>
                 <div className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wider">
-                  Which blacklists?
+                  {tr("ClearBlacklistsModal.whichBlacklists")}
                 </div>
                 <div className="space-y-2">
                   {(["STUDY_BAN", "SCREEN_BAN"] as BlacklistType[]).map((t) => {
@@ -226,9 +229,7 @@ export default function ClearBlacklistsModal({
                           <span className="text-muted-foreground">{TYPE_ICON[t]}</span>
                           <span className="text-sm text-foreground truncate">{TYPE_LABELS[t]}</span>
                         </div>
-                        <span className="text-xs font-medium text-muted-foreground shrink-0">
-                          {count} active
-                        </span>
+                        <Trans t={tr} i18nKey="ClearBlacklistsModal.active" components={{ c0: <span className="text-xs font-medium text-muted-foreground shrink-0" /> }} values={{ count }} />
                       </button>
                     )
                   })}
@@ -237,30 +238,30 @@ export default function ClearBlacklistsModal({
 
               <div>
                 <label className="text-xs font-medium text-muted-foreground mb-1.5 block uppercase tracking-wider">
-                  Reason (visible in moderation history)
+                  {tr("ClearBlacklistsModal.reasonVisibleInModerationHistory")}
                 </label>
                 <textarea
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="e.g. Removing video-ban role per server policy change"
+                  placeholder={tr("ClearBlacklistsModal.eGRemovingVideoBan")}
                   rows={2}
                   maxLength={500}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-red-500/40 resize-none"
                 />
                 <div className="text-[10px] text-muted-foreground mt-1">
-                  {reason.trim().length}/500 — minimum 3 characters
+                  {tr("ClearBlacklistsModal.n500Minimum3Characters", { length: reason.trim().length })}
                 </div>
               </div>
 
               <div>
                 <label className="text-xs font-medium text-muted-foreground mb-1.5 block uppercase tracking-wider">
-                  Type <span className="font-mono text-red-400">CLEAR</span> to confirm
+                  <Trans t={tr} i18nKey="ClearBlacklistsModal.typeClearToConfirm" components={{ c0: <span className="font-mono text-red-400" /> }} />
                 </label>
                 <input
                   type="text"
                   value={confirmText}
                   onChange={(e) => setConfirmText(e.target.value)}
-                  placeholder="CLEAR"
+                  placeholder={tr("ClearBlacklistsModal.clear")}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground font-mono focus:outline-none focus:ring-1 focus:ring-red-500/40"
                 />
               </div>
@@ -276,7 +277,7 @@ export default function ClearBlacklistsModal({
           {result && (
             <div className="space-y-3">
               <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-3 text-xs text-emerald-200">
-                Done. {result.totalUniqueMembers} member(s) processed across the selected types.
+                {tr("ClearBlacklistsModal.doneMemberSProcessedAcross", { totalUniqueMembers: result.totalUniqueMembers })}
               </div>
               <div className="space-y-2">
                 {result.perType.map((row) => (
@@ -289,18 +290,16 @@ export default function ClearBlacklistsModal({
                       {TYPE_LABELS[row.type]}
                     </div>
                     <div className="text-muted-foreground">
-                      {row.ticketsPardoned} record(s) pardoned
-                      {" • "}
-                      {row.rolesRemoved} role(s) removed
+                      {tr("ClearBlacklistsModal.recordSPardonedRoleS", { ticketsPardoned: row.ticketsPardoned, rolesRemoved: row.rolesRemoved })}
                       {row.rolesAlreadyMissing > 0 && ` • ${row.rolesAlreadyMissing} already gone`}
                       {row.rolesFailed > 0 && (
-                        <span className="text-amber-300"> • {row.rolesFailed} failed</span>
+                        <span className="text-amber-300">{" "}{tr("ClearBlacklistsModal.failed", { rolesFailed: row.rolesFailed })}</span>
                       )}
                     </div>
                     {!row.roleConfigured && row.uniqueMembers > 0 && (
                       <div className="text-amber-300/80 flex items-center gap-1.5">
                         <Info size={12} />
-                        No blacklist role configured for this type, so no Discord roles needed removing.
+                        {tr("ClearBlacklistsModal.noBlacklistRoleConfiguredFor")}
                       </div>
                     )}
                   </div>
@@ -309,7 +308,7 @@ export default function ClearBlacklistsModal({
               {result.failures.length > 0 && (
                 <details className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs">
                   <summary className="cursor-pointer text-amber-300 font-medium">
-                    {result.failures.length} role removal(s) failed — click to see why
+                    {tr("ClearBlacklistsModal.roleRemovalSFailedClick", { length: result.failures.length })}
                   </summary>
                   <ul className="mt-2 space-y-1 text-amber-200/80">
                     {result.failures.map((f, i) => (
@@ -317,7 +316,7 @@ export default function ClearBlacklistsModal({
                         <span className="font-mono">{f.userId}</span> ({f.type}): {f.reason}
                       </li>
                     ))}
-                    {result.failuresTruncated && <li>(more failures truncated)</li>}
+                    {result.failuresTruncated && <li>{tr("ClearBlacklistsModal.moreFailuresTruncated")}</li>}
                   </ul>
                 </details>
               )}
@@ -333,7 +332,7 @@ export default function ClearBlacklistsModal({
                 disabled={submitting}
                 className="px-4 py-2 text-sm font-medium text-muted-foreground bg-muted hover:bg-accent rounded-lg transition-colors disabled:opacity-40"
               >
-                Cancel
+                {tr("ClearBlacklistsModal.cancel")}
               </button>
               <button
                 onClick={handleConfirm}
@@ -342,9 +341,9 @@ export default function ClearBlacklistsModal({
               >
                 {submitting && <Loader2 size={14} className="animate-spin" />}
                 {submitting
-                  ? "Clearing…"
+                  ? tr("ClearBlacklistsModal.clearing")
                   : totalSelectedActive === 0
-                    ? "No active blacklists"
+                    ? tr("ClearBlacklistsModal.noActiveBlacklists")
                     : `Clear ${totalSelectedActive} blacklist${totalSelectedActive === 1 ? "" : "s"}`}
               </button>
             </>
@@ -353,7 +352,7 @@ export default function ClearBlacklistsModal({
               onClick={onClose}
               className="px-4 py-2 text-sm font-medium text-foreground bg-primary hover:bg-primary/90 rounded-lg transition-colors"
             >
-              Done
+              {tr("ClearBlacklistsModal.done")}
             </button>
           )}
         </div>

@@ -45,6 +45,9 @@ import {
 } from "lucide-react"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-members.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 interface Member {
@@ -113,6 +116,8 @@ function ActionMenu({ isOpen, onToggle, onClose, onView, onWarn, onCoins, onRese
   onView: () => void; onWarn: () => void; onCoins: () => void
   onReset?: () => void; isAdmin?: boolean
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-members")
   const btnRef = useRef<HTMLButtonElement>(null)
   const [pos, setPos] = useState({ top: 0, left: 0 })
 
@@ -136,13 +141,13 @@ function ActionMenu({ isOpen, onToggle, onClose, onView, onWarn, onCoins, onRese
         <>
           <div className="fixed inset-0 z-[90]" onClick={onClose} />
           <div className="fixed z-[95] w-44 bg-card border border-border rounded-lg shadow-xl py-1" style={{ top: pos.top, left: pos.left }}>
-            <button onClick={onView} className="w-full text-start px-3 py-2 text-sm text-foreground hover:bg-accent flex items-center gap-2"><Eye size={14} /> View Profile</button>
-            <button onClick={onWarn} className="w-full text-start px-3 py-2 text-sm text-amber-400 hover:bg-accent flex items-center gap-2"><AlertTriangle size={14} /> Add Warning</button>
-            <button onClick={onCoins} className="w-full text-start px-3 py-2 text-sm text-amber-400 hover:bg-accent flex items-center gap-2"><Coins size={14} /> Adjust Coins</button>
+            <button onClick={onView} className="w-full text-start px-3 py-2 text-sm text-foreground hover:bg-accent flex items-center gap-2"><Eye size={14} />{" "}{t("ActionMenu.viewProfile")}</button>
+            <button onClick={onWarn} className="w-full text-start px-3 py-2 text-sm text-amber-400 hover:bg-accent flex items-center gap-2"><AlertTriangle size={14} />{" "}{t("ActionMenu.addWarning")}</button>
+            <button onClick={onCoins} className="w-full text-start px-3 py-2 text-sm text-amber-400 hover:bg-accent flex items-center gap-2"><Coins size={14} />{" "}{t("ActionMenu.adjustCoins")}</button>
             {isAdmin && onReset && (
               <>
                 <div className="my-1 border-t border-border/50" />
-                <button onClick={onReset} className="w-full text-start px-3 py-2 text-sm text-red-400 hover:bg-accent flex items-center gap-2"><RotateCcw size={14} /> Reset stats...</button>
+                <button onClick={onReset} className="w-full text-start px-3 py-2 text-sm text-red-400 hover:bg-accent flex items-center gap-2"><RotateCcw size={14} />{" "}{t("ActionMenu.resetStats")}</button>
               </>
             )}
           </div>
@@ -161,6 +166,8 @@ const filterOptions = [
 ]
 
 export default function MembersPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server-members")
   const { data: session } = useSession()
   const router = useRouter()
   const { id } = router.query
@@ -207,7 +214,7 @@ export default function MembersPage() {
 
   useEffect(() => {
     if (panelError && panelUserId) {
-      toast.error("Could not load member details. This user may not have a profile in this server.")
+      toast.error(tr("MembersPage.couldNotLoadMemberDetails"))
       setPanelUserId(null)
     }
   }, [panelError, panelUserId])
@@ -262,10 +269,10 @@ export default function MembersPage() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Action failed")
-      toast.success(data.message || "Done")
+      toast.success(data.message || tr("MembersPage.done"))
       refreshData()
     } catch (err: any) {
-      toast.error(err.message || "Action failed")
+      toast.error(err.message || tr("MembersPage.actionFailed"))
     } finally {
       setActionLoading(false)
     }
@@ -283,7 +290,7 @@ export default function MembersPage() {
     a.download = `members-${id}.csv`
     a.click()
     URL.revokeObjectURL(url)
-    toast.success("CSV exported")
+    toast.success(tr("MembersPage.csvExported"))
   }
 
   const openMemberPanel = (userId: string) => {
@@ -292,7 +299,7 @@ export default function MembersPage() {
   }
 
   return (
-    <Layout SEO={{ title: `Members - ${serverName} - LionBot`, description: "Server members" }}>
+    <Layout SEO={{ title: `Members - ${serverName} - LionBot`, description: tr("MembersPage.serverMembers") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="moderator">
         {/* --- AI-REPLACED (2026-03-24) ---
@@ -305,8 +312,8 @@ export default function MembersPage() {
             --- End original code --- */}
         <DashboardShell nav={<ServerNav serverId={id as string} serverName={serverName} isAdmin={isAdmin} isMod={(permsData as any)?.isModerator} />}>
               <PageHeader
-                title="Members"
-                description="View, search, and manage server members. Click any member for full details."
+                title={tr("MembersPage.members")}
+                description={tr("MembersPage.viewSearchAndManageServer")}
                 actions={<Badge variant="info" size="md">{`${((serverData as any)?.server?.memberCount || pagination?.total || 0).toLocaleString()} members`}</Badge>}
               />
 
@@ -322,7 +329,7 @@ export default function MembersPage() {
                       <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                     </div>
                     --- End original code --- */}
-                <SearchInput value={searchInput} onChange={setSearchInput} placeholder="Search by name or user ID..." className="flex-1 min-w-[180px] max-w-sm" />
+                <SearchInput value={searchInput} onChange={setSearchInput} placeholder={tr("MembersPage.searchByNameOrUser")} className="flex-1 min-w-[180px] max-w-sm" />
                 {/* --- END AI-REPLACED --- */}
                 <div className="relative">
                   <select
@@ -340,7 +347,7 @@ export default function MembersPage() {
                   onClick={exportCSV}
                   className="flex items-center gap-2 px-3 py-2 bg-card border border-border text-muted-foreground hover:text-foreground rounded-lg text-sm transition-colors"
                 >
-                  <Download size={14} /> Export
+                  <Download size={14} />{" "}{tr("MembersPage.export")}
                 </button>
               </div>
 
@@ -348,14 +355,14 @@ export default function MembersPage() {
               {loading ? (
                 // --- AI-MODIFIED (2026-04-25) ---
                 // Purpose: Shared Skeleton primitive matching member-row height
-                <div className="space-y-2" aria-busy="true" aria-live="polite" aria-label="Loading members">
+                <div className="space-y-2" aria-busy="true" aria-live="polite" aria-label={tr("MembersPage.loadingMembers")}>
                   {Array.from({ length: 8 }).map((_, i) => (
                     <Skeleton key={i} className="rounded-xl h-14" />
                   ))}
                 </div>
                 // --- END AI-MODIFIED ---
               ) : error ? (
-                <div className="text-center py-12 text-destructive">{error.message || "Failed to load members"}</div>
+                <div className="text-center py-12 text-destructive">{error.message || tr("MembersPage.failedToLoadMembers")}</div>
               ) : (
                 <div className="bg-card border border-border rounded-2xl overflow-hidden overflow-x-auto">
                   <table className="w-full min-w-[480px]">
@@ -364,16 +371,16 @@ export default function MembersPage() {
                         <th className="w-10 py-3 px-3">
                           <input type="checkbox" checked={members.length > 0 && selectedIds.size === members.length} onChange={toggleAll} className="rounded border-border accent-primary" />
                         </th>
-                        <th className="text-start py-3 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">Member</th>
-                        <th className="text-end py-3 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider hidden sm:table-cell">Study</th>
-                        <th className="text-end py-3 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider hidden sm:table-cell">Coins</th>
-                        <th className="text-end py-3 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider hidden md:table-cell">Last Active</th>
+                        <th className="text-start py-3 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">{tr("MembersPage.member")}</th>
+                        <th className="text-end py-3 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider hidden sm:table-cell">{tr("MembersPage.study")}</th>
+                        <th className="text-end py-3 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider hidden sm:table-cell">{tr("MembersPage.coins")}</th>
+                        <th className="text-end py-3 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider hidden md:table-cell">{tr("MembersPage.lastActive")}</th>
                         <th className="w-10 py-3 px-3"></th>
                       </tr>
                     </thead>
                     <tbody>
                       {members.length === 0 ? (
-                        <tr><td colSpan={6} className="text-center py-12 text-muted-foreground">{search ? "No members match your search" : "No members found"}</td></tr>
+                        <tr><td colSpan={6} className="text-center py-12 text-muted-foreground">{search ? tr("MembersPage.noMembersMatchYourSearch") : tr("MembersPage.noMembersFound")}</td></tr>
                       ) : (
                         members.map((m) => {
                           const activeUser = activeUserMap.get(m.userId)
@@ -406,9 +413,9 @@ export default function MembersPage() {
                                   <div className="min-w-0">
                                     <div className="flex items-center gap-1.5">
                                       <span className="text-foreground font-medium truncate">{m.displayName || `User ...${m.userId.slice(-4)}`}</span>
-                                      {hasRestriction && <span title="Study restricted"><Ban size={13} className="text-red-400 flex-shrink-0" /></span>}
-                                      {hasWarning && <span title={`${m.activeRecords.warnings} active warning(s)`}><AlertTriangle size={13} className="text-amber-400 flex-shrink-0" /></span>}
-                                      {hasNote && !hasWarning && !hasRestriction && <span title="Has admin notes"><FileText size={12} className="text-blue-400/60 flex-shrink-0" /></span>}
+                                      {hasRestriction && <span title={tr("MembersPage.studyRestricted")}><Ban size={13} className="text-red-400 flex-shrink-0" /></span>}
+                                      {hasWarning && <span title={tr("MembersPage.activeWarningS", { warnings: m.activeRecords.warnings })}><AlertTriangle size={13} className="text-amber-400 flex-shrink-0" /></span>}
+                                      {hasNote && !hasWarning && !hasRestriction && <span title={tr("MembersPage.hasAdminNotes")}><FileText size={12} className="text-blue-400/60 flex-shrink-0" /></span>}
                                     </div>
                                     {isActive && activeUser?.tag && (
                                       <span className="text-[10px] text-indigo-400 truncate block">{activeUser.tag}</span>
@@ -417,7 +424,7 @@ export default function MembersPage() {
                                 </div>
                               </td>
                               <td className="py-2.5 px-3 text-end hidden sm:table-cell">
-                                <span className="text-success font-mono text-sm">{m.trackedTimeHours}h</span>
+                                <Trans t={tr} i18nKey="MembersPage.h" components={{ c0: <span className="text-success font-mono text-sm" /> }} values={{ trackedTimeHours: m.trackedTimeHours }} />
                               </td>
                               <td className="py-2.5 px-3 text-end hidden sm:table-cell">
                                 <span className="text-warning font-mono text-sm">{m.coins.toLocaleString()}</span>
@@ -427,7 +434,7 @@ export default function MembersPage() {
                                   {/* --- AI-REPLACED (2026-03-24) --- */}
 {/* Reason: Use shared relativeTime, handle null for "--" */}
 {/* Original: formatRelativeTime(m.lastActive) */}
-{isActive ? "Online now" : (m.lastActive ? relativeTime(m.lastActive) : "--")}
+{isActive ? tr("MembersPage.onlineNow") : (m.lastActive ? relativeTime(m.lastActive) : "--")}
 {/* --- END AI-REPLACED --- */}
                                 </span>
                               </td>
@@ -481,17 +488,17 @@ export default function MembersPage() {
               {/* Bulk Action Bar */}
               {selectedIds.size > 0 && (
                 <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 bg-card border border-border rounded-xl shadow-2xl px-4 sm:px-6 py-3 flex items-center gap-2 sm:gap-4 flex-wrap justify-center max-w-[calc(100vw-2rem)]">
-                  <span className="text-sm font-medium text-foreground">{selectedIds.size} selected</span>
+                  <Trans t={tr} i18nKey="MembersPage.selected" components={{ c0: <span className="text-sm font-medium text-foreground" /> }} values={{ size: selectedIds.size }} />
                   <div className="w-px h-6 bg-border" />
                   <button onClick={() => setBulkOp("coins")} className="flex items-center gap-2 px-3 py-1.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-lg text-sm hover:bg-amber-500/15 transition-colors">
-                    <Coins size={14} /> Adjust Coins
+                    <Coins size={14} />{" "}{tr("MembersPage.adjustCoins")}
                   </button>
                   {isAdmin && (
                     <button onClick={() => setBulkOp("warn")} className="flex items-center gap-2 px-3 py-1.5 bg-red-500/10 text-red-400 border border-red-500/20 rounded-lg text-sm hover:bg-red-500/15 transition-colors">
-                      <AlertTriangle size={14} /> Add Warning
+                      <AlertTriangle size={14} />{" "}{tr("MembersPage.addWarning")}
                     </button>
                   )}
-                  <button onClick={() => setSelectedIds(new Set())} className="text-xs text-muted-foreground hover:text-foreground transition-colors">Clear</button>
+                  <button onClick={() => setSelectedIds(new Set())} className="text-xs text-muted-foreground hover:text-foreground transition-colors">{tr("MembersPage.clear")}</button>
                 </div>
               )}
         {/* --- AI-REPLACED (2026-03-24) --- Original: </div></div></div> --- */}
@@ -573,6 +580,6 @@ export default function MembersPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-members"])),
   },
 })

@@ -15,6 +15,9 @@ import ChannelSelect from "@/components/dashboard/ui/ChannelSelect"
 import { useDashboard, dashboardMutate, invalidate } from "@/hooks/useDashboard"
 import { toast } from "@/components/dashboard/ui"
 import type { TaskComponentProps } from "../SetupChecklist"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface LgConfig {
   lg_enabled: boolean | null
@@ -23,6 +26,8 @@ interface LgConfig {
 }
 
 export default function PetTask({ guildId, open, onClose, onComplete, onSkip }: TaskComponentProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   const apiKey = `/api/dashboard/servers/${guildId}/liongotchi-config`
   const { data } = useDashboard<LgConfig>(open ? apiKey : null)
   const [draft, setDraft] = useState<LgConfig>({
@@ -60,11 +65,11 @@ export default function PetTask({ guildId, open, onClose, onComplete, onSkip }: 
       await dashboardMutate("PATCH", apiKey, draft)
       invalidate(apiKey)
       invalidate(`/api/dashboard/servers/${guildId}/setup-checklist`)
-      toast.success("Saved.")
+      toast.success(t("PetTask.saved"))
       onComplete()
       onClose()
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't save \u2014 try again.")
+      toast.error(err?.message || t("PetTask.couldnTSaveTryAgain"))
     } finally {
       setSaving(false)
     }
@@ -74,8 +79,8 @@ export default function PetTask({ guildId, open, onClose, onComplete, onSkip }: 
     <TaskDrawer
       open={open}
       onClose={onClose}
-      title="Pet game"
-      subtitle="Members hatch, feed, and grow a LionGotchi pet by being active."
+      title={t("PetTask.petGame")}
+      subtitle={t("PetTask.membersHatchFeedAndGrow")}
       icon={PawPrint}
       returnFocusTo="setup-task-trigger-pet"
       footer={
@@ -99,11 +104,11 @@ export default function PetTask({ guildId, open, onClose, onComplete, onSkip }: 
       }
     >
       <p className="text-sm text-muted-foreground mb-4">
-        Adds a fun gamified loop on top of ranks. Off by default — turn on if your community likes games.
+        {t("PetTask.addsAFunGamifiedLoop")}
       </p>
 
       <SettingRow
-        label="Enable the pet game in this server"
+        label={t("PetTask.enableThePetGameIn")}
         help="Members can use /pet commands and see their pets in the dashboard."
       >
         <Toggle checked={!!draft.lg_enabled} onChange={(v) => update("lg_enabled", v)} disabled={saving} />
@@ -112,7 +117,7 @@ export default function PetTask({ guildId, open, onClose, onComplete, onSkip }: 
       {draft.lg_enabled && (
         <>
           <SettingRow
-            label="Drop notification channel"
+            label={t("PetTask.dropNotificationChannel")}
             jargon="channel"
             help="Where item drops appear. Leave blank to skip drop posts."
           >
@@ -121,13 +126,13 @@ export default function PetTask({ guildId, open, onClose, onComplete, onSkip }: 
               value={draft.lg_drop_channel}
               onChange={(v) => update("lg_drop_channel", typeof v === "string" ? v : null)}
               channelTypes={[0, 5]}
-              placeholder="None — silent drops"
+              placeholder={t("PetTask.noneSilentDrops")}
               disabled={saving}
             />
           </SettingRow>
 
           <SettingRow
-            label="Show a teaser hint to members"
+            label={t("PetTask.showATeaserHintTo")}
             help="Posts a one-time &quot;Try the pet game&quot; message in the drop channel."
           >
             <Toggle
@@ -141,7 +146,7 @@ export default function PetTask({ guildId, open, onClose, onComplete, onSkip }: 
             href="/pet/settings"
             className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
           >
-            Open full pet settings
+            {t("PetTask.openFullPetSettings")}
             <ExternalLink size={12} aria-hidden="true" />
           </a>
         </>
@@ -149,7 +154,7 @@ export default function PetTask({ guildId, open, onClose, onComplete, onSkip }: 
 
       {!draft.lg_enabled && (
         <p className="mt-2 text-xs text-muted-foreground bg-muted/30 rounded-md px-3 py-2">
-          Pets are off. Members won't see /pet commands or the pet menu in their dashboard.
+          {t("PetTask.petsAreOffMembersWon")}
         </p>
       )}
     </TaskDrawer>

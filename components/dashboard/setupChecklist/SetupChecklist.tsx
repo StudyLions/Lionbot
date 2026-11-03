@@ -70,6 +70,9 @@ import PowerUserSection from "./PowerUserSection"
 // Purpose: Hide the "Feature your server" setup task while the editor
 // studio is paused. Re-enable in constants/FeatureFlags.ts.
 import { SERVERS_DIRECTORY_ENABLED } from "@/constants/FeatureFlags"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-04-30) ---
@@ -173,6 +176,8 @@ interface Props {
 }
 
 export default function SetupChecklist({ guildId }: Props) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server-overview")
   const router = useRouter()
   const apiKey = `/api/dashboard/servers/${guildId}/setup-checklist`
   const { data, error, isLoading } = useDashboard<ChecklistResponse>(apiKey)
@@ -264,7 +269,7 @@ export default function SetupChecklist({ guildId }: Props) {
       }
       // --- END AI-MODIFIED ---
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't save \u2014 try again.")
+      toast.error(err?.message || tr("SetupChecklist.couldnTSaveTryAgain"))
     }
   }
 
@@ -290,10 +295,10 @@ export default function SetupChecklist({ guildId }: Props) {
       )
       invalidate(apiKey)
       setLiveAnnouncement(`Marked ${pending.length} remaining tasks as set up.`)
-      toast.success("Hidden — re-open from the sidebar any time.")
+      toast.success(tr("SetupChecklist.hiddenReOpenFromThe"))
       setConfirmDismissAll(false)
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't dismiss the checklist — try again.")
+      toast.error(err?.message || tr("SetupChecklist.couldnTDismissTheChecklist"))
     } finally {
       setBulkSkipping(false)
     }
@@ -303,14 +308,14 @@ export default function SetupChecklist({ guildId }: Props) {
   function statusIcon(status: TaskStatus, configured: boolean) {
     if (status === "done") {
       return (
-        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 motion-safe:animate-check-pop" aria-label="Done">
+        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 motion-safe:animate-check-pop" aria-label={tr("SetupChecklist.done")}>
           <Check size={14} aria-hidden="true" />
         </span>
       )
     }
     if (status === "skipped") {
       return (
-        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-muted text-muted-foreground" aria-label="Skipped">
+        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-muted text-muted-foreground" aria-label={tr("SetupChecklist.skipped")}>
           <Minus size={14} aria-hidden="true" />
         </span>
       )
@@ -320,7 +325,7 @@ export default function SetupChecklist({ guildId }: Props) {
         className={`inline-flex items-center justify-center w-6 h-6 rounded-full border-2 ${
           configured ? "border-amber-400/50 bg-amber-500/10" : "border-border bg-muted/40"
         }`}
-        aria-label={configured ? "Already configured \u2014 review and confirm" : "Not yet"}
+        aria-label={configured ? tr("SetupChecklist.alreadyConfiguredReviewAndConfirm") : tr("SetupChecklist.notYet")}
       >
         {configured && <span className="w-2 h-2 rounded-full bg-amber-400" aria-hidden="true" />}
       </span>
@@ -330,7 +335,7 @@ export default function SetupChecklist({ guildId }: Props) {
   if (error) {
     return (
       <div className="rounded-xl border border-border bg-card/60 p-4 text-sm text-muted-foreground">
-        Couldn't load your setup checklist. <button onClick={() => invalidate(apiKey)} className="text-primary underline-offset-2 hover:underline">Retry</button>
+        {tr("SetupChecklist.couldnTLoadYourSetup")}{" "}<button onClick={() => invalidate(apiKey)} className="text-primary underline-offset-2 hover:underline">{tr("SetupChecklist.retry")}</button>
       </div>
     )
   }
@@ -363,44 +368,40 @@ export default function SetupChecklist({ guildId }: Props) {
             <Check size={20} aria-hidden="true" />
           </span>
           <div className="flex-1 min-w-0">
-            <h3 className="text-base font-semibold text-foreground">You're all set.</h3>
+            <h3 className="text-base font-semibold text-foreground">{tr("SetupChecklist.youReAllSet")}</h3>
             <p className="text-sm text-muted-foreground">
-              Setup checklist is complete. You can revisit any of these from the dashboard sidebar.
+              {tr("SetupChecklist.setupChecklistIsCompleteYou")}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <a
                 href={`/dashboard/servers/${guildId}/ranks`}
                 className="inline-flex items-center gap-1 text-xs font-medium text-primary px-3 py-1.5 rounded-md bg-primary/10 hover:bg-primary/20 transition-colors"
               >
-                Ranks editor <ExternalLink size={11} aria-hidden="true" />
+                {tr("SetupChecklist.ranksEditor")}{" "}<ExternalLink size={11} aria-hidden="true" />
               </a>
               <a
                 href={`/dashboard/servers/${guildId}/shop`}
                 className="inline-flex items-center gap-1 text-xs font-medium text-primary px-3 py-1.5 rounded-md bg-primary/10 hover:bg-primary/20 transition-colors"
               >
-                Shop editor <ExternalLink size={11} aria-hidden="true" />
+                {tr("SetupChecklist.shopEditor")}{" "}<ExternalLink size={11} aria-hidden="true" />
               </a>
               <a
                 href={`/dashboard/servers/${guildId}/role-menus`}
                 className="inline-flex items-center gap-1 text-xs font-medium text-primary px-3 py-1.5 rounded-md bg-primary/10 hover:bg-primary/20 transition-colors"
               >
-                Role menus <ExternalLink size={11} aria-hidden="true" />
+                {tr("SetupChecklist.roleMenus")}{" "}<ExternalLink size={11} aria-hidden="true" />
               </a>
-              <a
-                href={`/dashboard/servers/${guildId}/settings`}
-                className="inline-flex items-center gap-1 text-xs font-medium text-foreground/80 px-3 py-1.5 rounded-md bg-muted hover:bg-accent transition-colors"
-              >
-                All settings
-              </a>
+              <Trans t={tr} i18nKey="SetupChecklist.allSettings" components={{ c0: <a href={`/dashboard/servers/${guildId}/settings`}
+                className="inline-flex items-center gap-1 text-xs font-medium text-foreground/80 px-3 py-1.5 rounded-md bg-muted hover:bg-accent transition-colors" /> }} />
             </div>
           </div>
           <button
             type="button"
             onClick={() => setAllDoneCollapsed(true)}
             className="text-xs text-muted-foreground hover:text-foreground/80 transition-colors px-2 py-1"
-            aria-label="Hide setup checklist"
+            aria-label={tr("SetupChecklist.hideSetupChecklist")}
           >
-            Hide
+            {tr("SetupChecklist.hide")}
           </button>
         </div>
       </div>
@@ -432,11 +433,11 @@ export default function SetupChecklist({ guildId }: Props) {
             </span>
             <div className="flex-1 min-w-0">
               <h2 id="setup-checklist-title" className="text-base sm:text-lg font-semibold text-foreground">
-                Get your server ready
+                {tr("SetupChecklist.getYourServerReady")}
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                 {data.completed_count === 0 && data.skipped_count === 0
-                  ? "A short list of things to set up. Skip anything you don't need — you can change all of it later."
+                  ? tr("SetupChecklist.aShortListOfThings")
                   : `Nice — keep going. ${data.completed_count + data.skipped_count} of ${data.total} done.`}
               </p>
             </div>
@@ -447,7 +448,7 @@ export default function SetupChecklist({ guildId }: Props) {
             aria-valuenow={progressPct}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label={`Setup progress: ${data.completed_count + data.skipped_count} of ${data.total} tasks`}
+            aria-label={tr("SetupChecklist.setupProgressOfTasks", { value: data.completed_count + data.skipped_count, total: data.total })}
             className="h-1.5 w-full bg-muted rounded-full overflow-hidden"
           >
             <div
@@ -456,9 +457,7 @@ export default function SetupChecklist({ guildId }: Props) {
             />
           </div>
           <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-muted-foreground">
-            <span className="tabular-nums">
-              {remaining} left · {progressPct}%
-            </span>
+            <Trans t={tr} i18nKey="SetupChecklist.left" components={{ c0: <span className="tabular-nums" /> }} values={{ remaining, progressPct }} />
             {/* --- AI-MODIFIED (2026-04-29) ---
                 Purpose: Escape hatch for established admins. The widget
                 otherwise lingers forever for servers configured before this
@@ -473,7 +472,7 @@ export default function SetupChecklist({ guildId }: Props) {
                 disabled={bulkSkipping}
                 className="shrink-0 inline-flex items-center min-h-[32px] px-2 -me-2 text-[11px] text-muted-foreground/90 hover:text-foreground/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md whitespace-nowrap"
               >
-                I've already set this up
+                {tr("SetupChecklist.iVeAlreadySetThis")}
               </button>
             ) : (
               <div className="shrink-0 flex items-center gap-1.5">
@@ -483,7 +482,7 @@ export default function SetupChecklist({ guildId }: Props) {
                   disabled={bulkSkipping}
                   className="inline-flex items-center min-h-[32px] px-2 text-[11px] text-muted-foreground hover:text-foreground/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
                 >
-                  Cancel
+                  {tr("SetupChecklist.cancel")}
                 </button>
                 <button
                   type="button"
@@ -491,7 +490,7 @@ export default function SetupChecklist({ guildId }: Props) {
                   disabled={bulkSkipping}
                   className="inline-flex items-center min-h-[32px] px-2.5 text-[11px] font-medium text-primary-foreground bg-primary hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md whitespace-nowrap disabled:opacity-60"
                 >
-                  {bulkSkipping ? "Hiding…" : "Yes, hide it"}
+                  {bulkSkipping ? tr("SetupChecklist.hiding") : tr("SetupChecklist.yesHideIt")}
                 </button>
               </div>
             )}
@@ -529,13 +528,11 @@ export default function SetupChecklist({ guildId }: Props) {
                     <li key="__premium_header__" className="px-4 sm:px-6 py-2.5 bg-muted/20 border-y border-border/60 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2 min-w-0">
                         <Crown size={13} className="text-amber-400 shrink-0" aria-hidden="true" />
-                        <span className="text-[11px] uppercase tracking-wide font-semibold text-foreground/80">
-                          Premium features
-                        </span>
+                        <Trans t={tr} i18nKey="SetupChecklist.premiumFeatures" components={{ c0: <span className="text-[11px] uppercase tracking-wide font-semibold text-foreground/80" /> }} />
                       </div>
                       {data?.is_premium && premiumDone !== null && (
                         <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
-                          {premiumDone} of {PREMIUM_TASKS.length} set up
+                          {tr("SetupChecklist.ofSetUp", { premiumDone, length: PREMIUM_TASKS.length })}
                         </span>
                       )}
                     </li>
@@ -558,7 +555,7 @@ export default function SetupChecklist({ guildId }: Props) {
                         type="button"
                         onClick={() => setOpenTask(task.id)}
                         className="w-full text-start min-h-[44px] -my-2 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
-                        aria-label={`${task.title}: ${task.summary}. Status: ${status}.`}
+                        aria-label={tr("SetupChecklist.status", { title: task.title, summary: task.summary, status })}
                       >
                         <div className="flex items-center gap-2 flex-wrap">
                           <task.icon
@@ -576,17 +573,17 @@ export default function SetupChecklist({ guildId }: Props) {
                               the section header already says "Premium". */}
                           {isPremiumRow && (
                             <span className="text-[10px] uppercase tracking-wide font-medium text-amber-400 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded">
-                              Premium
+                              {tr("SetupChecklist.premium")}
                             </span>
                           )}
                           {task.optional && !isPremiumRow && (
                             <span className="text-[10px] uppercase tracking-wide font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
-                              Optional
+                              {tr("SetupChecklist.optional")}
                             </span>
                           )}
                           {taskState?.configured && status === "pending" && (
                             <span className="text-[10px] uppercase tracking-wide font-medium text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded">
-                              Already configured
+                              {tr("SetupChecklist.alreadyConfigured")}
                             </span>
                           )}
                         </div>
@@ -600,14 +597,14 @@ export default function SetupChecklist({ guildId }: Props) {
                           onClick={() => updateTaskStatus(task.id, "skipped")}
                           className="hidden sm:inline-flex items-center min-h-[44px] px-3 text-xs text-muted-foreground hover:text-foreground/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
                         >
-                          Skip
+                          {tr("SetupChecklist.skip")}
                         </button>
                       )}
                       <button
                         type="button"
                         onClick={() => setOpenTask(task.id)}
                         className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
-                        aria-label={`Open ${task.title}`}
+                        aria-label={tr("SetupChecklist.open", { title: task.title })}
                       >
                         <ChevronRight className="rtl:-scale-x-100" size={18} aria-hidden="true" />
                       </button>

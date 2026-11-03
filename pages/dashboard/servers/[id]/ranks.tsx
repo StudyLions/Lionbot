@@ -30,6 +30,9 @@ import {
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer, Cell } from "recharts"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-ranks.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // ── Types ──────────────────────────────────────────────────
 
@@ -191,6 +194,8 @@ function scalePresetForTab(tiers: PresetTier[], tab: TabKey): PresetTier[] {
 // ── Component ──────────────────────────────────────────────
 
 export default function RanksPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server-ranks")
   const { data: session } = useSession()
   const router = useRouter()
   const { id } = router.query
@@ -271,9 +276,9 @@ export default function RanksPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ [fieldMap[tab]]: !currentlyEnabled }),
       })
-      if (res.ok) { toast.success(`${tab} ranks ${currentlyEnabled ? "disabled" : "enabled"}`); mutate() }
-      else toast.error("Failed to toggle")
-    } catch { toast.error("Error toggling rank type") }
+      if (res.ok) { toast.success(tr("RanksPage.ranks", { tab, value: currentlyEnabled ? tr("RanksPage.disabled") : tr("RanksPage.enabled") })); mutate() }
+      else toast.error(tr("RanksPage.failedToToggle"))
+    } catch { toast.error(tr("RanksPage.errorTogglingRankType")) }
   }, [data, id, mutate])
   // --- END AI-MODIFIED ---
 
@@ -287,11 +292,11 @@ export default function RanksPage() {
         body: JSON.stringify({ [field]: value }),
       })
       if (res.ok) {
-        toast.success("Setting updated — allow 1-2 min for changes to take effect")
+        toast.success(tr("RanksPage.settingUpdatedAllow12"))
         mutate()
         mutateStats()
-      } else toast.error("Failed to update")
-    } catch { toast.error("Error updating setting") }
+      } else toast.error(tr("RanksPage.failedToUpdate"))
+    } catch { toast.error(tr("RanksPage.errorUpdatingSetting")) }
   }, [id, mutate, mutateStats])
 
   // ── CRUD ─────────────────────────────────────────────────
@@ -320,9 +325,9 @@ export default function RanksPage() {
           message: editForm.message || null,
         }),
       })
-      if (res.ok) { toast.success("Rank updated — allow 1-2 min to take effect"); setEditingRank(null); mutate(); mutateStats() }
-      else toast.error("Failed to update rank")
-    } catch { toast.error("Error saving rank") }
+      if (res.ok) { toast.success(tr("RanksPage.rankUpdatedAllow12")); setEditingRank(null); mutate(); mutateStats() }
+      else toast.error(tr("RanksPage.failedToUpdateRank"))
+    } catch { toast.error(tr("RanksPage.errorSavingRank")) }
     setSaving(false)
   }
 
@@ -335,9 +340,9 @@ export default function RanksPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ rankType: currentTab, rankId: deleteTarget.rankId }),
       })
-      if (res.ok) { toast.success("Rank deleted"); mutate(); mutateStats() }
-      else toast.error("Failed to delete")
-    } catch { toast.error("Error deleting") }
+      if (res.ok) { toast.success(tr("RanksPage.rankDeleted")); mutate(); mutateStats() }
+      else toast.error(tr("RanksPage.failedToDelete"))
+    } catch { toast.error(tr("RanksPage.errorDeleting")) }
     setDeleteTarget(null)
     setDeleting(false)
   }
@@ -358,16 +363,16 @@ export default function RanksPage() {
         }),
       })
       if (res.ok) {
-        toast.success("Rank added")
+        toast.success(tr("RanksPage.rankAdded"))
         setAddForm({ roleId: "", required: "", reward: "", message: "" })
         clearRoleCache(guildId)
         mutate()
         mutateStats()
       } else {
         const err = await res.json()
-        toast.error(err.error || "Failed to add rank")
+        toast.error(err.error || tr("RanksPage.failedToAddRank"))
       }
-    } catch { toast.error("Error adding rank") }
+    } catch { toast.error(tr("RanksPage.errorAddingRank")) }
     setSaving(false)
   }
 
@@ -390,7 +395,7 @@ export default function RanksPage() {
       const roleByName = new Map(roles.map(([rid, r]) => [r.name.toLowerCase(), rid]))
       const missing = scaledTiers.filter((t) => !roleByName.has(t.name.toLowerCase())).map((t) => t.name)
       if (missing.length > 0) {
-        toast.error(`Create these roles first: ${missing.slice(0, 5).join(", ")}`)
+        toast.error(tr("RanksPage.createTheseRolesFirst", { missing: missing.slice(0, 5).join(", ") }))
         setLoadingPreset(false)
         setPresetConfirm(null)
         return
@@ -407,9 +412,9 @@ export default function RanksPage() {
       clearRoleCache(guildId)
       mutate()
       mutateStats()
-      toast.success(`Loaded ${presetConfirm.name} preset`)
+      toast.success(tr("RanksPage.loadedPreset", { name: presetConfirm.name }))
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to apply preset")
+      toast.error(e instanceof Error ? e.message : tr("RanksPage.failedToApplyPreset"))
     }
     setLoadingPreset(false)
     setPresetConfirm(null)
@@ -520,7 +525,7 @@ export default function RanksPage() {
   const sortedRanks = [...currentRanks].sort((a, b) => a.required - b.required)
 
   return (
-    <Layout SEO={{ title: `Ranks - ${serverName} - LionBot`, description: "Rank command center" }}>
+    <Layout SEO={{ title: tr("RanksPage.ranksLionbot", { serverName }), description: tr("RanksPage.rankCommandCenter") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="admin">
         {/* --- AI-REPLACED (2026-03-24) ---
@@ -534,8 +539,8 @@ export default function RanksPage() {
         <DashboardShell nav={<ServerNav serverId={guildId} serverName={serverName} isAdmin isMod />}>
         {/* --- END AI-REPLACED --- */}
               <PageHeader
-                title="Ranks"
-                description="Ranks reward members as they study. When a member reaches the required threshold, they automatically receive the role and a coin reward."
+                title={tr("RanksPage.ranks2")}
+                description={tr("RanksPage.ranksRewardMembersAsThey")}
               />
 
               {/* --- AI-MODIFIED (2026-03-25) --- */}
@@ -557,12 +562,12 @@ export default function RanksPage() {
                             : "text-muted-foreground hover:text-foreground hover:bg-accent/20"
                         }`}
                       >
-                        {tab === "VOICE" ? "Voice" : tab === "XP" ? "XP" : "Messages"}
+                        {tab === "VOICE" ? tr("RanksPage.voice") : tab === "XP" ? "XP" : tr("RanksPage.messages")}
                         {isPrimary && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/20 text-primary">Primary</span>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/20 text-primary">{tr("RanksPage.primary")}</span>
                         )}
                         {!isPrimary && enabled && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400">On</span>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400">{tr("RanksPage.on")}</span>
                         )}
                         <span className="text-[10px] text-muted-foreground">({tabRanks.length})</span>
                       </button>
@@ -589,26 +594,26 @@ export default function RanksPage() {
                 <div className="bg-card/50 border border-border rounded-xl p-4 mb-6">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                     <div>
-                      <label className="block text-xs font-medium text-muted-foreground mb-1.5">Primary Rank Type</label>
+                      <label className="block text-xs font-medium text-muted-foreground mb-1.5">{tr("RanksPage.primaryRankType")}</label>
                       <SearchSelect
                         options={RANK_TYPE_OPTIONS}
                         value={data.rankType || null}
                         onChange={(v) => patchConfig("rank_type", v)}
-                        placeholder="Select rank type"
+                        placeholder={tr("RanksPage.selectRankType")}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-muted-foreground mb-1.5">Rank-Up Channel</label>
+                      <label className="block text-xs font-medium text-muted-foreground mb-1.5">{tr("RanksPage.rankUpChannel")}</label>
                       <ChannelSelect
                         guildId={guildId}
                         value={data.rankChannel ?? null}
                         onChange={(v) => patchConfig("rank_channel", (v as string) || null)}
                         channelTypes={[0, 5]}
-                        placeholder="Select channel"
+                        placeholder={tr("RanksPage.selectChannel")}
                       />
                     </div>
                     <div className="flex items-center gap-3">
-                      <label className="text-xs font-medium text-muted-foreground">DM Notifications</label>
+                      <label className="text-xs font-medium text-muted-foreground">{tr("RanksPage.dmNotifications")}</label>
                       <Toggle checked={data.dmRanks} onChange={(v) => patchConfig("dm_ranks", v)} />
                     </div>
                   </div>
@@ -621,7 +626,7 @@ export default function RanksPage() {
                   {[1, 2, 3].map((i) => <div key={i} className="bg-card/50 border border-border rounded-xl p-6 animate-pulse h-20" />)}
                 </div>
               ) : !data ? (
-                <div className="text-center py-20 text-muted-foreground">Unable to load ranks data</div>
+                <div className="text-center py-20 text-muted-foreground">{tr("RanksPage.unableToLoadRanksData")}</div>
               ) : (
                 <>
                   {/* ── Stats Cards ── */}
@@ -630,31 +635,31 @@ export default function RanksPage() {
                       <div className="bg-card/50 border border-border rounded-xl p-4">
                         <div className="flex items-center gap-2 text-muted-foreground mb-1">
                           <Trophy size={14} />
-                          <span className="text-xs font-medium">Total Ranks</span>
+                          <Trans t={tr} i18nKey="RanksPage.totalRanks" components={{ c0: <span className="text-xs font-medium" /> }} />
                         </div>
                         <p className="text-2xl font-bold text-foreground">{currentRanks.length}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{unitForType(currentTab)} based</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{tr("RanksPage.based", { value: unitForType(currentTab) })}</p>
                       </div>
                       <div className="bg-card/50 border border-border rounded-xl p-4">
                         <div className="flex items-center gap-2 text-muted-foreground mb-1">
                           <Users size={14} />
-                          <span className="text-xs font-medium">Ranked Members</span>
+                          <Trans t={tr} i18nKey="RanksPage.rankedMembers" components={{ c0: <span className="text-xs font-medium" /> }} />
                         </div>
                         <p className="text-2xl font-bold text-foreground">
                           {stats.rankedMembers}
                           <span className="text-sm font-normal text-muted-foreground ms-1">/ {stats.totalMembers}</span>
                         </p>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          {stats.totalMembers > 0 ? `${Math.round((stats.rankedMembers / stats.totalMembers) * 100)}% ranked` : "No members"}
+                          {stats.totalMembers > 0 ? `${Math.round((stats.rankedMembers / stats.totalMembers) * 100)}% ranked` : tr("RanksPage.noMembers")}
                         </p>
                       </div>
                       <div className="bg-card/50 border border-border rounded-xl p-4">
                         <div className="flex items-center gap-2 text-muted-foreground mb-1">
                           <Target size={14} />
-                          <span className="text-xs font-medium">Unranked</span>
+                          <Trans t={tr} i18nKey="RanksPage.unranked" components={{ c0: <span className="text-xs font-medium" /> }} />
                         </div>
                         <p className="text-2xl font-bold text-foreground">{stats.unrankedMembers}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">haven't reached first rank</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{tr("RanksPage.havenTReachedFirstRank")}</p>
                       </div>
                     </div>
                   )}
@@ -689,7 +694,7 @@ export default function RanksPage() {
                     <div className="bg-card/50 border border-border rounded-xl p-5 mb-6">
                       <div className="flex items-center gap-2 mb-4">
                         <BarChart3 size={16} className="text-muted-foreground" />
-                        <h3 className="text-sm font-semibold text-foreground">Member Distribution</h3>
+                        <h3 className="text-sm font-semibold text-foreground">{tr("RanksPage.memberDistribution")}</h3>
                       </div>
                       <ResponsiveContainer width="100%" height={200}>
                         <BarChart data={chartData} margin={{ top: 5, right: 5, bottom: 5, left: 5 }}>
@@ -713,15 +718,15 @@ export default function RanksPage() {
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-2">
                         <ArrowUp size={16} className="text-muted-foreground" />
-                        <h3 className="text-sm font-semibold text-foreground">Rank Ladder</h3>
-                        <span className="text-xs text-muted-foreground">({currentRanks.length} tiers)</span>
+                        <h3 className="text-sm font-semibold text-foreground">{tr("RanksPage.rankLadder")}</h3>
+                        <Trans t={tr} i18nKey="RanksPage.tiers" components={{ c0: <span className="text-xs text-muted-foreground" /> }} values={{ length: currentRanks.length }} />
                       </div>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => setShowPresetDialog(true)}
                           className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground bg-card border border-border rounded-lg hover:bg-accent/30 transition-colors"
                         >
-                          <Download size={13} /> Load Preset
+                          <Download size={13} />{" "}{tr("RanksPage.loadPreset")}
                         </button>
                       </div>
                     </div>
@@ -729,8 +734,8 @@ export default function RanksPage() {
                     {sortedRanks.length === 0 ? (
                       <EmptyState
                         icon={<Trophy size={48} strokeWidth={1} />}
-                        title={`No ${currentTab.toLowerCase()} ranks configured`}
-                        description={`Add your first rank tier below. Members will earn this role when they reach the required ${unitForType(currentTab)}.`}
+                        title={tr("RanksPage.noRanksConfigured", { currentTab: currentTab.toLowerCase() })}
+                        description={tr("RanksPage.addYourFirstRankTier", { value: unitForType(currentTab) })}
                       />
                     ) : (
                       <div className="relative ps-8">
@@ -754,7 +759,7 @@ export default function RanksPage() {
                               {idx > 0 && (
                                 <div className="flex items-center gap-2 ms-4 mb-1 -mt-1">
                                   <div className="text-[10px] text-muted-foreground/60 font-mono">
-                                    +{formatRequired(gap, currentTab)} gap
+                                    {tr("RanksPage.gap", { value: formatRequired(gap, currentTab) })}
                                   </div>
                                 </div>
                               )}
@@ -800,7 +805,7 @@ export default function RanksPage() {
                                             }}
                                             className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
                                           >
-                                            <Users size={11} /> {memberCount} member{memberCount !== 1 ? "s" : ""}
+                                            <Users size={11} /> {tr("RanksPage.member", { memberCount, value: memberCount !== 1 ? tr("RanksPage.s") : "" })}
                                           </button>
                                           {rank.message && (
                                             <button
@@ -811,17 +816,17 @@ export default function RanksPage() {
                                               }}
                                               className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
                                             >
-                                              <MessageSquare size={11} /> Message
+                                              <MessageSquare size={11} />{" "}{tr("RanksPage.message")}
                                             </button>
                                           )}
                                         </div>
                                       </div>
                                     </div>
                                     <div className="flex items-center gap-1 flex-shrink-0">
-                                      <button onClick={() => startEdit(rank)} className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors" title="Edit">
+                                      <button onClick={() => startEdit(rank)} className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors" title={tr("RanksPage.edit")}>
                                         <Pencil size={14} />
                                       </button>
-                                      <button onClick={() => setDeleteTarget(rank)} className="p-1.5 text-muted-foreground hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-colors" title="Delete">
+                                      <button onClick={() => setDeleteTarget(rank)} className="p-1.5 text-muted-foreground hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-colors" title={tr("RanksPage.delete")}>
                                         <Trash2 size={14} />
                                       </button>
                                     </div>
@@ -830,7 +835,7 @@ export default function RanksPage() {
                                   {/* Expanded message */}
                                   {isExpanded && rank.message && (
                                     <div className="mt-3 pt-3 border-t border-border/50">
-                                      <p className="text-xs text-muted-foreground mb-1">Rank-up message:</p>
+                                      <p className="text-xs text-muted-foreground mb-1">{tr("RanksPage.rankUpMessage")}</p>
                                       <div className="bg-[#2f3136] rounded-md p-3 text-xs text-[#dcddde] leading-relaxed whitespace-pre-wrap">
                                         {rank.message
                                           .replace(/\{user_mention\}/g, "@NewMember")
@@ -847,7 +852,7 @@ export default function RanksPage() {
                                   {membersExpanded && distEntry && (
                                     <div className="mt-3 pt-3 border-t border-border/50">
                                       {distEntry.members.length === 0 ? (
-                                        <p className="text-xs text-muted-foreground">No members at this rank yet.</p>
+                                        <p className="text-xs text-muted-foreground">{tr("RanksPage.noMembersAtThisRank")}</p>
                                       ) : (
                                         <div className="flex flex-wrap gap-2">
                                           {distEntry.members.map((m) => (
@@ -861,7 +866,7 @@ export default function RanksPage() {
                                             </div>
                                           ))}
                                           {memberCount > distEntry.members.length && (
-                                            <span className="text-[11px] text-muted-foreground self-center">+{memberCount - distEntry.members.length} more</span>
+                                            <span className="text-[11px] text-muted-foreground self-center">{tr("RanksPage.more", { value: memberCount - distEntry.members.length })}</span>
                                           )}
                                         </div>
                                       )}
@@ -884,13 +889,13 @@ export default function RanksPage() {
                                           <div><label>Coin Reward</label><input type="number" value={editForm.reward} ... /></div>
                                           --- End original code --- */}
                                       <NumberInput
-                                        label={`Required (${unitForType(currentTab)})`}
+                                        label={tr("RanksPage.required", { value: unitForType(currentTab) })}
                                         value={editForm.required}
                                         onChange={(v) => setEditForm((f) => ({ ...f, required: v ?? 0 }))}
                                         min={0}
                                       />
                                       <NumberInput
-                                        label="Coin Reward"
+                                        label={tr("RanksPage.coinReward")}
                                         value={editForm.reward}
                                         onChange={(v) => setEditForm((f) => ({ ...f, reward: v ?? 0 }))}
                                         min={0}
@@ -898,11 +903,11 @@ export default function RanksPage() {
                                       {/* --- END AI-REPLACED --- */}
                                     </div>
                                     <div className="mb-3">
-                                      <label className="block text-xs font-medium text-muted-foreground mb-1">Rank-Up Message</label>
+                                      <label className="block text-xs font-medium text-muted-foreground mb-1">{tr("RanksPage.rankUpMessage2")}</label>
                                       <textarea
                                         value={editForm.message}
                                         onChange={(e) => setEditForm((f) => ({ ...f, message: e.target.value }))}
-                                        placeholder="Congratulations {user_mention}! You've reached {role_name}!"
+                                        placeholder={tr("RanksPage.congratulationsUserMentionYouVe")}
                                         rows={2}
                                         className="w-full bg-background border border-border text-foreground rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none"
                                       />
@@ -920,7 +925,7 @@ export default function RanksPage() {
                                     </div>
                                     {editForm.message && (
                                       <div className="mb-3">
-                                        <p className="text-[10px] text-muted-foreground mb-1">Preview:</p>
+                                        <p className="text-[10px] text-muted-foreground mb-1">{tr("RanksPage.preview")}</p>
                                         <div className="bg-[#2f3136] rounded-md p-2 text-xs text-[#dcddde] leading-relaxed whitespace-pre-wrap">
                                           {editForm.message
                                             .replace(/\{user_mention\}/g, "@NewMember")
@@ -934,10 +939,10 @@ export default function RanksPage() {
                                     )}
                                     <div className="flex gap-2">
                                       <button onClick={saveEdit} disabled={saving} className="px-3 py-1.5 bg-primary hover:bg-primary/90 text-foreground text-xs font-medium rounded-lg transition-colors disabled:opacity-50">
-                                        {saving ? "Saving..." : "Save Changes"}
+                                        {saving ? tr("RanksPage.saving") : tr("RanksPage.saveChanges")}
                                       </button>
                                       <button onClick={() => setEditingRank(null)} className="px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                                        Cancel
+                                        {tr("RanksPage.cancel")}
                                       </button>
                                     </div>
                                   </div>
@@ -953,9 +958,9 @@ export default function RanksPage() {
                     <div className="bg-card/50 border border-border rounded-xl p-5 mt-4">
                       <h3 className="text-sm font-semibold text-foreground mb-1 flex items-center gap-2">
                         <Plus size={16} />
-                        Add New Rank
+                        {tr("RanksPage.addNewRank")}
                       </h3>
-                      <p className="text-xs text-muted-foreground mb-4">Select the role members will receive and set the requirement threshold.</p>
+                      <p className="text-xs text-muted-foreground mb-4">{tr("RanksPage.selectTheRoleMembersWill")}</p>
                       {/* --- AI-MODIFIED (2026-03-21) --- */}
                       {/* Purpose: Stack add form on mobile */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
@@ -964,38 +969,38 @@ export default function RanksPage() {
                           guildId={guildId}
                           value={addForm.roleId}
                           onChange={(v) => setAddForm((f) => ({ ...f, roleId: (v as string) || "" }))}
-                          label="Role"
-                          placeholder="Select a role..."
+                          label={tr("RanksPage.role")}
+                          placeholder={tr("RanksPage.selectARole")}
                         />
                         <div>
-                          <label className="block text-sm font-medium text-foreground/80 mb-1">Required ({unitForType(currentTab)})</label>
+                          <label className="block text-sm font-medium text-foreground/80 mb-1">{tr("RanksPage.required", { value: unitForType(currentTab) })}</label>
                           <input
                             type="number"
                             value={addForm.required}
                             onChange={(e) => setAddForm((f) => ({ ...f, required: e.target.value }))}
-                            placeholder={currentTab === "VOICE" ? "e.g. 10" : currentTab === "MESSAGE" ? "e.g. 500" : "e.g. 1000"}
+                            placeholder={currentTab === "VOICE" ? tr("RanksPage.eG10") : currentTab === "MESSAGE" ? tr("RanksPage.eG500") : tr("RanksPage.eG1000")}
                             className="w-full bg-card border border-border text-foreground rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                           />
                         </div>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                         <div>
-                          <label className="block text-sm font-medium text-foreground/80 mb-1">Coin Reward</label>
+                          <label className="block text-sm font-medium text-foreground/80 mb-1">{tr("RanksPage.coinReward")}</label>
                           <input
                             type="number"
                             value={addForm.reward}
                             onChange={(e) => setAddForm((f) => ({ ...f, reward: e.target.value }))}
-                            placeholder="e.g. 500"
+                            placeholder={tr("RanksPage.eG500")}
                             className="w-full bg-card border border-border text-foreground rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-foreground/80 mb-1">Rank-Up Message</label>
+                          <label className="block text-sm font-medium text-foreground/80 mb-1">{tr("RanksPage.rankUpMessage2")}</label>
                           <input
                             type="text"
                             value={addForm.message}
                             onChange={(e) => setAddForm((f) => ({ ...f, message: e.target.value }))}
-                            placeholder="Optional -- use {user_mention}, {role_name}..."
+                            placeholder={tr("RanksPage.optionalUseUserMentionRole")}
                             className="w-full bg-card border border-border text-foreground rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                           />
                         </div>
@@ -1006,7 +1011,7 @@ export default function RanksPage() {
                         className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-foreground rounded-lg text-sm font-medium transition-all"
                       >
                         <Plus size={16} />
-                        {saving ? "Adding..." : "Add Rank"}
+                        {saving ? tr("RanksPage.adding") : tr("RanksPage.addRank")}
                       </button>
                     </div>
                   </div>
@@ -1019,22 +1024,21 @@ export default function RanksPage() {
                     >
                       <div className="flex items-center gap-2">
                         <Calculator size={16} className="text-muted-foreground" />
-                        <span className="text-sm font-semibold text-foreground">Rank Simulator</span>
-                        <span className="text-xs text-muted-foreground">How long to reach each rank?</span>
+                        <Trans t={tr} i18nKey="RanksPage.rankSimulatorHowLongTo" components={{ c0: <span className="text-sm font-semibold text-foreground" />, c1: <span className="text-xs text-muted-foreground" /> }} />
                       </div>
                       {showSimulator ? <ChevronUp size={16} className="text-muted-foreground" /> : <ChevronDown size={16} className="text-muted-foreground" />}
                     </button>
                     {showSimulator && (
                       <div className="px-5 pb-4 border-t border-border/50">
                         <div className="flex items-center gap-3 my-3">
-                          <label className="text-xs text-muted-foreground whitespace-nowrap">Daily pace:</label>
+                          <label className="text-xs text-muted-foreground whitespace-nowrap">{tr("RanksPage.dailyPace")}</label>
                           <input
                             type="number"
                             value={simPace}
                             onChange={(e) => setSimPace(parseInt(e.target.value) || 0)}
                             className="w-24 bg-background border border-border text-foreground rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                           />
-                          <span className="text-xs text-muted-foreground">{unitForType(currentTab)}/day</span>
+                          <Trans t={tr} i18nKey="RanksPage.day" components={{ c0: <span className="text-xs text-muted-foreground" /> }} values={{ value: unitForType(currentTab) }} />
                         </div>
                         {simulatorResults.length > 0 && (
                           <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -1042,7 +1046,7 @@ export default function RanksPage() {
                               <div key={i} className="bg-background/50 rounded-lg px-3 py-2">
                                 <p className="text-xs font-medium text-foreground truncate">{r.name}</p>
                                 <p className="text-lg font-bold text-primary">
-                                  {r.days === 1 ? "Day 1" : `Day ${r.days}`}
+                                  {r.days === 1 ? tr("RanksPage.day1") : `Day ${r.days}`}
                                 </p>
                                 <p className="text-[10px] text-muted-foreground">{formatRequired(r.required, currentTab)}</p>
                               </div>
@@ -1062,15 +1066,14 @@ export default function RanksPage() {
                       >
                         <div className="flex items-center gap-2">
                           <Lightbulb size={16} className="text-amber-400" />
-                          <span className="text-sm font-semibold text-foreground">Suggested Thresholds</span>
-                          <span className="text-xs text-muted-foreground">Based on {suggestions.activeCount} active members</span>
+                          <Trans t={tr} i18nKey="RanksPage.suggestedThresholdsBasedOnActive" components={{ c0: <span className="text-sm font-semibold text-foreground" />, c1: <span className="text-xs text-muted-foreground" /> }} values={{ activeCount: suggestions.activeCount }} />
                         </div>
                         {showSuggestions ? <ChevronUp size={16} className="text-muted-foreground" /> : <ChevronDown size={16} className="text-muted-foreground" />}
                       </button>
                       {showSuggestions && (
                         <div className="px-5 pb-4 border-t border-border/50 pt-3">
                           <p className="text-xs text-muted-foreground mb-3">
-                            Based on your members' activity (avg {formatStat(suggestions.avgStat, currentTab)} per member), we suggest these thresholds for a balanced distribution:
+                            {tr("RanksPage.basedOnYourMembersActivity", { value: formatStat(suggestions.avgStat, currentTab) })}
                           </p>
                           <div className="space-y-2 mb-4">
                             {suggestions.suggestions.map((s, i) => (
@@ -1084,7 +1087,7 @@ export default function RanksPage() {
                             ))}
                           </div>
                           <p className="text-[10px] text-muted-foreground flex items-center gap-1">
-                            <Info size={10} /> These are suggestions only. Create matching roles in Discord and add ranks manually above.
+                            <Info size={10} />{" "}{tr("RanksPage.theseAreSuggestionsOnlyCreate")}
                           </p>
                         </div>
                       )}
@@ -1096,7 +1099,7 @@ export default function RanksPage() {
                     <div className="bg-card/50 border border-border rounded-xl p-5 mb-6">
                       <div className="flex items-center gap-2 mb-3">
                         <TrendingUp size={16} className="text-muted-foreground" />
-                        <h3 className="text-sm font-semibold text-foreground">Close to Ranking Up</h3>
+                        <h3 className="text-sm font-semibold text-foreground">{tr("RanksPage.closeToRankingUp")}</h3>
                       </div>
                       <div className="space-y-2">
                         {stats.nearNextRank.map((m) => (
@@ -1137,9 +1140,9 @@ export default function RanksPage() {
           open={!!deleteTarget}
           onConfirm={confirmDelete}
           onCancel={() => setDeleteTarget(null)}
-          title="Delete Rank Tier"
-          message="This will permanently remove this rank tier. Members who already have this role will keep it, but no new members will earn it."
-          confirmLabel="Delete Rank"
+          title={tr("RanksPage.deleteRankTier")}
+          message={tr("RanksPage.thisWillPermanentlyRemoveThis")}
+          confirmLabel={tr("RanksPage.deleteRank")}
           variant="danger"
           loading={deleting}
         />
@@ -1148,8 +1151,8 @@ export default function RanksPage() {
           open={showPresetDialog}
           onConfirm={() => {}}
           onCancel={() => setShowPresetDialog(false)}
-          title="Load Rank Preset"
-          message={`Choose a preset to replace all current ${currentTab.toLowerCase()} ranks. Make sure matching roles exist in your Discord server first.`}
+          title={tr("RanksPage.loadRankPreset")}
+          message={tr("RanksPage.chooseAPresetToReplace", { currentTab: currentTab.toLowerCase() })}
           confirmLabel=""
           customContent={
             <div className="space-y-2 py-2">
@@ -1171,9 +1174,9 @@ export default function RanksPage() {
           open={!!presetConfirm}
           onConfirm={applyPreset}
           onCancel={() => setPresetConfirm(null)}
-          title="Confirm Preset"
+          title={tr("RanksPage.confirmPreset")}
           message={presetConfirm ? `This will replace all current ${currentTab.toLowerCase()} ranks with the ${presetConfirm.name} preset. Continue?` : ""}
-          confirmLabel="Load Preset"
+          confirmLabel={tr("RanksPage.loadPreset")}
           loading={loadingPreset}
         />
       </ServerGuard>
@@ -1184,6 +1187,6 @@ export default function RanksPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-ranks"])),
   },
 })

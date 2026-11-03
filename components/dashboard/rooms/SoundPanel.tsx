@@ -12,6 +12,9 @@ import { useDashboard, dashboardMutate } from "@/hooks/useDashboard"
 import { toast } from "@/components/dashboard/ui"
 import { SOUND_OPTIONS } from "./types"
 import type { SoundRentalData } from "./types"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-rooms.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export default function SoundPanel({
   channelId,
@@ -20,6 +23,8 @@ export default function SoundPanel({
   channelId: string
   onMutate: () => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-rooms")
   const {
     data,
     isLoading,
@@ -47,7 +52,7 @@ export default function SoundPanel({
       mutateSoundRental()
       onMutate()
     } catch (err: any) {
-      toast.error(err.message || "Failed to rent sound bot")
+      toast.error(err.message || t("SoundPanel.failedToRentSoundBot"))
     } finally {
       setLoading(false)
     }
@@ -68,7 +73,7 @@ export default function SoundPanel({
         mutateSoundRental()
         onMutate()
       } catch (err: any) {
-        toast.error(err.message || "Failed to extend rental")
+        toast.error(err.message || t("SoundPanel.failedToExtendRental"))
       } finally {
         setLoading(false)
       }
@@ -80,11 +85,11 @@ export default function SoundPanel({
     setLoading(true)
     try {
       await dashboardMutate("DELETE", `/api/dashboard/rooms/${channelId}/sound-rental`, {})
-      toast.success("Sound bot rental cancelled.")
+      toast.success(t("SoundPanel.soundBotRentalCancelled"))
       mutateSoundRental()
       onMutate()
     } catch (err: any) {
-      toast.error(err.message || "Failed to cancel rental")
+      toast.error(err.message || t("SoundPanel.failedToCancelRental"))
     } finally {
       setLoading(false)
     }
@@ -118,38 +123,24 @@ export default function SoundPanel({
     return (
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-          <Volume2 size={14} className="text-indigo-400" /> Sound Bot
-          <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/15 text-indigo-400 border border-indigo-500/20">
-            Active
-          </span>
+          <Volume2 size={14} className="text-indigo-400" />{" "}<Trans t={t} i18nKey="SoundPanel.soundBotActive" components={{ c0: <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/15 text-indigo-400 border border-indigo-500/20" /> }} />
         </h4>
 
         <div className="p-3 rounded-lg bg-indigo-500/5 border border-indigo-500/15 space-y-2.5">
           <div className="flex items-center justify-between text-sm">
             <div className="flex items-center gap-2">
               <Music size={14} className="text-indigo-300" />
-              <span className="text-foreground font-medium">
-                {soundLabel(rental.sound_type)}
-              </span>
-              <span className="text-xs text-muted-foreground">Bot #{rental.bot_number}</span>
+              <Trans t={t} i18nKey="SoundPanel.bot" components={{ c0: <span className="text-foreground font-medium" />, c1: <span className="text-xs text-muted-foreground" /> }} values={{ value: soundLabel(rental.sound_type), bot_number: rental.bot_number }} />
             </div>
-            <span className="text-xs text-muted-foreground">
-              {rental.total_cost} coins spent
-            </span>
+            <Trans t={t} i18nKey="SoundPanel.coinsSpent" components={{ c0: <span className="text-xs text-muted-foreground" /> }} values={{ total_cost: rental.total_cost }} />
           </div>
 
           <div>
             <div className="flex justify-between text-xs mb-1">
-              <span className={textColor}>
-                {hoursLeft > 0 ? `${hoursLeft}h ${minsLeft}m remaining` : `${minsLeft}m remaining`}
-              </span>
-              <span className="text-muted-foreground">
-                Expires{" "}
-                {new Date(rental.expires_at).toLocaleTimeString(undefined, {
+              <Trans t={t} i18nKey="SoundPanel.expires" components={{ c0: <span className={textColor} />, c1: <span className="text-muted-foreground" /> }} values={{ value: hoursLeft > 0 ? `${hoursLeft}h ${minsLeft}m remaining` : `${minsLeft}m remaining`, value2: new Date(rental.expires_at).toLocaleTimeString(undefined, {
                   hour: "2-digit",
                   minute: "2-digit",
-                })}
-              </span>
+                }) }} />
             </div>
             <div className="h-1.5 rounded-full bg-muted overflow-hidden">
               <div
@@ -167,8 +158,7 @@ export default function SoundPanel({
                 onClick={() => handleExtend(h)}
                 className="px-2.5 py-1 text-xs font-medium rounded-lg bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25 border border-indigo-500/20 transition-colors disabled:opacity-50"
               >
-                +{h}h
-                <span className="ms-1 text-muted-foreground">({data.hourlyRate * h})</span>
+                <Trans t={t} i18nKey="SoundPanel.h" components={{ c0: <span className="ms-1 text-muted-foreground" /> }} values={{ h, value: data.hourlyRate * h }} />
               </button>
             ))}
             <button
@@ -176,7 +166,7 @@ export default function SoundPanel({
               onClick={handleCancel}
               className="ms-auto px-2.5 py-1 text-xs font-medium rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 transition-colors disabled:opacity-50 flex items-center gap-1"
             >
-              <StopCircle size={10} /> Cancel
+              <StopCircle size={10} />{" "}{t("SoundPanel.cancel")}
             </button>
           </div>
         </div>
@@ -191,11 +181,11 @@ export default function SoundPanel({
     return (
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-          <Volume2 size={14} className="text-indigo-400" /> Rent Sound Bot
+          <Volume2 size={14} className="text-indigo-400" />{" "}{t("SoundPanel.rentSoundBot")}
         </h4>
         <div className="space-y-3 p-3 rounded-lg bg-card/50 border border-border/50">
           <div>
-            <label className="text-xs text-muted-foreground mb-1.5 block">Sound</label>
+            <label className="text-xs text-muted-foreground mb-1.5 block">{t("SoundPanel.sound")}</label>
             <select
               value={selectedSound}
               onChange={(e) => setSelectedSound(e.target.value)}
@@ -212,7 +202,7 @@ export default function SoundPanel({
             )}
           </div>
           <div>
-            <label className="text-xs text-muted-foreground mb-1.5 block">Duration</label>
+            <label className="text-xs text-muted-foreground mb-1.5 block">{t("SoundPanel.duration")}</label>
             <div className="flex gap-2">
               {[1, 2, 4, 8].map((h) => (
                 <button
@@ -225,17 +215,15 @@ export default function SoundPanel({
                       : "bg-muted text-muted-foreground border-border hover:bg-accent"
                   )}
                 >
-                  {h}h
+                  {t("SoundPanel.h2", { h })}
                 </button>
               ))}
             </div>
           </div>
           <div className="flex items-center justify-between text-xs pt-1 border-t border-border/50">
-            <span className="text-muted-foreground">
-              {data.hourlyRate}/hr &times; {hours}h
-            </span>
+            <Trans t={t} i18nKey="SoundPanel.hrH" components={{ c0: <span className="text-muted-foreground" /> }} values={{ hourlyRate: data.hourlyRate, hours }} />
             <span className="text-amber-300 font-medium flex items-center gap-1">
-              <Coins size={12} /> {totalCost} LionCoins
+              <Coins size={12} /> {t("SoundPanel.lioncoins", { totalCost })}
             </span>
           </div>
           <div className="flex gap-2">
@@ -244,13 +232,13 @@ export default function SoundPanel({
               disabled={loading}
               className="flex-1 px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-50 transition-colors"
             >
-              Rent Sound Bot
+              {t("SoundPanel.rentSoundBot")}
             </button>
             <button
               onClick={() => setRenting(false)}
               className="px-4 py-2 text-sm font-medium rounded-lg bg-muted text-foreground hover:bg-accent transition-colors"
             >
-              Cancel
+              {t("SoundPanel.cancel")}
             </button>
           </div>
         </div>
@@ -261,16 +249,16 @@ export default function SoundPanel({
   return (
     <div className="space-y-2.5">
       <h4 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-        <Volume2 size={14} className="text-indigo-400" /> Sound Bot
+        <Volume2 size={14} className="text-indigo-400" />{" "}{t("SoundPanel.soundBot")}
       </h4>
       <button
         onClick={() => setRenting(true)}
         className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25 border border-indigo-500/20 transition-colors"
       >
-        <Music size={12} /> Rent a Sound Bot
+        <Music size={12} />{" "}{t("SoundPanel.rentASoundBot")}
       </button>
       <p className="text-[11px] text-muted-foreground leading-relaxed">
-        Add ambient sounds or LoFi music to your room. {data.hourlyRate} coins/hour.
+        {t("SoundPanel.addAmbientSoundsOrLofi", { hourlyRate: data.hourlyRate })}
       </p>
     </div>
   )

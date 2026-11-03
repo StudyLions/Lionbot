@@ -9,6 +9,9 @@ import { useState, useCallback } from "react"
 import { DoorOpen, Copy, Check, ExternalLink, Coins } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { ServerGroup, RoomsData } from "./types"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-rooms.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export default function RentRoomModal({
   open,
@@ -21,6 +24,8 @@ export default function RentRoomModal({
   walletBalanceByGuild: Record<string, number>
   servers: ServerGroup[]
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-rooms")
   const [copied, setCopied] = useState(false)
 
   const handleCopy = useCallback(() => {
@@ -45,9 +50,9 @@ export default function RentRoomModal({
               <DoorOpen size={24} className="text-blue-400" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-foreground">Rent a Private Room</h2>
+              <h2 className="text-lg font-semibold text-foreground">{t("RentRoomModal.rentAPrivateRoom")}</h2>
               <p className="text-sm text-muted-foreground">
-                Create your own voice channel in Discord
+                {t("RentRoomModal.createYourOwnVoiceChannel")}
               </p>
             </div>
           </div>
@@ -55,12 +60,11 @@ export default function RentRoomModal({
           {/* Instructions */}
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Private rooms are created through Discord. Use the command below
-              in any server that has rooms enabled:
+              {t("RentRoomModal.privateRoomsAreCreatedThrough")}
             </p>
 
             <div className="flex items-center gap-2 p-3 rounded-lg bg-muted border border-border">
-              <code className="flex-1 text-sm text-blue-300 font-mono">/room rent</code>
+              <Trans t={t} i18nKey="RentRoomModal.roomRent" components={{ c0: <code className="flex-1 text-sm text-blue-300 font-mono" /> }} />
               <button
                 onClick={handleCopy}
                 className={cn(
@@ -75,18 +79,15 @@ export default function RentRoomModal({
             </div>
 
             <div className="text-xs text-muted-foreground space-y-1.5">
-              <p className="font-medium text-foreground">Options:</p>
+              <p className="font-medium text-foreground">{t("RentRoomModal.options")}</p>
               <p>
-                <code className="text-blue-300 bg-blue-500/10 px-1 rounded">days</code>{" "}
-                &mdash; how many days to rent (1&ndash;30)
+                <Trans t={t} i18nKey="RentRoomModal.daysHowManyDaysTo" components={{ c0: <code className="text-blue-300 bg-blue-500/10 px-1 rounded" /> }} />
               </p>
               <p>
-                <code className="text-blue-300 bg-blue-500/10 px-1 rounded">name</code>{" "}
-                &mdash; custom room name
+                <Trans t={t} i18nKey="RentRoomModal.nameCustomRoomName" components={{ c0: <code className="text-blue-300 bg-blue-500/10 px-1 rounded" /> }} />
               </p>
               <p>
-                <code className="text-blue-300 bg-blue-500/10 px-1 rounded">members</code>{" "}
-                &mdash; @mention users to invite
+                <Trans t={t} i18nKey="RentRoomModal.membersMentionUsersToInvite" components={{ c0: <code className="text-blue-300 bg-blue-500/10 px-1 rounded" /> }} />
               </p>
             </div>
           </div>
@@ -95,7 +96,7 @@ export default function RentRoomModal({
           {balanceEntries.length > 0 && (
             <div className="space-y-2">
               <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Your Wallet
+                {t("RentRoomModal.yourWallet")}
               </h3>
               <div className="space-y-1">
                 {balanceEntries.map(([guildId, balance]) => {
@@ -106,7 +107,7 @@ export default function RentRoomModal({
                       className="flex items-center justify-between px-3 py-2 rounded-lg bg-card/50 border border-border/50 text-sm"
                     >
                       <span className="text-foreground truncate">
-                        {server?.guildName || "Unknown Server"}
+                        {server?.guildName || t("RentRoomModal.unknownServer")}
                       </span>
                       <span className="flex items-center gap-1 text-amber-300 font-medium flex-shrink-0">
                         <Coins size={12} /> {balance.toLocaleString()}
@@ -123,7 +124,7 @@ export default function RentRoomModal({
             onClick={onClose}
             className="w-full px-4 py-2.5 text-sm font-medium rounded-xl bg-muted text-foreground hover:bg-accent transition-colors"
           >
-            Got it
+            {t("RentRoomModal.gotIt")}
           </button>
         </div>
       </div>

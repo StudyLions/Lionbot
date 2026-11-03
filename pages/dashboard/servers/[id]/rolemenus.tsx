@@ -23,6 +23,9 @@ import { ListChecks, Plus, ChevronDown, ChevronRight, Trash2, ToggleLeft, Toggle
 // Purpose: add i18n imports for serverSideTranslations
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-rolemenus.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 interface RoleEntry {
@@ -59,6 +62,8 @@ const MENU_TYPE_CONFIG: Record<string, { label: string; variant: "warning" | "in
 }
 
 export default function RoleMenusPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-rolemenus")
   const { data: session } = useSession()
   const router = useRouter()
   const { id } = router.query
@@ -101,7 +106,7 @@ export default function RoleMenusPage() {
     if (!newMenu.name) return
     setSaving(true)
     const res = await api("POST", { action: "createMenu", ...newMenu })
-    if (res.ok) { toast.success("Menu created"); setNewMenu({ name: "", menuType: "BUTTON" }); mutate() }
+    if (res.ok) { toast.success(t("RoleMenusPage.menuCreated")); setNewMenu({ name: "", menuType: "BUTTON" }); mutate() }
     /* --- AI-MODIFIED (2026-06-10) --- show real error (ticket #0113) --- */
     else await apiError(res, "Failed to create menu")
     /* --- END AI-MODIFIED --- */
@@ -111,7 +116,7 @@ export default function RoleMenusPage() {
   const toggleMenu = async (menu: Menu) => {
     const res = await api("PATCH", { action: "updateMenu", menuId: menu.menuId, enabled: !menu.enabled })
     if (res.ok) {
-      toast.success(menu.enabled ? "Menu disabled" : "Menu enabled")
+      toast.success(menu.enabled ? t("RoleMenusPage.menuDisabled") : t("RoleMenusPage.menuEnabled"))
       mutate()
     }
   }
@@ -120,7 +125,7 @@ export default function RoleMenusPage() {
     if (!deleteMenuTarget) return
     setDeletingMenu(true)
     const res = await api("DELETE", { action: "deleteMenu", menuId: deleteMenuTarget.menuId })
-    if (res.ok) { toast.success("Menu deleted"); mutate() }
+    if (res.ok) { toast.success(t("RoleMenusPage.menuDeleted")); mutate() }
     setDeleteMenuTarget(null)
     setDeletingMenu(false)
   }
@@ -130,7 +135,7 @@ export default function RoleMenusPage() {
     // Purpose: Ticket #0113 — this returned silently when the role or label was
     //   missing, which looked like a dead Add button. Tell the user what's needed.
     if (!addRole.roleId || !addRole.label) {
-      toast.error(!addRole.roleId ? "Select a role first" : "Enter a button label first")
+      toast.error(!addRole.roleId ? t("RoleMenusPage.selectARoleFirst") : t("RoleMenusPage.enterAButtonLabelFirst"))
       return
     }
     // --- END AI-MODIFIED ---
@@ -144,7 +149,7 @@ export default function RoleMenusPage() {
       price: addRole.price ? parseInt(addRole.price) : null,
       duration: addRole.duration ? parseInt(addRole.duration) : null,
     })
-    if (res.ok) { toast.success("Role added to menu"); setAddRole({ menuId: 0, roleId: "", label: "", emoji: "", price: "", duration: "" }); mutate() }
+    if (res.ok) { toast.success(t("RoleMenusPage.roleAddedToMenu")); setAddRole({ menuId: 0, roleId: "", label: "", emoji: "", price: "", duration: "" }); mutate() }
     /* --- AI-MODIFIED (2026-06-10) --- show real error (ticket #0113) --- */
     else await apiError(res, "Failed to add role")
     /* --- END AI-MODIFIED --- */
@@ -155,13 +160,13 @@ export default function RoleMenusPage() {
     if (!deleteRoleTarget) return
     setDeletingRole(true)
     const res = await api("DELETE", { action: "deleteRole", roleEntryId: deleteRoleTarget.roleEntryId })
-    if (res.ok) { toast.success("Role removed from menu"); mutate() }
+    if (res.ok) { toast.success(t("RoleMenusPage.roleRemovedFromMenu")); mutate() }
     setDeleteRoleTarget(null)
     setDeletingRole(false)
   }
 
   return (
-    <Layout SEO={{ title: `Role Menus - ${serverName} - LionBot`, description: "Manage role menus" }}>
+    <Layout SEO={{ title: t("RoleMenusPage.roleMenusLionbot", { serverName }), description: t("RoleMenusPage.manageRoleMenus") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="admin">
         {/* --- AI-REPLACED (2026-03-24) ---
@@ -175,8 +180,8 @@ export default function RoleMenusPage() {
         <DashboardShell nav={<ServerNav serverId={guildId} serverName={serverName} isAdmin isMod />}>
         {/* --- END AI-REPLACED --- */}
             <PageHeader
-              title="Role Menus"
-              description="Role menus let members assign themselves roles. Create a menu, add roles to it, and members can pick the ones they want."
+              title={t("RoleMenusPage.roleMenus")}
+              description={t("RoleMenusPage.roleMenusLetMembersAssign")}
             />
 
             {loading ? (
@@ -188,8 +193,8 @@ export default function RoleMenusPage() {
                 {menus.length === 0 ? (
                   <EmptyState
                     icon={<ListChecks size={48} strokeWidth={1} />}
-                    title="No role menus yet"
-                    description="Create your first role menu below. You can add roles that members can assign to themselves."
+                    title={t("RoleMenusPage.noRoleMenusYet")}
+                    description={t("RoleMenusPage.createYourFirstRoleMenu")}
                   />
                 ) : (
                   <div className="space-y-3 mb-6">
@@ -208,18 +213,18 @@ export default function RoleMenusPage() {
                               {/* --- AI-MODIFIED (2026-06-10) ---
                                   Purpose: Ticket #0113 — menus created here are not posted in Discord
                                   yet, which silently made them look broken. Make that state visible. */}
-                              {!menu.messageId && <Badge variant="warning">Not posted</Badge>}
+                              {!menu.messageId && <Badge variant="warning">{t("RoleMenusPage.notPosted")}</Badge>}
                               {/* --- END AI-MODIFIED --- */}
-                              <span className="text-muted-foreground text-xs">{menu.roles.length} role{menu.roles.length !== 1 ? "s" : ""}</span>
+                              <Trans t={t} i18nKey="RoleMenusPage.role" components={{ c0: <span className="text-muted-foreground text-xs" /> }} values={{ length: menu.roles.length, value: menu.roles.length !== 1 ? t("RoleMenusPage.s") : "" }} />
                             </div>
                             <div className="flex items-center gap-2 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                               <button onClick={() => toggleMenu(menu)}
                                 className={`p-1.5 rounded-lg transition-colors ${menu.enabled ? "text-emerald-400 hover:bg-emerald-400/10" : "text-muted-foreground hover:bg-accent"}`}
-                                title={menu.enabled ? "Disable menu" : "Enable menu"}>
+                                title={menu.enabled ? t("RoleMenusPage.disableMenu") : t("RoleMenusPage.enableMenu")}>
                                 {menu.enabled ? <ToggleRight size={18} /> : <ToggleLeft size={18} />}
                               </button>
                               <button onClick={() => setDeleteMenuTarget(menu)}
-                                className="p-1.5 text-muted-foreground hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-colors" title="Delete menu">
+                                className="p-1.5 text-muted-foreground hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-colors" title={t("RoleMenusPage.deleteMenu")}>
                                 <Trash2 size={15} />
                               </button>
                             </div>
@@ -229,9 +234,9 @@ export default function RoleMenusPage() {
                             <div className="border-t border-border">
                               <div className="px-4 py-2 bg-card/30 flex flex-wrap gap-2 text-xs">
                                 <span className="text-muted-foreground">{typeConfig.description}</span>
-                                {menu.sticky && <Badge variant="purple">Sticky</Badge>}
-                                {menu.refunds && <Badge variant="info">Refunds</Badge>}
-                                {menu.eventLog && <Badge variant="default">Event Log</Badge>}
+                                {menu.sticky && <Badge variant="purple">{t("RoleMenusPage.sticky")}</Badge>}
+                                {menu.refunds && <Badge variant="info">{t("RoleMenusPage.refunds")}</Badge>}
+                                {menu.eventLog && <Badge variant="default">{t("RoleMenusPage.eventLog")}</Badge>}
                                 {menu.obtainable !== null && <Badge variant="default">{`Max: ${menu.obtainable}`}</Badge>}
                                 {menu.defaultPrice !== null && <Badge variant="warning">{`Price: ${menu.defaultPrice}`}</Badge>}
                               </div>
@@ -243,11 +248,11 @@ export default function RoleMenusPage() {
                                       <tr className="border-b border-border bg-card/50">
                                         {/* --- AI-MODIFIED (2026-03-21) --- */}
                                         {/* Purpose: Hide non-essential columns on mobile */}
-                                        <th className="px-4 py-2.5 text-start text-xs font-medium text-muted-foreground uppercase">Label</th>
-                                        <th className="px-4 py-2.5 text-start text-xs font-medium text-muted-foreground uppercase hidden sm:table-cell">Emoji</th>
-                                        <th className="px-4 py-2.5 text-start text-xs font-medium text-muted-foreground uppercase">Role</th>
-                                        <th className="px-4 py-2.5 text-start text-xs font-medium text-muted-foreground uppercase hidden sm:table-cell">Price</th>
-                                        <th className="px-4 py-2.5 text-start text-xs font-medium text-muted-foreground uppercase hidden sm:table-cell">Duration</th>
+                                        <th className="px-4 py-2.5 text-start text-xs font-medium text-muted-foreground uppercase">{t("RoleMenusPage.label")}</th>
+                                        <th className="px-4 py-2.5 text-start text-xs font-medium text-muted-foreground uppercase hidden sm:table-cell">{t("RoleMenusPage.emoji")}</th>
+                                        <th className="px-4 py-2.5 text-start text-xs font-medium text-muted-foreground uppercase">{t("RoleMenusPage.role2")}</th>
+                                        <th className="px-4 py-2.5 text-start text-xs font-medium text-muted-foreground uppercase hidden sm:table-cell">{t("RoleMenusPage.price")}</th>
+                                        <th className="px-4 py-2.5 text-start text-xs font-medium text-muted-foreground uppercase hidden sm:table-cell">{t("RoleMenusPage.duration")}</th>
                                         <th className="px-4 py-2.5 w-12" />
                                         {/* --- END AI-MODIFIED --- */}
                                       </tr>
@@ -260,8 +265,8 @@ export default function RoleMenusPage() {
                                           <td className="px-4 py-2.5 text-foreground">{role.label}</td>
                                           <td className="px-4 py-2.5 hidden sm:table-cell">{role.emoji || "—"}</td>
                                           <td className="px-4 py-2.5 text-muted-foreground font-mono text-xs">{role.roleId}</td>
-                                          <td className="px-4 py-2.5 text-warning hidden sm:table-cell">{role.price != null ? `${role.price} coins` : "Free"}</td>
-                                          <td className="px-4 py-2.5 text-muted-foreground hidden sm:table-cell">{role.duration != null ? `${Math.round(role.duration / 3600)}h` : "Permanent"}</td>
+                                          <td className="px-4 py-2.5 text-warning hidden sm:table-cell">{role.price != null ? `${role.price} coins` : t("RoleMenusPage.free")}</td>
+                                          <td className="px-4 py-2.5 text-muted-foreground hidden sm:table-cell">{role.duration != null ? `${Math.round(role.duration / 3600)}h` : t("RoleMenusPage.permanent")}</td>
                                           {/* --- END AI-MODIFIED --- */}
                                           <td className="px-4 py-2.5">
                                             <button onClick={() => setDeleteRoleTarget(role)}
@@ -283,37 +288,37 @@ export default function RoleMenusPage() {
                                     and the bot refreshes a menu from the dashboard when its editor opens. */}
                                 <p className="text-xs text-amber-300/80 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2 mb-3">
                                   {menu.messageId
-                                    ? "Changes made here reach Discord when you next open this menu with /rolemenus in your server."
-                                    : "This menu is not posted in Discord yet. Open it with /rolemenus in your server to post it — roles you add here will be included."}
+                                    ? t("RoleMenusPage.changesMadeHereReachDiscord")
+                                    : t("RoleMenusPage.thisMenuIsNotPosted")}
                                 </p>
                                 {/* --- END AI-MODIFIED --- */}
-                                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">Add Role to Menu</p>
+                                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">{t("RoleMenusPage.addRoleToMenu")}</p>
                                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-1 mb-3">
                                   <RoleSelect
                                     guildId={guildId}
                                     value={addRole.menuId === menu.menuId ? addRole.roleId : ""}
                                     onChange={(v) => setAddRole((f) => ({ ...f, menuId: menu.menuId, roleId: (v as string) || "" }))}
-                                    placeholder="Select role..."
+                                    placeholder={t("RoleMenusPage.selectRole")}
                                   />
-                                  <input type="text" placeholder="Button label (required)" value={addRole.menuId === menu.menuId ? addRole.label : ""}
+                                  <input type="text" placeholder={t("RoleMenusPage.buttonLabelRequired")} value={addRole.menuId === menu.menuId ? addRole.label : ""}
                                     onChange={(e) => setAddRole((f) => ({ ...f, menuId: menu.menuId, label: e.target.value }))}
                                     className="bg-card border border-border text-foreground rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
                                 </div>
                                 <div className="grid grid-cols-3 gap-3 sm:grid-cols-1 mb-3">
-                                  <input type="text" placeholder="Emoji (optional)" value={addRole.menuId === menu.menuId ? addRole.emoji : ""}
+                                  <input type="text" placeholder={t("RoleMenusPage.emojiOptional")} value={addRole.menuId === menu.menuId ? addRole.emoji : ""}
                                     onChange={(e) => setAddRole((f) => ({ ...f, menuId: menu.menuId, emoji: e.target.value }))}
                                     className="bg-card border border-border text-foreground rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
-                                  <input type="number" placeholder="Price (optional)" value={addRole.menuId === menu.menuId ? addRole.price : ""}
+                                  <input type="number" placeholder={t("RoleMenusPage.priceOptional")} value={addRole.menuId === menu.menuId ? addRole.price : ""}
                                     onChange={(e) => setAddRole((f) => ({ ...f, menuId: menu.menuId, price: e.target.value }))}
                                     className="bg-card border border-border text-foreground rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
-                                  <input type="number" placeholder="Duration in seconds (optional)" value={addRole.menuId === menu.menuId ? addRole.duration : ""}
+                                  <input type="number" placeholder={t("RoleMenusPage.durationInSecondsOptional")} value={addRole.menuId === menu.menuId ? addRole.duration : ""}
                                     onChange={(e) => setAddRole((f) => ({ ...f, menuId: menu.menuId, duration: e.target.value }))}
                                     className="bg-card border border-border text-foreground rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
                                 </div>
                                 <button onClick={() => addRoleToMenu(menu.menuId)}
                                   disabled={saving || (addRole.menuId === menu.menuId ? !addRole.roleId || !addRole.label : true)}
                                   className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-foreground rounded-lg text-sm font-medium transition-all">
-                                  <Plus size={16} /> {saving ? "Adding..." : "Add Role"}
+                                  <Plus size={16} /> {saving ? t("RoleMenusPage.adding") : t("RoleMenusPage.addRole")}
                                 </button>
                               </div>
                             </div>
@@ -327,11 +332,11 @@ export default function RoleMenusPage() {
                 {/* Create menu form */}
                 <div className="bg-card/50 border border-border rounded-xl p-5">
                   <h3 className="text-sm font-semibold text-foreground mb-1 flex items-center gap-2">
-                    <Plus size={16} /> Create New Role Menu
+                    <Plus size={16} />{" "}{t("RoleMenusPage.createNewRoleMenu")}
                   </h3>
-                  <p className="text-xs text-muted-foreground mb-4">Choose a name and type for your role menu. Button menus are the most common choice.</p>
+                  <p className="text-xs text-muted-foreground mb-4">{t("RoleMenusPage.chooseANameAndType")}</p>
                   <div className="flex gap-3 flex-wrap">
-                    <input type="text" placeholder="Menu name" value={newMenu.name}
+                    <input type="text" placeholder={t("RoleMenusPage.menuName")} value={newMenu.name}
                       onChange={(e) => setNewMenu((f) => ({ ...f, name: e.target.value }))}
                       className="bg-card border border-border text-foreground rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring flex-1 min-w-0" />
                     <SearchSelect
@@ -342,12 +347,12 @@ export default function RoleMenusPage() {
                       ]}
                       value={newMenu.menuType}
                       onChange={(v) => setNewMenu((f) => ({ ...f, menuType: (v as string) || "BUTTON" }))}
-                      placeholder="Type"
+                      placeholder={t("RoleMenusPage.type")}
                       clearable={false}
                     />
                     <button onClick={createMenu} disabled={saving || !newMenu.name}
                       className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-foreground rounded-lg text-sm font-medium transition-all">
-                      <Plus size={16} /> {saving ? "Creating..." : "Create Menu"}
+                      <Plus size={16} /> {saving ? t("RoleMenusPage.creating") : t("RoleMenusPage.createMenu")}
                     </button>
                   </div>
                 </div>
@@ -361,9 +366,9 @@ export default function RoleMenusPage() {
           open={!!deleteMenuTarget}
           onConfirm={confirmDeleteMenu}
           onCancel={() => setDeleteMenuTarget(null)}
-          title="Delete Role Menu"
-          message={`This will permanently delete "${deleteMenuTarget?.name}" and all its roles. Members who already have these roles will keep them.`}
-          confirmLabel="Delete Menu"
+          title={t("RoleMenusPage.deleteRoleMenu")}
+          message={t("RoleMenusPage.thisWillPermanentlyDeleteAnd", { name: deleteMenuTarget?.name })}
+          confirmLabel={t("RoleMenusPage.deleteMenu2")}
           variant="danger"
           loading={deletingMenu}
         />
@@ -372,9 +377,9 @@ export default function RoleMenusPage() {
           open={!!deleteRoleTarget}
           onConfirm={confirmDeleteRole}
           onCancel={() => setDeleteRoleTarget(null)}
-          title="Remove Role from Menu"
-          message={`This will remove "${deleteRoleTarget?.label}" from the menu. Members who already have this role will keep it.`}
-          confirmLabel="Remove Role"
+          title={t("RoleMenusPage.removeRoleFromMenu")}
+          message={t("RoleMenusPage.thisWillRemoveFromThe", { label: deleteRoleTarget?.label })}
+          confirmLabel={t("RoleMenusPage.removeRole")}
           variant="warning"
           loading={deletingRole}
         />
@@ -388,7 +393,7 @@ export default function RoleMenusPage() {
 // Purpose: add getServerSideProps for i18n serverSideTranslations
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-rolemenus"])),
   },
 })
 // --- END AI-MODIFIED ---

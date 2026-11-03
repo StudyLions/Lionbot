@@ -54,6 +54,9 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
 } from "recharts"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 interface ServerData {
@@ -304,6 +307,8 @@ const txnLabels: Record<string, string> = {
 }
 
 export default function ServerDetail() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server-overview")
   const { status } = useSession()
   const router = useRouter()
   const { id } = router.query
@@ -365,7 +370,7 @@ export default function ServerDetail() {
           roleMenusCount: rolemenusRes?.menus?.length || 0,
         })
       })
-      .catch(() => toast.error("Failed to load setup status"))
+      .catch(() => toast.error(tr("ServerDetail.failedToLoadSetupStatus")))
   }, [perms.isAdmin, id, data?.server?.settings])
 
   const [liveTimer, setLiveTimer] = useState(0)
@@ -455,7 +460,7 @@ export default function ServerDetail() {
 
   return (
     <Layout
-      SEO={{ title: `${data?.server.name || "Server"} - LionBot Dashboard`, description: "Server dashboard" }}
+      SEO={{ title: tr("ServerDetail.lionbotDashboard", { value: data?.server.name || tr("ServerDetail.server") }), description: tr("ServerDetail.serverDashboard") }}
     >
       <AdminGuard>
         <ServerGuard requiredLevel="member">
@@ -491,12 +496,12 @@ export default function ServerDetail() {
                   <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
                     <Clock size={28} className="text-primary" />
                   </div>
-                  <h3 className="text-lg font-semibold text-foreground mb-2">Setting things up...</h3>
+                  <h3 className="text-lg font-semibold text-foreground mb-2">{tr("ServerDetail.settingThingsUp")}</h3>
                   <p className="text-muted-foreground max-w-md mx-auto mb-1">
-                    If you just added LionBot to your server, it can take a minute or two for everything to sync up.
+                    {tr("ServerDetail.ifYouJustAddedLionbot")}
                   </p>
                   <p className="text-sm text-muted-foreground/70 mb-6">
-                    Refresh this page shortly and you&apos;ll be all set.
+                    {tr("ServerDetail.refreshThisPageShortlyAnd")}
                   </p>
                   <button
                     type="button"
@@ -504,7 +509,7 @@ export default function ServerDetail() {
                     className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary hover:bg-primary/90 text-foreground font-medium transition-colors mx-auto"
                   >
                     <ArrowRight size={16} className="rotate-[225deg]" />
-                    Refresh Page
+                    {tr("ServerDetail.refreshPage")}
                   </button>
                 </div>
               ) : data ? (
@@ -635,20 +640,20 @@ export default function ServerDetail() {
                               <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500" />
                             </span>
                             <div className="flex-1">
-                              <p className="font-semibold text-foreground">You&apos;re studying right now!</p>
+                              <p className="font-semibold text-foreground">{tr("ServerDetail.youReStudyingRightNow")}</p>
                               <p className="text-sm text-muted-foreground mt-0.5">
-                                Started {relativeTime(memberData.ongoingSession.startTime)} &middot; {formatMinutes(liveTimer)} so far
+                                {tr("ServerDetail.startedSoFar", { value: relativeTime(memberData.ongoingSession.startTime), value2: formatMinutes(liveTimer) })}
                               </p>
                             </div>
                             <div className="flex gap-2">
                               {memberData.ongoingSession.isCamera && (
                                 <span className="flex items-center gap-1 text-xs bg-emerald-500/15 text-emerald-400 px-2.5 py-1 rounded-full">
-                                  <Camera size={12} /> Camera
+                                  <Camera size={12} />{" "}{tr("ServerDetail.camera")}
                                 </span>
                               )}
                               {memberData.ongoingSession.isStream && (
                                 <span className="flex items-center gap-1 text-xs bg-purple-500/15 text-purple-400 px-2.5 py-1 rounded-full">
-                                  <Monitor size={12} /> Stream
+                                  <Monitor size={12} />{" "}{tr("ServerDetail.stream")}
                                 </span>
                               )}
                             </div>
@@ -662,18 +667,18 @@ export default function ServerDetail() {
                           <div className="flex items-center gap-3">
                             <Crown size={22} className="text-amber-400" />
                             <div>
-                              <p className="font-semibold text-foreground">Premium Server</p>
+                              <p className="font-semibold text-foreground">{tr("ServerDetail.premiumServer")}</p>
                               <p className="text-sm text-muted-foreground">
                                 {premiumData.premiumUntil
                                   ? `Active until ${new Date(premiumData.premiumUntil).toLocaleDateString()}`
-                                  : "Premium features active"}
+                                  : tr("ServerDetail.premiumFeaturesActive")}
                               </p>
                             </div>
                             <Link href={`/dashboard/servers/${id}/branding`}>
                               <a className="ms-auto px-4 py-2 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 text-sm font-medium transition-colors">
                                 {/* --- AI-MODIFIED (2026-04-01) --- */}
                                 {/* Purpose: Rename "Branding" to "Visual Branding" for text branding feature */}
-                                Edit Visual Branding
+                                {tr("ServerDetail.editVisualBranding")}
                                 {/* --- END AI-MODIFIED --- */}
                               </a>
                             </Link>
@@ -688,14 +693,14 @@ export default function ServerDetail() {
                                 <Crown size={20} className="text-amber-400" />
                               </div>
                               <div>
-                                <p className="font-semibold text-foreground text-lg">Upgrade to Premium</p>
+                                <p className="font-semibold text-foreground text-lg">{tr("ServerDetail.upgradeToPremium")}</p>
                                 <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
                                   {/* --- AI-MODIFIED (2026-04-01) --- */}
                                   {/* Purpose: Rename "Branding" to "Visual Branding" for text branding feature */}
-                                  <li className="flex items-center gap-2"><Palette size={14} className="text-amber-400/70" /> Custom visual branding &amp; skins</li>
+                                  <li className="flex items-center gap-2"><Palette size={14} className="text-amber-400/70" />{" "}{tr("ServerDetail.customVisualBrandingSkins")}</li>
                                   {/* --- END AI-MODIFIED --- */}
-                                  <li className="flex items-center gap-2"><Sparkles size={14} className="text-amber-400/70" /> Exclusive premium features</li>
-                                  <li className="flex items-center gap-2"><Zap size={14} className="text-amber-400/70" /> Priority support &amp; early access</li>
+                                  <li className="flex items-center gap-2"><Sparkles size={14} className="text-amber-400/70" />{" "}{tr("ServerDetail.exclusivePremiumFeatures")}</li>
+                                  <li className="flex items-center gap-2"><Zap size={14} className="text-amber-400/70" />{" "}{tr("ServerDetail.prioritySupportEarlyAccess")}</li>
                                 </ul>
                               </div>
                             </div>
@@ -704,7 +709,7 @@ export default function ServerDetail() {
                             <Link href={`/dashboard/servers/${id}/settings`}>
                               <span className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold text-sm hover:from-amber-400 hover:to-orange-400 transition-all shadow-lg shadow-amber-500/20 whitespace-nowrap">
                                 <Crown size={16} />
-                                Upgrade Now
+                                {tr("ServerDetail.upgradeNow")}
                               </span>
                             </Link>
                             {/* --- END AI-MODIFIED --- */}
@@ -716,7 +721,7 @@ export default function ServerDetail() {
                       {(isMod || permsLoading) && (
                         <div className="bg-card rounded-2xl border border-border overflow-hidden">
                           <div className="px-5 py-4 border-b border-border">
-                            <h3 className="text-base font-bold text-foreground">Server Control Panel</h3>
+                            <h3 className="text-base font-bold text-foreground">{tr("ServerDetail.serverControlPanel")}</h3>
                           </div>
                           {!adminStats ? (
                             <div className="p-5 space-y-4">
@@ -735,32 +740,31 @@ export default function ServerDetail() {
                                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                                       <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
                                     </span>
-                                    <span className="text-[10px] uppercase tracking-wider text-emerald-400 font-medium">Studying Now</span>
+                                    <Trans t={tr} i18nKey="ServerDetail.studyingNow" components={{ c0: <span className="text-[10px] uppercase tracking-wider text-emerald-400 font-medium" /> }} />
                                   </div>
                                   <p className="text-xl font-bold text-foreground">{adminStats.activeNow.count}</p>
                                 </div>
                                 <div className="bg-card border border-border/50 rounded-xl p-3">
                                   <div className="flex items-center gap-2 text-blue-400/70 mb-1">
                                     <Users size={13} />
-                                    <span className="text-[10px] uppercase tracking-wider font-medium">Studied Today</span>
+                                    <Trans t={tr} i18nKey="ServerDetail.studiedToday" components={{ c0: <span className="text-[10px] uppercase tracking-wider font-medium" /> }} />
                                   </div>
                                   <p className="text-xl font-bold text-foreground">{adminStats.activity.studiedToday}</p>
                                 </div>
                                 <div className="bg-card border border-border/50 rounded-xl p-3">
                                   <div className="flex items-center gap-2 text-indigo-400/70 mb-1">
                                     <TrendingUp size={13} />
-                                    <span className="text-[10px] uppercase tracking-wider font-medium">This Week</span>
+                                    <Trans t={tr} i18nKey="ServerDetail.thisWeek" components={{ c0: <span className="text-[10px] uppercase tracking-wider font-medium" /> }} />
                                   </div>
                                   <p className="text-xl font-bold text-foreground">{adminStats.activity.studiedThisWeek}</p>
                                 </div>
                                 <div className="bg-card border border-border/50 rounded-xl p-3">
                                   <div className="flex items-center gap-2 text-purple-400/70 mb-1">
                                     <UserPlus size={13} />
-                                    <span className="text-[10px] uppercase tracking-wider font-medium">New Members</span>
+                                    <Trans t={tr} i18nKey="ServerDetail.newMembers" components={{ c0: <span className="text-[10px] uppercase tracking-wider font-medium" /> }} />
                                   </div>
                                   <p className="text-xl font-bold text-foreground">
-                                    {adminStats.activity.newMembersThisWeek}
-                                    <span className="text-xs text-muted-foreground ms-1.5 font-normal">/ {adminStats.activity.totalMembers} total</span>
+                                    <Trans t={tr} i18nKey="ServerDetail.total" components={{ c0: <span className="text-xs text-muted-foreground ms-1.5 font-normal" /> }} values={{ newMembersThisWeek: adminStats.activity.newMembersThisWeek, totalMembers: adminStats.activity.totalMembers }} />
                                   </p>
                                 </div>
                               </div>
@@ -768,32 +772,30 @@ export default function ServerDetail() {
                               {/* Purpose: Add flex-wrap so moderation stats wrap on mobile */}
                               <div className="flex items-center gap-2 sm:gap-4 px-4 py-3 bg-muted/30 rounded-xl text-sm flex-wrap">
                                 <Shield size={16} className="text-rose-400 flex-shrink-0" />
-                                <span className="text-muted-foreground font-medium me-auto">Moderation</span>
+                                <Trans t={tr} i18nKey="ServerDetail.moderation" components={{ c0: <span className="text-muted-foreground font-medium me-auto" /> }} />
                                 <Link href={`/dashboard/servers/${id}/moderation`}>
                                   <span className="text-foreground hover:text-primary transition-colors cursor-pointer">
-                                    <span className="font-bold">{adminStats.moderation.openTickets}</span>
-                                    <span className="text-muted-foreground ms-1">open</span>
+                                    <Trans t={tr} i18nKey="ServerDetail.open" components={{ c0: <span className="font-bold" />, c1: <span className="text-muted-foreground ms-1" /> }} values={{ openTickets: adminStats.moderation.openTickets }} />
                                   </span>
                                 </Link>
                                 <span className="text-border">|</span>
-                                <span><span className="font-bold text-foreground">{adminStats.moderation.recentWarnings}</span><span className="text-muted-foreground ms-1">warnings</span></span>
+                                <span><Trans t={tr} i18nKey="ServerDetail.warnings" components={{ c0: <span className="font-bold text-foreground" />, c1: <span className="text-muted-foreground ms-1" /> }} values={{ recentWarnings: adminStats.moderation.recentWarnings }} /></span>
                                 <span className="text-border">|</span>
-                                <span><span className="font-bold text-foreground">{adminStats.moderation.activeStudyBans}</span><span className="text-muted-foreground ms-1">bans</span></span>
+                                <span><Trans t={tr} i18nKey="ServerDetail.bans" components={{ c0: <span className="font-bold text-foreground" />, c1: <span className="text-muted-foreground ms-1" /> }} values={{ activeStudyBans: adminStats.moderation.activeStudyBans }} /></span>
                               </div>
                               {/* --- AI-MODIFIED (2026-03-21) --- */}
                               {/* Purpose: Add flex-wrap so economy stats wrap on mobile */}
                               <div className="flex items-center gap-2 sm:gap-4 px-4 py-3 bg-muted/30 rounded-xl text-sm flex-wrap">
                               {/* --- END AI-MODIFIED --- */}
                                 <Coins size={16} className="text-amber-400 flex-shrink-0" />
-                                <span className="text-muted-foreground font-medium me-auto">Economy</span>
+                                <Trans t={tr} i18nKey="ServerDetail.economy" components={{ c0: <span className="text-muted-foreground font-medium me-auto" /> }} />
                                 <Link href={`/dashboard/servers/${id}/economy`}>
                                   <span className="text-foreground hover:text-primary transition-colors cursor-pointer">
-                                    <span className="font-bold">{adminStats.economy.totalCoinsInCirculation.toLocaleString()}</span>
-                                    <span className="text-muted-foreground ms-1">coins total</span>
+                                    <Trans t={tr} i18nKey="ServerDetail.coinsTotal" components={{ c0: <span className="font-bold" />, c1: <span className="text-muted-foreground ms-1" /> }} values={{ totalCoinsInCirculation: adminStats.economy.totalCoinsInCirculation.toLocaleString() }} />
                                   </span>
                                 </Link>
                                 <span className="text-border">|</span>
-                                <span><span className="font-bold text-foreground">{adminStats.economy.transactionsToday}</span><span className="text-muted-foreground ms-1">txns today</span></span>
+                                <span><Trans t={tr} i18nKey="ServerDetail.txnsToday" components={{ c0: <span className="font-bold text-foreground" />, c1: <span className="text-muted-foreground ms-1" /> }} values={{ transactionsToday: adminStats.economy.transactionsToday }} /></span>
                                 {adminStats.economy.topEarner && (
                                   <>
                                     <span className="text-border">|</span>
@@ -815,23 +817,23 @@ export default function ServerDetail() {
                       {/* Purpose: Stagger entrance via index prop on each StatCard */}
                       {/* Stats Grid */}
                       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-                        <StatCard index={0} icon={<Clock size={14} />} label="Study Time" value={`${data.you.trackedTimeHours}h`} color="text-emerald-400/70" sub={serverStats ? `${formatMinutes(serverStats.studyTime.thisWeekMinutes)} this week` : undefined} />
-                        <StatCard index={1} icon={<Coins size={14} />} label="Coins" value={memberData?.economy.coins ?? data.you.coins} color="text-warning/70" sub={memberData?.economy.rewardRate ? `${memberData.economy.rewardRate} coins/hr` : undefined} />
+                        <StatCard index={0} icon={<Clock size={14} />} label={tr("ServerDetail.studyTime")} value={`${data.you.trackedTimeHours}h`} color="text-emerald-400/70" sub={serverStats ? `${formatMinutes(serverStats.studyTime.thisWeekMinutes)} this week` : undefined} />
+                        <StatCard index={1} icon={<Coins size={14} />} label={tr("ServerDetail.coins")} value={memberData?.economy.coins ?? data.you.coins} color="text-warning/70" sub={memberData?.economy.rewardRate ? `${memberData.economy.rewardRate} coins/hr` : undefined} />
                         <StatCard
                           index={2}
                           icon={<Trophy size={14} />}
-                          label="Leaderboard"
+                          label={tr("ServerDetail.leaderboard")}
                           value={userRank ? `#${userRank.rank}` : "--"}
                           color={userRank && userRank.rank <= 3 ? "text-amber-400/70" : "text-cyan-400/70"}
                           sub={userRank ? `of ${userRank.total} members` : undefined}
                         />
-                        <StatCard index={3} icon={<MessageSquare size={14} />} label="Messages" value={memberData?.messages.totalMessages ?? 0} color="text-blue-400/70" sub={memberData?.messages.thisWeekMessages ? `${memberData.messages.thisWeekMessages} this week` : undefined} />
-                        <StatCard index={4} icon={<Dumbbell size={14} />} label="Workouts" value={data.you.workoutCount || 0} color="text-purple-400/70" />
+                        <StatCard index={3} icon={<MessageSquare size={14} />} label={tr("ServerDetail.messages")} value={memberData?.messages.totalMessages ?? 0} color="text-blue-400/70" sub={memberData?.messages.thisWeekMessages ? `${memberData.messages.thisWeekMessages} this week` : undefined} />
+                        <StatCard index={4} icon={<Dumbbell size={14} />} label={tr("ServerDetail.workouts")} value={data.you.workoutCount || 0} color="text-purple-400/70" />
                         {data.you.firstJoined && (
                           <StatCard
                             index={5}
                             icon={<Calendar size={14} />}
-                            label="Member Since"
+                            label={tr("ServerDetail.memberSince")}
                             value={new Date(data.you.firstJoined).toLocaleDateString(undefined, { month: "short", year: "numeric" })}
                             color="text-indigo-400/70"
                           />
@@ -845,10 +847,10 @@ export default function ServerDetail() {
                           <div className="flex items-center justify-between mb-4">
                             <h3 className="text-base font-bold text-foreground flex items-center gap-2">
                               <Medal size={18} className="text-indigo-400" />
-                              Rank Progress
+                              {tr("ServerDetail.rankProgress")}
                             </h3>
                             <Badge variant="info" size="sm">
-                              {memberData.rankProgress.rankType === "VOICE" ? "Voice Hours" : memberData.rankProgress.rankType === "MESSAGE" ? "Messages" : "XP"}
+                              {memberData.rankProgress.rankType === "VOICE" ? tr("ServerDetail.voiceHours") : memberData.rankProgress.rankType === "MESSAGE" ? tr("ServerDetail.messages") : "XP"}
                             </Badge>
                           </div>
                           <div className="flex items-center gap-4">
@@ -866,10 +868,10 @@ export default function ServerDetail() {
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between text-sm mb-2">
                                 <span className="text-muted-foreground">
-                                  {memberData.rankProgress.currentRank ? "Current rank" : "No rank yet"}
+                                  {memberData.rankProgress.currentRank ? tr("ServerDetail.currentRank") : tr("ServerDetail.noRankYet")}
                                 </span>
                                 {memberData.rankProgress.nextRank && (
-                                  <span className="text-muted-foreground">Next rank</span>
+                                  <span className="text-muted-foreground">{tr("ServerDetail.nextRank")}</span>
                                 )}
                               </div>
                               <div className="h-2.5 bg-muted rounded-full overflow-hidden">
@@ -883,10 +885,10 @@ export default function ServerDetail() {
                               <div className="flex items-center justify-between mt-2 text-xs text-muted-foreground">
                                 <span>
                                   {memberData.rankProgress.currentValue.toLocaleString()}{" "}
-                                  {memberData.rankProgress.rankType === "VOICE" ? "hours" : memberData.rankProgress.rankType === "MESSAGE" ? "msgs" : "XP"}
+                                  {memberData.rankProgress.rankType === "VOICE" ? tr("ServerDetail.hours") : memberData.rankProgress.rankType === "MESSAGE" ? tr("ServerDetail.msgs") : "XP"}
                                 </span>
                                 {memberData.rankProgress.nextRank && (
-                                  <span>{memberData.rankProgress.nextRank.required.toLocaleString()} needed</span>
+                                  <span>{tr("ServerDetail.needed", { required: memberData.rankProgress.nextRank.required.toLocaleString() })}</span>
                                 )}
                               </div>
                             </div>
@@ -895,7 +897,7 @@ export default function ServerDetail() {
                       ) : memberData && (
                         <div className="bg-card rounded-2xl border border-border p-5 text-center">
                           <Medal size={24} className="text-muted-foreground mx-auto mb-2" />
-                          <p className="text-sm text-muted-foreground">This server hasn&apos;t set up ranks yet</p>
+                          <p className="text-sm text-muted-foreground">{tr("ServerDetail.thisServerHasnTSet")}</p>
                         </div>
                       )}
 
@@ -904,8 +906,7 @@ export default function ServerDetail() {
                         <div className="bg-card rounded-2xl border border-border p-5">
                           <h3 className="text-base font-bold text-foreground mb-4 flex items-center gap-2">
                             <TrendingUp size={18} className="text-emerald-400" />
-                            Study Activity
-                            <span className="text-xs text-muted-foreground font-normal ms-auto">Last 30 days</span>
+                            <Trans t={tr} i18nKey="ServerDetail.studyActivityLast30Days" components={{ c0: <span className="text-xs text-muted-foreground font-normal ms-auto" /> }} />
                           </h3>
                           <div className="h-40">
                             <ResponsiveContainer width="100%" height="100%">
@@ -932,11 +933,11 @@ export default function ServerDetail() {
                           <div className="flex items-center justify-between mb-4">
                             <h3 className="text-base font-bold text-foreground flex items-center gap-2">
                               <Target size={18} className="text-emerald-400" />
-                              Goals This Week
+                              {tr("ServerDetail.goalsThisWeek")}
                             </h3>
                             <Link href="/dashboard/goals">
                               <span className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer flex items-center gap-1">
-                                View all <ChevronRight className="rtl:-scale-x-100" size={12} />
+                                {tr("ServerDetail.viewAll")}{" "}<ChevronRight className="rtl:-scale-x-100" size={12} />
                               </span>
                             </Link>
                           </div>
@@ -954,7 +955,7 @@ export default function ServerDetail() {
                               ].filter((it) => it.goal && it.goal > 0)
                               if (items.length === 0) return (
                                 <div className="col-span-3 text-center py-4 text-sm text-muted-foreground">
-                                  No goals set for this server. Set them in Discord with <code className="bg-muted px-1 rounded text-xs">/goals</code>
+                                  <Trans t={tr} i18nKey="ServerDetail.noGoalsSetForThis" components={{ c0: <code className="bg-muted px-1 rounded text-xs" /> }} />
                                 </div>
                               )
                               return items.map((it) => (
@@ -982,10 +983,10 @@ export default function ServerDetail() {
                             <div className="px-5 py-4 border-b border-border flex items-center justify-between">
                               <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
                                 <HeadphonesIcon size={16} className="text-blue-400" />
-                                Recent Sessions
+                                {tr("ServerDetail.recentSessions")}
                               </h3>
                               <Link href="/dashboard/history">
-                                <span className="text-xs text-indigo-400 hover:text-indigo-300 cursor-pointer">View all</span>
+                                <Trans t={tr} i18nKey="ServerDetail.viewAll2" components={{ c0: <span className="text-xs text-indigo-400 hover:text-indigo-300 cursor-pointer" /> }} />
                               </Link>
                             </div>
                             <div className="divide-y divide-border/30">
@@ -1022,31 +1023,31 @@ export default function ServerDetail() {
                             <div className="px-5 py-4 border-b border-border">
                               <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
                                 <Coins size={16} className="text-amber-400" />
-                                Economy
+                                {tr("ServerDetail.economy2")}
                               </h3>
                             </div>
                             <div className="p-5">
                               <div className="flex items-center justify-between mb-3">
                                 <div>
                                   <p className="text-2xl font-bold text-warning">{memberData.economy.coins.toLocaleString()}</p>
-                                  <p className="text-xs text-muted-foreground">coins</p>
+                                  <p className="text-xs text-muted-foreground">{tr("ServerDetail.coins2")}</p>
                                 </div>
                                 <div className="text-end">
                                   {memberData.economy.rewardRate > 0 && (
                                     <p className="text-xs text-muted-foreground">
-                                      Earn <span className="text-warning font-medium">{memberData.economy.rewardRate}</span> coins/hr studying
+                                      <Trans t={tr} i18nKey="ServerDetail.earnCoinsHrStudying" components={{ c0: <span className="text-warning font-medium" /> }} values={{ rewardRate: memberData.economy.rewardRate }} />
                                     </p>
                                   )}
                                   {memberData.economy.inventoryCount > 0 && (
                                     <p className="text-xs text-muted-foreground mt-0.5">
-                                      {memberData.economy.inventoryCount} item{memberData.economy.inventoryCount !== 1 ? "s" : ""} owned
+                                      {tr("ServerDetail.itemOwned", { inventoryCount: memberData.economy.inventoryCount, value: memberData.economy.inventoryCount !== 1 ? tr("ServerDetail.s") : "" })}
                                     </p>
                                   )}
                                 </div>
                               </div>
                               {memberData.economy.recentTransactions.length > 0 && (
                                 <div className="space-y-1.5 mt-3">
-                                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Recent</p>
+                                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">{tr("ServerDetail.recent")}</p>
                                   {memberData.economy.recentTransactions.slice(0, 5).map((t) => (
                                     <div key={t.id} className="flex items-center gap-2 text-xs">
                                       <span className={`font-mono font-bold ${t.amount >= 0 ? "text-emerald-400" : "text-red-400"}`}>
@@ -1069,12 +1070,11 @@ export default function ServerDetail() {
                         <div className="bg-card rounded-2xl border border-border p-5">
                           <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
                             <Calendar size={16} className="text-indigo-400" />
-                            Schedule Attendance
+                            {tr("ServerDetail.scheduleAttendance")}
                           </h3>
                           <div className="flex items-center gap-4 mb-3">
                             <div>
-                              <span className="text-2xl font-bold text-foreground">{memberData.attendance.totalAttended}</span>
-                              <span className="text-muted-foreground text-sm"> / {memberData.attendance.totalBooked} sessions</span>
+                              <Trans t={tr} i18nKey="ServerDetail.sessions" components={{ c0: <span className="text-2xl font-bold text-foreground" />, c1: <span className="text-muted-foreground text-sm" /> }} values={{ totalAttended: memberData.attendance.totalAttended, totalBooked: memberData.attendance.totalBooked }} />
                             </div>
                             <div className="flex-1">
                               <div className="h-2 bg-muted rounded-full overflow-hidden">
@@ -1115,42 +1115,42 @@ export default function ServerDetail() {
                         <div className="bg-card rounded-2xl border border-border p-5">
                           <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
                             <Info size={16} className="text-muted-foreground" />
-                            Server Settings
+                            {tr("ServerDetail.serverSettings")}
                           </h3>
                           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                             {memberData.serverInfo.rankType && (
                               <div className="bg-muted/30 rounded-xl px-3 py-2.5">
-                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">Rank Type</p>
+                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">{tr("ServerDetail.rankType")}</p>
                                 <p className="text-sm font-medium text-foreground capitalize">{memberData.serverInfo.rankType.toLowerCase()}</p>
                               </div>
                             )}
                             {memberData.serverInfo.timezone && (
                               <div className="bg-muted/30 rounded-xl px-3 py-2.5">
-                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">Timezone</p>
+                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">{tr("ServerDetail.timezone")}</p>
                                 <p className="text-sm font-medium text-foreground">{memberData.serverInfo.timezone}</p>
                               </div>
                             )}
                             {memberData.serverInfo.studyReward != null && (
                               <div className="bg-muted/30 rounded-xl px-3 py-2.5">
-                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">Study Reward</p>
-                                <p className="text-sm font-medium text-warning">{memberData.serverInfo.studyReward} coins/hr</p>
+                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">{tr("ServerDetail.studyReward")}</p>
+                                <p className="text-sm font-medium text-warning">{tr("ServerDetail.coinsHr", { studyReward: memberData.serverInfo.studyReward })}</p>
                               </div>
                             )}
                             {memberData.serverInfo.liveBonus != null && memberData.serverInfo.liveBonus > 0 && (
                               <div className="bg-muted/30 rounded-xl px-3 py-2.5">
-                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">Camera Bonus</p>
-                                <p className="text-sm font-medium text-emerald-400">+{memberData.serverInfo.liveBonus} coins/hr</p>
+                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">{tr("ServerDetail.cameraBonus")}</p>
+                                <p className="text-sm font-medium text-emerald-400">{tr("ServerDetail.coinsHr2", { liveBonus: memberData.serverInfo.liveBonus })}</p>
                               </div>
                             )}
                             {memberData.serverInfo.taskReward != null && memberData.serverInfo.taskReward > 0 && (
                               <div className="bg-muted/30 rounded-xl px-3 py-2.5">
-                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">Task Reward</p>
-                                <p className="text-sm font-medium text-blue-400">{memberData.serverInfo.taskReward} coins</p>
+                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">{tr("ServerDetail.taskReward")}</p>
+                                <p className="text-sm font-medium text-blue-400">{tr("ServerDetail.coins3", { taskReward: memberData.serverInfo.taskReward })}</p>
                               </div>
                             )}
                             {memberData.serverInfo.maxTasks != null && (
                               <div className="bg-muted/30 rounded-xl px-3 py-2.5">
-                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">Max Tasks</p>
+                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">{tr("ServerDetail.maxTasks")}</p>
                                 <p className="text-sm font-medium text-foreground">{memberData.serverInfo.maxTasks}</p>
                               </div>
                             )}
@@ -1176,21 +1176,21 @@ export default function ServerDetail() {
                             permsLoading ? <Skeleton className="h-[68px] rounded-2xl" /> : (
                               <button onClick={() => router.push(`/dashboard/servers/${id}/settings`)} className="bg-card rounded-2xl p-4 border border-border hover:border-indigo-500/50 transition-all text-start cursor-pointer flex items-start gap-3">
                                 <Settings size={20} className="text-primary flex-shrink-0 mt-0.5" />
-                                <div><p className="text-foreground text-sm font-medium">Settings</p><p className="text-muted-foreground text-xs">Configure bot</p></div>
+                                <div><p className="text-foreground text-sm font-medium">{tr("ServerDetail.settings")}</p><p className="text-muted-foreground text-xs">{tr("ServerDetail.configureBot")}</p></div>
                               </button>
                             )
                           )}
                           <button onClick={() => router.push(`/dashboard/servers/${id}/members`)} className="bg-card rounded-2xl p-4 border border-border hover:border-blue-500/50 transition-all text-start cursor-pointer flex items-start gap-3">
                             <Users size={20} className="text-blue-400 flex-shrink-0 mt-0.5" />
-                            <div><p className="text-foreground text-sm font-medium">Members</p><p className="text-muted-foreground text-xs">View & manage</p></div>
+                            <div><p className="text-foreground text-sm font-medium">{tr("ServerDetail.members")}</p><p className="text-muted-foreground text-xs">{tr("ServerDetail.viewManage")}</p></div>
                           </button>
                           <button onClick={() => router.push(`/dashboard/servers/${id}/moderation`)} className="bg-card rounded-2xl p-4 border border-border hover:border-rose-500/50 transition-all text-start cursor-pointer flex items-start gap-3">
                             <Shield size={20} className="text-rose-400 flex-shrink-0 mt-0.5" />
-                            <div><p className="text-foreground text-sm font-medium">Moderation</p><p className="text-muted-foreground text-xs">Tickets & bans</p></div>
+                            <div><p className="text-foreground text-sm font-medium">{tr("ServerDetail.moderation2")}</p><p className="text-muted-foreground text-xs">{tr("ServerDetail.ticketsBans")}</p></div>
                           </button>
                           <button onClick={() => router.push(`/dashboard/servers/${id}/economy`)} className="bg-card rounded-2xl p-4 border border-border hover:border-amber-500/50 transition-all text-start cursor-pointer flex items-start gap-3">
                             <Wallet size={20} className="text-warning flex-shrink-0 mt-0.5" />
-                            <div><p className="text-foreground text-sm font-medium">Economy</p><p className="text-muted-foreground text-xs">Coins & shop</p></div>
+                            <div><p className="text-foreground text-sm font-medium">{tr("ServerDetail.economy2")}</p><p className="text-muted-foreground text-xs">{tr("ServerDetail.coinsShop")}</p></div>
                           </button>
                         </div>
                       )}
@@ -1214,7 +1214,7 @@ export default function ServerDetail() {
                               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
                             </span>
                             <h3 className="text-base font-bold text-foreground">
-                              {adminStats?.activeNow.count ?? 0} {(adminStats?.activeNow.count ?? 0) === 1 ? "user" : "users"} studying right now
+                              {tr("ServerDetail.studyingRightNow", { value: adminStats?.activeNow.count ?? 0, value2: (adminStats?.activeNow.count ?? 0) === 1 ? tr("ServerDetail.user") : tr("ServerDetail.users") })}
                             </h3>
                           </div>
                           {!adminStats ? (
@@ -1230,7 +1230,7 @@ export default function ServerDetail() {
                           ) : adminStats.activeNow.count === 0 ? (
                             <div className="p-8 text-center text-muted-foreground">
                               <HeadphonesIcon size={32} className="mx-auto mb-2 opacity-40" />
-                              <p>No one is currently studying</p>
+                              <p>{tr("ServerDetail.noOneIsCurrentlyStudying")}</p>
                             </div>
                           ) : (
                             <div className="divide-y divide-border/30">
@@ -1254,16 +1254,16 @@ export default function ServerDetail() {
 
                       {/* Your Study Time */}
                       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                        <StatCard icon={<Clock size={14} />} label="Today" value={formatMinutes(serverStats?.studyTime.todayMinutes ?? 0)} color="text-emerald-400/70" />
-                        <StatCard icon={<Clock size={14} />} label="This Week" value={formatMinutes(serverStats?.studyTime.thisWeekMinutes ?? 0)} color="text-blue-400/70" />
-                        <StatCard icon={<Clock size={14} />} label="This Month" value={formatMinutes(serverStats?.studyTime.thisMonthMinutes ?? 0)} color="text-indigo-400/70" />
-                        <StatCard icon={<Clock size={14} />} label="All Time" value={formatMinutes(serverStats?.studyTime.allTimeMinutes ?? 0)} color="text-purple-400/70" />
+                        <StatCard icon={<Clock size={14} />} label={tr("ServerDetail.today")} value={formatMinutes(serverStats?.studyTime.todayMinutes ?? 0)} color="text-emerald-400/70" />
+                        <StatCard icon={<Clock size={14} />} label={tr("ServerDetail.thisWeek2")} value={formatMinutes(serverStats?.studyTime.thisWeekMinutes ?? 0)} color="text-blue-400/70" />
+                        <StatCard icon={<Clock size={14} />} label={tr("ServerDetail.thisMonth")} value={formatMinutes(serverStats?.studyTime.thisMonthMinutes ?? 0)} color="text-indigo-400/70" />
+                        <StatCard icon={<Clock size={14} />} label={tr("ServerDetail.allTime")} value={formatMinutes(serverStats?.studyTime.allTimeMinutes ?? 0)} color="text-purple-400/70" />
                       </div>
 
                       {/* Activity Chart */}
                       {chartData.length > 0 && (
                         <div className="bg-card rounded-2xl border border-border p-5">
-                          <h3 className="text-base font-bold text-foreground mb-4">Daily Study Activity</h3>
+                          <h3 className="text-base font-bold text-foreground mb-4">{tr("ServerDetail.dailyStudyActivity")}</h3>
                           <div className="h-48">
                             <ResponsiveContainer width="100%" height="100%">
                               <BarChart data={chartData} margin={{ top: 0, right: 0, bottom: 0, left: -20 }}>
@@ -1285,23 +1285,23 @@ export default function ServerDetail() {
 
                       {/* Your Stats */}
                       <div className="bg-card rounded-2xl border border-border p-5">
-                        <h3 className="text-base font-bold text-foreground mb-4">Your Stats in This Server</h3>
+                        <h3 className="text-base font-bold text-foreground mb-4">{tr("ServerDetail.yourStatsInThisServer")}</h3>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                           <div>
-                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">Study Time</p>
-                            <p className="text-lg font-bold text-emerald-400">{data.you.trackedTimeHours}h</p>
+                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">{tr("ServerDetail.studyTime")}</p>
+                            <p className="text-lg font-bold text-emerald-400">{tr("ServerDetail.h", { trackedTimeHours: data.you.trackedTimeHours })}</p>
                           </div>
                           <div>
-                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">Coins</p>
+                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">{tr("ServerDetail.coins")}</p>
                             <p className="text-lg font-bold text-warning">{data.you.coins.toLocaleString()}</p>
                           </div>
                           <div>
-                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">Messages</p>
+                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">{tr("ServerDetail.messages")}</p>
                             <p className="text-lg font-bold text-blue-400">{(memberData?.messages.totalMessages ?? 0).toLocaleString()}</p>
                           </div>
                           {data.you.firstJoined && (
                             <div>
-                              <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">Joined</p>
+                              <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">{tr("ServerDetail.joined")}</p>
                               <p className="text-lg font-bold text-foreground">
                                 {new Date(data.you.firstJoined).toLocaleDateString(undefined, { month: "short", year: "numeric" })}
                               </p>
@@ -1371,7 +1371,7 @@ export default function ServerDetail() {
                                   className="ps-8 pe-3 py-1.5 text-sm rounded-lg bg-muted/40 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring/50 w-48 sm:w-40" />
                               </div>
                               --- End original code --- */}
-                          <SearchInput value={lbSearch} onChange={setLbSearch} placeholder="Search members..." className="w-48 sm:w-40" />
+                          <SearchInput value={lbSearch} onChange={setLbSearch} placeholder={tr("ServerDetail.searchMembers")} className="w-48 sm:w-40" />
                           {/* --- END AI-REPLACED --- */}
                         </div>
                       </div>
@@ -1390,9 +1390,9 @@ export default function ServerDetail() {
                               #{lbData.yourPosition.rank}
                             </div>
                             <div>
-                              <p className="text-sm font-semibold text-foreground">Your Position</p>
+                              <p className="text-sm font-semibold text-foreground">{tr("ServerDetail.yourPosition")}</p>
                               <p className="text-xs text-muted-foreground">
-                                #{lbData.yourPosition.rank.toLocaleString()} of {lbData.totalEntries.toLocaleString()} members
+                                {tr("ServerDetail.ofMembers", { rank: lbData.yourPosition.rank.toLocaleString(), totalEntries: lbData.totalEntries.toLocaleString() })}
                               </p>
                             </div>
                           </div>
@@ -1404,7 +1404,7 @@ export default function ServerDetail() {
                             {Math.ceil(lbData.yourPosition.rank / 25) !== lbPage && (
                               <button onClick={lbJumpToYou}
                                 className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-                                Jump <ArrowRight className="rtl:-scale-x-100" size={12} />
+                                {tr("ServerDetail.jump")}{" "}<ArrowRight className="rtl:-scale-x-100" size={12} />
                               </button>
                             )}
                           </div>
@@ -1428,7 +1428,7 @@ export default function ServerDetail() {
                         ) : !lbData || lbData.totalEntries === 0 ? (
                           <div className="text-center py-12 text-muted-foreground">
                             <Trophy size={32} className="mx-auto mb-2 opacity-40" />
-                            <p>{lbDebouncedSearch ? `No members matching "${lbDebouncedSearch}"` : "No activity yet for this period"}</p>
+                            <p>{lbDebouncedSearch ? `No members matching "${lbDebouncedSearch}"` : tr("ServerDetail.noActivityYetForThis")}</p>
                           </div>
                         ) : (
                           <>
@@ -1477,7 +1477,7 @@ export default function ServerDetail() {
                                         {/* --- END AI-MODIFIED --- */}
                                         <div className="text-center">
                                           <p className={`text-xs font-semibold truncate max-w-full ${entry.isYou ? "text-indigo-400" : "text-foreground"}`}>
-                                            {entry.displayName || "Unknown"}{entry.isYou && " (you)"}
+                                            {entry.displayName || tr("ServerDetail.unknown")}{entry.isYou && " " + tr("ServerDetail.you") + ""}
                                           </p>
                                           <p className="text-[10px] text-muted-foreground">
                                             {lbFormatValue(entry.value, lbType)} {lbUnit(lbType)}
@@ -1520,8 +1520,8 @@ export default function ServerDetail() {
                                   )}
                                   <div className="flex-1 min-w-0">
                                     <p className={`text-sm font-medium truncate ${entry.isYou ? "text-indigo-400" : "text-foreground"}`}>
-                                      {entry.displayName || "Unknown User"}
-                                      {entry.isYou && <span className="ms-2 text-xs text-indigo-400/70">(you)</span>}
+                                      {entry.displayName || tr("ServerDetail.unknownUser")}
+                                      {entry.isYou && <span className="ms-2 text-xs text-indigo-400/70">{tr("ServerDetail.you")}</span>}
                                     </p>
                                   </div>
                                   <span className="text-sm font-semibold text-foreground tabular-nums">{lbFormatValue(entry.value, lbType)}</span>
@@ -1590,7 +1590,7 @@ function SetupCheckItem({ configured, label, detail, href }: { configured: boole
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-overview"])),
   },
 })
 // --- END AI-MODIFIED ---

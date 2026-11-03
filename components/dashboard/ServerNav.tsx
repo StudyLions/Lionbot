@@ -83,27 +83,28 @@ interface NavSection {
 }
 // --- END AI-MODIFIED ---
 
+// --- AI-MODIFIED (2026-11-03) --- titles and labels are translation keys (server.json "sidebar"), translated where rendered
 function buildSections(isAdmin: boolean, isMod: boolean): NavSection[] {
   // --- AI-MODIFIED (2026-03-23) ---
   // Purpose: Add Shop link visible to all members in the Overview section
   const sections: NavSection[] = [
-    { title: "Overview", links: [
-      { href: "", label: "Dashboard", icon: <BarChart3 size={16} /> },
-      { href: "/shop", label: "Shop", icon: <ShoppingBag size={16} /> },
+    { title: "sidebar.sections.overview", links: [
+      { href: "", label: "sidebar.dashboard", icon: <BarChart3 size={16} /> },
+      { href: "/shop", label: "sidebar.shop", icon: <ShoppingBag size={16} /> },
     ]},
   ]
   // --- END AI-MODIFIED ---
 
   if (isMod || isAdmin) {
     sections.push({
-      title: "Management",
+      title: "sidebar.sections.management",
       links: [
-        { href: "/members", label: "Members", icon: <Users size={16} /> },
-        { href: "/moderation", label: "Moderation", icon: <Shield size={16} /> },
-        { href: "/economy", label: "Economy", icon: <Coins size={16} /> },
+        { href: "/members", label: "sidebar.members", icon: <Users size={16} /> },
+        { href: "/moderation", label: "sidebar.moderation", icon: <Shield size={16} /> },
+        { href: "/economy", label: "sidebar.economy", icon: <Coins size={16} /> },
         // --- AI-MODIFIED (2026-03-22) ---
         // Purpose: Private Rooms admin panel in Management section
-        { href: "/rooms", label: "Private Rooms", icon: <DoorOpen size={16} /> },
+        { href: "/rooms", label: "sidebar.privateRooms", icon: <DoorOpen size={16} /> },
         // --- END AI-MODIFIED ---
       ],
     })
@@ -111,78 +112,78 @@ function buildSections(isAdmin: boolean, isMod: boolean): NavSection[] {
 
   if (isAdmin) {
     sections.push({
-      title: "Configuration",
+      title: "sidebar.sections.configuration",
       links: [
-        { href: "/settings", label: "Settings", icon: <Settings size={16} /> },
-        { href: "/ranks", label: "Ranks", icon: <Trophy size={16} /> },
+        { href: "/settings", label: "sidebar.settings", icon: <Settings size={16} /> },
+        { href: "/ranks", label: "sidebar.ranks", icon: <Trophy size={16} /> },
         // --- AI-MODIFIED (2026-03-23) ---
         // Purpose: Leaderboard configuration page in Configuration section
-        { href: "/leaderboard", label: "Leaderboard", icon: <BarChart3 size={16} /> },
+        { href: "/leaderboard", label: "sidebar.leaderboard", icon: <BarChart3 size={16} /> },
         // --- END AI-MODIFIED ---
         // --- AI-MODIFIED (2026-03-23) ---
         // Purpose: Shop link moved to Overview section (visible to all members), removed from admin-only Configuration
         // --- Original code (commented out for rollback) ---
-        // { href: "/shop", label: "Shop", icon: <ShoppingBag size={16} /> },
+        // { href: "/shop", label: "sidebar.shop", icon: <ShoppingBag size={16} /> },
         // --- End original code ---
         // --- END AI-MODIFIED ---
-        { href: "/rolemenus", label: "Role Menus", icon: <ListChecks size={16} /> },
-        { href: "/liongotchi", label: "Pet Settings", icon: <PawPrint size={16} /> },
+        { href: "/rolemenus", label: "sidebar.roleMenus", icon: <ListChecks size={16} /> },
+        { href: "/liongotchi", label: "sidebar.petSettings", icon: <PawPrint size={16} /> },
       ],
     })
     sections.push({
-      title: "Features",
+      title: "sidebar.sections.features",
       links: [
-        { href: "/schedule", label: "Schedule", icon: <Calendar size={16} /> },
-        { href: "/pomodoro", label: "Pomodoro", icon: <Timer size={16} /> },
-        { href: "/videochannels", label: "Video Channels", icon: <Video size={16} /> },
+        { href: "/schedule", label: "sidebar.schedule", icon: <Calendar size={16} /> },
+        { href: "/pomodoro", label: "sidebar.pomodoro", icon: <Timer size={16} /> },
+        { href: "/videochannels", label: "sidebar.videoChannels", icon: <Video size={16} /> },
         // --- AI-MODIFIED (2026-04-20) ---
         // Purpose: New dashboard page for screen-share channel config
         // (mirrors Video Channels). Built for support ticket #0037 so
         // admins can disable auto-blacklisting without slash commands.
-        { href: "/screenchannels", label: "Screen Channels", icon: <MonitorPlay size={16} /> },
+        { href: "/screenchannels", label: "sidebar.screenChannels", icon: <MonitorPlay size={16} /> },
         // --- END AI-MODIFIED ---
         // --- AI-REPLACED (2026-04-29) ---
         // Reason: Old wizard moved to deprecated "Guided tour" mode. Primary
         //         setup flow is now the Setup Checklist widget on the overview.
         //         Deep-linking with ?setup=open auto-expands the checklist UI.
         // --- Original code (commented out for rollback) ---
-        // { href: "/setup", label: "Setup Wizard", icon: <Wand2 size={16} /> },
+        // { href: "/setup", label: "sidebar.setupWizard", icon: <Wand2 size={16} /> },
         // --- End original code ---
-        { href: "?setup=open", label: "Setup Checklist", icon: <CheckSquare size={16} /> },
+        { href: "?setup=open", label: "sidebar.setupChecklist", icon: <CheckSquare size={16} /> },
         // --- END AI-REPLACED ---
       ],
     })
     // --- AI-MODIFIED (2026-03-22) ---
     // Purpose: Dedicated premium section with amber styling for paid features
     sections.push({
-      title: "Premium Features",
+      title: "sidebar.sections.premiumFeatures",
       premium: true,
       links: [
         // --- AI-MODIFIED (2026-04-01) ---
         // Purpose: Rename "Branding" to "Visual Branding" and add Text Branding nav link
-        { href: "/branding", label: "Visual Branding", icon: <Paintbrush size={16} />, supporterPerk: true },
-        { href: "/text-branding", label: "Text Branding", icon: <Type size={16} />, supporterPerk: true },
+        { href: "/branding", label: "sidebar.visualBranding", icon: <Paintbrush size={16} />, supporterPerk: true },
+        { href: "/text-branding", label: "sidebar.textBranding", icon: <Type size={16} />, supporterPerk: true },
         // --- END AI-MODIFIED ---
-        { href: "/leaderboard-autopost", label: "Leaderboard", icon: <Trophy size={16} />, supporterPerk: true },
-        { href: "/ambient-sounds", label: "Ambient Sounds", icon: <Volume2 size={16} />, supporterPerk: true },
+        { href: "/leaderboard-autopost", label: "sidebar.leaderboard", icon: <Trophy size={16} />, supporterPerk: true },
+        { href: "/ambient-sounds", label: "sidebar.ambientSounds", icon: <Volume2 size={16} />, supporterPerk: true },
         // --- AI-MODIFIED (2026-03-22) ---
         // Purpose: Sticky messages premium feature nav link
-        { href: "/sticky-messages", label: "Sticky Messages", icon: <Pin size={16} />, supporterPerk: true },
+        { href: "/sticky-messages", label: "sidebar.stickyMessages", icon: <Pin size={16} />, supporterPerk: true },
         // --- END AI-MODIFIED ---
         // --- AI-MODIFIED (2026-03-23) ---
         // Purpose: Voice Time Editor premium feature nav link
-        { href: "/voice-time-editor", label: "Voice Time Editor", icon: <Clock size={16} />, supporterPerk: true },
+        { href: "/voice-time-editor", label: "sidebar.voiceTimeEditor", icon: <Clock size={16} />, supporterPerk: true },
         // --- END AI-MODIFIED ---
         // --- AI-MODIFIED (2026-04-06) ---
         // Purpose: Anti AFK System premium feature nav link
-        { href: "/anti-afk", label: "Anti AFK System", icon: <ShieldAlert size={16} />, supporterPerk: true },
+        { href: "/anti-afk", label: "sidebar.antiAfkSystem", icon: <ShieldAlert size={16} />, supporterPerk: true },
         // --- END AI-MODIFIED ---
         // --- AI-MODIFIED (2026-05-01) ---
         // Purpose: "Feature Your Server" premium feature nav link -- sets up the
         // public profile page at /servers/[slug]. Hidden behind the
         // SERVERS_DIRECTORY_ENABLED flag while the editor studio is paused.
         ...(SERVERS_DIRECTORY_ENABLED
-          ? [{ href: "/listing", label: "Feature Your Server", icon: <Globe size={16} />, supporterPerk: true }]
+          ? [{ href: "/listing", label: "sidebar.featureYourServer", icon: <Globe size={16} />, supporterPerk: true }]
           : []),
         // --- END AI-MODIFIED ---
       ],
@@ -193,9 +194,9 @@ function buildSections(isAdmin: boolean, isMod: boolean): NavSection[] {
     // What the new code does better: reduces sidebar clutter by grouping under Configuration
     // --- Original code (commented out for rollback) ---
     // sections.push({
-    //   title: "LionGotchi",
+    //   title: "sidebar.sections.liongotchi",
     //   links: [
-    //     { href: "/liongotchi", label: "Pet Settings", icon: <PawPrint size={16} /> },
+    //     { href: "/liongotchi", label: "sidebar.petSettings", icon: <PawPrint size={16} /> },
     //   ],
     // })
     // --- End original code ---
@@ -203,10 +204,10 @@ function buildSections(isAdmin: boolean, isMod: boolean): NavSection[] {
     // --- AI-MODIFIED (2026-03-25) ---
     // Purpose: Advanced section with Debug Info page and Report a Bug external link
     sections.push({
-      title: "Advanced",
+      title: "sidebar.sections.advanced",
       links: [
-        { href: "/debug-info", label: "Debug Info", icon: <Bug size={16} /> },
-        { href: "https://discord.gg/the-study-lions-780195610154237993", label: "Report a Bug", icon: <MessageSquareWarning size={16} /> },
+        { href: "/debug-info", label: "sidebar.debugInfo", icon: <Bug size={16} /> },
+        { href: "https://discord.gg/the-study-lions-780195610154237993", label: "sidebar.reportABug", icon: <MessageSquareWarning size={16} /> },
       ],
     })
     // --- END AI-MODIFIED ---
@@ -214,10 +215,14 @@ function buildSections(isAdmin: boolean, isMod: boolean): NavSection[] {
 
   return sections
 }
+// --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-22) ---
 // Purpose: Added isAdmin/isMod props, sidebar search input, inline search results, and premium badge
 import { useDashboard } from "@/hooks/useDashboard"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface SubStatusData {
   hasSubscription: boolean
@@ -238,6 +243,8 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
   onNavigate?: () => void
   onOpenPalette?: () => void
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server")
   const router = useRouter()
   const basePath = `/dashboard/servers/${serverId}`
   // --- AI-MODIFIED (2026-03-20) ---
@@ -260,7 +267,7 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
         <Link href="/dashboard/servers" onClick={onNavigate}>
           <span className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5 mb-3">
             <ArrowLeft className="rtl:-scale-x-100" size={12} />
-            All Servers
+            {t("NavContent.allServers")}
           </span>
         </Link>
         <div className="flex items-center gap-2.5">
@@ -274,9 +281,9 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
         {subData?.isPremium ? (
           <div className="mt-2 flex items-center gap-1.5 px-2 py-1 rounded-md bg-amber-500/10 border border-amber-500/20">
             <Crown size={11} className="text-amber-400" />
-            <span className="text-[10px] font-semibold text-amber-400 uppercase tracking-wide">Premium</span>
+            <Trans t={t} i18nKey="NavContent.premium" components={{ c0: <span className="text-[10px] font-semibold text-amber-400 uppercase tracking-wide" /> }} />
             {subData.subscription?.status === "CANCELLING" && (
-              <span className="text-[9px] text-amber-400/60 ms-auto">ends {subData.premiumUntil ? new Date(subData.premiumUntil).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : ""}</span>
+              <span className="text-[9px] text-amber-400/60 ms-auto">{t("NavContent.ends", { value: subData.premiumUntil ? new Date(subData.premiumUntil).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "" })}</span>
             )}
           </div>
         ) : subData && !subData.isPremium ? (
@@ -285,7 +292,7 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
           <Link href={`/dashboard/servers/${serverId}/settings`}>
             <a className="mt-2 flex items-center gap-1.5 px-2 py-1 rounded-md bg-card border border-border hover:border-amber-500/30 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background">
               <Crown size={11} className="text-muted-foreground" />
-              <span className="text-[10px] font-medium text-muted-foreground hover:text-amber-400 transition-colors">Get Premium</span>
+              <Trans t={t} i18nKey="NavContent.getPremium" components={{ c0: <span className="text-[10px] font-medium text-muted-foreground hover:text-amber-400 transition-colors" /> }} />
             </a>
           </Link>
           // --- END AI-MODIFIED ---
@@ -303,15 +310,15 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
             type="text"
             value={sidebarQuery}
             onChange={(e) => setSidebarQuery(e.target.value)}
-            placeholder="Find settings..."
-            aria-label="Find settings in this server"
+            placeholder={t("NavContent.findSettings")}
+            aria-label={t("NavContent.findSettingsInThisServer")}
             className="w-full bg-accent/30 border border-border/40 text-foreground text-xs rounded-md ps-8 pe-16 py-2 placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring focus:bg-accent/50 transition-[box-shadow,background-color]"
           />
           {isSearching ? (
             <button
               type="button"
               onClick={() => setSidebarQuery("")}
-              aria-label="Clear search"
+              aria-label={t("NavContent.clearSearch")}
               className="absolute end-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center h-5 w-5 rounded text-muted-foreground/40 hover:text-muted-foreground hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X size={12} />
@@ -320,11 +327,11 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
             <button
               type="button"
               onClick={onOpenPalette}
-              aria-label="Open command palette (Ctrl+K)"
+              aria-label={t("NavContent.openCommandPaletteCtrlK")}
               className="absolute end-1.5 top-1/2 -translate-y-1/2 text-[9px] font-mono text-muted-foreground/35 bg-accent/50 border border-border/30 rounded px-1 py-0.5 hover:text-muted-foreground/60 hover:bg-accent/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              title="Open command palette"
+              title={t("NavContent.openCommandPalette")}
             >
-              Ctrl+K
+              {t("NavContent.ctrlK")}
             </button>
           )}
         </div>
@@ -355,7 +362,7 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
             </div>
           ) : (
             <p className="text-xs text-muted-foreground/40 text-center py-6">
-              No results for &ldquo;{sidebarQuery}&rdquo;
+              {t("NavContent.noResultsFor", { sidebarQuery })}
             </p>
           )
         ) : (
@@ -370,7 +377,7 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
                 : "text-muted-foreground/60"
             )}>
               {section.premium && <Crown size={10} className="text-amber-400/50" />}
-              {section.title}
+              {t(section.title)}
             </p>
             {/* --- END AI-MODIFIED --- */}
             <div className="space-y-0.5">
@@ -400,7 +407,7 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
                   return (
                     <a key={link.href} href={fullPath} target="_blank" rel="noopener noreferrer" className={linkClassName}>
                       <span className="flex-shrink-0 opacity-70">{link.icon}</span>
-                      <span className="flex-1">{link.label}</span>
+                      <span className="flex-1">{t(link.label)}</span>
                     </a>
                   )
                 }
@@ -414,7 +421,7 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
                       aria-current={isActive ? "page" : undefined}
                     >
                       <span className="flex-shrink-0 opacity-70">{link.icon}</span>
-                      <span className="flex-1">{link.label}</span>
+                      <span className="flex-1">{t(link.label)}</span>
                       {link.supporterPerk && (
                         <Sparkles size={12} className="text-amber-400/60 flex-shrink-0" />
                       )}
@@ -439,7 +446,7 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
           type="button"
           role="switch"
           aria-checked={soundEnabled}
-          aria-label={soundEnabled ? "Mute UI sounds" : "Enable UI sounds"}
+          aria-label={soundEnabled ? t("NavContent.muteUiSounds") : t("NavContent.enableUiSounds")}
           onClick={() => {
             const next = !soundEnabled
             setSoundEnabled(next)
@@ -452,12 +459,12 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
               ? "text-muted-foreground hover:text-foreground hover:bg-accent"
               : "text-muted-foreground/50 hover:text-muted-foreground hover:bg-accent"
           )}
-          title={soundEnabled ? "Mute UI sounds" : "Enable UI sounds"}
+          title={soundEnabled ? t("NavContent.muteUiSounds") : t("NavContent.enableUiSounds")}
         >
           <span className="flex-shrink-0 opacity-70">
             {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
           </span>
-          <span>{soundEnabled ? "Sounds on" : "Sounds off"}</span>
+          <span>{soundEnabled ? t("NavContent.soundsOn") : t("NavContent.soundsOff")}</span>
         </button>
       </div>
       {/* --- END AI-MODIFIED --- */}
@@ -469,6 +476,8 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
 // --- AI-MODIFIED (2026-03-22) ---
 // Purpose: Added command palette state, Ctrl+K listener, and pass isAdmin/isMod to NavContent
 export default function ServerNav({ serverId, serverName, isAdmin = false, isMod = false }: ServerNavProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server")
   const [open, setOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const sections = buildSections(isAdmin, isMod)
@@ -487,7 +496,7 @@ export default function ServerNav({ serverId, serverName, isAdmin = false, isMod
   return (
     <>
       {/* Desktop sidebar */}
-      <nav className="hidden lg:flex flex-col w-56 flex-shrink-0 sticky top-6 self-start border-e border-border/40 h-[calc(100vh-3rem)]" aria-label="Server navigation">
+      <nav className="hidden lg:flex flex-col w-56 flex-shrink-0 sticky top-6 self-start border-e border-border/40 h-[calc(100vh-3rem)]" aria-label={t("ServerNav.serverNavigation")}>
         <NavContent serverId={serverId} serverName={serverName} sections={sections} isAdmin={isAdmin} isMod={isMod} onOpenPalette={() => setPaletteOpen(true)} />
       </nav>
 
@@ -504,7 +513,7 @@ export default function ServerNav({ serverId, serverName, isAdmin = false, isMod
           </SheetTrigger>
           <SheetContent side="left" className="w-64 p-0">
             <SheetHeader className="sr-only">
-              <SheetTitle>Server Navigation</SheetTitle>
+              <SheetTitle>{t("ServerNav.serverNavigation2")}</SheetTitle>
             </SheetHeader>
             <NavContent
               serverId={serverId}

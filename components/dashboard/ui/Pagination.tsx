@@ -6,6 +6,9 @@
 // ============================================================
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface PaginationProps {
   page: number
@@ -16,6 +19,8 @@ interface PaginationProps {
 }
 
 export default function Pagination({ page, totalPages, onChange, showLabel = true, className }: PaginationProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard")
   if (totalPages <= 1) return null
 
   // --- AI-MODIFIED (2026-04-25) ---
@@ -36,21 +41,21 @@ export default function Pagination({ page, totalPages, onChange, showLabel = tru
         onClick={() => onChange(page - 1)}
         disabled={page <= 1}
         className={buttonClass}
-        aria-label="Previous page"
+        aria-label={t("Pagination.previousPage")}
         type="button"
       >
         <ChevronLeft className="rtl:-scale-x-100" size={16} />
       </button>
       {showLabel && (
         <span className="text-xs text-muted-foreground tabular-nums min-w-[80px] text-center">
-          Page <span className="text-foreground font-medium">{page}</span> of {totalPages}
+          <Trans t={t} i18nKey="Pagination.pageOf" components={{ c0: <span className="text-foreground font-medium" /> }} values={{ page, totalPages }} />
         </span>
       )}
       <button
         onClick={() => onChange(page + 1)}
         disabled={page >= totalPages}
         className={buttonClass}
-        aria-label="Next page"
+        aria-label={t("Pagination.nextPage")}
         type="button"
       >
         <ChevronRight className="rtl:-scale-x-100" size={16} />

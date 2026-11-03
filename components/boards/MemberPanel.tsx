@@ -8,6 +8,9 @@ import { cn } from "@/lib/utils"
 import { X, UserPlus, Crown, Pencil, Eye, Trash2, LogOut } from "lucide-react"
 import { toast } from "@/components/dashboard/ui"
 import { useSession } from "next-auth/react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-boards-board.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface Member {
   userId: string
@@ -38,6 +41,8 @@ const ROLE_CONFIG: Record<string, { label: string; icon: React.ReactNode; cls: s
 }
 
 export default function MemberPanel({ listId, members, myRole, onClose, onUpdate }: MemberPanelProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-boards-board")
   const { data: session } = useSession()
   const myUserId = (session as any)?.discordId || ""
   const [addUserId, setAddUserId] = useState("")
@@ -58,13 +63,13 @@ export default function MemberPanel({ listId, members, myRole, onClose, onUpdate
       if (res.ok) {
         setAddUserId("")
         onUpdate()
-        toast.success("Member added")
+        toast.success(t("MemberPanel.memberAdded"))
       } else {
         const data = await res.json().catch(() => ({}))
-        toast.error(data.error || "Failed to add member")
+        toast.error(data.error || t("MemberPanel.failedToAddMember"))
       }
     } catch {
-      toast.error("Network error")
+      toast.error(t("MemberPanel.networkError"))
     }
     setAdding(false)
   }
@@ -78,13 +83,13 @@ export default function MemberPanel({ listId, members, myRole, onClose, onUpdate
       })
       if (res.ok) {
         onUpdate()
-        toast.success("Role updated")
+        toast.success(t("MemberPanel.roleUpdated"))
       } else {
         const data = await res.json().catch(() => ({}))
-        toast.error(data.error || "Failed to update role")
+        toast.error(data.error || t("MemberPanel.failedToUpdateRole"))
       }
     } catch {
-      toast.error("Network error")
+      toast.error(t("MemberPanel.networkError"))
     }
   }
 
@@ -97,13 +102,13 @@ export default function MemberPanel({ listId, members, myRole, onClose, onUpdate
       })
       if (res.ok) {
         onUpdate()
-        toast.success("Member removed")
+        toast.success(t("MemberPanel.memberRemoved"))
       } else {
         const data = await res.json().catch(() => ({}))
-        toast.error(data.error || "Failed to remove member")
+        toast.error(data.error || t("MemberPanel.failedToRemoveMember"))
       }
     } catch {
-      toast.error("Network error")
+      toast.error(t("MemberPanel.networkError"))
     }
   }
 
@@ -115,14 +120,14 @@ export default function MemberPanel({ listId, members, myRole, onClose, onUpdate
         body: JSON.stringify({}),
       })
       if (res.ok) {
-        toast.success("Left the board")
+        toast.success(t("MemberPanel.leftTheBoard"))
         window.location.href = "/dashboard/boards"
       } else {
         const data = await res.json().catch(() => ({}))
-        toast.error(data.error || "Failed to leave")
+        toast.error(data.error || t("MemberPanel.failedToLeave"))
       }
     } catch {
-      toast.error("Network error")
+      toast.error(t("MemberPanel.networkError"))
     }
   }
 
@@ -131,7 +136,7 @@ export default function MemberPanel({ listId, members, myRole, onClose, onUpdate
       <div className="fixed inset-0 bg-black/40 z-40" onClick={onClose} />
       <div className="fixed end-0 top-0 bottom-0 w-full max-w-md bg-gray-900 border-s border-gray-800 z-50 flex flex-col shadow-2xl">
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-800">
-          <h2 className="text-lg font-semibold text-white">Members ({members.length})</h2>
+          <h2 className="text-lg font-semibold text-white">{t("MemberPanel.members", { length: members.length })}</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-white">
             <X size={20} />
           </button>
@@ -141,12 +146,12 @@ export default function MemberPanel({ listId, members, myRole, onClose, onUpdate
           {canManageMembers && (
             <div className="bg-gray-800/50 rounded-xl p-4 space-y-3 border border-gray-700/50">
               <div className="flex items-center gap-2 text-sm text-gray-300 font-medium">
-                <UserPlus size={14} /> Add Member
+                <UserPlus size={14} />{" "}{t("MemberPanel.addMember")}
               </div>
               <input
                 value={addUserId}
                 onChange={(e) => setAddUserId(e.target.value)}
-                placeholder="Discord User ID"
+                placeholder={t("MemberPanel.discordUserId")}
                 className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500"
               />
               <div className="flex gap-2">
@@ -155,8 +160,8 @@ export default function MemberPanel({ listId, members, myRole, onClose, onUpdate
                   onChange={(e) => setAddRole(e.target.value)}
                   className="bg-gray-800 border border-gray-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500"
                 >
-                  <option value="editor">Editor</option>
-                  <option value="viewer">Viewer</option>
+                  <option value="editor">{t("MemberPanel.editor")}</option>
+                  <option value="viewer">{t("MemberPanel.viewer")}</option>
                 </select>
                 <button
                   onClick={handleAdd}
@@ -168,7 +173,7 @@ export default function MemberPanel({ listId, members, myRole, onClose, onUpdate
                       : "bg-gray-700 text-gray-500 cursor-not-allowed"
                   )}
                 >
-                  {adding ? "Adding..." : "Add"}
+                  {adding ? t("MemberPanel.adding") : t("MemberPanel.add")}
                 </button>
               </div>
             </div>
@@ -190,7 +195,7 @@ export default function MemberPanel({ listId, members, myRole, onClose, onUpdate
                       <span className="text-sm font-medium text-gray-200 truncate">
                         {m.name || `User ${m.userId}`}
                       </span>
-                      {isMe && <span className="text-xs text-gray-500">(you)</span>}
+                      {isMe && <span className="text-xs text-gray-500">{t("MemberPanel.you")}</span>}
                     </div>
                     <span className={cn("inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-full mt-0.5", config.cls)}>
                       {config.icon} {config.label}
@@ -204,9 +209,9 @@ export default function MemberPanel({ listId, members, myRole, onClose, onUpdate
                           onChange={(e) => handleChangeRole(m.userId, e.target.value)}
                           className="bg-gray-800 border border-gray-700 rounded px-2 py-1 text-xs text-white focus:outline-none"
                         >
-                          <option value="owner">Owner</option>
-                          <option value="editor">Editor</option>
-                          <option value="viewer">Viewer</option>
+                          <option value="owner">{t("MemberPanel.owner")}</option>
+                          <option value="editor">{t("MemberPanel.editor")}</option>
+                          <option value="viewer">{t("MemberPanel.viewer")}</option>
                         </select>
                         <button onClick={() => handleRemove(m.userId)} className="p-1 text-gray-500 hover:text-red-400">
                           <Trash2 size={14} />
@@ -214,7 +219,7 @@ export default function MemberPanel({ listId, members, myRole, onClose, onUpdate
                       </>
                     )}
                     {isMe && m.role !== "owner" && (
-                      <button onClick={handleLeave} className="p-1 text-gray-500 hover:text-red-400" title="Leave board">
+                      <button onClick={handleLeave} className="p-1 text-gray-500 hover:text-red-400" title={t("MemberPanel.leaveBoard")}>
                         <LogOut size={14} />
                       </button>
                     )}

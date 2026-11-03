@@ -32,6 +32,9 @@ import {
 import { cn } from "@/lib/utils"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-ambient-sounds.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // ── Constants ─────────────────────────────────────────────
 
@@ -233,6 +236,8 @@ function statusBadge(status: string, errorMsg: string | null, botOnline?: boolea
 // ── Component ─────────────────────────────────────────────
 
 export default function AmbientSoundsPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-ambient-sounds")
   const router = useRouter()
   const { id } = router.query
   const guildId = id as string
@@ -306,9 +311,9 @@ export default function AmbientSoundsPage() {
       setOriginal((prev) =>
         prev.map((s) => (s.bot_number === slot.bot_number ? { ...slot } : s)),
       )
-      toast.success(slot.enabled ? "Bot started — it will connect shortly" : "Bot stopped")
+      toast.success(slot.enabled ? t("AmbientSoundsPage.botStartedItWillConnect") : t("AmbientSoundsPage.botStopped"))
     } catch (err: any) {
-      toast.error(err?.message || "Failed to save")
+      toast.error(err?.message || t("AmbientSoundsPage.failedToSave"))
     }
     setSavingSlot(null)
   }, [guildId, apiUrl])
@@ -352,9 +357,9 @@ export default function AmbientSoundsPage() {
     try {
       await dashboardMutate("POST", `/api/dashboard/servers/${guildId}/ambient-sounds-schedule`, newSlot)
       invalidate(schedUrl!)
-      toast.success("Schedule slot added")
+      toast.success(t("AmbientSoundsPage.scheduleSlotAdded"))
     } catch (err: any) {
-      toast.error(err?.message || "Failed to add slot")
+      toast.error(err?.message || t("AmbientSoundsPage.failedToAddSlot"))
     }
     setAddingSlot(false)
   }, [guildId, schedUrl, newSlot])
@@ -363,9 +368,9 @@ export default function AmbientSoundsPage() {
     try {
       await dashboardMutate("DELETE", `/api/dashboard/servers/${guildId}/ambient-sounds-schedule`, { schedule_id: scheduleId })
       invalidate(schedUrl!)
-      toast.success("Schedule slot removed")
+      toast.success(t("AmbientSoundsPage.scheduleSlotRemoved"))
     } catch (err: any) {
-      toast.error(err?.message || "Failed to delete slot")
+      toast.error(err?.message || t("AmbientSoundsPage.failedToDeleteSlot"))
     }
   }, [guildId, schedUrl])
 
@@ -384,9 +389,9 @@ export default function AmbientSoundsPage() {
     try {
       await dashboardMutate("PATCH", `/api/dashboard/servers/${guildId}/ambient-sounds-rental-config`, patch)
       invalidate(rentalUrl!)
-      toast.success("Rental settings saved — allow 1-2 min for changes to take effect")
+      toast.success(t("AmbientSoundsPage.rentalSettingsSavedAllow1"))
     } catch (err: any) {
-      toast.error(err?.message || "Failed to save rental settings")
+      toast.error(err?.message || t("AmbientSoundsPage.failedToSaveRentalSettings"))
     }
     setSavingRental(false)
   }, [guildId, rentalUrl])
@@ -415,9 +420,9 @@ export default function AmbientSoundsPage() {
     try {
       await dashboardMutate("POST", `/api/dashboard/servers/${guildId}/lofi-blacklist`, { song_filename: filename })
       if (blacklistUrl) invalidate(blacklistUrl)
-      toast.success("Song blocked")
+      toast.success(t("AmbientSoundsPage.songBlocked"))
     } catch (err: any) {
-      toast.error(err?.message || "Failed to block song")
+      toast.error(err?.message || t("AmbientSoundsPage.failedToBlockSong"))
     }
   }, [guildId, blacklistUrl])
 
@@ -425,9 +430,9 @@ export default function AmbientSoundsPage() {
     try {
       await dashboardMutate("DELETE", `/api/dashboard/servers/${guildId}/lofi-blacklist`, { song_filename: filename })
       if (blacklistUrl) invalidate(blacklistUrl)
-      toast.success("Song unblocked")
+      toast.success(t("AmbientSoundsPage.songUnblocked"))
     } catch (err: any) {
-      toast.error(err?.message || "Failed to unblock song")
+      toast.error(err?.message || t("AmbientSoundsPage.failedToUnblockSong"))
     }
   }, [guildId, blacklistUrl])
   // --- END AI-MODIFIED ---
@@ -450,7 +455,7 @@ export default function AmbientSoundsPage() {
   // ── Render ────────────────────────────────────────────
 
   return (
-    <Layout SEO={{ title: `Ambient Sounds - ${serverName} - LionBot`, description: "Configure ambient sound bots for your voice channels" }}>
+    <Layout SEO={{ title: t("AmbientSoundsPage.ambientSoundsLionbot", { serverName }), description: t("AmbientSoundsPage.configureAmbientSoundBotsFor") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="admin">
           {/* --- AI-REPLACED (2026-03-24) ---
@@ -467,15 +472,15 @@ export default function AmbientSoundsPage() {
                 {/* Purpose: Added refresh button next to page header */}
                 <div className="flex items-start justify-between gap-4">
                   <PageHeader
-                    title="Ambient Sounds"
-                    description="Add relaxing background audio to your voice channels. Each bot can play one sound in one channel — invite multiple for more channels."
+                    title={t("AmbientSoundsPage.ambientSounds")}
+                    description={t("AmbientSoundsPage.addRelaxingBackgroundAudioTo")}
                   />
                   {isPremium && (
                     <button
                       onClick={handleRefresh}
                       disabled={refreshing}
                       className="mt-1 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-gray-800 transition-colors"
-                      title="Refresh status"
+                      title={t("AmbientSoundsPage.refreshStatus")}
                     >
                       <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
                     </button>
@@ -491,8 +496,8 @@ export default function AmbientSoundsPage() {
                   </div>
                 ) : !isPremium ? (
                   <PremiumGate
-                    title="Ambient Sounds"
-                    subtitle="Fill your voice channels with relaxing background audio — rain, ocean waves, campfire, and more. Bots join automatically when someone enters and leave when the channel is empty."
+                    title={t("AmbientSoundsPage.ambientSounds")}
+                    subtitle={t("AmbientSoundsPage.fillYourVoiceChannelsWith")}
                   >
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
                       {SOUNDS.map(({ id, name, Icon }) => (
@@ -506,8 +511,7 @@ export default function AmbientSoundsPage() {
                 ) : (
                   <div className="space-y-4 mt-6">
                     <p className="text-sm text-muted-foreground">
-                      Bots sit in the voice channel so members can see them waiting. Audio plays automatically when someone joins and pauses when the channel is empty.
-                      Users can adjust each bot's volume individually by right-clicking it in Discord.
+                      {t("AmbientSoundsPage.botsSitInTheVoice")}
                     </p>
 
                     {/* --- AI-MODIFIED (2026-03-23) --- */}
@@ -517,7 +521,7 @@ export default function AmbientSoundsPage() {
                         <div className="flex items-center justify-between mb-4">
                           <div className="flex items-center gap-2">
                             <BarChart3 size={16} className="text-primary" />
-                            <h3 className="text-sm font-semibold text-foreground">Analytics</h3>
+                            <h3 className="text-sm font-semibold text-foreground">{t("AmbientSoundsPage.analytics")}</h3>
                           </div>
                           <div className="flex gap-1">
                             {(["7d", "30d"] as const).map((r) => (
@@ -531,7 +535,7 @@ export default function AmbientSoundsPage() {
                                     : "text-muted-foreground hover:text-foreground",
                                 )}
                               >
-                                {r === "7d" ? "7 days" : "30 days"}
+                                {r === "7d" ? t("AmbientSoundsPage.n7Days") : t("AmbientSoundsPage.n30Days")}
                               </button>
                             ))}
                           </div>
@@ -539,26 +543,26 @@ export default function AmbientSoundsPage() {
 
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                           <div className="bg-gray-800/50 rounded-lg p-3">
-                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Hours ({analyticsRange})</p>
+                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t("AmbientSoundsPage.hours", { analyticsRange })}</p>
                             <p className="text-lg font-bold text-foreground">{statsData.totalHours}</p>
                           </div>
                           <div className="bg-gray-800/50 rounded-lg p-3">
-                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">All-time hours</p>
+                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t("AmbientSoundsPage.allTimeHours")}</p>
                             <p className="text-lg font-bold text-foreground">{statsData.allTimeHours}</p>
                           </div>
                           <div className="bg-gray-800/50 rounded-lg p-3">
-                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Peak listeners</p>
+                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t("AmbientSoundsPage.peakListeners")}</p>
                             <p className="text-lg font-bold text-foreground">{statsData.allTimePeakListeners}</p>
                           </div>
                           <div className="bg-gray-800/50 rounded-lg p-3">
-                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Sessions ({analyticsRange})</p>
+                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t("AmbientSoundsPage.sessions", { analyticsRange })}</p>
                             <p className="text-lg font-bold text-foreground">{statsData.sessionCount}</p>
                           </div>
                         </div>
 
                         {statsData.soundBreakdown.length > 0 && (
                           <div className="mb-4">
-                            <p className="text-xs font-medium text-muted-foreground mb-2">Sound Breakdown</p>
+                            <p className="text-xs font-medium text-muted-foreground mb-2">{t("AmbientSoundsPage.soundBreakdown")}</p>
                             <div className="space-y-1.5">
                               {statsData.soundBreakdown
                                 .sort((a, b) => b.hours - a.hours)
@@ -575,7 +579,7 @@ export default function AmbientSoundsPage() {
                                           style={{ width: `${pct}%` }}
                                         />
                                       </div>
-                                      <span className="text-xs text-foreground w-12 text-end">{s.hours}h</span>
+                                      <Trans t={t} i18nKey="AmbientSoundsPage.h" components={{ c0: <span className="text-xs text-foreground w-12 text-end" /> }} values={{ hours: s.hours }} />
                                     </div>
                                   )
                                 })}
@@ -585,7 +589,7 @@ export default function AmbientSoundsPage() {
 
                         {statsData.dailyBreakdown.length > 0 && (
                           <div>
-                            <p className="text-xs font-medium text-muted-foreground mb-2">Daily Usage</p>
+                            <p className="text-xs font-medium text-muted-foreground mb-2">{t("AmbientSoundsPage.dailyUsage")}</p>
                             <div className="flex items-end gap-1 h-20">
                               {statsData.dailyBreakdown.map((d) => {
                                 const maxH = Math.max(...statsData.dailyBreakdown.map((x) => x.hours))
@@ -595,7 +599,7 @@ export default function AmbientSoundsPage() {
                                     <div
                                       className="w-full bg-primary/30 rounded-t min-h-[2px]"
                                       style={{ height: `${pct}%` }}
-                                      title={`${d.date}: ${d.hours}h`}
+                                      title={t("AmbientSoundsPage.h2", { date: d.date, hours: d.hours })}
                                     />
                                     <span className="text-[8px] text-muted-foreground">{d.date.slice(5)}</span>
                                   </div>
@@ -647,7 +651,7 @@ export default function AmbientSoundsPage() {
                                   </h3>
                                   {botUsername && (
                                     <p className="text-[10px] text-muted-foreground">
-                                      Slot #{slot.bot_number}
+                                      {t("AmbientSoundsPage.slot", { bot_number: slot.bot_number })}
                                     </p>
                                   )}
                                 </div>
@@ -663,7 +667,7 @@ export default function AmbientSoundsPage() {
                             <div className="flex items-center gap-2 p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 mb-4">
                               <WifiOff size={14} className="text-red-400 shrink-0" />
                               <p className="text-xs text-red-300">
-                                This bot&apos;s process is not running. Configuration is saved but the bot cannot connect to voice channels until it&apos;s back online.
+                                {t("AmbientSoundsPage.thisBotSProcessIs")}
                               </p>
                             </div>
                           )}
@@ -677,12 +681,12 @@ export default function AmbientSoundsPage() {
                               className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition-colors"
                             >
                               <ExternalLink size={14} />
-                              Add {botUsername || `Sound Bot #${slot.bot_number}`} to Server
+                              {t("AmbientSoundsPage.addToServer", { value: botUsername || `Sound Bot #${slot.bot_number}` })}
                             </a>
                           )}
                           {!isAdded && !inviteUrl && (
                             <p className="text-xs text-muted-foreground text-center py-2">
-                              Invite URL not configured yet — contact support.
+                              {t("AmbientSoundsPage.inviteUrlNotConfiguredYet")}
                             </p>
                           )}
 
@@ -696,11 +700,11 @@ export default function AmbientSoundsPage() {
                                   <Music size={14} className="text-emerald-400 shrink-0" />
                                   <div className="min-w-0">
                                     <p className="text-xs font-medium text-emerald-300 truncate">
-                                      Now Playing: {slot.current_song_title}
+                                      {t("AmbientSoundsPage.nowPlaying", { current_song_title: slot.current_song_title })}
                                     </p>
                                     {slot.current_song_artist && (
                                       <p className="text-[10px] text-emerald-400/60 truncate">
-                                        by {slot.current_song_artist}
+                                        {t("AmbientSoundsPage.by", { current_song_artist: slot.current_song_artist })}
                                       </p>
                                     )}
                                   </div>
@@ -710,7 +714,7 @@ export default function AmbientSoundsPage() {
 
                               {/* Sound picker */}
                               <div>
-                                <label className="text-xs font-medium text-muted-foreground mb-2 block">Sound</label>
+                                <label className="text-xs font-medium text-muted-foreground mb-2 block">{t("AmbientSoundsPage.sound")}</label>
                                 <div className="flex flex-wrap gap-2">
                                   {allSounds.map(({ id: sid, name, Icon }) => (
                                     <button
@@ -732,7 +736,7 @@ export default function AmbientSoundsPage() {
 
                               {/* Channel selector */}
                               <div>
-                                <label className="text-xs font-medium text-muted-foreground mb-2 block">Voice Channel</label>
+                                <label className="text-xs font-medium text-muted-foreground mb-2 block">{t("AmbientSoundsPage.voiceChannel")}</label>
                                 <ChannelSelect
                                   guildId={guildId}
                                   value={slot.channelid ? [slot.channelid] : []}
@@ -740,14 +744,14 @@ export default function AmbientSoundsPage() {
                                     const val = Array.isArray(v) ? v[0] ?? null : v
                                     updateAndSave(slot.bot_number, { channelid: val })
                                   }}
-                                  placeholder="Select a voice channel"
+                                  placeholder={t("AmbientSoundsPage.selectAVoiceChannel")}
                                   channelTypes={[2]}
                                 />
                               </div>
 
                               {/* Volume */}
                               <div>
-                                <label className="text-xs font-medium text-muted-foreground mb-2 block">Volume</label>
+                                <label className="text-xs font-medium text-muted-foreground mb-2 block">{t("AmbientSoundsPage.volume")}</label>
                                 <div className="flex gap-2">
                                   {VOLUME_OPTIONS.map(({ value, label }) => (
                                     <button
@@ -770,7 +774,7 @@ export default function AmbientSoundsPage() {
                               {/* Purpose: Customizable bot nickname template with live preview */}
                               <div>
                                 <label className="text-xs font-medium text-muted-foreground mb-2 block">
-                                  Bot Nickname
+                                  {t("AmbientSoundsPage.botNickname")}
                                 </label>
                                 <div className="flex gap-2">
                                   <input
@@ -786,10 +790,7 @@ export default function AmbientSoundsPage() {
                                   />
                                 </div>
                                 <p className="mt-1.5 text-[11px] text-muted-foreground">
-                                  Preview: <span className="text-foreground font-medium">{previewNickname(slot.nickname_template, slot.sound_type, slot.bot_number)}</span>
-                                  <span className="ms-2 text-muted-foreground/60">
-                                    — Use {"{emoji}"} {"{sound}"} {"{bot}"} as placeholders
-                                  </span>
+                                  <Trans t={t} i18nKey="AmbientSoundsPage.previewUseEmojiSoundBot" components={{ c0: <span className="text-foreground font-medium" />, c1: <span className="ms-2 text-muted-foreground/60" /> }} values={{ value: previewNickname(slot.nickname_template, slot.sound_type, slot.bot_number) }} />
                                 </p>
                               </div>
                               {/* --- END AI-MODIFIED --- */}
@@ -799,7 +800,7 @@ export default function AmbientSoundsPage() {
                               <div className="border-t border-white/5 pt-4">
                                 <div className="flex items-center justify-between mb-2">
                                   <label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                                    <Vote size={12} /> Sound Voting
+                                    <Vote size={12} />{" "}{t("AmbientSoundsPage.soundVoting")}
                                   </label>
                                   <button
                                     onClick={() => updateAndSave(slot.bot_number, { voting_enabled: !slot.voting_enabled })}
@@ -816,7 +817,7 @@ export default function AmbientSoundsPage() {
                                 </div>
                                 {slot.voting_enabled && (
                                   <div className="flex items-center gap-2 mt-2">
-                                    <span className="text-[11px] text-muted-foreground">Cooldown:</span>
+                                    <Trans t={t} i18nKey="AmbientSoundsPage.cooldown" components={{ c0: <span className="text-[11px] text-muted-foreground" /> }} />
                                     <input
                                       type="number"
                                       min={1}
@@ -828,11 +829,11 @@ export default function AmbientSoundsPage() {
                                       }}
                                       className="w-16 bg-gray-800/50 border border-white/10 rounded px-2 py-1 text-xs text-foreground"
                                     />
-                                    <span className="text-[11px] text-muted-foreground">minutes between sound switches</span>
+                                    <Trans t={t} i18nKey="AmbientSoundsPage.minutesBetweenSoundSwitches" components={{ c0: <span className="text-[11px] text-muted-foreground" /> }} />
                                   </div>
                                 )}
                                 <p className="text-[10px] text-muted-foreground/60 mt-1">
-                                  Members can vote for sounds via buttons in the VC text chat
+                                  {t("AmbientSoundsPage.membersCanVoteForSounds")}
                                 </p>
                               </div>
                               {/* --- END AI-MODIFIED --- */}
@@ -841,10 +842,10 @@ export default function AmbientSoundsPage() {
                               {/* Purpose: Schedule slots for this bot */}
                               <div className="border-t border-white/5 pt-4">
                                 <label className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1.5">
-                                  <Clock size={12} /> Sound Schedule
+                                  <Clock size={12} />{" "}{t("AmbientSoundsPage.soundSchedule")}
                                 </label>
                                 <p className="text-[10px] text-muted-foreground/60 mb-2">
-                                  Set time slots to automatically switch sounds during the day (uses your server&apos;s timezone)
+                                  {t("AmbientSoundsPage.setTimeSlotsToAutomatically")}
                                 </p>
 
                                 {schedules.filter((s) => s.bot_number === slot.bot_number).length > 0 && (
@@ -876,7 +877,7 @@ export default function AmbientSoundsPage() {
 
                                 <div className="flex flex-wrap items-end gap-2 bg-gray-800/20 rounded-lg p-2.5">
                                   <div>
-                                    <span className="text-[10px] text-muted-foreground block mb-0.5">Sound</span>
+                                    <Trans t={t} i18nKey="AmbientSoundsPage.sound2" components={{ c0: <span className="text-[10px] text-muted-foreground block mb-0.5" /> }} />
                                     <select
                                       value={newSlot.bot_number === slot.bot_number ? newSlot.sound_type : "rain"}
                                       onChange={(e) => setNewSlot((p) => ({ ...p, bot_number: slot.bot_number, sound_type: e.target.value }))}
@@ -888,7 +889,7 @@ export default function AmbientSoundsPage() {
                                     </select>
                                   </div>
                                   <div>
-                                    <span className="text-[10px] text-muted-foreground block mb-0.5">Start</span>
+                                    <Trans t={t} i18nKey="AmbientSoundsPage.start" components={{ c0: <span className="text-[10px] text-muted-foreground block mb-0.5" /> }} />
                                     <input
                                       type="time"
                                       value={newSlot.bot_number === slot.bot_number ? newSlot.start_time : "09:00"}
@@ -897,7 +898,7 @@ export default function AmbientSoundsPage() {
                                     />
                                   </div>
                                   <div>
-                                    <span className="text-[10px] text-muted-foreground block mb-0.5">End</span>
+                                    <Trans t={t} i18nKey="AmbientSoundsPage.end" components={{ c0: <span className="text-[10px] text-muted-foreground block mb-0.5" /> }} />
                                     <input
                                       type="time"
                                       value={newSlot.bot_number === slot.bot_number ? newSlot.end_time : "17:00"}
@@ -914,7 +915,7 @@ export default function AmbientSoundsPage() {
                                     className="flex items-center gap-1 px-3 py-1 rounded bg-primary/15 text-primary text-xs font-medium hover:bg-primary/25 transition-colors disabled:opacity-50"
                                   >
                                     <Plus size={10} />
-                                    {addingSlot ? "Adding..." : "Add Slot"}
+                                    {addingSlot ? t("AmbientSoundsPage.adding") : t("AmbientSoundsPage.addSlot")}
                                   </button>
                                 </div>
                               </div>
@@ -933,7 +934,7 @@ export default function AmbientSoundsPage() {
                                   className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg bg-red-600/15 hover:bg-red-600/25 text-red-400 text-sm font-medium transition-colors border border-red-500/20"
                                 >
                                   <Square size={14} />
-                                  {savingSlot === slot.bot_number ? "Saving..." : "Stop Playing"}
+                                  {savingSlot === slot.bot_number ? t("AmbientSoundsPage.saving") : t("AmbientSoundsPage.stopPlaying")}
                                 </button>
                               ) : (
                                 <button
@@ -953,14 +954,14 @@ export default function AmbientSoundsPage() {
                                 >
                                   <Play size={14} />
                                   {savingSlot === slot.bot_number
-                                    ? "Saving..."
+                                    ? t("AmbientSoundsPage.saving")
                                     : !slot.sound_type && !slot.channelid
-                                      ? "Select a sound and channel to start"
+                                      ? t("AmbientSoundsPage.selectASoundAndChannel")
                                       : !slot.sound_type
-                                        ? "Select a sound to start"
+                                        ? t("AmbientSoundsPage.selectASoundToStart")
                                         : !slot.channelid
-                                          ? "Select a channel to start"
-                                          : "Start Playing"}
+                                          ? t("AmbientSoundsPage.selectAChannelToStart")
+                                          : t("AmbientSoundsPage.startPlaying")}
                                 </button>
                               )}
                               {/* --- END AI-MODIFIED --- */}
@@ -976,15 +977,14 @@ export default function AmbientSoundsPage() {
                     <SectionCard title="">
                       <div className="flex items-center gap-2 mb-4">
                         <Coins size={16} className="text-amber-400" />
-                        <h3 className="text-sm font-semibold text-foreground">Private Room Rentals</h3>
+                        <h3 className="text-sm font-semibold text-foreground">{t("AmbientSoundsPage.privateRoomRentals")}</h3>
                       </div>
                       <p className="text-[11px] text-muted-foreground mb-4">
-                        Allow members with private rooms to rent an available sound bot using LionCoins.
-                        They can use the <code className="text-xs bg-gray-800 px-1 rounded">/room sound</code> command.
+                        <Trans t={t} i18nKey="AmbientSoundsPage.allowMembersWithPrivateRooms" components={{ c0: <code className="text-xs bg-gray-800 px-1 rounded" /> }} />
                       </p>
 
                       <div className="flex items-center justify-between mb-3">
-                        <span className="text-xs text-muted-foreground">Enable room rentals</span>
+                        <Trans t={t} i18nKey="AmbientSoundsPage.enableRoomRentals" components={{ c0: <span className="text-xs text-muted-foreground" /> }} />
                         <button
                           onClick={() =>
                             saveRentalConfig({
@@ -1007,7 +1007,7 @@ export default function AmbientSoundsPage() {
                       {rentalData?.config?.room_rental_enabled && (
                         <>
                           <div className="flex items-center gap-2 mb-3">
-                            <span className="text-xs text-muted-foreground">Hourly rate:</span>
+                            <Trans t={t} i18nKey="AmbientSoundsPage.hourlyRate" components={{ c0: <span className="text-xs text-muted-foreground" /> }} />
                             {/* --- AI-MODIFIED (2026-03-24) --- */}
                             {/* Purpose: Controlled value+onChange replaces uncontrolled defaultValue+onBlur */}
                             <input
@@ -1020,12 +1020,12 @@ export default function AmbientSoundsPage() {
                               className="w-20 bg-gray-800/50 border border-white/10 rounded px-2 py-1 text-xs text-foreground"
                             />
                             {/* --- END AI-MODIFIED --- */}
-                            <span className="text-xs text-muted-foreground">LionCoins / hour</span>
+                            <Trans t={t} i18nKey="AmbientSoundsPage.lioncoinsHour" components={{ c0: <span className="text-xs text-muted-foreground" /> }} />
                           </div>
 
                           {(rentalData?.activeRentals?.length ?? 0) > 0 && (
                             <div>
-                              <p className="text-xs font-medium text-muted-foreground mb-2">Active Rentals</p>
+                              <p className="text-xs font-medium text-muted-foreground mb-2">{t("AmbientSoundsPage.activeRentals")}</p>
                               <div className="space-y-1.5">
                                 {rentalData!.activeRentals.map((r) => {
                                   const sLabel = allSounds.find((s) => s.id === r.sound_type)?.name ?? r.sound_type
@@ -1034,11 +1034,9 @@ export default function AmbientSoundsPage() {
                                   return (
                                     <div key={r.rental_id} className="flex items-center justify-between bg-gray-800/30 rounded-lg px-3 py-2">
                                       <div className="flex items-center gap-2">
-                                        <span className="text-xs text-foreground">Bot #{r.bot_number}</span>
-                                        <span className="text-[10px] text-muted-foreground">{sLabel}</span>
-                                        <span className="text-[10px] text-muted-foreground/60">by {r.userid}</span>
+                                        <Trans t={t} i18nKey="AmbientSoundsPage.botBy" components={{ c0: <span className="text-xs text-foreground" />, c1: <span className="text-[10px] text-muted-foreground" />, c2: <span className="text-[10px] text-muted-foreground/60" /> }} values={{ bot_number: r.bot_number, sLabel, userid: r.userid }} />
                                       </div>
-                                      <span className="text-[10px] text-amber-400">{remaining}m left • {r.total_cost} coins</span>
+                                      <Trans t={t} i18nKey="AmbientSoundsPage.mLeftCoins" components={{ c0: <span className="text-[10px] text-amber-400" /> }} values={{ remaining, total_cost: r.total_cost }} />
                                     </div>
                                   )
                                 })}
@@ -1056,8 +1054,8 @@ export default function AmbientSoundsPage() {
                       <SectionCard title="">
                         <div className="flex items-center gap-2 mb-4">
                           <ListMusic size={16} className="text-primary" />
-                          <h3 className="text-sm font-semibold text-foreground">LoFi Play History</h3>
-                          <span className="text-[10px] text-muted-foreground ms-auto">Last 50 songs</span>
+                          <h3 className="text-sm font-semibold text-foreground">{t("AmbientSoundsPage.lofiPlayHistory")}</h3>
+                          <Trans t={t} i18nKey="AmbientSoundsPage.last50Songs" components={{ c0: <span className="text-[10px] text-muted-foreground ms-auto" /> }} />
                         </div>
                         <div className="space-y-1 max-h-64 overflow-y-auto pe-1">
                           {(historyData ?? []).map((h) => {
@@ -1067,16 +1065,14 @@ export default function AmbientSoundsPage() {
                                 <div className="flex items-center gap-2 min-w-0">
                                   <Music size={10} className="text-muted-foreground shrink-0" />
                                   <span className="text-xs font-medium text-foreground truncate">
-                                    {h.song_title || "Unknown"}
+                                    {h.song_title || t("AmbientSoundsPage.unknown")}
                                   </span>
                                   {h.song_artist && (
                                     <span className="text-[10px] text-muted-foreground truncate shrink-0">
                                       {h.song_artist}
                                     </span>
                                   )}
-                                  <span className="text-[10px] text-muted-foreground/50 shrink-0">
-                                    Bot #{h.bot_number}
-                                  </span>
+                                  <Trans t={t} i18nKey="AmbientSoundsPage.bot" components={{ c0: <span className="text-[10px] text-muted-foreground/50 shrink-0" /> }} values={{ bot_number: h.bot_number }} />
                                 </div>
                                 <div className="flex items-center gap-2 shrink-0">
                                   <span className="text-[10px] text-muted-foreground">
@@ -1089,13 +1085,13 @@ export default function AmbientSoundsPage() {
                                     <button
                                       onClick={() => addToBlacklist(h.song_filename!)}
                                       className="p-1 text-red-400/0 group-hover:text-red-400/60 hover:!text-red-400 transition-colors"
-                                      title="Block this song"
+                                      title={t("AmbientSoundsPage.blockThisSong")}
                                     >
                                       <Ban size={10} />
                                     </button>
                                   )}
                                   {isBlocked && (
-                                    <span className="text-[10px] text-red-400/60">blocked</span>
+                                    <span className="text-[10px] text-red-400/60">{t("AmbientSoundsPage.blocked")}</span>
                                   )}
                                 </div>
                               </div>
@@ -1110,13 +1106,13 @@ export default function AmbientSoundsPage() {
                       <SectionCard title="">
                         <div className="flex items-center gap-2 mb-4">
                           <Ban size={16} className="text-red-400" />
-                          <h3 className="text-sm font-semibold text-foreground">Blocked Songs</h3>
+                          <h3 className="text-sm font-semibold text-foreground">{t("AmbientSoundsPage.blockedSongs")}</h3>
                           <span className="text-[10px] text-muted-foreground ms-auto">
-                            {blacklistData!.length} song{blacklistData!.length !== 1 && "s"}
+                            {t("AmbientSoundsPage.song", { length: blacklistData!.length })}{blacklistData!.length !== 1 && t("AmbientSoundsPage.s")}
                           </span>
                         </div>
                         <p className="text-[10px] text-muted-foreground/60 mb-3">
-                          Blocked songs will be skipped when LoFi is playing. Unblock to allow them again.
+                          {t("AmbientSoundsPage.blockedSongsWillBeSkipped")}
                         </p>
                         <div className="space-y-1">
                           {(blacklistData ?? []).map((b) => (
@@ -1127,7 +1123,7 @@ export default function AmbientSoundsPage() {
                               <button
                                 onClick={() => removeFromBlacklist(b.song_filename)}
                                 className="p-1 text-muted-foreground hover:text-emerald-400 transition-colors"
-                                title="Unblock this song"
+                                title={t("AmbientSoundsPage.unblockThisSong")}
                               >
                                 <XCircle size={12} />
                               </button>
@@ -1152,6 +1148,6 @@ export default function AmbientSoundsPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "server-ambient-sounds", "server", "dashboard"])),
   },
 })

@@ -1,0 +1,29 @@
+{
+  "ServerPicker": {
+    "selectServer": "Select server"
+  },
+  "Podium": {
+    "unknown": "Unknown",
+    "you": "(you)"
+  },
+  "LeaderboardTable": {
+    "unknownUser": "Unknown User",
+    "you": "(you)"
+  },
+  "LeaderboardPage": {
+    "leaderboardLionbot": "Leaderboard - LionBot",
+    "serverLeaderboardsAndRankings": "Server leaderboards and rankings",
+    "leaderboard": "Leaderboard",
+    "seeWhoSOnTop": "See who's on top across your servers",
+    "noServersFound": "No servers found",
+    "joinAServerWithLionbot": "Join a server with LionBot to see leaderboards.",
+    "to": "<c0>to</c0>",
+    "searchMembers": "Search members...",
+    "noMembersFound": "No members found",
+    "noActivityYet": "No activity yet",
+    "yourPosition": "Your Position",
+    "ofMembers": "#{{rank}} of {{totalEntries}} members",
+    "jump": "Jump",
+    "unknownUser": "Unknown User"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "SoundCard": {
+    "uiSounds": "UI sounds",
+    "tiny8BitClicksAnd": "Tiny 8-bit clicks and feedback chimes when you toggle, save, or interact with buttons. Stored locally in your browser.",
+    "soundsAreOn": "Sounds are on",
+    "soundsAreOff": "Sounds are off",
+    "testSound": "Test sound"
+  },
+  "ThemeCard": {
+    "theme": "Theme",
+    "pickAColorPaletteFor": "Pick a color palette for the dashboard. Your choice is saved to this browser."
+  },
+  "EmailNotificationsCard": {
+    "couldNotLoadEmailPreferences": "Could not load email preferences",
+    "preferencesSaved": "Preferences saved",
+    "couldNotSaveYourPreferences": "Could not save your preferences",
+    "emailNotifications": "Email notifications",
+    "chooseWhatWeEmailYou": "Choose what we email you about. Each kind has its own switch — and there is always an unsubscribe link in every message.",
+    "loadingYourPreferences": "Loading your preferences…",
+    "couldNotLoadPreferencesPlease": "Could not load preferences. Please refresh the page.",
+    "automaticRemindersAndDigestsAre": "Automatic reminders and digests are currently paused. Your preferences are saved. Community updates below have their own optional subscription. Security emails can still be sent when you request them.",
+    "sendingTo": "<c0>Sending to</c0>",
+    "noEmailOnFileSign": "No email on file. Sign in with Discord again to share it.",
+    "emailVerificationIsNotYet": "Email verification is not yet confirmed here. Check your address in Discord, then sign in again.",
+    "communityUpdatesFromAriAnd": "<c0>Community updates from Ari and Leo</c0><c1>Yes, email me occasional LionBot news, project updates, and fundraising appeals. This is optional, and I can unsubscribe in any email or here at any time.</c1>",
+    "enableLionbotEmailsBelowFirst": "Enable LionBot emails below first, then choose whether to subscribe to community updates.",
+    "yourChoiceIsSavedBut": "Your choice is saved, but delivery to this address is blocked. Contact support if you would like us to review it.",
+    "yourChoiceIsSavedWe": "Your choice is saved. We will wait for email verification before sending community updates.",
+    "yourExistingLionbotMailingList": "Your existing LionBot mailing-list subscription is active for this address. You can unsubscribe here at any time.",
+    "youAreSubscribedWithThis": "You are subscribed with this email address. Signing in with a different address requires a new opt-in.",
+    "resubscribeToLionbotEmails": "Resubscribe to LionBot emails",
+    "stopSendingYouAnyLionbot": "<c0>Stop sending you any LionBot email? You can resubscribe at any time from this page.</c0>",
+    "cancel": "Cancel",
+    "yesUnsubscribeFromAll": "Yes, unsubscribe from all",
+    "unsubscribeFromAllLionbotEmails": "Unsubscribe from all LionBot emails"
+  },
+  "SettingsPage": {
+    "settingsLionbotDashboard": "Settings - LionBot Dashboard",
+    "manageYourUiPreferencesTheme": "Manage your UI preferences, theme, and email settings.",
+    "settings": "Settings",
+    "personalizeTheDashboardUiPreferences": "Personalize the dashboard. UI preferences are saved to your browser; email preferences are saved to your account.",
+    "morePreferencesComingSoonNotification": "More preferences coming soon: notification rules, language, and per-module display options. Want something specific? Let us know on <c0>Discord</c0>."
+  }
+}

@@ -23,6 +23,9 @@ import { useRouter } from "next/router"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { Trophy, Zap, Award, TrendingUp, Clock, Flame } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-pomodoro-analytics.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // ---- Types ----
 
@@ -120,9 +123,11 @@ function StatCard({ label, value, icon, color = "text-primary" }: {
 // ---- Member Avatar ----
 
 function MemberAvatar({ url, name, size = 32 }: { url: string; name: string; size?: number }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-pomodoro-analytics")
   return (
     <img
-      src={url} alt={name || "User"} width={size} height={size}
+      src={url} alt={name || t("MemberAvatar.user")} width={size} height={size}
       className="rounded-full bg-muted flex-shrink-0"
       onError={(e) => { (e.target as HTMLImageElement).src = "https://cdn.discordapp.com/embed/avatars/0.png" }}
     />
@@ -132,6 +137,8 @@ function MemberAvatar({ url, name, size = 32 }: { url: string; name: string; siz
 // ---- Main Page ----
 
 export default function PomodoroAnalyticsPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-pomodoro-analytics")
   const { data: session } = useSession()
   const router = useRouter()
   const { id } = router.query
@@ -154,7 +161,7 @@ export default function PomodoroAnalyticsPage() {
   const gs = data?.guildStats
 
   return (
-    <Layout SEO={{ title: `Premium Pomodoro Analytics - ${serverName} - LionBot`, description: "Advanced pomodoro analytics" }}>
+    <Layout SEO={{ title: t("PomodoroAnalyticsPage.premiumPomodoroAnalyticsLionbot", { serverName }), description: t("PomodoroAnalyticsPage.advancedPomodoroAnalytics") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="admin">
         {/* --- AI-REPLACED (2026-03-24) ---
@@ -168,8 +175,8 @@ export default function PomodoroAnalyticsPage() {
         <DashboardShell nav={<ServerNav serverId={guildId} serverName={serverName || "..."} isAdmin={isAdmin} isMod={(permsData as any)?.isModerator} />}>
         {/* --- END AI-REPLACED --- */}
               <PageHeader
-                title="Premium Pomodoro Analytics"
-                description="Streaks, focus power rankings, milestones, and advanced study stats for your server."
+                title={t("PomodoroAnalyticsPage.premiumPomodoroAnalytics")}
+                description={t("PomodoroAnalyticsPage.streaksFocusPowerRankingsMilestones")}
                 breadcrumbs={[
                   { label: serverName, href: `/dashboard/servers/${id}` },
                   { label: "Pomodoro", href: `/dashboard/servers/${id}/pomodoro` },
@@ -195,9 +202,9 @@ export default function PomodoroAnalyticsPage() {
                   <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-amber-500/10 flex items-center justify-center">
                     <Trophy size={28} className="text-amber-400" />
                   </div>
-                  <h3 className="text-lg font-semibold text-foreground mb-2">Premium Analytics Unavailable</h3>
+                  <h3 className="text-lg font-semibold text-foreground mb-2">{t("PomodoroAnalyticsPage.premiumAnalyticsUnavailable")}</h3>
                   <p className="text-sm text-muted-foreground max-w-md mx-auto">
-                    Subscribe to Server Premium from the server settings page to unlock advanced pomodoro analytics including streaks, focus power rankings, and milestone tracking.
+                    {t("PomodoroAnalyticsPage.subscribeToServerPremiumFrom")}
                   </p>
                 </div>
               )}
@@ -208,19 +215,19 @@ export default function PomodoroAnalyticsPage() {
                   {/* Stats Overview Cards */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <StatCard
-                      label="Total Cycles"
+                      label={t("PomodoroAnalyticsPage.totalCycles")}
                       value={gs ? gs.total_cycles.toLocaleString() : "0"}
                       icon={<Zap size={18} />}
                       color="text-amber-400"
                     />
                     <StatCard
-                      label="Total Focus Hours"
+                      label={t("PomodoroAnalyticsPage.totalFocusHours")}
                       value={gs ? gs.total_focus_hours.toLocaleString() : "0"}
                       icon={<Clock size={18} />}
                       color="text-blue-400"
                     />
                     <StatCard
-                      label="Active Studiers"
+                      label={t("PomodoroAnalyticsPage.activeStudiers")}
                       value={gs ? gs.active_studiers.toLocaleString() : "0"}
                       icon={<TrendingUp size={18} />}
                       color="text-emerald-400"
@@ -229,8 +236,8 @@ export default function PomodoroAnalyticsPage() {
 
                   {/* Streak Leaderboard */}
                   <SectionCard
-                    title="Streak Champions"
-                    description="Members ranked by their current daily study streak"
+                    title={t("PomodoroAnalyticsPage.streakChampions")}
+                    description={t("PomodoroAnalyticsPage.membersRankedByTheirCurrent")}
                     icon={<Flame size={18} />}
                     badge={`${data.streakLeaderboard.length}`}
                   >
@@ -241,11 +248,11 @@ export default function PomodoroAnalyticsPage() {
                             <tr className="text-xs text-muted-foreground uppercase tracking-wider">
                               {/* --- AI-MODIFIED (2026-03-21) --- */}
                               {/* Purpose: Hide less important columns on mobile */}
-                              <th className="text-start py-2 px-2 w-12">Rank</th>
-                              <th className="text-start py-2 px-2">Member</th>
-                              <th className="text-end py-2 px-2">Current Streak</th>
-                              <th className="text-end py-2 px-2 hidden sm:table-cell">Longest Streak</th>
-                              <th className="text-end py-2 px-2 hidden sm:table-cell">Total Cycles</th>
+                              <th className="text-start py-2 px-2 w-12">{t("PomodoroAnalyticsPage.rank")}</th>
+                              <th className="text-start py-2 px-2">{t("PomodoroAnalyticsPage.member")}</th>
+                              <th className="text-end py-2 px-2">{t("PomodoroAnalyticsPage.currentStreak")}</th>
+                              <th className="text-end py-2 px-2 hidden sm:table-cell">{t("PomodoroAnalyticsPage.longestStreak")}</th>
+                              <th className="text-end py-2 px-2 hidden sm:table-cell">{t("PomodoroAnalyticsPage.totalCycles")}</th>
                               {/* --- END AI-MODIFIED --- */}
                             </tr>
                           </thead>
@@ -288,14 +295,14 @@ export default function PomodoroAnalyticsPage() {
                         </table>
                       </div>
                     ) : (
-                      <p className="text-sm text-muted-foreground text-center py-8">No streak data yet</p>
+                      <p className="text-sm text-muted-foreground text-center py-8">{t("PomodoroAnalyticsPage.noStreakDataYet")}</p>
                     )}
                   </SectionCard>
 
                   {/* Focus Power Leaderboard */}
                   <SectionCard
-                    title="Focus Power Rankings"
-                    description="Members ranked by their focus power score"
+                    title={t("PomodoroAnalyticsPage.focusPowerRankings")}
+                    description={t("PomodoroAnalyticsPage.membersRankedByTheirFocus")}
                     icon={<Zap size={18} />}
                     badge={`${data.focusPowerLeaderboard.length}`}
                   >
@@ -304,10 +311,10 @@ export default function PomodoroAnalyticsPage() {
                         <table className="w-full text-sm">
                           <thead>
                             <tr className="text-xs text-muted-foreground uppercase tracking-wider">
-                              <th className="text-start py-2 px-2 w-12">Rank</th>
-                              <th className="text-start py-2 px-2">Member</th>
-                              <th className="text-end py-2 px-2">Focus Power</th>
-                              <th className="text-end py-2 px-2 hidden sm:table-cell">Total Focus Hours</th>
+                              <th className="text-start py-2 px-2 w-12">{t("PomodoroAnalyticsPage.rank")}</th>
+                              <th className="text-start py-2 px-2">{t("PomodoroAnalyticsPage.member")}</th>
+                              <th className="text-end py-2 px-2">{t("PomodoroAnalyticsPage.focusPower")}</th>
+                              <th className="text-end py-2 px-2 hidden sm:table-cell">{t("PomodoroAnalyticsPage.totalFocusHours")}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-border/50">
@@ -335,7 +342,7 @@ export default function PomodoroAnalyticsPage() {
                                   </span>
                                 </td>
                                 <td className="py-2.5 px-2 text-end text-muted-foreground hidden sm:table-cell">
-                                  {Math.round(user.total_focus_minutes / 60).toLocaleString()}h
+                                  {t("PomodoroAnalyticsPage.h", { Math: Math.round(user.total_focus_minutes / 60).toLocaleString() })}
                                 </td>
                               </tr>
                             ))}
@@ -343,14 +350,14 @@ export default function PomodoroAnalyticsPage() {
                         </table>
                       </div>
                     ) : (
-                      <p className="text-sm text-muted-foreground text-center py-8">No focus power data yet</p>
+                      <p className="text-sm text-muted-foreground text-center py-8">{t("PomodoroAnalyticsPage.noFocusPowerDataYet")}</p>
                     )}
                   </SectionCard>
 
                   {/* Recent Milestones */}
                   <SectionCard
-                    title="Recent Achievements"
-                    description="Latest milestones reached by server members"
+                    title={t("PomodoroAnalyticsPage.recentAchievements")}
+                    description={t("PomodoroAnalyticsPage.latestMilestonesReachedByServer")}
                     icon={<Award size={18} />}
                     badge={`${data.recentMilestones.length}`}
                   >
@@ -380,8 +387,8 @@ export default function PomodoroAnalyticsPage() {
                     ) : (
                       <EmptyState
                         icon={<Award size={48} strokeWidth={1} />}
-                        title="No milestones achieved yet"
-                        description="Milestones will appear here as members complete pomodoro goals."
+                        title={t("PomodoroAnalyticsPage.noMilestonesAchievedYet")}
+                        description={t("PomodoroAnalyticsPage.milestonesWillAppearHereAs")}
                       />
                     )}
                   </SectionCard>
@@ -398,6 +405,6 @@ export default function PomodoroAnalyticsPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-pomodoro-analytics"])),
   },
 })

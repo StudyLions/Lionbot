@@ -11,6 +11,9 @@ import { Link2, Link2Off, RotateCcw, Pipette } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { COLOR_PRESETS, isValidHexColor } from "@/constants/CardEffectPresets";
 import type { CardPreferences } from "./types";
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-supporter.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 type ColorTargetKey =
   | "sparkle_color"
@@ -174,6 +177,8 @@ function ColorSwatchNode({
 }
 
 export default function ColorsTab({ prefs, onChange, defaultColor }: ColorsTabProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("dashboard-supporter")
   const [activeKey, setActiveKey] = useState<ColorTargetKey>("sparkle_color");
   const [linked, setLinked] = useState(false);
   const [recent, setRecent] = useState<string[]>([]);
@@ -244,9 +249,9 @@ export default function ColorsTab({ prefs, onChange, defaultColor }: ColorsTabPr
       <div className="rounded-2xl border border-border/60 bg-card/30 p-4 sm:p-5">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-sm font-bold text-foreground">Palette nodes</h3>
+            <h3 className="text-sm font-bold text-foreground">{tr("ColorsTab.paletteNodes")}</h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Click any node to recolor it. Active = thicker ring.
+              {tr("ColorsTab.clickAnyNodeToRecolor")}
             </p>
           </div>
           <button
@@ -257,10 +262,10 @@ export default function ColorsTab({ prefs, onChange, defaultColor }: ColorsTabPr
                 ? "bg-primary/15 text-primary border border-primary/30"
                 : "bg-muted/30 text-muted-foreground border border-border/40 hover:text-foreground"
             )}
-            title={linked ? "Each color changes only its own target" : "Changing one color updates them all"}
+            title={linked ? tr("ColorsTab.eachColorChangesOnlyIts") : tr("ColorsTab.changingOneColorUpdatesThem")}
           >
             {linked ? <Link2 size={12} /> : <Link2Off size={12} />}
-            {linked ? "Linked" : "Independent"}
+            {linked ? tr("ColorsTab.linked") : tr("ColorsTab.independent")}
           </button>
         </div>
 
@@ -304,7 +309,7 @@ export default function ColorsTab({ prefs, onChange, defaultColor }: ColorsTabPr
             />
             <div>
               <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                Editing
+                {tr("ColorsTab.editing")}
               </div>
               <div className="text-sm font-semibold text-foreground">
                 {TARGETS.find((t) => t.key === activeKey)?.label}
@@ -329,16 +334,16 @@ export default function ColorsTab({ prefs, onChange, defaultColor }: ColorsTabPr
             onClick={clearActive}
             disabled={!isCustom && !linked}
             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-            title="Reset to your tier default"
+            title={tr("ColorsTab.resetToYourTierDefault")}
           >
             <RotateCcw size={11} />
-            Default
+            {tr("ColorsTab.default")}
           </button>
         </div>
 
         <div className="space-y-3">
           <SliderRow
-            label="Hue"
+            label={tr("ColorsTab.hue")}
             value={hsl.h}
             min={0}
             max={360}
@@ -347,7 +352,7 @@ export default function ColorsTab({ prefs, onChange, defaultColor }: ColorsTabPr
             valueText={`${Math.round(hsl.h)}\u00b0`}
           />
           <SliderRow
-            label="Saturation"
+            label={tr("ColorsTab.saturation")}
             value={hsl.s}
             min={0}
             max={100}
@@ -356,7 +361,7 @@ export default function ColorsTab({ prefs, onChange, defaultColor }: ColorsTabPr
             valueText={`${Math.round(hsl.s)}%`}
           />
           <SliderRow
-            label="Lightness"
+            label={tr("ColorsTab.lightness")}
             value={hsl.l}
             min={5}
             max={95}
@@ -370,9 +375,9 @@ export default function ColorsTab({ prefs, onChange, defaultColor }: ColorsTabPr
       <div className="rounded-2xl border border-border/60 bg-card/30 p-4 sm:p-5 space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-bold text-foreground">Auto-fill harmony</h3>
+            <h3 className="text-sm font-bold text-foreground">{tr("ColorsTab.autoFillHarmony")}</h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Generates the other five colors from the current pick.
+              {tr("ColorsTab.generatesTheOtherFiveColors")}
             </p>
           </div>
         </div>
@@ -395,7 +400,7 @@ export default function ColorsTab({ prefs, onChange, defaultColor }: ColorsTabPr
                   ))}
                 </div>
                 <div className="text-[11px] font-semibold text-foreground capitalize">
-                  {rule === "mono" ? "Monochrome" : rule}
+                  {rule === "mono" ? tr("ColorsTab.monochrome") : rule}
                 </div>
               </button>
             );
@@ -405,7 +410,7 @@ export default function ColorsTab({ prefs, onChange, defaultColor }: ColorsTabPr
 
       {recent.length > 0 && (
         <div className="rounded-2xl border border-border/60 bg-card/30 p-4 sm:p-5 space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Recent</h3>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{tr("ColorsTab.recent")}</h3>
           <div className="flex flex-wrap gap-2">
             {recent.map((c) => (
               <button
@@ -421,7 +426,7 @@ export default function ColorsTab({ prefs, onChange, defaultColor }: ColorsTabPr
       )}
 
       <div className="rounded-2xl border border-border/60 bg-card/30 p-4 sm:p-5 space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Presets</h3>
+        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{tr("ColorsTab.presets")}</h3>
         <div className="grid grid-cols-7 sm:grid-cols-14 gap-1.5">
           {COLOR_PRESETS.map((p) => (
             <button

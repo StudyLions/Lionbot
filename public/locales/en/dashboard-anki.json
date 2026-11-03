@@ -1,0 +1,43 @@
+{
+  "AnkiDashboardPage": {
+    "ankiDevicesLionbot": "Anki Devices | LionBot",
+    "manageAnkiAddonsPairedTo": "Manage Anki addons paired to your LionBot account."
+  },
+  "PageInner": {
+    "signOutThisDeviceThe": "Sign out this device? The addon will need to re-pair.",
+    "couldnTSignOutThat": "Couldn't sign out that device",
+    "signOutAllOfYour": "Sign out ALL of your Anki devices? They'll all need to re-pair.",
+    "couldnTSignOutDevices": "Couldn't sign out devices",
+    "couldnTRename": "Couldn't rename",
+    "loading": "Loading…",
+    "ankiDevices": "Anki devices",
+    "manageAnkiAddonsPairedTo": "Manage Anki addons paired to your LionBot account.",
+    "couldnTLoadSomeData": "Couldn't load some data",
+    "yourAnkiImpact": "Your Anki impact",
+    "reviewsToday": "Reviews today",
+    "thisWeek": "This week",
+    "allTime": "All time",
+    "dayStreak": "Day streak",
+    "globalRank": "Global rank #{{all_time}}",
+    "reviewsEarnGoldXpFor": "Reviews earn gold + XP for your LionGotchi on every server",
+    "yourLiongotchi": "Your LionGotchi",
+    "level": "Level {{level}}",
+    "food": "Food",
+    "bath": "Bath",
+    "sleep": "Sleep",
+    "ankiReviewsAreGlobalThey": "Anki reviews are global — they earn gold and XP for your LionGotchi and count toward the global Anki leaderboard, on every server you're in. Review some cards in Anki to see your stats here.",
+    "connectedDevices": "Connected devices",
+    "signOutEverywhere": "Sign out everywhere",
+    "noAnkiDevicesPairedYet": "No Anki devices paired yet. Install the addon to get started.",
+    "revoked": "Revoked",
+    "v": "v{{addon_version}}",
+    "paired": "Paired {{value}}",
+    "revoked2": "· Revoked {{value}}",
+    "lastSeen": "· Last seen {{value}}",
+    "rename": "Rename",
+    "signOutThisDevice": "Sign out this device",
+    "donTHaveTheAddon": "Don't have the addon yet?",
+    "installLiongotchiForAnkiTo": "Install LionGotchi for Anki to start earning rewards from your reviews.",
+    "download": "Download"
+  }
+}

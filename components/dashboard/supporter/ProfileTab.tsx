@@ -12,6 +12,9 @@ import { Type, Snowflake, Calendar, Mail, Timer, Palette as PaletteIcon, Info } 
 import { cn } from "@/lib/utils";
 import { isValidHexColor } from "@/constants/CardEffectPresets";
 import type { CardPreferences, TimerPreferences } from "./types";
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-supporter.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface ProfileTabProps {
   prefs: CardPreferences;
@@ -42,6 +45,8 @@ function isSeasonalActive(now = new Date()): { label: string; glyph: string; sty
 }
 
 function MockEmbed({ color, bio }: { color: string; bio: string | null }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-supporter")
   return (
     <div
       className="relative rounded-md overflow-hidden"
@@ -52,24 +57,19 @@ function MockEmbed({ color, bio }: { color: string; bio: string | null }) {
         style={{ background: color, boxShadow: `0 0 12px ${color}88` }}
       />
       <div className="ps-3.5 pe-3 py-2.5">
-        <div className="text-[12px] font-semibold text-white">Daily Study Summary</div>
+        <div className="text-[12px] font-semibold text-white">{t("MockEmbed.dailyStudySummary")}</div>
         <div className="text-[11px] text-[#DBDEE1] mt-0.5 leading-snug">
-          You studied <span className="font-bold text-white">2h 14m</span> across 4 sessions.
+          <Trans t={t} i18nKey="MockEmbed.youStudied2h14mAcross" components={{ c0: <span className="font-bold text-white" /> }} />
           {bio && (
             <>
               <br />
-              <span className="italic text-[#A8ABB0]">&ldquo;{bio}&rdquo;</span>
+              <Trans t={t} i18nKey="MockEmbed.text" components={{ c0: <span className="italic text-[#A8ABB0]" /> }} values={{ bio }} />
             </>
           )}
         </div>
         <div className="mt-1.5 flex items-center gap-2">
-          <span className="text-[10px] text-[#949BA4]">Streak</span>
-          <span
-            className="px-1.5 py-0.5 rounded text-[10px] font-bold text-white"
-            style={{ background: color }}
-          >
-            14 days
-          </span>
+          <Trans t={t} i18nKey="MockEmbed.streak14Days" components={{ c0: <span className="text-[10px] text-[#949BA4]" />, c1: <span className="px-1.5 py-0.5 rounded text-[10px] font-bold text-white"
+            style={{ background: color }} /> }} />
         </div>
       </div>
     </div>
@@ -83,6 +83,8 @@ export default function ProfileTab({
   onTimerChange,
   defaultEmbedColor,
 }: ProfileTabProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-supporter")
   const [showCalendar, setShowCalendar] = useState(false);
   const embedColor = prefs.embed_color || defaultEmbedColor;
   const active = isSeasonalActive();
@@ -98,9 +100,9 @@ export default function ProfileTab({
         <div className="flex items-start gap-2">
           <Type size={14} className="text-primary mt-0.5" />
           <div>
-            <h3 className="text-sm font-bold text-foreground">Bio / status text</h3>
+            <h3 className="text-sm font-bold text-foreground">{t("ProfileTab.bioStatusText")}</h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              A short message that shows on your profile card. Up to 50 characters.
+              {t("ProfileTab.aShortMessageThatShows")}
             </p>
           </div>
         </div>
@@ -108,20 +110,20 @@ export default function ProfileTab({
           type="text"
           value={prefs.bio_text || ""}
           onChange={(e) => onPrefsChange({ bio_text: e.target.value.slice(0, 50) || null })}
-          placeholder="e.g. Grinding for finals\u2026"
+          placeholder={t("ProfileTab.eGGrindingForFinals")}
           maxLength={50}
           className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring/40"
         />
         <div className="flex items-center justify-between">
           <p className="text-[10px] text-muted-foreground">
-            {(prefs.bio_text || "").length}/50 characters
+            {t("ProfileTab.n50Characters", { length: (prefs.bio_text || "").length })}
           </p>
           {prefs.bio_text && (
             <button
               onClick={() => onPrefsChange({ bio_text: null })}
               className="text-[10px] text-muted-foreground hover:text-foreground underline"
             >
-              Clear
+              {t("ProfileTab.clear")}
             </button>
           )}
         </div>
@@ -132,10 +134,9 @@ export default function ProfileTab({
           <div className="flex items-start gap-2">
             <Snowflake size={14} className="text-primary mt-0.5" />
             <div>
-              <h3 className="text-sm font-bold text-foreground">Seasonal effects</h3>
+              <h3 className="text-sm font-bold text-foreground">{t("ProfileTab.seasonalEffects")}</h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Auto-switch your particle style by date — snowflakes in winter, hearts on
-                Valentine&apos;s, etc.
+                {t("ProfileTab.autoSwitchYourParticleStyle")}
               </p>
             </div>
           </div>
@@ -163,7 +164,7 @@ export default function ProfileTab({
           className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
         >
           <Calendar size={12} />
-          {showCalendar ? "Hide" : "Show"} seasonal calendar
+          {t("ProfileTab.seasonalCalendar", { value: showCalendar ? t("ProfileTab.hide") : t("ProfileTab.show") })}
         </button>
 
         {showCalendar && (
@@ -191,7 +192,7 @@ export default function ProfileTab({
             {active && (
               <div className="flex items-center gap-1.5 px-2.5 py-1 mt-1 text-[10px] text-primary">
                 <Info size={10} />
-                Currently active: <span className="font-semibold">{active.label}</span>
+                <Trans t={t} i18nKey="ProfileTab.currentlyActive" components={{ c0: <span className="font-semibold" /> }} values={{ label: active.label }} />
               </div>
             )}
           </div>
@@ -203,9 +204,9 @@ export default function ProfileTab({
           <div className="flex items-start gap-2">
             <Mail size={14} className="text-primary mt-0.5" />
             <div>
-              <h3 className="text-sm font-bold text-foreground">Embed accent</h3>
+              <h3 className="text-sm font-bold text-foreground">{t("ProfileTab.embedAccent")}</h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Color of bot embeds (reminders, daily summaries, etc.).
+                {t("ProfileTab.colorOfBotEmbedsReminders")}
               </p>
             </div>
           </div>
@@ -228,7 +229,7 @@ export default function ProfileTab({
                 onClick={() => onPrefsChange({ embed_color: null })}
                 className="text-[10px] text-muted-foreground hover:text-foreground underline whitespace-nowrap"
               >
-                Default
+                {t("ProfileTab.default")}
               </button>
             )}
           </div>
@@ -240,9 +241,9 @@ export default function ProfileTab({
         <div className="flex items-start gap-2">
           <Timer size={14} className="text-primary mt-0.5" />
           <div>
-            <h3 className="text-sm font-bold text-foreground">Pomodoro timer</h3>
+            <h3 className="text-sm font-bold text-foreground">{t("ProfileTab.pomodoroTimer")}</h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Tweak your timer&apos;s accent color and the three stage labels.
+              {t("ProfileTab.tweakYourTimerSAccent")}
             </p>
           </div>
         </div>
@@ -250,7 +251,7 @@ export default function ProfileTab({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="sm:col-span-3">
             <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
-              Accent color
+              {t("ProfileTab.accentColor")}
             </label>
             <div className="flex items-center gap-2">
               <input
@@ -260,14 +261,14 @@ export default function ProfileTab({
                 className="h-8 w-10 rounded-md border border-border/40 bg-transparent cursor-pointer"
               />
               <span className="text-xs text-muted-foreground">
-                {timerPrefs.custom_accent_color || "Using theme default"}
+                {timerPrefs.custom_accent_color || t("ProfileTab.usingThemeDefault")}
               </span>
               {timerPrefs.custom_accent_color && (
                 <button
                   onClick={() => onTimerChange({ custom_accent_color: null })}
                   className="text-[10px] text-muted-foreground hover:text-foreground underline ms-auto"
                 >
-                  Reset
+                  {t("ProfileTab.reset")}
                 </button>
               )}
             </div>
@@ -298,7 +299,7 @@ export default function ProfileTab({
 
         <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
           <PaletteIcon size={10} />
-          Saves automatically a moment after you finish typing.
+          {t("ProfileTab.savesAutomaticallyAMomentAfter")}
         </div>
       </div>
     </div>

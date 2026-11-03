@@ -1,0 +1,23 @@
+{
+  "VoiceTimeEditorAdminPage": {
+    "settingsSavedAllow12": "Settings saved — allow 1-2 min to take effect",
+    "failedToSaveSettings": "Failed to save settings",
+    "voiceTimeEditorLionbot": "Voice Time Editor - {{serverName}} - LionBot",
+    "configureVoiceTimeEditor": "Configure Voice Time Editor",
+    "voiceTimeEditor": "Voice Time Editor",
+    "letMembersAddMissedStudy": "Let members add missed study sessions and edit their session history. Stats only — no coins or XP.",
+    "letYourMembersAddMissed": "Let your members add missed study sessions, edit durations, and recover lost streaks — all with full audit logging and monthly limits you control.",
+    "configuration": "Configuration",
+    "enableVoiceTimeEditor": "Enable Voice Time Editor",
+    "whenEnabledMembersCanAdd": "When enabled, members can add and edit study sessions from their dashboard",
+    "monthlyEditLimitPerUser": "Monthly edit limit per user",
+    "howManySessionAddsEdits": "How many session adds/edits each member can make per calendar month",
+    "autoDisableAfterOptional": "Auto-disable after (optional)",
+    "ifSetTheFeatureAutomatically": "If set, the feature automatically disables after this date",
+    "clear": "Clear",
+    "manualSessionsOnlyAffectStats": "Manual sessions only affect <c0>stats, leaderboards, and streaks</c0>.",
+    "theyDoNotEarnCoins": "They do <c0>not</c0> earn coins, XP, or affect LionGotchi. Every edit is logged in an audit trail.",
+    "usageThisMonth": "Usage This Month",
+    "totalEditsAcrossAllMembers": "total edits across all members"
+  }
+}

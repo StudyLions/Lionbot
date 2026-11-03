@@ -6,6 +6,9 @@
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { startOfWeekMonday } from "@/lib/voiceEditorTimeline"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-voice-editor.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface VoiceEditorWeekNavProps {
   /** Monday 00:00 local of the displayed week */
@@ -19,6 +22,8 @@ export default function VoiceEditorWeekNav({
   onWeekMondayChange,
   className,
 }: VoiceEditorWeekNavProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-voice-editor")
   const sunday = new Date(weekMonday)
   sunday.setDate(sunday.getDate() + 6)
 
@@ -54,7 +59,7 @@ export default function VoiceEditorWeekNav({
           type="button"
           onClick={goPrev}
           className="p-2 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-          aria-label="Previous week"
+          aria-label={t("VoiceEditorWeekNav.previousWeek")}
         >
           <ChevronLeft className="rtl:-scale-x-100" size={18} />
         </button>
@@ -62,7 +67,7 @@ export default function VoiceEditorWeekNav({
           type="button"
           onClick={goNext}
           className="p-2 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-          aria-label="Next week"
+          aria-label={t("VoiceEditorWeekNav.nextWeek")}
         >
           <ChevronRight className="rtl:-scale-x-100" size={18} />
         </button>
@@ -79,7 +84,7 @@ export default function VoiceEditorWeekNav({
             : "border-primary/40 text-primary hover:bg-primary/10"
         )}
       >
-        This week
+        {t("VoiceEditorWeekNav.thisWeek")}
       </button>
     </div>
   )

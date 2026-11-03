@@ -27,6 +27,9 @@ import { useEffect, useState } from "react"
 // Purpose: Add Link and useRouter for room history cross-link
 import Link from "next/link"
 import { useRouter } from "next/router"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
@@ -256,10 +259,12 @@ interface TierLadderProps {
 }
 
 function TierLadder({ ladder, activeOffenseCount, atPermanentTier }: TierLadderProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server")
   if (ladder.length === 0) {
     return (
       <p className="text-[11px] text-muted-foreground/70 italic">
-        No escalation ladder configured -- next offense applies the server default duration.
+        {t("TierLadder.noEscalationLadderConfiguredNext")}
       </p>
     )
   }
@@ -289,7 +294,7 @@ function TierLadder({ ladder, activeOffenseCount, atPermanentTier }: TierLadderP
                   : `Tier ${tier.tier}: ${tier.label}`
               }
             >
-              T{tier.tier} {tier.label}
+              {t("TierLadder.t", { tier: tier.tier, label: tier.label })}
             </div>
             {i < ladder.length - 1 && <ArrowRight size={10} className="text-muted-foreground/40 rtl:-scale-x-100" />}
           </div>
@@ -297,7 +302,7 @@ function TierLadder({ ladder, activeOffenseCount, atPermanentTier }: TierLadderP
       })}
       {atPermanentTier && (
         <span className="ms-1 text-[10px] uppercase tracking-wider text-red-400 font-bold">
-          Next offense: Permanent
+          {t("TierLadder.nextOffensePermanent")}
         </span>
       )}
     </div>
@@ -311,6 +316,8 @@ interface BlacklistTypeCardProps {
 }
 
 function BlacklistTypeCard({ kind, entry, onResolveActive }: BlacklistTypeCardProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server")
   const isVideo = kind === "STUDY_BAN"
   const Icon = isVideo ? Video : MonitorSmartphone
   const accent = isVideo ? "red" : "amber"
@@ -326,11 +333,11 @@ function BlacklistTypeCard({ kind, entry, onResolveActive }: BlacklistTypeCardPr
         <Icon size={14} className={a.iconText} />
         <span className="text-sm font-semibold text-foreground">{entry.label}</span>
         <div className="ms-auto flex items-center gap-1 text-[10px] text-muted-foreground">
-          <span><span className="font-bold text-foreground">{entry.total}</span> total</span>
+          <span><Trans t={t} i18nKey="BlacklistTypeCard.total" components={{ c0: <span className="font-bold text-foreground" /> }} values={{ total: entry.total }} /></span>
           <span className="opacity-30">|</span>
-          <span><span className="font-bold text-red-400">{entry.active}</span> active</span>
+          <span><Trans t={t} i18nKey="BlacklistTypeCard.active" components={{ c0: <span className="font-bold text-red-400" /> }} values={{ active: entry.active }} /></span>
           <span className="opacity-30">|</span>
-          <span><span className="font-bold text-emerald-400">{entry.pardoned}</span> resolved</span>
+          <span><Trans t={t} i18nKey="BlacklistTypeCard.resolved" components={{ c0: <span className="font-bold text-emerald-400" /> }} values={{ pardoned: entry.pardoned }} /></span>
         </div>
       </div>
 
@@ -338,12 +345,12 @@ function BlacklistTypeCard({ kind, entry, onResolveActive }: BlacklistTypeCardPr
         <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-red-500/10 border border-red-500/25">
           <div className="min-w-0">
             <p className="text-[11px] text-red-300 font-semibold flex items-center gap-1.5">
-              <Ban size={11} /> Currently blacklisted
+              <Ban size={11} />{" "}{t("BlacklistTypeCard.currentlyBlacklisted")}
             </p>
             <p className="text-[10px] text-muted-foreground mt-0.5">
               {formatExpiryRelative(current.expiry, current.isPermanent)}
               {!current.isPermanent && current.expiry && (
-                <span className="opacity-60"> -- expires {formatDateTime(current.expiry)}</span>
+                <span className="opacity-60">{" "}{t("BlacklistTypeCard.expires", { value: formatDateTime(current.expiry) })}</span>
               )}
             </p>
           </div>
@@ -351,13 +358,13 @@ function BlacklistTypeCard({ kind, entry, onResolveActive }: BlacklistTypeCardPr
             onClick={() => onResolveActive(current.ticketId)}
             className="text-[10px] px-2 py-1 rounded-md bg-red-500/20 text-red-300 border border-red-500/30 hover:bg-red-500/30 transition-colors flex items-center gap-1 flex-shrink-0"
           >
-            <CheckCircle2 size={10} /> End early
+            <CheckCircle2 size={10} />{" "}{t("BlacklistTypeCard.endEarly")}
           </button>
         </div>
       )}
 
       <div>
-        <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 mb-1.5">Escalation ladder</p>
+        <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 mb-1.5">{t("BlacklistTypeCard.escalationLadder")}</p>
         <TierLadder
           ladder={entry.ladder}
           activeOffenseCount={entry.active}
@@ -367,7 +374,7 @@ function BlacklistTypeCard({ kind, entry, onResolveActive }: BlacklistTypeCardPr
 
       {entry.nextTier && entry.active > 0 && (
         <p className="text-[10px] text-amber-400/80">
-          Next offense escalates to Tier {entry.nextTier.tier}: <span className="font-mono">{entry.nextTier.label}</span>
+          <Trans t={t} i18nKey="BlacklistTypeCard.nextOffenseEscalatesToTier" components={{ c0: <span className="font-mono" /> }} values={{ tier: entry.nextTier.tier, label: entry.nextTier.label }} />
         </p>
       )}
     </div>
@@ -379,6 +386,8 @@ function BlacklistTypeCard({ kind, entry, onResolveActive }: BlacklistTypeCardPr
 // --- AI-MODIFIED (2026-04-17) ---
 // Purpose: Accept optional onReset / isAdmin to render the new Reset button
 export default function MemberDetailPanel({ open, onClose, data, loading, onWarn, onNote, onRestrict, onResolve, onAdjustCoins, onRefund, refreshNonce, isAdmin, onReset }: Props) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server")
 // --- END AI-MODIFIED ---
   const [copiedId, setCopiedId] = useState(false)
   // --- AI-MODIFIED (2026-03-22) ---
@@ -430,7 +439,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
     if (!serverId || !currentUserId) return
     const trimmed = dmContent.trim()
     if (trimmed.length === 0) {
-      setDmError("Type a message before sending.")
+      setDmError(tr("MemberDetailPanel.typeAMessageBeforeSending"))
       return
     }
     setDmSending(true)
@@ -457,7 +466,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
         closeDmComposer()
       }, 1500)
     } catch (err) {
-      setDmError(err instanceof Error ? err.message : "Failed to send DM")
+      setDmError(err instanceof Error ? err.message : tr("MemberDetailPanel.failedToSendDm"))
     } finally {
       setDmSending(false)
     }
@@ -479,7 +488,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
         return (await r.json()) as BlacklistHistoryResponse
       })
       .then((json) => { if (!cancelled) setBlacklistData(json) })
-      .catch((err: Error) => { if (!cancelled) setBlacklistError(err.message || "Failed to load") })
+      .catch((err: Error) => { if (!cancelled) setBlacklistError(err.message || tr("MemberDetailPanel.failedToLoad")) })
       .finally(() => { if (!cancelled) setBlacklistLoading(false) })
     return () => { cancelled = true }
   }, [activeTab, serverId, currentUserId, blacklistFetchKey, refreshNonce])
@@ -536,15 +545,15 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                     <button onClick={handleCopyId} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors mt-0.5">
                       <span className="font-mono">{data.member.userId}</span>
                       <Copy size={11} />
-                      {copiedId && <span className="text-emerald-400 text-[10px]">Copied</span>}
+                      {copiedId && <span className="text-emerald-400 text-[10px]">{tr("MemberDetailPanel.copied")}</span>}
                     </button>
                     <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground">
-                      {data.member.firstJoined && <span>Joined {formatDate(data.member.firstJoined)}</span>}
+                      {data.member.firstJoined && <span>{tr("MemberDetailPanel.joined", { value: formatDate(data.member.firstJoined) })}</span>}
                       {data.member.lastActive && (
-                        <><span className="opacity-30">|</span><span>Active {formatDate(data.member.lastActive)}</span></>
+                        <><Trans t={tr} i18nKey="MemberDetailPanel.active" components={{ c0: <span className="opacity-30" />, c1: <span /> }} values={{ value: formatDate(data.member.lastActive) }} /></>
                       )}
                     </div>
-                    <p className="text-[10px] text-muted-foreground/50 mt-1">LionBot member data -- not Discord server data</p>
+                    <p className="text-[10px] text-muted-foreground/50 mt-1">{tr("MemberDetailPanel.lionbotMemberDataNotDiscord")}</p>
                   </div>
                 </div>
               </SheetHeader>
@@ -555,41 +564,41 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
               <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1">
                 <div className="px-6 pt-4">
                   <TabsList className="w-full bg-muted/50 border border-border">
-                    <TabsTrigger value="overview" className="flex-1 text-[11px] px-2">Overview</TabsTrigger>
-                    <TabsTrigger value="sessions" className="flex-1 text-[11px] px-2">Sessions</TabsTrigger>
-                    <TabsTrigger value="records" className="flex-1 text-[11px] px-2">Records</TabsTrigger>
-                    <TabsTrigger value="blacklist" className="flex-1 text-[11px] px-2">Blacklist</TabsTrigger>
-                    <TabsTrigger value="economy" className="flex-1 text-[11px] px-2">Economy</TabsTrigger>
+                    <TabsTrigger value="overview" className="flex-1 text-[11px] px-2">{tr("MemberDetailPanel.overview")}</TabsTrigger>
+                    <TabsTrigger value="sessions" className="flex-1 text-[11px] px-2">{tr("MemberDetailPanel.sessions")}</TabsTrigger>
+                    <TabsTrigger value="records" className="flex-1 text-[11px] px-2">{tr("MemberDetailPanel.records")}</TabsTrigger>
+                    <TabsTrigger value="blacklist" className="flex-1 text-[11px] px-2">{tr("MemberDetailPanel.blacklist")}</TabsTrigger>
+                    <TabsTrigger value="economy" className="flex-1 text-[11px] px-2">{tr("MemberDetailPanel.economy")}</TabsTrigger>
                   </TabsList>
                 </div>
               {/* --- END AI-MODIFIED --- */}
 
                 {/* ====== OVERVIEW ====== */}
                 <TabsContent value="overview" className="px-6 pb-6 space-y-4">
-                  <p className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium">Bot Activity Stats</p>
+                  <p className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium">{tr("MemberDetailPanel.botActivityStats")}</p>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="bg-muted/30 rounded-xl p-3">
-                      <div className="flex items-center gap-1.5 text-emerald-400/70 mb-1"><Clock size={12} /><span className="text-[10px] uppercase tracking-wider">Productive Time</span></div>
-                      <p className="text-lg font-bold text-foreground">{data.member.trackedTimeHours}h</p>
+                      <div className="flex items-center gap-1.5 text-emerald-400/70 mb-1"><Clock size={12} /><Trans t={tr} i18nKey="MemberDetailPanel.productiveTime" components={{ c0: <span className="text-[10px] uppercase tracking-wider" /> }} /></div>
+                      <p className="text-lg font-bold text-foreground">{tr("MemberDetailPanel.h", { trackedTimeHours: data.member.trackedTimeHours })}</p>
                     </div>
                     <div className="bg-muted/30 rounded-xl p-3">
-                      <div className="flex items-center gap-1.5 text-amber-400/70 mb-1"><Coins size={12} /><span className="text-[10px] uppercase tracking-wider">Coins</span></div>
+                      <div className="flex items-center gap-1.5 text-amber-400/70 mb-1"><Coins size={12} /><Trans t={tr} i18nKey="MemberDetailPanel.coins" components={{ c0: <span className="text-[10px] uppercase tracking-wider" /> }} /></div>
                       <p className="text-lg font-bold text-foreground">{data.member.coins.toLocaleString()}</p>
                     </div>
                     <div className="bg-muted/30 rounded-xl p-3">
-                      <div className="flex items-center gap-1.5 text-purple-400/70 mb-1"><Dumbbell size={12} /><span className="text-[10px] uppercase tracking-wider">Workouts</span></div>
+                      <div className="flex items-center gap-1.5 text-purple-400/70 mb-1"><Dumbbell size={12} /><Trans t={tr} i18nKey="MemberDetailPanel.workouts" components={{ c0: <span className="text-[10px] uppercase tracking-wider" /> }} /></div>
                       <p className="text-lg font-bold text-foreground">{data.member.workoutCount}</p>
                     </div>
                     <div className="bg-muted/30 rounded-xl p-3">
-                      <div className="flex items-center gap-1.5 text-blue-400/70 mb-1"><TrendingUp size={12} /><span className="text-[10px] uppercase tracking-wider">Season XP</span></div>
+                      <div className="flex items-center gap-1.5 text-blue-400/70 mb-1"><TrendingUp size={12} /><Trans t={tr} i18nKey="MemberDetailPanel.seasonXp" components={{ c0: <span className="text-[10px] uppercase tracking-wider" /> }} /></div>
                       <p className="text-lg font-bold text-foreground">{data.seasonStats?.xpStats?.toLocaleString() ?? 0}</p>
                     </div>
                     <div className="bg-muted/30 rounded-xl p-3">
-                      <div className="flex items-center gap-1.5 text-cyan-400/70 mb-1"><CheckSquare size={12} /><span className="text-[10px] uppercase tracking-wider">Tasks Done</span></div>
+                      <div className="flex items-center gap-1.5 text-cyan-400/70 mb-1"><CheckSquare size={12} /><Trans t={tr} i18nKey="MemberDetailPanel.tasksDone" components={{ c0: <span className="text-[10px] uppercase tracking-wider" /> }} /></div>
                       <p className="text-lg font-bold text-foreground">{data.taskStats.totalCompleted}<span className="text-xs text-muted-foreground ms-1">/ {data.taskStats.totalCreated}</span></p>
                     </div>
                     <div className="bg-muted/30 rounded-xl p-3">
-                      <div className="flex items-center gap-1.5 text-indigo-400/70 mb-1"><CalendarCheck size={12} /><span className="text-[10px] uppercase tracking-wider">Attendance</span></div>
+                      <div className="flex items-center gap-1.5 text-indigo-400/70 mb-1"><CalendarCheck size={12} /><Trans t={tr} i18nKey="MemberDetailPanel.attendance" components={{ c0: <span className="text-[10px] uppercase tracking-wider" /> }} /></div>
                       <p className="text-lg font-bold text-foreground">{data.schedule.attendanceRate}%</p>
                     </div>
                   </div>
@@ -599,10 +608,9 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                   {data.room && (
                     <div className="flex items-center gap-3 px-3 py-2.5 bg-muted/30 rounded-xl text-sm">
                       <Home size={14} className="text-indigo-400 flex-shrink-0" />
-                      <span className="text-foreground font-medium truncate">{data.room.name || "Private Room"}</span>
-                      <span className="text-warning font-mono text-xs">{data.room.coinBalance} coins</span>
+                      <Trans t={tr} i18nKey="MemberDetailPanel.coins2" components={{ c0: <span className="text-foreground font-medium truncate" />, c1: <span className="text-warning font-mono text-xs" /> }} values={{ value: data.room.name || tr("MemberDetailPanel.privateRoom"), coinBalance: data.room.coinBalance }} />
                       <Link href={`/dashboard/servers/${serverId}/rooms?search=${data.member.userId}`}>
-                        <a className="ms-auto text-[10px] text-primary hover:text-primary/80 whitespace-nowrap">Room History →</a>
+                        <Trans t={tr} i18nKey="MemberDetailPanel.roomHistory" components={{ c0: <a className="ms-auto text-[10px] text-primary hover:text-primary/80 whitespace-nowrap" /> }} />
                       </Link>
                     </div>
                   )}
@@ -611,35 +619,35 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                   {data.savedRolesCount > 0 && (
                     <div className="flex items-center gap-3 px-3 py-2.5 bg-muted/30 rounded-xl text-sm">
                       <Save size={14} className="text-muted-foreground flex-shrink-0" />
-                      <span className="text-muted-foreground">{data.savedRolesCount} saved role{data.savedRolesCount !== 1 ? "s" : ""} (restored on rejoin)</span>
+                      <Trans t={tr} i18nKey="MemberDetailPanel.savedRoleRestoredOnRejoin" components={{ c0: <span className="text-muted-foreground" /> }} values={{ savedRolesCount: data.savedRolesCount, value: data.savedRolesCount !== 1 ? tr("MemberDetailPanel.s") : "" }} />
                     </div>
                   )}
 
                   <div className="pt-2">
-                    <p className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium mb-2">Quick Actions</p>
+                    <p className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium mb-2">{tr("MemberDetailPanel.quickActions")}</p>
                     <div className="grid grid-cols-2 gap-2">
                       <button onClick={onWarn} className="flex flex-col px-3 py-2 bg-amber-500/10 border border-amber-500/20 rounded-lg text-sm text-amber-400 hover:bg-amber-500/15 transition-colors">
-                        <span className="flex items-center gap-2"><AlertTriangle size={14} /> Add Warning</span>
-                        <span className="text-[10px] text-amber-400/50 mt-0.5">Adds a bot warning record</span>
+                        <span className="flex items-center gap-2"><AlertTriangle size={14} />{" "}{tr("MemberDetailPanel.addWarning")}</span>
+                        <Trans t={tr} i18nKey="MemberDetailPanel.addsABotWarningRecord" components={{ c0: <span className="text-[10px] text-amber-400/50 mt-0.5" /> }} />
                       </button>
                       <button onClick={onNote} className="flex flex-col px-3 py-2 bg-indigo-500/10 border border-indigo-500/20 rounded-lg text-sm text-indigo-400 hover:bg-indigo-500/15 transition-colors">
-                        <span className="flex items-center gap-2"><FileText size={14} /> Add Note</span>
-                        <span className="text-[10px] text-indigo-400/50 mt-0.5">Private admin-only note</span>
+                        <span className="flex items-center gap-2"><FileText size={14} />{" "}{tr("MemberDetailPanel.addNote")}</span>
+                        <Trans t={tr} i18nKey="MemberDetailPanel.privateAdminOnlyNote" components={{ c0: <span className="text-[10px] text-indigo-400/50 mt-0.5" /> }} />
                       </button>
                       <button onClick={onAdjustCoins} className="flex flex-col px-3 py-2 bg-amber-500/10 border border-amber-500/20 rounded-lg text-sm text-amber-400 hover:bg-amber-500/15 transition-colors">
-                        <span className="flex items-center gap-2"><Coins size={14} /> Adjust Coins</span>
-                        <span className="text-[10px] text-amber-400/50 mt-0.5">Add, set, or reset balance</span>
+                        <span className="flex items-center gap-2"><Coins size={14} />{" "}{tr("MemberDetailPanel.adjustCoins")}</span>
+                        <Trans t={tr} i18nKey="MemberDetailPanel.addSetOrResetBalance" components={{ c0: <span className="text-[10px] text-amber-400/50 mt-0.5" /> }} />
                       </button>
                       <button onClick={onRestrict} className="flex flex-col px-3 py-2 bg-red-500/10 border border-red-500/20 rounded-lg text-sm text-red-400 hover:bg-red-500/15 transition-colors">
-                        <span className="flex items-center gap-2"><Ban size={14} /> Voice Restriction</span>
-                        <span className="text-[10px] text-red-400/50 mt-0.5">Block voice coin/XP earning</span>
+                        <span className="flex items-center gap-2"><Ban size={14} />{" "}{tr("MemberDetailPanel.voiceRestriction")}</span>
+                        <Trans t={tr} i18nKey="MemberDetailPanel.blockVoiceCoinXpEarning" components={{ c0: <span className="text-[10px] text-red-400/50 mt-0.5" /> }} />
                       </button>
                       {/* --- AI-MODIFIED (2026-04-17) --- */}
                       {/* Purpose: Admin-only "Reset stats..." action surfaced beside the destructive Restriction button */}
                       {isAdmin && onReset && (
                         <button onClick={onReset} className="col-span-2 flex flex-col px-3 py-2 bg-red-500/10 border border-red-500/30 rounded-lg text-sm text-red-300 hover:bg-red-500/15 transition-colors">
-                          <span className="flex items-center gap-2"><RotateCcw size={14} /> Reset stats...</span>
-                          <span className="text-[10px] text-red-300/60 mt-0.5">Selectively wipe voice/text time, XP, season, or coins (audited).</span>
+                          <span className="flex items-center gap-2"><RotateCcw size={14} />{" "}{tr("MemberDetailPanel.resetStats")}</span>
+                          <Trans t={tr} i18nKey="MemberDetailPanel.selectivelyWipeVoiceTextTime" components={{ c0: <span className="text-[10px] text-red-300/60 mt-0.5" /> }} />
                         </button>
                       )}
                       {/* --- END AI-MODIFIED --- */}
@@ -651,7 +659,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                 <TabsContent value="sessions" className="px-6 pb-6 space-y-3">
                   <SectionInfo text="Recent voice and text sessions tracked by LionBot in this server." />
                   {data.recentSessions.length === 0 ? (
-                    <div className="text-center py-10 text-muted-foreground"><Headphones size={32} className="mx-auto mb-2 opacity-40" /><p>No recent sessions</p></div>
+                    <div className="text-center py-10 text-muted-foreground"><Headphones size={32} className="mx-auto mb-2 opacity-40" /><p>{tr("MemberDetailPanel.noRecentSessions")}</p></div>
                   ) : (
                     <div className="space-y-1.5">
                       {data.recentSessions.map((s, i) => (
@@ -677,23 +685,23 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                       <ShieldAlert size={16} className="text-red-400 flex-shrink-0 mt-0.5" />
                       <div>
                         <p className="text-red-300 font-medium">
-                          {data.restrictionEscalation.priorRestrictions} prior restriction{data.restrictionEscalation.priorRestrictions !== 1 ? "s" : ""}
+                          {tr("MemberDetailPanel.priorRestriction", { priorRestrictions: data.restrictionEscalation.priorRestrictions, value: data.restrictionEscalation.priorRestrictions !== 1 ? tr("MemberDetailPanel.s") : "" })}
                         </p>
                         <p className="text-red-400/60 text-xs">
-                          Next auto-escalation: {data.restrictionEscalation.nextDuration} (based on server rules)
+                          {tr("MemberDetailPanel.nextAutoEscalationBasedOn", { nextDuration: data.restrictionEscalation.nextDuration })}
                         </p>
                       </div>
                     </div>
                   )}
 
                   <div className="flex items-center gap-2">
-                    <button onClick={onWarn} className="text-xs px-2.5 py-1.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-lg hover:bg-amber-500/15 transition-colors">+ Warning</button>
-                    <button onClick={onNote} className="text-xs px-2.5 py-1.5 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-lg hover:bg-indigo-500/15 transition-colors">+ Note</button>
-                    <button onClick={onRestrict} className="text-xs px-2.5 py-1.5 bg-red-500/10 text-red-400 border border-red-500/20 rounded-lg hover:bg-red-500/15 transition-colors">+ Restriction</button>
+                    <button onClick={onWarn} className="text-xs px-2.5 py-1.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-lg hover:bg-amber-500/15 transition-colors">{tr("MemberDetailPanel.warning")}</button>
+                    <button onClick={onNote} className="text-xs px-2.5 py-1.5 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-lg hover:bg-indigo-500/15 transition-colors">{tr("MemberDetailPanel.note")}</button>
+                    <button onClick={onRestrict} className="text-xs px-2.5 py-1.5 bg-red-500/10 text-red-400 border border-red-500/20 rounded-lg hover:bg-red-500/15 transition-colors">{tr("MemberDetailPanel.restriction")}</button>
                   </div>
 
                   {data.records.length === 0 ? (
-                    <div className="text-center py-10 text-muted-foreground"><FileText size={32} className="mx-auto mb-2 opacity-40" /><p>No records</p></div>
+                    <div className="text-center py-10 text-muted-foreground"><FileText size={32} className="mx-auto mb-2 opacity-40" /><p>{tr("MemberDetailPanel.noRecords")}</p></div>
                   ) : (
                     <div className="space-y-2">
                       {data.records.map((r) => {
@@ -713,17 +721,17 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                             {/* --- AI-MODIFIED (2026-04-17) ---
                                 Purpose: Add Screen Blacklist explanatory copy alongside Video Blacklist */}
                             {r.type === "STUDY_BAN" && isActive && (
-                              <p className="text-[10px] text-red-400/60 mb-1">This prevents the member from earning coins/XP in voice channels</p>
+                              <p className="text-[10px] text-red-400/60 mb-1">{tr("MemberDetailPanel.thisPreventsTheMemberFrom")}</p>
                             )}
                             {r.type === "SCREEN_BAN" && isActive && (
-                              <p className="text-[10px] text-red-400/60 mb-1">This prevents the member from streaming/screensharing in voice channels</p>
+                              <p className="text-[10px] text-red-400/60 mb-1">{tr("MemberDetailPanel.thisPreventsTheMemberFrom2")}</p>
                             )}
                             {/* --- END AI-MODIFIED --- */}
                             {r.expiry && isActive && (
-                              <p className="text-[10px] text-muted-foreground">Expires: {formatDateTime(r.expiry)}</p>
+                              <p className="text-[10px] text-muted-foreground">{tr("MemberDetailPanel.expires", { value: formatDateTime(r.expiry) })}</p>
                             )}
                             {r.pardonedReason && r.state === "PARDONED" && (
-                              <p className="text-[10px] text-muted-foreground">Resolved: {r.pardonedReason}</p>
+                              <p className="text-[10px] text-muted-foreground">{tr("MemberDetailPanel.resolved", { pardonedReason: r.pardonedReason })}</p>
                             )}
                             {isActive && (
                               <div className="mt-2">
@@ -741,7 +749,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                               </div>
                             )}
                             {isExpired && (
-                              <p className="mt-2 text-[10px] text-muted-foreground/50">Already expired -- no action needed</p>
+                              <p className="mt-2 text-[10px] text-muted-foreground/50">{tr("MemberDetailPanel.alreadyExpiredNoActionNeeded")}</p>
                             )}
                           </div>
                         )
@@ -763,17 +771,17 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                       <div className="flex items-center justify-between">
                         <p className="text-xs font-semibold text-indigo-300 flex items-center gap-1.5">
                           <Send size={12} />
-                          DM this member
+                          {tr("MemberDetailPanel.dmThisMember")}
                           {dmComposer.ticketId != null && (
                             <span className="text-[10px] text-muted-foreground font-normal">
-                              re: ticket #{dmComposer.ticketId}
+                              {tr("MemberDetailPanel.reTicket", { ticketId: dmComposer.ticketId })}
                             </span>
                           )}
                         </p>
                         <button
                           onClick={closeDmComposer}
                           className="text-muted-foreground hover:text-foreground p-0.5 rounded"
-                          title="Close composer"
+                          title={tr("MemberDetailPanel.closeComposer")}
                           disabled={dmSending}
                         >
                           <X size={14} />
@@ -782,7 +790,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                       <textarea
                         value={dmContent}
                         onChange={(e) => setDmContent(e.target.value.slice(0, 1500))}
-                        placeholder="Write a polite, helpful message. They will see it as an embed from the bot."
+                        placeholder={tr("MemberDetailPanel.writeAPoliteHelpfulMessage")}
                         className="w-full bg-background border border-border rounded-md px-2.5 py-2 text-sm resize-none focus:outline-none focus:border-indigo-500/40 min-h-[100px]"
                         disabled={dmSending}
                       />
@@ -795,9 +803,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                             disabled={dmSending || dmComposer.ticketId == null}
                             className="accent-indigo-500"
                           />
-                          <span className={dmComposer.ticketId == null ? "opacity-40" : ""}>
-                            Include ticket context (type, status, expiry)
-                          </span>
+                          <Trans t={tr} i18nKey="MemberDetailPanel.includeTicketContextTypeStatus" components={{ c0: <span className={dmComposer.ticketId == null ? "opacity-40" : ""} /> }} />
                         </label>
                         <span>{dmContent.length}/1500</span>
                       </div>
@@ -810,10 +816,10 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                           className="text-xs px-3 py-1.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/30 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
                         >
                           {dmSending ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />}
-                          {dmSending ? "Sending..." : "Send DM"}
+                          {dmSending ? tr("MemberDetailPanel.sending") : tr("MemberDetailPanel.sendDm")}
                         </button>
                         <p className="text-[10px] text-muted-foreground/60">
-                          A note will be added to the audit trail.
+                          {tr("MemberDetailPanel.aNoteWillBeAdded")}
                         </p>
                       </div>
                     </div>
@@ -822,19 +828,19 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                   {blacklistLoading && (
                     <div className="flex items-center justify-center py-10 text-muted-foreground">
                       <Loader2 size={18} className="animate-spin me-2" />
-                      <span className="text-sm">Loading blacklist history...</span>
+                      <Trans t={tr} i18nKey="MemberDetailPanel.loadingBlacklistHistory" components={{ c0: <span className="text-sm" /> }} />
                     </div>
                   )}
 
                   {blacklistError && !blacklistLoading && (
                     <div className="p-3 rounded-xl border border-red-500/20 bg-red-500/5 text-sm">
-                      <p className="text-red-300 font-medium">Couldn't load blacklist history</p>
+                      <p className="text-red-300 font-medium">{tr("MemberDetailPanel.couldnTLoadBlacklistHistory")}</p>
                       <p className="text-red-400/60 text-xs mt-1">{blacklistError}</p>
                       <button
                         onClick={() => setBlacklistFetchKey((k) => k + 1)}
                         className="mt-2 text-xs px-2 py-1 rounded-md bg-red-500/15 text-red-300 border border-red-500/25 hover:bg-red-500/25"
                       >
-                        Retry
+                        {tr("MemberDetailPanel.retry")}
                       </button>
                     </div>
                   )}
@@ -852,25 +858,25 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                         {totalAll === 0 ? (
                           <div className="text-center py-10 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
                             <CheckCircle2 size={28} className="mx-auto mb-2 text-emerald-400/80" />
-                            <p className="text-sm text-emerald-300 font-medium">Clean record</p>
+                            <p className="text-sm text-emerald-300 font-medium">{tr("MemberDetailPanel.cleanRecord")}</p>
                             <p className="text-[11px] text-muted-foreground mt-1">
-                              This member has never been auto-blacklisted on this server.
+                              {tr("MemberDetailPanel.thisMemberHasNeverBeen")}
                             </p>
                           </div>
                         ) : (
                           <>
                             <div className="flex items-center gap-2 flex-wrap">
                               <Badge variant={activeAll > 0 ? "error" : "default"} size="md" dot={activeAll > 0}>
-                                {activeAll > 0 ? `${activeAll} active` : "No active blacklist"}
+                                {activeAll > 0 ? `${activeAll} active` : tr("MemberDetailPanel.noActiveBlacklist")}
                               </Badge>
                               <Badge variant="default" size="md">{`${totalAll} total offenses`}</Badge>
                               {activeIds.length > 1 && (
                                 <button
                                   onClick={() => handleResolveAndRefresh(activeIds)}
                                   className="ms-auto text-xs px-2.5 py-1.5 rounded-lg bg-red-500/15 text-red-300 border border-red-500/25 hover:bg-red-500/25 flex items-center gap-1.5"
-                                  title="End all currently-active blacklists for this member"
+                                  title={tr("MemberDetailPanel.endAllCurrentlyActiveBlacklists")}
                                 >
-                                  <CheckCircle2 size={12} /> End all ({activeIds.length})
+                                  <CheckCircle2 size={12} />{" "}{tr("MemberDetailPanel.endAll", { length: activeIds.length })}
                                 </button>
                               )}
                             </div>
@@ -891,11 +897,11 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                             <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
                               <div className="flex items-center justify-between">
                                 <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 font-medium">
-                                  Last 12 months
+                                  {tr("MemberDetailPanel.last12Months")}
                                 </p>
                                 <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
-                                  <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-red-400/80" />Video</span>
-                                  <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-amber-400/80" />Screen</span>
+                                  <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-red-400/80" />{tr("MemberDetailPanel.video")}</span>
+                                  <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-amber-400/80" />{tr("MemberDetailPanel.screen")}</span>
                                 </div>
                               </div>
                               <MonthlySparkline monthly={bd.monthly} />
@@ -908,11 +914,11 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                             <div>
                               <div className="flex items-center justify-between mb-2">
                                 <p className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium flex items-center gap-1.5">
-                                  <History size={12} /> Recent offenses
+                                  <History size={12} />{" "}{tr("MemberDetailPanel.recentOffenses")}
                                 </p>
                                 {bd.recentTickets.length > visibleTickets.length && (
                                   <span className="text-[10px] text-muted-foreground/50">
-                                    Showing {visibleTickets.length} of {bd.recentTickets.length}
+                                    {tr("MemberDetailPanel.showingOf", { length: visibleTickets.length, length2: bd.recentTickets.length })}
                                   </span>
                                 )}
                               </div>
@@ -932,7 +938,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                                         {t.offenseNumber != null && t.totalTiers != null && (
                                           <span
                                             className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-border bg-muted/40 text-muted-foreground"
-                                            title={`Offense ${t.offenseNumber} of ${t.totalTiers} tiers`}
+                                            title={tr("MemberDetailPanel.offenseOfTiers", { offenseNumber: t.offenseNumber, totalTiers: t.totalTiers })}
                                           >
                                             #{t.offenseNumber}/{t.totalTiers}
                                           </span>
@@ -957,15 +963,15 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                                             onClick={() => handleResolveAndRefresh([t.ticketId])}
                                             className="text-[10px] px-2 py-0.5 rounded-md bg-red-500/15 text-red-300 border border-red-500/25 hover:bg-red-500/25 flex items-center gap-1"
                                           >
-                                            <CheckCircle2 size={10} /> End early
+                                            <CheckCircle2 size={10} />{" "}{tr("MemberDetailPanel.endEarly")}
                                           </button>
                                         )}
                                         <button
                                           onClick={() => openDmComposer(t.ticketId)}
                                           className="text-[10px] px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 hover:bg-indigo-500/25 flex items-center gap-1"
-                                          title="DM this member about this offense"
+                                          title={tr("MemberDetailPanel.dmThisMemberAboutThis")}
                                         >
-                                          <Send size={10} /> DM
+                                          <Send size={10} />{" "}{tr("MemberDetailPanel.dm")}
                                         </button>
                                       </div>
                                     </div>
@@ -983,17 +989,17 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                               disabled={dmComposer.open}
                               className="text-xs px-3 py-2 bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 rounded-lg hover:bg-indigo-500/15 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
                             >
-                              <Send size={12} /> DM Member
+                              <Send size={12} />{" "}{tr("MemberDetailPanel.dmMember")}
                             </button>
                             <button
                               onClick={onRestrict}
                               className="text-xs px-3 py-2 bg-red-500/10 text-red-400 border border-red-500/20 rounded-lg hover:bg-red-500/15 transition-colors flex items-center justify-center gap-1.5"
                             >
-                              <Ban size={12} /> + Blacklist
+                              <Ban size={12} />{" "}{tr("MemberDetailPanel.blacklist2")}
                             </button>
                           </div>
                           <p className="text-[10px] text-muted-foreground/50 text-center">
-                            DMs are sent through the bot and logged as a note.
+                            {tr("MemberDetailPanel.dmsAreSentThroughThe")}
                           </p>
                         </div>
                       </>
@@ -1008,22 +1014,21 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
 
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Balance</p>
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{tr("MemberDetailPanel.balance")}</p>
                       <p className="text-3xl font-bold text-warning">{data.member.coins.toLocaleString()}</p>
                     </div>
                     <button onClick={onAdjustCoins} className="px-3 py-2 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-lg text-sm hover:bg-amber-500/15 transition-colors flex items-center gap-2">
-                      <Coins size={14} /> Adjust
+                      <Coins size={14} />{" "}{tr("MemberDetailPanel.adjust")}
                     </button>
                   </div>
 
                   {data.inventory.length > 0 && (
                     <div>
-                      <p className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium mb-2">Shop Inventory</p>
+                      <p className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium mb-2">{tr("MemberDetailPanel.shopInventory")}</p>
                       <div className="space-y-1.5">
                         {data.inventory.map((item) => (
                           <div key={item.inventoryId} className="flex items-center justify-between px-3 py-2 bg-muted/20 rounded-lg text-sm">
-                            <span className="text-foreground">{item.itemType === "COLOUR_ROLE" ? "Colour Role" : item.itemType}</span>
-                            <span className="text-muted-foreground font-mono text-xs">{item.price} coins</span>
+                            <Trans t={tr} i18nKey="MemberDetailPanel.coins3" components={{ c0: <span className="text-foreground" />, c1: <span className="text-muted-foreground font-mono text-xs" /> }} values={{ value: item.itemType === "COLOUR_ROLE" ? tr("MemberDetailPanel.colourRole") : item.itemType, price: item.price }} />
                           </div>
                         ))}
                       </div>
@@ -1031,18 +1036,18 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                   )}
 
                   <div>
-                    <p className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium mb-2">Schedule Attendance</p>
+                    <p className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium mb-2">{tr("MemberDetailPanel.scheduleAttendance")}</p>
                     <div className="flex items-center gap-4 px-3 py-2.5 bg-muted/20 rounded-lg text-sm">
-                      <span><span className="font-bold text-foreground">{data.schedule.totalAttended}</span> <span className="text-muted-foreground">attended</span></span>
-                      <span><span className="font-bold text-foreground">{data.schedule.totalMissed}</span> <span className="text-muted-foreground">missed</span></span>
+                      <span><Trans t={tr} i18nKey="MemberDetailPanel.attended" components={{ c0: <span className="font-bold text-foreground" />, c1: <span className="text-muted-foreground" /> }} values={{ totalAttended: data.schedule.totalAttended }} /></span>
+                      <span><Trans t={tr} i18nKey="MemberDetailPanel.missed" components={{ c0: <span className="font-bold text-foreground" />, c1: <span className="text-muted-foreground" /> }} values={{ totalMissed: data.schedule.totalMissed }} /></span>
                       <span className="ms-auto font-bold text-foreground">{data.schedule.attendanceRate}%</span>
                     </div>
                   </div>
 
                   <div>
-                    <p className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium mb-2">Recent Transactions</p>
+                    <p className="text-xs text-muted-foreground/60 uppercase tracking-wider font-medium mb-2">{tr("MemberDetailPanel.recentTransactions")}</p>
                     {data.recentTransactions.length === 0 ? (
-                      <p className="text-center py-6 text-muted-foreground text-sm">No transactions</p>
+                      <p className="text-center py-6 text-muted-foreground text-sm">{tr("MemberDetailPanel.noTransactions")}</p>
                     ) : (
                       <div className="space-y-1">
                         {data.recentTransactions.map((t) => {
@@ -1058,9 +1063,9 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                                 <button
                                   onClick={() => onRefund!(t.id)}
                                   className="text-[10px] text-muted-foreground/40 hover:text-amber-400 transition-colors lg:opacity-0 lg:group-hover:opacity-100 flex items-center gap-1"
-                                  title="Refund this transaction"
+                                  title={tr("MemberDetailPanel.refundThisTransaction")}
                                 >
-                                  <RotateCcw size={10} /> Refund
+                                  <RotateCcw size={10} />{" "}{tr("MemberDetailPanel.refund")}
                                 </button>
                               )}
                               <span className="text-[10px] text-muted-foreground/60 ms-auto whitespace-nowrap">{formatDate(t.createdAt)}</span>

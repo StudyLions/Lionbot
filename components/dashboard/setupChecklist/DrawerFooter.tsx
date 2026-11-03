@@ -24,6 +24,9 @@
 // --- END AI-MODIFIED ---
 // ============================================================
 import { Loader2 } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface Props {
   onSkip?: () => void
@@ -56,6 +59,8 @@ export default function DrawerFooter({
   primaryLabel,
   hideSkip = false,
 }: Props) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   // --- AI-MODIFIED (2026-04-30) ---
   // Purpose: Pick the label + click handler based on the three states.
   // The primaryLabel override still wins so callers can force a specific
@@ -90,7 +95,7 @@ export default function DrawerFooter({
           disabled={saving}
           className="min-h-[44px] px-3 text-sm text-muted-foreground hover:text-foreground/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
         >
-          Skip for now
+          {t("DrawerFooter.skipForNow")}
         </button>
       ) : (
         <span />
@@ -102,7 +107,7 @@ export default function DrawerFooter({
         className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
       >
         {(saving || isLoading) && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
-        {saving ? "Saving\u2026" : isLoading ? "Loading\u2026" : computedLabel}
+        {saving ? t("DrawerFooter.saving") : isLoading ? t("DrawerFooter.loading") : computedLabel}
       </button>
     </div>
   )

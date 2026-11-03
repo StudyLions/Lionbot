@@ -20,6 +20,9 @@ import Toggle from "@/components/dashboard/ui/Toggle"
 import { useDashboard, dashboardMutate, invalidate } from "@/hooks/useDashboard"
 import { toast } from "@/components/dashboard/ui"
 import type { TaskComponentProps } from "../../SetupChecklist"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface AntiAfkConfig {
   enabled: boolean
@@ -57,6 +60,8 @@ const ACTION_LABELS: Record<Action, { title: string; subtitle: string }> = {
 }
 
 export default function AntiAfkTask({ guildId, open, onClose, onComplete, onSkip }: TaskComponentProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   const apiKey = `/api/dashboard/servers/${guildId}/anti-afk`
   const editorUrl = `/dashboard/servers/${guildId}/anti-afk`
   const { data } = useDashboard<AntiAfkResponse>(open ? apiKey : null)
@@ -103,11 +108,11 @@ export default function AntiAfkTask({ guildId, open, onClose, onComplete, onSkip
       })
       invalidate(apiKey)
       invalidate(`/api/dashboard/servers/${guildId}/setup-checklist`)
-      toast.success("Saved.")
+      toast.success(t("AntiAfkTask.saved"))
       onComplete()
       onClose()
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't save \u2014 try again.")
+      toast.error(err?.message || t("AntiAfkTask.couldnTSaveTryAgain"))
     } finally {
       setSaving(false)
     }
@@ -122,8 +127,8 @@ export default function AntiAfkTask({ guildId, open, onClose, onComplete, onSkip
     <TaskDrawer
       open={open}
       onClose={onClose}
-      title="Anti-AFK in voice rooms"
-      subtitle="Quietly remove members who go idle in voice for too long."
+      title={t("AntiAfkTask.antiAfkInVoiceRooms")}
+      subtitle={t("AntiAfkTask.quietlyRemoveMembersWhoGo")}
       icon={ShieldOff}
       returnFocusTo="setup-task-trigger-anti_afk"
       footer={
@@ -147,13 +152,11 @@ export default function AntiAfkTask({ guildId, open, onClose, onComplete, onSkip
       }
     >
       <p className="text-sm text-muted-foreground mb-4">
-        Big communities run into the same problem: members park in voice,
-        forget about it, and the channel feels less alive. Anti-AFK
-        catches that and frees up the slot.
+        {t("AntiAfkTask.bigCommunitiesRunIntoThe")}
       </p>
 
       <SettingRow
-        label="Turn on anti-AFK"
+        label={t("AntiAfkTask.turnOnAntiAfk")}
         help="When off, members can stay idle in voice forever."
       >
         <Toggle checked={draft.enabled} onChange={(v) => update("enabled", v)} disabled={saving} />
@@ -162,7 +165,7 @@ export default function AntiAfkTask({ guildId, open, onClose, onComplete, onSkip
       {draft.enabled && (
         <>
           <div className="mb-4">
-            <p className="mb-2 text-sm font-medium text-foreground">When someone goes idle</p>
+            <p className="mb-2 text-sm font-medium text-foreground">{t("AntiAfkTask.whenSomeoneGoesIdle")}</p>
             <div className="space-y-2">
               {(Object.keys(ACTION_LABELS) as Action[]).map((opt) => {
                 const isDisabled = opt === "move_afk" && moveAfkDisabled
@@ -196,7 +199,7 @@ export default function AntiAfkTask({ guildId, open, onClose, onComplete, onSkip
                           {ACTION_LABELS[opt].subtitle}
                           {isDisabled && (
                             <span className="block mt-0.5 text-amber-400">
-                              Set an AFK channel in Discord Server Settings to enable this.
+                              {t("AntiAfkTask.setAnAfkChannelIn")}
                             </span>
                           )}
                         </div>
@@ -209,7 +212,7 @@ export default function AntiAfkTask({ guildId, open, onClose, onComplete, onSkip
           </div>
 
           <SettingRow
-            label="Grace period before action"
+            label={t("AntiAfkTask.gracePeriodBeforeAction")}
             help="How many minutes a member can be silent before Leo steps in."
             recommended={
               <RecommendedPill
@@ -227,7 +230,7 @@ export default function AntiAfkTask({ guildId, open, onClose, onComplete, onSkip
               step={1}
               unit="min"
               recommended={RECOMMENDED.grace}
-              label="Grace period"
+              label={t("AntiAfkTask.gracePeriod")}
             />
           </SettingRow>
         </>
@@ -239,7 +242,7 @@ export default function AntiAfkTask({ guildId, open, onClose, onComplete, onSkip
         rel="noopener noreferrer"
         className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
       >
-        More options (warning message, allow-list, exempt roles)
+        {t("AntiAfkTask.moreOptionsWarningMessageAllow")}
         <ExternalLink size={12} aria-hidden="true" />
       </a>
     </TaskDrawer>

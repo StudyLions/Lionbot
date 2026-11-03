@@ -19,6 +19,9 @@
 // ============================================================
 import { useState } from "react"
 import { Check, AlertTriangle, AlertCircle, ChevronDown, RotateCw } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export type PermStatus = "ok" | "warning" | "error" | "unknown"
 
@@ -59,6 +62,8 @@ const VARIANT: Record<PermStatus, { dot: string; bg: string; border: string; tex
 // admits this is sometimes a transient Discord glitch (with a re-invite
 // link as the second fallback).
 export default function BotPermBadge({ status, message, fix, retryable = false, onRetry, retrying = false }: Props) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   // --- END AI-MODIFIED ---
   const [open, setOpen] = useState(false)
   const v = VARIANT[status]
@@ -92,7 +97,7 @@ export default function BotPermBadge({ status, message, fix, retryable = false, 
             className={`shrink-0 inline-flex items-center gap-1 text-xs font-medium underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded`}
             aria-expanded={open}
           >
-            {open ? "Hide fix" : "Show fix"}
+            {open ? t("BotPermBadge.hideFix") : t("BotPermBadge.showFix")}
             <ChevronDown size={12} className={`transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
           </button>
         )}
@@ -125,17 +130,13 @@ export default function BotPermBadge({ status, message, fix, retryable = false, 
                 aria-hidden="true"
                 className={retrying ? "motion-safe:animate-spin" : ""}
               />
-              {retrying ? "Checking\u2026" : "Try again"}
+              {retrying ? t("BotPermBadge.checking") : t("BotPermBadge.tryAgain")}
             </button>
           )}
-          <a
-            href={LEO_INVITE_URL}
+          <Trans t={t} i18nKey="BotPermBadge.reInviteTheBot" components={{ c0: <a href={LEO_INVITE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center min-h-[32px] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md text-foreground/85"
-          >
-            Re-invite the bot
-          </a>
+            className="inline-flex items-center min-h-[32px] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md text-foreground/85" /> }} />
         </div>
       )}
       {/* --- END AI-MODIFIED --- */}

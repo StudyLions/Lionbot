@@ -39,6 +39,9 @@ import {
   ComposedChart, Area, Bar, Line, XAxis, YAxis, CartesianGrid,
   Tooltip as RechartsTooltip, ResponsiveContainer, Legend,
 } from "recharts"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-pomodoro.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // ---- Types ----
 
@@ -153,6 +156,8 @@ function StatCard({ label, value, sub, icon, color = "text-primary" }: {
 // ---- Usage Heatmap ----
 
 function UsageHeatmap({ data }: { data: Array<{ dayOfWeek: number; hour: number; count: number }> }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-pomodoro")
   const grid = useMemo(() => {
     const matrix: number[][] = Array.from({ length: 7 }, () => Array(24).fill(0))
     let max = 0
@@ -206,17 +211,17 @@ function UsageHeatmap({ data }: { data: Array<{ dayOfWeek: number; hour: number;
       </div>
       {tooltip && (
         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-card border border-border rounded-lg px-3 py-1.5 text-xs text-foreground shadow-lg pointer-events-none whitespace-nowrap z-10">
-          {DAY_LABELS[tooltip.day]} {tooltip.hour}:00 &mdash; <span className="font-bold">{tooltip.count}</span> sessions
+          <Trans t={t} i18nKey="UsageHeatmap.n00Sessions" components={{ c0: <span className="font-bold" /> }} values={{ value: DAY_LABELS[tooltip.day], hour: tooltip.hour, count: tooltip.count }} />
         </div>
       )}
       <div className="flex items-center gap-2 mt-3 justify-end">
-        <span className="text-[10px] text-muted-foreground">Less</span>
+        <Trans t={t} i18nKey="UsageHeatmap.less" components={{ c0: <span className="text-[10px] text-muted-foreground" /> }} />
         <div className="w-4 h-4 rounded-sm bg-card/50" />
         <div className="w-4 h-4 rounded-sm bg-amber-500/20" />
         <div className="w-4 h-4 rounded-sm bg-amber-500/40" />
         <div className="w-4 h-4 rounded-sm bg-amber-500/70" />
         <div className="w-4 h-4 rounded-sm bg-amber-500" />
-        <span className="text-[10px] text-muted-foreground">More</span>
+        <Trans t={t} i18nKey="UsageHeatmap.more" components={{ c0: <span className="text-[10px] text-muted-foreground" /> }} />
       </div>
     </div>
   )
@@ -237,6 +242,8 @@ function MemberAvatar({ url, name, size = 28 }: { url: string; name: string; siz
 // ---- Main Page ----
 
 export default function PomodoroPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server-pomodoro")
   const { data: session } = useSession()
   const router = useRouter()
   const { id } = router.query
@@ -266,7 +273,7 @@ export default function PomodoroPage() {
 
   useEffect(() => {
     if (panelError && panelUserId) {
-      toast.error("Could not load member details")
+      toast.error(tr("PomodoroPage.couldNotLoadMemberDetails"))
       setPanelUserId(null)
     }
   }, [panelError, panelUserId])
@@ -366,12 +373,12 @@ export default function PomodoroPage() {
       if (res.ok) {
         const data = await res.json()
         setPremConfig(data.config)
-        toast.success('Premium settings saved — allow 1-2 min to take effect')
+        toast.success(tr("PomodoroPage.premiumSettingsSavedAllow1"))
       } else {
         const err = await res.json()
-        toast.error(err.error || 'Failed to save')
+        toast.error(err.error || tr("PomodoroPage.failedToSave"))
       }
-    } catch { toast.error('Failed to save') }
+    } catch { toast.error(tr("PomodoroPage.failedToSave")) }
     finally { setSavingPrem(false) }
   }, [guildId, premConfig])
   // --- END AI-MODIFIED ---
@@ -385,13 +392,13 @@ export default function PomodoroPage() {
         body: JSON.stringify({ channelid, action }),
       })
       if (res.ok) {
-        toast.success(action === "start" ? "Timer started" : "Timer stopped")
+        toast.success(action === "start" ? tr("PomodoroPage.timerStarted") : tr("PomodoroPage.timerStopped"))
         mutateTimerStatus()
       } else {
         const err = await res.json()
         toast.error(err.reason || err.error || `Failed to ${action} timer`)
       }
-    } catch { toast.error(`Failed to ${action} timer`) }
+    } catch { toast.error(tr("PomodoroPage.failedToTimer", { action })) }
   }
 
   const handleSetPomodoroChannel = async (channelId: string | null) => {
@@ -402,9 +409,9 @@ export default function PomodoroPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pomodoro_channel: channelId }),
       })
-      if (res.ok) { toast.success("Default notification channel updated — allow 1-2 min to take effect"); mutate() }
-      else toast.error("Failed to update")
-    } catch { toast.error("Failed to update") }
+      if (res.ok) { toast.success(tr("PomodoroPage.defaultNotificationChannelUpdatedAllow")); mutate() }
+      else toast.error(tr("PomodoroPage.failedToUpdate"))
+    } catch { toast.error(tr("PomodoroPage.failedToUpdate")) }
   }
 
   // --- AI-MODIFIED (2026-03-25) ---
@@ -417,9 +424,9 @@ export default function PomodoroPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ session_leave_summary: enabled }),
       })
-      if (res.ok) { toast.success(enabled ? "Session summaries enabled — allow 1-2 min to take effect" : "Session summaries disabled — allow 1-2 min to take effect"); mutate() }
-      else toast.error("Failed to update")
-    } catch { toast.error("Failed to update") }
+      if (res.ok) { toast.success(enabled ? tr("PomodoroPage.sessionSummariesEnabledAllow1") : tr("PomodoroPage.sessionSummariesDisabledAllow1")); mutate() }
+      else toast.error(tr("PomodoroPage.failedToUpdate"))
+    } catch { toast.error(tr("PomodoroPage.failedToUpdate")) }
   }
   // --- END AI-MODIFIED ---
 
@@ -451,8 +458,8 @@ export default function PomodoroPage() {
       if (!res.ok) throw new Error("Save failed")
       setEditingTimers((prev) => { const next = { ...prev }; delete next[timer.timerid]; return next })
       mutate()
-      toast.success("Timer settings saved — allow 1-2 min to take effect")
-    } catch { toast.error("Failed to save. Check your permissions.") }
+      toast.success(tr("PomodoroPage.timerSettingsSavedAllow1"))
+    } catch { toast.error(tr("PomodoroPage.failedToSaveCheckYour")) }
     setSaving((prev) => ({ ...prev, [timer.timerid]: false }))
   }
 
@@ -494,19 +501,19 @@ export default function PomodoroPage() {
             body: JSON.stringify({ channelid: channelToReload, action: "reload" }),
           })
           if (reloadRes.ok) {
-            toast.success("Timer created and activated")
+            toast.success(tr("PomodoroPage.timerCreatedAndActivated"))
           } else {
-            toast.success("Timer created, but the bot hasn't picked it up yet. Use /timer start in Discord or wait for the next bot restart.", { duration: 8000 })
+            toast.success(tr("PomodoroPage.timerCreatedButTheBot"), { duration: 8000 })
           }
         } catch {
-          toast.success("Timer created, but the bot hasn't picked it up yet. Use /timer start in Discord or wait for the next bot restart.", { duration: 8000 })
+          toast.success(tr("PomodoroPage.timerCreatedButTheBot"), { duration: 8000 })
         }
       // --- END AI-MODIFIED ---
       } else {
         const err = await res.json()
-        toast.error(err.error || "Failed to create timer")
+        toast.error(err.error || tr("PomodoroPage.failedToCreateTimer"))
       }
-    } catch { toast.error("Failed to create timer") }
+    } catch { toast.error(tr("PomodoroPage.failedToCreateTimer")) }
     setCreating(false)
   }
 
@@ -521,16 +528,16 @@ export default function PomodoroPage() {
         body: JSON.stringify({ channelid: deleteTarget.channelid }),
       })
       if (res.ok) {
-        toast.success("Timer deleted"); setDeleteTarget(null); mutate()
+        toast.success(tr("PomodoroPage.timerDeleted")); setDeleteTarget(null); mutate()
         fetch(`/api/dashboard/servers/${id}/timer-control`, {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ channelid: channelidToUnload, action: "unload" }),
         }).catch(() => {})
       } else {
         const err = await res.json()
-        toast.error(err.error || "Failed to delete timer")
+        toast.error(err.error || tr("PomodoroPage.failedToDeleteTimer"))
       }
-    } catch { toast.error("Failed to delete timer") }
+    } catch { toast.error(tr("PomodoroPage.failedToDeleteTimer")) }
     setDeleting(false)
   }
 
@@ -538,7 +545,7 @@ export default function PomodoroPage() {
   const hasStats = stats && stats.summary.totalSessions > 0
 
   return (
-    <Layout SEO={{ title: `Pomodoro - ${serverName} - LionBot`, description: "Pomodoro command center" }}>
+    <Layout SEO={{ title: tr("PomodoroPage.pomodoroLionbot", { serverName }), description: tr("PomodoroPage.pomodoroCommandCenter") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="admin">
         {/* --- AI-REPLACED (2026-03-24) ---
@@ -552,13 +559,13 @@ export default function PomodoroPage() {
         <DashboardShell nav={<ServerNav serverId={guildId} serverName={serverName || "..."} isAdmin isMod />}>
         {/* --- END AI-REPLACED --- */}
               <PageHeader
-                title="Pomodoro Timers"
-                description="Manage study timers, view usage analytics, and configure focus/break cycles for your server."
+                title={tr("PomodoroPage.pomodoroTimers")}
+                description={tr("PomodoroPage.manageStudyTimersViewUsage")}
               />
 
               <FirstTimeBanner
-                title="What are Pomodoro timers?"
-                description="Pomodoro timers help your members study in focused blocks. A timer runs in a voice channel: members join to study, and the bot cycles between focus periods (e.g. 25 minutes) and short breaks (e.g. 5 minutes)."
+                title={tr("PomodoroPage.whatArePomodoroTimers")}
+                description={tr("PomodoroPage.pomodoroTimersHelpYourMembers")}
                 icon={<Timer size={22} />}
                 storageKey="pomodoro_intro"
               />
@@ -594,15 +601,15 @@ export default function PomodoroPage() {
                       <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-amber-500/10 flex items-center justify-center">
                         <Timer size={28} className="text-amber-400" />
                       </div>
-                      <h3 className="text-lg font-semibold text-foreground mb-2">No timers configured</h3>
+                      <h3 className="text-lg font-semibold text-foreground mb-2">{tr("PomodoroPage.noTimersConfigured")}</h3>
                       <p className="text-sm text-muted-foreground max-w-md mx-auto mb-4">
-                        Create a Pomodoro timer on a voice channel to start tracking study sessions and viewing analytics.
+                        {tr("PomodoroPage.createAPomodoroTimerOn")}
                       </p>
                       <button
                         onClick={() => setTab("timers")}
                         className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors"
                       >
-                        <Settings size={14} /> Go to Timers
+                        <Settings size={14} />{" "}{tr("PomodoroPage.goToTimers")}
                       </button>
                     </div>
                   ) : statsLoading ? (
@@ -619,34 +626,34 @@ export default function PomodoroPage() {
                       {/* Stat Cards */}
                       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
                         <StatCard
-                          label="Total Hours"
+                          label={tr("PomodoroPage.totalHours")}
                           value={stats.summary.totalHours.toLocaleString()}
                           sub={`${stats.summary.hoursThisWeek}h this week`}
                           icon={<Clock size={18} />}
                           color="text-amber-400"
                         />
                         <StatCard
-                          label="Total Sessions"
+                          label={tr("PomodoroPage.totalSessions")}
                           value={stats.summary.totalSessions.toLocaleString()}
                           sub={`${stats.summary.sessionsThisWeek} this week`}
                           icon={<Activity size={18} />}
                           color="text-blue-400"
                         />
                         <StatCard
-                          label="Unique Users"
+                          label={tr("PomodoroPage.uniqueUsers")}
                           value={stats.summary.uniqueUsers.toLocaleString()}
                           sub={`${stats.summary.activeThisWeek} active this week`}
                           icon={<Users size={18} />}
                           color="text-emerald-400"
                         />
                         <StatCard
-                          label="Avg Session"
+                          label={tr("PomodoroPage.avgSession")}
                           value={`${stats.summary.avgSessionMinutes}m`}
                           icon={<Timer size={18} />}
                           color="text-indigo-400"
                         />
                         <StatCard
-                          label="Active This Week"
+                          label={tr("PomodoroPage.activeThisWeek")}
                           value={stats.summary.activeThisWeek}
                           sub={`${stats.summary.hoursThisWeek}h studied`}
                           icon={<Zap size={18} />}
@@ -655,7 +662,7 @@ export default function PomodoroPage() {
                       </div>
 
                       {/* Usage Trend Chart */}
-                      <SectionCard title="Study Trend" description="Daily pomodoro usage over the last 30 days" icon={<TrendingUp size={18} />}>
+                      <SectionCard title={tr("PomodoroPage.studyTrend")} description={tr("PomodoroPage.dailyPomodoroUsageOverThe")} icon={<TrendingUp size={18} />}>
                         {hasStats ? (
                           <div className="h-64">
                             <ResponsiveContainer width="100%" height="100%">
@@ -676,21 +683,21 @@ export default function PomodoroPage() {
                             </ResponsiveContainer>
                           </div>
                         ) : (
-                          <p className="text-sm text-muted-foreground text-center py-8">No session data in the last 30 days</p>
+                          <p className="text-sm text-muted-foreground text-center py-8">{tr("PomodoroPage.noSessionDataInThe")}</p>
                         )}
                       </SectionCard>
 
                       {/* Heatmap + Per-Timer side by side */}
                       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <SectionCard title="Peak Study Times" description="When members use pomodoro timers (UTC)" icon={<Clock size={18} />}>
+                        <SectionCard title={tr("PomodoroPage.peakStudyTimes")} description={tr("PomodoroPage.whenMembersUsePomodoroTimers")} icon={<Clock size={18} />}>
                           {stats.heatmap.length > 0 ? (
                             <UsageHeatmap data={stats.heatmap} />
                           ) : (
-                            <p className="text-sm text-muted-foreground text-center py-8">No usage data yet</p>
+                            <p className="text-sm text-muted-foreground text-center py-8">{tr("PomodoroPage.noUsageDataYet")}</p>
                           )}
                         </SectionCard>
 
-                        <SectionCard title="Timer Breakdown" description="Usage by individual timer" icon={<Timer size={18} />} badge={`${stats.perTimer.length}`}>
+                        <SectionCard title={tr("PomodoroPage.timerBreakdown")} description={tr("PomodoroPage.usageByIndividualTimer")} icon={<Timer size={18} />} badge={`${stats.perTimer.length}`}>
                           {stats.perTimer.length > 0 ? (
                             <div className="space-y-2">
                               {stats.perTimer.sort((a, b) => b.totalHours - a.totalHours).map((pt) => {
@@ -699,29 +706,26 @@ export default function PomodoroPage() {
                                 return (
                                   <div key={pt.channelid} className="bg-card/50 rounded-lg p-3">
                                     <div className="flex items-center justify-between mb-1">
-                                      <span className="text-sm font-medium text-foreground truncate">{pt.prettyName}</span>
-                                      <span className="text-xs font-bold text-amber-400 ms-2 flex-shrink-0">{pt.totalHours}h</span>
+                                      <Trans t={tr} i18nKey="PomodoroPage.h" components={{ c0: <span className="text-sm font-medium text-foreground truncate" />, c1: <span className="text-xs font-bold text-amber-400 ms-2 flex-shrink-0" /> }} values={{ prettyName: pt.prettyName, totalHours: pt.totalHours }} />
                                     </div>
                                     <div className="h-1.5 bg-muted rounded-full overflow-hidden mb-1.5">
                                       <div className="h-full bg-amber-500 rounded-full" style={{ width: `${pct}%` }} />
                                     </div>
                                     <div className="flex gap-3 text-[10px] text-muted-foreground">
-                                      <span>{pt.totalSessions} sessions</span>
-                                      <span>{pt.uniqueUsers} users</span>
-                                      <span>{pt.hoursThisWeek}h this week</span>
+                                      <Trans t={tr} i18nKey="PomodoroPage.sessionsUsersHThisWeek" components={{ c0: <span />, c1: <span />, c2: <span /> }} values={{ totalSessions: pt.totalSessions, uniqueUsers: pt.uniqueUsers, hoursThisWeek: pt.hoursThisWeek }} />
                                     </div>
                                   </div>
                                 )
                               })}
                             </div>
                           ) : (
-                            <p className="text-sm text-muted-foreground text-center py-6">No timer usage data</p>
+                            <p className="text-sm text-muted-foreground text-center py-6">{tr("PomodoroPage.noTimerUsageData")}</p>
                           )}
                         </SectionCard>
                       </div>
 
                       {/* Top Users */}
-                      <SectionCard title="Top Pomodoro Users" description="Members who study the most with timers" icon={<Award size={18} />} badge={`${stats.topUsers.length}`}>
+                      <SectionCard title={tr("PomodoroPage.topPomodoroUsers")} description={tr("PomodoroPage.membersWhoStudyTheMost")} icon={<Award size={18} />} badge={`${stats.topUsers.length}`}>
                         {stats.topUsers.length > 0 ? (
                           <div className="space-y-1">
                             {stats.topUsers.map((u, i) => (
@@ -732,16 +736,12 @@ export default function PomodoroPage() {
                               >
                                 <span className="text-xs font-bold text-muted-foreground w-5">#{i + 1}</span>
                                 <MemberAvatar url={u.avatarUrl} name={u.name} />
-                                <span className="text-sm text-foreground truncate flex-1">{u.name}</span>
-                                <span className="text-xs text-muted-foreground">{u.sessions} sessions</span>
-                                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400">
-                                  {u.totalHours}h
-                                </span>
+                                <Trans t={tr} i18nKey="PomodoroPage.sessionsH" components={{ c0: <span className="text-sm text-foreground truncate flex-1" />, c1: <span className="text-xs text-muted-foreground" />, c2: <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400" /> }} values={{ name: u.name, sessions: u.sessions, totalHours: u.totalHours }} />
                               </button>
                             ))}
                           </div>
                         ) : (
-                          <p className="text-sm text-muted-foreground text-center py-6">No pomodoro usage yet</p>
+                          <p className="text-sm text-muted-foreground text-center py-6">{tr("PomodoroPage.noPomodoroUsageYet")}</p>
                         )}
                       </SectionCard>
                     </>
@@ -755,7 +755,7 @@ export default function PomodoroPage() {
                   {/* Guild Default Channel + Leave Summary Toggle */}
                   {data && (
                     <div className="bg-card/50 border border-border rounded-xl p-5 space-y-0">
-                      <SettingRow label="Default notification channel" description="Fallback channel for timer notifications when a timer doesn't have its own notification channel set.">
+                      <SettingRow label={tr("PomodoroPage.defaultNotificationChannel")} description={tr("PomodoroPage.fallbackChannelForTimerNotifications")}>
                         {/* --- AI-MODIFIED (2026-06-10) ---
                             Purpose: Ticket #0111 — voice channels were missing from this picker
                             (the bot supports posting timer notifications in a voice channel's chat).
@@ -765,7 +765,7 @@ export default function PomodoroPage() {
                           value={pomodoroChannel}
                           onChange={(v) => handleSetPomodoroChannel((v as string) || null)}
                           channelTypes={[0, 5, 2]}
-                          placeholder="No default (use voice channel)"
+                          placeholder={tr("PomodoroPage.noDefaultUseVoiceChannel")}
                         />
                         {/* --- END AI-MODIFIED --- */}
                       </SettingRow>
@@ -773,7 +773,7 @@ export default function PomodoroPage() {
                       {/* Purpose: Toggle for session leave summary messages */}
                       {/* --- AI-MODIFIED (2026-04-06) --- */}
                       {/* Purpose: Updated tooltip to clarify this is the master switch for all summaries */}
-                      <SettingRow label="Session leave summaries" description="Post a summary message when a member finishes studying in a pomodoro channel" tooltip="Master switch: when disabled, ALL session summaries are suppressed (including premium session summaries). When enabled, members see a summary with their study duration and focus cycles.">
+                      <SettingRow label={tr("PomodoroPage.sessionLeaveSummaries")} description={tr("PomodoroPage.postASummaryMessageWhen")} tooltip={tr("PomodoroPage.masterSwitchWhenDisabledAll")}>
                       {/* --- END AI-MODIFIED --- */}
                         <Toggle
                           checked={sessionLeaveSummary}
@@ -789,7 +789,7 @@ export default function PomodoroPage() {
                     <div className="space-y-4">
                       <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
                         <Activity size={20} className="text-success" />
-                        Live Timers
+                        {tr("PomodoroPage.liveTimers")}
                       </h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {timerStatus.timers.map((t) => (
@@ -805,8 +805,7 @@ export default function PomodoroPage() {
                                 <h4 className="font-semibold text-foreground truncate">{t.prettyName}</h4>
                                 <p className="text-sm text-muted-foreground">{t.channelName}</p>
                                 <div className="flex items-center gap-3 mt-2 text-sm">
-                                  <span className="text-muted-foreground">{t.membersInChannel} studying</span>
-                                  <span className="text-muted-foreground">{t.focusLength}/{t.breakLength} min</span>
+                                  <Trans t={tr} i18nKey="PomodoroPage.studyingMin" components={{ c0: <span className="text-muted-foreground" />, c1: <span className="text-muted-foreground" /> }} values={{ membersInChannel: t.membersInChannel, focusLength: t.focusLength, breakLength: t.breakLength }} />
                                 </div>
                                 <div className="flex gap-2 mt-3">
                                   {t.running ? (
@@ -814,14 +813,14 @@ export default function PomodoroPage() {
                                       onClick={() => controlTimer(t.channelid, "stop")}
                                       className="px-3 py-1.5 text-xs font-medium text-destructive bg-destructive/10 hover:bg-destructive/20 rounded-md transition-colors"
                                     >
-                                      Stop
+                                      {tr("PomodoroPage.stop")}
                                     </button>
                                   ) : (
                                     <button
                                       onClick={() => controlTimer(t.channelid, "start")}
                                       className="px-3 py-1.5 text-xs font-medium text-success bg-success/10 hover:bg-success/20 rounded-md transition-colors"
                                     >
-                                      Start
+                                      {tr("PomodoroPage.start")}
                                     </button>
                                   )}
                                 </div>
@@ -848,13 +847,13 @@ export default function PomodoroPage() {
                     </div>
                   ) : !data ? (
                     <div className="text-center py-20">
-                      <p className="text-muted-foreground">Unable to load Pomodoro settings.</p>
+                      <p className="text-muted-foreground">{tr("PomodoroPage.unableToLoadPomodoroSettings")}</p>
                     </div>
                   ) : data.timers.length === 0 ? (
                     <EmptyState
                       icon={<Timer size={48} strokeWidth={1} />}
-                      title="No Pomodoro timers configured"
-                      description="Create one below by selecting a voice channel and setting focus/break durations."
+                      title={tr("PomodoroPage.noPomodoroTimersConfigured")}
+                      description={tr("PomodoroPage.createOneBelowBySelecting")}
                     />
                   ) : (
                     <div className="space-y-4">
@@ -864,66 +863,66 @@ export default function PomodoroPage() {
                           <SectionCard
                             key={timer.timerid}
                             title={timer.pretty_name || timer.channel_name || `Timer #${timer.timerid.slice(-6)}`}
-                            description={`Focus: ${timer.focus_length} min · Break: ${timer.break_length} min`}
+                            description={tr("PomodoroPage.focusMinBreakMin", { focus_length: timer.focus_length, break_length: timer.break_length })}
                             icon={<Timer size={18} />}
-                            badge={hasChanges(timer) ? "Unsaved" : undefined}
+                            badge={hasChanges(timer) ? tr("PomodoroPage.unsaved") : undefined}
                           >
                             {/* Per-timer stat banner */}
                             {timerStats && timerStats.totalSessions > 0 && (
                               <div className="flex flex-wrap gap-4 px-1 py-2 mb-2 text-xs text-muted-foreground border-b border-border/30">
-                                <span><span className="font-bold text-amber-400">{timerStats.totalHours}h</span> studied</span>
-                                <span><span className="font-bold text-foreground">{timerStats.totalSessions}</span> sessions</span>
-                                <span><span className="font-bold text-foreground">{timerStats.uniqueUsers}</span> unique users</span>
-                                <span><span className="font-bold text-foreground">{timerStats.hoursThisWeek}h</span> this week</span>
+                                <span><Trans t={tr} i18nKey="PomodoroPage.hStudied" components={{ c0: <span className="font-bold text-amber-400" /> }} values={{ totalHours: timerStats.totalHours }} /></span>
+                                <span><Trans t={tr} i18nKey="PomodoroPage.sessions" components={{ c0: <span className="font-bold text-foreground" /> }} values={{ totalSessions: timerStats.totalSessions }} /></span>
+                                <span><Trans t={tr} i18nKey="PomodoroPage.uniqueUsers2" components={{ c0: <span className="font-bold text-foreground" /> }} values={{ uniqueUsers: timerStats.uniqueUsers }} /></span>
+                                <span><Trans t={tr} i18nKey="PomodoroPage.hThisWeek" components={{ c0: <span className="font-bold text-foreground" /> }} values={{ hoursThisWeek: timerStats.hoursThisWeek }} /></span>
                               </div>
                             )}
 
                             <div className="space-y-0">
-                              <SettingRow label="Timer name" description="Display name shown in the timer card and channel name">
+                              <SettingRow label={tr("PomodoroPage.timerName")} description={tr("PomodoroPage.displayNameShownInThe")}>
                                 <input
                                   type="text"
                                   value={(getTimerValue(timer, "pretty_name") as string | null) ?? timer.pretty_name ?? ""}
                                   onChange={(e) => setTimerField(timer.timerid, "pretty_name", e.target.value || null)}
-                                  placeholder="e.g. Main Study Timer"
+                                  placeholder={tr("PomodoroPage.eGMainStudyTimer")}
                                   maxLength={100}
                                   className="w-full bg-card border border-input text-foreground rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                                 />
                               </SettingRow>
                               <SettingRow
-                                label="Channel name format"
-                                description="Variables: {name}, {stage}, {remaining}, {pattern}, {members}"
-                                tooltip="The bot updates the voice channel name with this format."
+                                label={tr("PomodoroPage.channelNameFormat")}
+                                description={tr("PomodoroPage.variablesNameStageRemainingPattern")}
+                                tooltip={tr("PomodoroPage.theBotUpdatesTheVoice")}
                               >
                                 <input
                                   type="text"
                                   value={(getTimerValue(timer, "channel_name") as string | null) ?? timer.channel_name ?? ""}
                                   onChange={(e) => setTimerField(timer.timerid, "channel_name", e.target.value || null)}
-                                  placeholder="{name} {pattern} - {stage}"
+                                  placeholder={tr("PomodoroPage.namePatternStage")}
                                   maxLength={100}
                                   className="w-full bg-card border border-input text-foreground rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                                 />
                               </SettingRow>
-                              <SettingRow label="Focus length" description="Duration of each focus period" tooltip="Common values: 25 (classic), 45, or 50 minutes.">
+                              <SettingRow label={tr("PomodoroPage.focusLength")} description={tr("PomodoroPage.durationOfEachFocusPeriod")} tooltip={tr("PomodoroPage.commonValues25Classic45")}>
                                 <NumberInput value={(getTimerValue(timer, "focus_length") as number) ?? timer.focus_length} onChange={(v) => setTimerField(timer.timerid, "focus_length", v)} unit="min" min={1} max={120} />
                               </SettingRow>
-                              <SettingRow label="Break length" description="Duration of each break" tooltip="Typically 5 minutes for classic Pomodoro.">
+                              <SettingRow label={tr("PomodoroPage.breakLength")} description={tr("PomodoroPage.durationOfEachBreak")} tooltip={tr("PomodoroPage.typically5MinutesForClassic")}>
                                 <NumberInput value={(getTimerValue(timer, "break_length") as number) ?? timer.break_length} onChange={(v) => setTimerField(timer.timerid, "break_length", v)} unit="min" min={1} max={60} />
                               </SettingRow>
-                              <SettingRow label="Auto restart" description="Automatically cycle without manual start" tooltip="When enabled, the timer cycles continuously.">
+                              <SettingRow label={tr("PomodoroPage.autoRestart")} description={tr("PomodoroPage.automaticallyCycleWithoutManualStart")} tooltip={tr("PomodoroPage.whenEnabledTheTimerCycles")}>
                                 <Toggle checked={(getTimerValue(timer, "auto_restart") as boolean) ?? timer.auto_restart} onChange={(v) => setTimerField(timer.timerid, "auto_restart", v)} />
                               </SettingRow>
-                              <SettingRow label="Inactivity cycles" description="Cycles before removing inactive members" tooltip="Leave empty for no limit.">
-                                <NumberInput value={(getTimerValue(timer, "inactivity_threshold") as number | null) ?? timer.inactivity_threshold} onChange={(v) => setTimerField(timer.timerid, "inactivity_threshold", v)} unit="cycles" min={1} max={64} allowNull placeholder="No limit" />
+                              <SettingRow label={tr("PomodoroPage.inactivityCycles")} description={tr("PomodoroPage.cyclesBeforeRemovingInactiveMembers")} tooltip={tr("PomodoroPage.leaveEmptyForNoLimit")}>
+                                <NumberInput value={(getTimerValue(timer, "inactivity_threshold") as number | null) ?? timer.inactivity_threshold} onChange={(v) => setTimerField(timer.timerid, "inactivity_threshold", v)} unit="cycles" min={1} max={64} allowNull placeholder={tr("PomodoroPage.noLimit")} />
                               </SettingRow>
-                              <SettingRow label="Voice alerts" description="Play sounds when focus/break periods change" tooltip="Helps members who are tabbed out.">
+                              <SettingRow label={tr("PomodoroPage.voiceAlerts")} description={tr("PomodoroPage.playSoundsWhenFocusBreak")} tooltip={tr("PomodoroPage.helpsMembersWhoAreTabbed")}>
                                 <Toggle checked={(getTimerValue(timer, "voice_alerts") as boolean) ?? timer.voice_alerts} onChange={(v) => setTimerField(timer.timerid, "voice_alerts", v)} />
                               </SettingRow>
-                              <SettingRow label="Manager role" description="Role that can start, pause, and control the timer" tooltip="Leave empty for anyone to control.">
-                                <RoleSelect guildId={guildId} value={(getTimerValue(timer, "manager_roleid") as string | null) ?? timer.manager_roleid} onChange={(v) => setTimerField(timer.timerid, "manager_roleid", Array.isArray(v) ? v[0] ?? null : v)} placeholder="Anyone" />
+                              <SettingRow label={tr("PomodoroPage.managerRole")} description={tr("PomodoroPage.roleThatCanStartPause")} tooltip={tr("PomodoroPage.leaveEmptyForAnyoneTo")}>
+                                <RoleSelect guildId={guildId} value={(getTimerValue(timer, "manager_roleid") as string | null) ?? timer.manager_roleid} onChange={(v) => setTimerField(timer.timerid, "manager_roleid", Array.isArray(v) ? v[0] ?? null : v)} placeholder={tr("PomodoroPage.anyone")} />
                               </SettingRow>
-                              <SettingRow label="Notification channel" description="Channel where timer status cards are posted" tooltip="Leave empty to use the server's default or the voice channel.">
+                              <SettingRow label={tr("PomodoroPage.notificationChannel")} description={tr("PomodoroPage.channelWhereTimerStatusCards")} tooltip={tr("PomodoroPage.leaveEmptyToUseThe")}>
                                 {/* --- AI-MODIFIED (2026-06-10) --- Ticket #0111: allow voice channels (type 2) --- */}
-                                <ChannelSelect guildId={guildId} value={(getTimerValue(timer, "notification_channelid") as string | null) ?? timer.notification_channelid} onChange={(v) => setTimerField(timer.timerid, "notification_channelid", (v as string) || null)} channelTypes={[0, 5, 2]} placeholder="Default channel" />
+                                <ChannelSelect guildId={guildId} value={(getTimerValue(timer, "notification_channelid") as string | null) ?? timer.notification_channelid} onChange={(v) => setTimerField(timer.timerid, "notification_channelid", (v as string) || null)} channelTypes={[0, 5, 2]} placeholder={tr("PomodoroPage.defaultChannel")} />
                                 {/* --- END AI-MODIFIED --- */}
                               </SettingRow>
                             </div>
@@ -931,15 +930,15 @@ export default function PomodoroPage() {
                               {hasChanges(timer) && (
                                 <>
                                   <button onClick={() => handleSave(timer)} disabled={saving[timer.timerid]} className="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors disabled:opacity-50">
-                                    {saving[timer.timerid] ? "Saving..." : "Save changes"}
+                                    {saving[timer.timerid] ? tr("PomodoroPage.saving") : tr("PomodoroPage.saveChanges")}
                                   </button>
                                   <button onClick={() => handleReset(timer)} className="px-4 py-2 text-sm font-medium text-foreground/80 hover:text-white rounded-lg transition-colors">
-                                    Reset
+                                    {tr("PomodoroPage.reset")}
                                   </button>
                                 </>
                               )}
                               <button type="button" onClick={() => setDeleteTarget(timer)} className="px-4 py-2 text-sm font-medium text-red-400 hover:bg-red-500/10 rounded-lg transition-colors">
-                                Delete
+                                {tr("PomodoroPage.delete")}
                               </button>
                             </div>
                           </SectionCard>
@@ -951,9 +950,9 @@ export default function PomodoroPage() {
                   {/* Create Timer Form */}
                   {data && (
                     <div className="bg-card/50 border border-border rounded-xl p-6">
-                      <h3 className="text-sm font-semibold text-foreground mb-1">Create Timer</h3>
+                      <h3 className="text-sm font-semibold text-foreground mb-1">{tr("PomodoroPage.createTimer")}</h3>
                       <p className="text-xs text-muted-foreground mb-4">
-                        Add a new Pomodoro timer to a voice channel.
+                        {tr("PomodoroPage.addANewPomodoroTimer")}
                       </p>
                       <div className="flex flex-wrap gap-2 mb-4">
                         {PRESETS.map((p) => (
@@ -974,40 +973,40 @@ export default function PomodoroPage() {
                         ))}
                       </div>
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <ChannelSelect guildId={guildId} value={createForm.channelid} onChange={(v) => setCreateForm((f) => ({ ...f, channelid: (v as string) || null }))} channelTypes={[2]} label="Voice channel" placeholder="Select voice channel..." />
+                        <ChannelSelect guildId={guildId} value={createForm.channelid} onChange={(v) => setCreateForm((f) => ({ ...f, channelid: (v as string) || null }))} channelTypes={[2]} label={tr("PomodoroPage.voiceChannel")} placeholder={tr("PomodoroPage.selectVoiceChannel")} />
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-sm font-medium text-foreground/80 mb-1">Focus (min)</label>
+                            <label className="block text-sm font-medium text-foreground/80 mb-1">{tr("PomodoroPage.focusMin")}</label>
                             <input type="number" value={createForm.focus_length} onChange={(e) => setCreateForm((f) => ({ ...f, focus_length: parseInt(e.target.value, 10) || 25 }))} min={1} max={120} className="w-full bg-card border border-border text-foreground rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-foreground/80 mb-1">Break (min)</label>
+                            <label className="block text-sm font-medium text-foreground/80 mb-1">{tr("PomodoroPage.breakMin")}</label>
                             <input type="number" value={createForm.break_length} onChange={(e) => setCreateForm((f) => ({ ...f, break_length: parseInt(e.target.value, 10) || 5 }))} min={1} max={60} className="w-full bg-card border border-border text-foreground rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
                           </div>
                         </div>
                       </div>
                       <div className="mt-4 space-y-4">
                         <div>
-                          <label className="block text-sm font-medium text-foreground/80 mb-1">Timer name</label>
-                          <input type="text" value={createForm.pretty_name} onChange={(e) => setCreateForm((f) => ({ ...f, pretty_name: e.target.value }))} placeholder="e.g. Main Study Timer" maxLength={100} className="w-full bg-card border border-input text-foreground rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+                          <label className="block text-sm font-medium text-foreground/80 mb-1">{tr("PomodoroPage.timerName")}</label>
+                          <input type="text" value={createForm.pretty_name} onChange={(e) => setCreateForm((f) => ({ ...f, pretty_name: e.target.value }))} placeholder={tr("PomodoroPage.eGMainStudyTimer")} maxLength={100} className="w-full bg-card border border-input text-foreground rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
                         </div>
                         {/* --- AI-MODIFIED (2026-06-10) --- Ticket #0111: allow voice channels (type 2) --- */}
-                        <ChannelSelect guildId={guildId} value={createForm.notification_channelid} onChange={(v) => setCreateForm((f) => ({ ...f, notification_channelid: (v as string) || null }))} channelTypes={[0, 5, 2]} label="Notification channel" placeholder="Default (voice channel)" />
+                        <ChannelSelect guildId={guildId} value={createForm.notification_channelid} onChange={(v) => setCreateForm((f) => ({ ...f, notification_channelid: (v as string) || null }))} channelTypes={[0, 5, 2]} label={tr("PomodoroPage.notificationChannel")} placeholder={tr("PomodoroPage.defaultVoiceChannel")} />
                         {/* --- END AI-MODIFIED --- */}
                         <div className="flex items-center gap-6">
                           <label className="flex items-center gap-2 text-sm text-foreground/80">
                             <Toggle checked={createForm.voice_alerts} onChange={(v) => setCreateForm((f) => ({ ...f, voice_alerts: v }))} />
-                            Voice alerts
+                            {tr("PomodoroPage.voiceAlerts")}
                           </label>
                           <label className="flex items-center gap-2 text-sm text-foreground/80">
                             <Toggle checked={createForm.auto_restart} onChange={(v) => setCreateForm((f) => ({ ...f, auto_restart: v }))} />
-                            Auto restart
+                            {tr("PomodoroPage.autoRestart")}
                           </label>
                         </div>
-                        <RoleSelect guildId={guildId} value={createForm.manager_roleid} onChange={(v) => setCreateForm((f) => ({ ...f, manager_roleid: (v as string) || null }))} label="Manager role" placeholder="Anyone can control" />
+                        <RoleSelect guildId={guildId} value={createForm.manager_roleid} onChange={(v) => setCreateForm((f) => ({ ...f, manager_roleid: (v as string) || null }))} label={tr("PomodoroPage.managerRole")} placeholder={tr("PomodoroPage.anyoneCanControl")} />
                       </div>
                       <button onClick={handleCreate} disabled={creating || !createForm.channelid} className="mt-4 px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                        {creating ? "Creating..." : "Create Timer"}
+                        {creating ? tr("PomodoroPage.creating") : tr("PomodoroPage.createTimer")}
                       </button>
                     </div>
                   )}
@@ -1032,15 +1031,15 @@ export default function PomodoroPage() {
                       <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-amber-500/10 flex items-center justify-center">
                         <Lock size={28} className="text-amber-400" />
                       </div>
-                      <h3 className="text-lg font-semibold text-foreground mb-2">Premium Pomodoro Features</h3>
+                      <h3 className="text-lg font-semibold text-foreground mb-2">{tr("PomodoroPage.premiumPomodoroFeatures")}</h3>
                       <p className="text-sm text-muted-foreground max-w-md mx-auto mb-6">
-                        Unlock custom timer themes, focus roles, session summaries, economy bonuses, streaks, and advanced analytics for your server.
+                        {tr("PomodoroPage.unlockCustomTimerThemesFocus")}
                       </p>
                       {/* --- AI-MODIFIED (2026-03-22) --- */}
                       {/* Purpose: Fixed broken /premium link to point to server settings */}
                       <Link href={`/dashboard/servers/${id}/settings`}>
                         <a className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-500 text-white rounded-lg text-sm font-medium hover:bg-amber-600 transition-colors">
-                          <Sparkles size={14} /> Upgrade to Premium
+                          <Sparkles size={14} />{" "}{tr("PomodoroPage.upgradeToPremium")}
                         </a>
                       </Link>
                       {/* --- END AI-MODIFIED --- */}
@@ -1048,12 +1047,12 @@ export default function PomodoroPage() {
                   ) : premConfig ? (
                     <>
                       <SectionCard
-                        title="Timer Customization"
-                        description="Customize how your pomodoro timer looks and behaves"
+                        title={tr("PomodoroPage.timerCustomization")}
+                        description={tr("PomodoroPage.customizeHowYourPomodoroTimer")}
                         icon={<Sparkles size={18} />}
                       >
                         <div className="space-y-0">
-                          <SettingRow label="Timer theme" description="Color theme applied to the timer card (progress bar, header, footer)">
+                          <SettingRow label={tr("PomodoroPage.timerTheme")} description={tr("PomodoroPage.colorThemeAppliedToThe")}>
                             <select
                               value={premConfig.timer_theme ?? "default"}
                               onChange={(e) => setPremConfig((c: any) => ({ ...c, timer_theme: e.target.value }))}
@@ -1064,36 +1063,36 @@ export default function PomodoroPage() {
                               ))}
                             </select>
                           </SettingRow>
-                          <SettingRow label="Focus role" description="Role granted to members while in a focus session">
+                          <SettingRow label={tr("PomodoroPage.focusRole")} description={tr("PomodoroPage.roleGrantedToMembersWhile")}>
                             <RoleSelect
                               guildId={guildId}
                               value={premConfig.focus_roleid ?? null}
                               onChange={(v) => setPremConfig((c: any) => ({ ...c, focus_roleid: Array.isArray(v) ? v[0] ?? null : v }))}
-                              placeholder="None"
+                              placeholder={tr("PomodoroPage.none")}
                             />
                           </SettingRow>
                         </div>
                       </SectionCard>
 
                       <SectionCard
-                        title="Economy & Gamification"
-                        description="Reward members for focused study sessions"
+                        title={tr("PomodoroPage.economyGamification")}
+                        description={tr("PomodoroPage.rewardMembersForFocusedStudy")}
                         icon={<Zap size={18} />}
                       >
                         <div className="space-y-0">
-                          <SettingRow label="Session summaries" description="Post a summary after each completed focus session">
+                          <SettingRow label={tr("PomodoroPage.sessionSummaries")} description={tr("PomodoroPage.postASummaryAfterEach")}>
                             <Toggle
                               checked={premConfig.session_summary ?? false}
                               onChange={(v) => setPremConfig((c: any) => ({ ...c, session_summary: v }))}
                             />
                           </SettingRow>
-                          <SettingRow label="Coin multiplier" description="Bonus coins for pomodoro focus sessions">
+                          <SettingRow label={tr("PomodoroPage.coinMultiplier")} description={tr("PomodoroPage.bonusCoinsForPomodoroFocus")}>
                             <Toggle
                               checked={premConfig.coin_multiplier ?? false}
                               onChange={(v) => setPremConfig((c: any) => ({ ...c, coin_multiplier: v }))}
                             />
                           </SettingRow>
-                          <SettingRow label="Group goal" description="Weekly study hours goal for the server" tooltip="Set to 0 to disable">
+                          <SettingRow label={tr("PomodoroPage.groupGoal")} description={tr("PomodoroPage.weeklyStudyHoursGoalFor")} tooltip={tr("PomodoroPage.setTo0ToDisable")}>
                             <NumberInput
                               value={premConfig.group_goal_hours ?? 0}
                               onChange={(v) => setPremConfig((c: any) => ({ ...c, group_goal_hours: v }))}
@@ -1111,11 +1110,11 @@ export default function PomodoroPage() {
                           disabled={savingPrem}
                           className="px-5 py-2.5 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors disabled:opacity-50"
                         >
-                          {savingPrem ? "Saving..." : "Save Premium Settings"}
+                          {savingPrem ? tr("PomodoroPage.saving") : tr("PomodoroPage.savePremiumSettings")}
                         </button>
                         <Link href={`/dashboard/servers/${guildId}/pomodoro-analytics`}>
                           <a className="text-sm text-primary hover:text-primary/80 transition-colors flex items-center gap-1">
-                            <TrendingUp size={14} /> View Premium Analytics
+                            <TrendingUp size={14} />{" "}{tr("PomodoroPage.viewPremiumAnalytics")}
                           </a>
                         </Link>
                       </div>
@@ -1133,9 +1132,9 @@ export default function PomodoroPage() {
           open={!!deleteTarget}
           onConfirm={handleDelete}
           onCancel={() => setDeleteTarget(null)}
-          title="Delete Timer"
-          message="This will remove the Pomodoro timer from this voice channel. The timer will stop and members will need to re-create it via the bot."
-          confirmLabel="Delete Timer"
+          title={tr("PomodoroPage.deleteTimer")}
+          message={tr("PomodoroPage.thisWillRemoveThePomodoro")}
+          confirmLabel={tr("PomodoroPage.deleteTimer")}
           variant="danger"
           loading={deleting}
         />
@@ -1160,6 +1159,6 @@ export default function PomodoroPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-pomodoro"])),
   },
 })

@@ -26,6 +26,9 @@ import {
 } from "lucide-react"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-history.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // --- Types ---
 
@@ -151,13 +154,15 @@ function timeStr(dateStr: string): string {
 // --- Chart Tooltip ---
 
 function ChartTooltip({ active, payload, label }: any) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-history")
   if (!active || !payload?.length) return null
   return (
     <div className="bg-card border border-border rounded-lg px-3 py-2 shadow-lg text-xs">
       <p className="text-muted-foreground mb-0.5">{label}</p>
       <p className="font-semibold text-foreground">{formatDuration(payload[0].value)}</p>
       {payload[0].payload.sessions > 0 && (
-        <p className="text-muted-foreground">{payload[0].payload.sessions} session{payload[0].payload.sessions !== 1 ? "s" : ""}</p>
+        <p className="text-muted-foreground">{payload[0].payload.sessions}{" "}{t("ChartTooltip.session", { value: payload[0].payload.sessions !== 1 ? t("ChartTooltip.s") : "" })}</p>
       )}
     </div>
   )
@@ -166,6 +171,8 @@ function ChartTooltip({ active, payload, label }: any) {
 // --- Main Component ---
 
 export default function HistoryPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-history")
   const { data: session } = useSession()
 
   // Filters
@@ -270,7 +277,7 @@ export default function HistoryPage() {
     if (dateRange.to) params.set("dateTo", dateRange.to)
     if (typeFilter !== "all") params.set("type", typeFilter)
     window.open(`/api/dashboard/sessions?${params.toString()}`, "_blank")
-    toast.success("Downloading CSV...")
+    toast.success(t("HistoryPage.downloadingCsv"))
   }, [guildFilter, dateRange, typeFilter])
 
   // Chart X-axis formatter
@@ -281,7 +288,7 @@ export default function HistoryPage() {
   }
 
   return (
-    <Layout SEO={{ title: "Activity History - LionBot Dashboard", description: "Your session history" }}>
+    <Layout SEO={{ title: t("HistoryPage.activityHistoryLionbotDashboard"), description: t("HistoryPage.yourSessionHistory") }}>
       <AdminGuard>
         {/* --- AI-REPLACED (2026-03-24) --- */}
         {/* Reason: Migrated to DashboardShell layout wrapper */}
@@ -300,8 +307,8 @@ export default function HistoryPage() {
               </div> */}
               {/* --- End original code --- */}
               <PageHeader
-                title="Activity History"
-                description="View your activity sessions, track patterns, and export your data."
+                title={t("HistoryPage.activityHistory")}
+                description={t("HistoryPage.viewYourActivitySessionsTrack")}
                 breadcrumbs={[
                   { label: "Dashboard", href: "/dashboard" },
                   { label: "Activity History" },
@@ -318,15 +325,15 @@ export default function HistoryPage() {
                       <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500" />
                     </span>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-foreground">Currently in voice</p>
+                      <p className="text-sm font-semibold text-foreground">{t("HistoryPage.currentlyInVoice")}</p>
                       <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                         <span className="text-xs text-muted-foreground">{ongoingSession.guildName}</span>
                         <span className="text-xs font-mono text-emerald-400">{formatDuration(liveMinutes)}</span>
                         {ongoingSession.isCamera && (
-                          <span className="flex items-center gap-0.5 text-[10px] text-emerald-400"><Camera size={10} /> Camera</span>
+                          <span className="flex items-center gap-0.5 text-[10px] text-emerald-400"><Camera size={10} />{" "}{t("HistoryPage.camera")}</span>
                         )}
                         {ongoingSession.isStream && (
-                          <span className="flex items-center gap-0.5 text-[10px] text-purple-400"><Radio size={10} /> Stream</span>
+                          <span className="flex items-center gap-0.5 text-[10px] text-purple-400"><Radio size={10} />{" "}{t("HistoryPage.stream")}</span>
                         )}
                       </div>
                     </div>
@@ -337,12 +344,12 @@ export default function HistoryPage() {
               {/* Stats Row */}
               {stats && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
-                  <StatCard label="Sessions" value={String(stats.totalSessions)} icon={<History size={14} />} />
-                  <StatCard label="Total Time" value={formatDuration(stats.totalMinutes)} icon={<Clock size={14} />} />
-                  <StatCard label="Avg Session" value={formatDuration(stats.avgSessionMinutes)} icon={<TrendingUp size={14} />} />
-                  <StatCard label="Longest" value={formatDuration(stats.longestSessionMinutes)} icon={<Star size={14} />} />
-                  <StatCard label="Best Day" value={stats.mostActiveDay || "—"} icon={<Calendar size={14} />} />
-                  <StatCard label="Servers" value={String(stats.uniqueServers)} icon={<Server size={14} />} />
+                  <StatCard label={t("HistoryPage.sessions")} value={String(stats.totalSessions)} icon={<History size={14} />} />
+                  <StatCard label={t("HistoryPage.totalTime")} value={formatDuration(stats.totalMinutes)} icon={<Clock size={14} />} />
+                  <StatCard label={t("HistoryPage.avgSession")} value={formatDuration(stats.avgSessionMinutes)} icon={<TrendingUp size={14} />} />
+                  <StatCard label={t("HistoryPage.longest")} value={formatDuration(stats.longestSessionMinutes)} icon={<Star size={14} />} />
+                  <StatCard label={t("HistoryPage.bestDay")} value={stats.mostActiveDay || "—"} icon={<Calendar size={14} />} />
+                  <StatCard label={t("HistoryPage.servers")} value={String(stats.uniqueServers)} icon={<Server size={14} />} />
                 </div>
               )}
 
@@ -350,7 +357,7 @@ export default function HistoryPage() {
               {chartData.length > 0 && (
                 <div className="bg-card rounded-xl border border-border p-4">
                   <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-                    <h3 className="text-sm font-semibold text-foreground">Activity</h3>
+                    <h3 className="text-sm font-semibold text-foreground">{t("HistoryPage.activity")}</h3>
                     {/* --- AI-REPLACED (2026-03-24) ---
                         Reason: Migrated chart period segmented control to shared TabBar component
                         --- Original code (commented out for rollback) ---
@@ -461,8 +468,8 @@ export default function HistoryPage() {
                       >
                         <Filter size={12} />
                         {guildFilter
-                          ? servers.find(s => s.guildId === guildFilter)?.guildName || "Server"
-                          : "Server"}
+                          ? servers.find(s => s.guildId === guildFilter)?.guildName || t("HistoryPage.server")
+                          : t("HistoryPage.server")}
                         <ChevronDown size={10} className={cn("transition-transform", showFilters && "rotate-180")} />
                       </button>
                       {showFilters && (
@@ -474,7 +481,7 @@ export default function HistoryPage() {
                               !guildFilter ? "text-primary font-medium" : "text-foreground"
                             )}
                           >
-                            All Servers
+                            {t("HistoryPage.allServers")}
                           </button>
                           {servers.map(s => (
                             <button
@@ -499,7 +506,7 @@ export default function HistoryPage() {
                       onClick={() => { setGuildFilter(""); setDatePreset("all"); setTypeFilter("all") }}
                       className="px-2 py-1 rounded-md text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-0.5"
                     >
-                      <X size={10} /> Clear
+                      <X size={10} />{" "}{t("HistoryPage.clear")}
                     </button>
                   )}
                 </div>
@@ -510,7 +517,7 @@ export default function HistoryPage() {
                   className="px-3 py-1.5 rounded-lg text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors flex items-center gap-1 flex-shrink-0"
                 >
                   <Download size={12} />
-                  Export CSV
+                  {t("HistoryPage.exportCsv")}
                 </button>
               </div>
 
@@ -555,11 +562,11 @@ export default function HistoryPage() {
                 <EmptyState
                   icon={<History size={48} strokeWidth={1} className="text-muted-foreground" />}
                   title={datePreset !== "all" || guildFilter || typeFilter !== "all"
-                    ? "No sessions match your filters"
-                    : "No sessions recorded yet"}
+                    ? t("HistoryPage.noSessionsMatchYourFilters")
+                    : t("HistoryPage.noSessionsRecordedYet")}
                   description={datePreset !== "all" || guildFilter || typeFilter !== "all"
-                    ? "Try a different date range, server, or session type."
-                    : "Join a voice channel in a LionBot server to start tracking!"}
+                    ? t("HistoryPage.tryADifferentDateRange")
+                    : t("HistoryPage.joinAVoiceChannelIn")}
                 />
               ) : (
                 <div className="space-y-1">
@@ -570,10 +577,7 @@ export default function HistoryPage() {
                       <div key={dateKey}>
                         {/* Date Header */}
                         <div className="sticky top-0 z-10 flex items-center justify-between px-3 py-2 bg-background/95 backdrop-blur-sm border-s-2 border-primary/30 mb-0.5">
-                          <span className="text-xs font-semibold text-foreground">{formatDateHeader(dateKey)}</span>
-                          <span className="text-[10px] text-muted-foreground">
-                            {daySessions.length} session{daySessions.length !== 1 ? "s" : ""} &middot; {formatDuration(dayTotal)}
-                          </span>
+                          <Trans t={t} i18nKey="HistoryPage.session" components={{ c0: <span className="text-xs font-semibold text-foreground" />, c1: <span className="text-[10px] text-muted-foreground" /> }} values={{ value: formatDateHeader(dateKey), length: daySessions.length, value2: daySessions.length !== 1 ? t("HistoryPage.s") : "", value3: formatDuration(dayTotal) }} />
                         </div>
 
                         {/* Sessions for this day */}
@@ -614,7 +618,7 @@ export default function HistoryPage() {
                                         {/* --- AI-MODIFIED (2026-03-23) --- */}
                                         {/* Purpose: Voice Time Editor manual session badge */}
                                         {s.isManual && (
-                                          <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-400">Manual</span>
+                                          <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-400">{t("HistoryPage.manual")}</span>
                                         )}
                                         {/* --- END AI-MODIFIED --- */}
                                       </div>
@@ -646,7 +650,7 @@ export default function HistoryPage() {
                                     {/* Time breakdown bar */}
                                     {s.durationMinutes > 0 && (
                                       <div>
-                                        <p className="text-[10px] text-muted-foreground mb-1">Session Breakdown</p>
+                                        <p className="text-[10px] text-muted-foreground mb-1">{t("HistoryPage.sessionBreakdown")}</p>
                                         <div className="h-2.5 rounded-full overflow-hidden flex bg-muted/30">
                                           {(() => {
                                             const total = s.durationMinutes
@@ -673,16 +677,16 @@ export default function HistoryPage() {
                                     {/* Duration details */}
                                     <div className="flex gap-4 flex-wrap text-xs">
                                       <span className="flex items-center gap-1 text-primary">
-                                        <Headphones size={10} /> Voice: {formatDuration(Math.max(0, s.durationMinutes - s.cameraDurationMinutes - s.streamDurationMinutes))}
+                                        <Headphones size={10} />{" "}{t("HistoryPage.voice", { value: formatDuration(Math.max(0, s.durationMinutes - s.cameraDurationMinutes - s.streamDurationMinutes)) })}
                                       </span>
                                       {s.cameraDurationMinutes > 0 && (
                                         <span className="flex items-center gap-1 text-emerald-400">
-                                          <Camera size={10} /> Camera: {formatDuration(s.cameraDurationMinutes)}
+                                          <Camera size={10} />{" "}{t("HistoryPage.camera2", { value: formatDuration(s.cameraDurationMinutes) })}
                                         </span>
                                       )}
                                       {s.streamDurationMinutes > 0 && (
                                         <span className="flex items-center gap-1 text-purple-400">
-                                          <Radio size={10} /> Stream: {formatDuration(s.streamDurationMinutes)}
+                                          <Radio size={10} />{" "}{t("HistoryPage.stream2", { value: formatDuration(s.streamDurationMinutes) })}
                                         </span>
                                       )}
                                     </div>
@@ -708,7 +712,7 @@ export default function HistoryPage() {
                     <div ref={sentinelRef} className="flex items-center justify-center py-6">
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Activity size={14} className="animate-pulse" />
-                        Loading more...
+                        {t("HistoryPage.loadingMore")}
                       </div>
                     </div>
                   )}
@@ -717,7 +721,7 @@ export default function HistoryPage() {
                   {!hasMore && allSessions.length > 0 && (
                     <div className="text-center py-6">
                       <p className="text-xs text-muted-foreground/50">
-                        You&apos;ve seen all {sessionsData?.pagination.total ?? allSessions.length} sessions
+                        {t("HistoryPage.youVeSeenAllSessions", { value: sessionsData?.pagination.total ?? allSessions.length })}
                       </p>
                     </div>
                   )}
@@ -746,6 +750,6 @@ function StatCard({ label, value, icon }: { label: string; value: string; icon: 
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-history"])),
   },
 })

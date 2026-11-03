@@ -35,6 +35,9 @@ import {
 // --- END AI-MODIFIED ---
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-session.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-22) ---
 // Purpose: Add privateRoom type to LiveSessionData for inline room controls
@@ -151,6 +154,8 @@ function formatMemberDuration(startTime: string): string {
 // --- END AI-MODIFIED ---
 
 export default function SessionPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("dashboard-session")
   const { data: session } = useSession()
   const router = useRouter()
   const { data, isLoading, mutate } = useDashboard<LiveSessionData>(
@@ -244,7 +249,7 @@ export default function SessionPage() {
       })
       const d = await res.json()
       if (!res.ok) throw new Error(d.error || "Rename failed")
-      toast.success("Room renamed! Bot will sync on next tick.")
+      toast.success(tr("SessionPage.roomRenamedBotWillSync"))
       setEditingRoomName(false)
       mutateRoom(); mutate()
     } catch (err: any) { toast.error(err.message) }
@@ -273,7 +278,7 @@ export default function SessionPage() {
       })
       const d = await res.json()
       if (!res.ok) throw new Error(d.error || "Failed to create timer")
-      toast.success("Timer created!")
+      toast.success(tr("SessionPage.timerCreated"))
       setTimerCreating(false)
       mutate()
     } catch (err: any) { toast.error(err.message) }
@@ -290,7 +295,7 @@ export default function SessionPage() {
       })
       const d = await res.json()
       if (!res.ok) throw new Error(d.error || "Failed to update timer")
-      toast.success("Timer updated!")
+      toast.success(tr("SessionPage.timerUpdated"))
       setTimerEditing(false)
       mutate()
     } catch (err: any) { toast.error(err.message) }
@@ -307,20 +312,20 @@ export default function SessionPage() {
       })
       const d = await res.json()
       if (!res.ok) throw new Error(d.error || `Failed to ${action} timer`)
-      toast.success(action === "start" ? "Timer started!" : "Timer stopped!")
+      toast.success(action === "start" ? tr("SessionPage.timerStarted") : tr("SessionPage.timerStopped"))
       mutate()
     } catch (err: any) { toast.error(err.message) }
     finally { setTimerLoading(false) }
   }, [roomChannelId, mutate])
 
   const handleTimerDelete = useCallback(async () => {
-    if (!roomChannelId || !confirm("Delete this timer?")) return
+    if (!roomChannelId || !confirm(tr("SessionPage.deleteThisTimer"))) return
     setTimerLoading(true)
     try {
       const res = await fetch(`/api/dashboard/rooms/${roomChannelId}/timer`, { method: "DELETE" })
       const d = await res.json()
       if (!res.ok) throw new Error(d.error || "Failed to delete timer")
-      toast.success("Timer deleted")
+      toast.success(tr("SessionPage.timerDeleted"))
       mutate()
     } catch (err: any) { toast.error(err.message) }
     finally { setTimerLoading(false) }
@@ -422,14 +427,14 @@ export default function SessionPage() {
       if (res.ok) {
         mutate()
         setEditingActivity(false)
-        if (tag) toast.success("Activity set")
-        else toast.success("Activity cleared")
+        if (tag) toast.success(tr("SessionPage.activitySet"))
+        else toast.success(tr("SessionPage.activityCleared"))
       } else {
         const d = await res.json().catch(() => ({}))
-        toast.error(d.error || "Failed to set activity")
+        toast.error(d.error || tr("SessionPage.failedToSetActivity"))
       }
     } catch {
-      toast.error("Failed to set activity")
+      toast.error(tr("SessionPage.failedToSetActivity"))
     }
   }, [mutate])
 
@@ -445,13 +450,13 @@ export default function SessionPage() {
       if (res.ok) {
         setNewTask("")
         mutate()
-        toast.success("Task added")
+        toast.success(tr("SessionPage.taskAdded"))
       } else {
         const d = await res.json().catch(() => ({}))
-        toast.error(d.error || "Failed to add task")
+        toast.error(d.error || tr("SessionPage.failedToAddTask"))
       }
     } catch {
-      toast.error("Failed to add task")
+      toast.error(tr("SessionPage.failedToAddTask"))
     }
     setAdding(false)
   }, [newTask, adding, mutate])
@@ -464,9 +469,9 @@ export default function SessionPage() {
         body: JSON.stringify({ taskId, completed }),
       })
       if (res.ok) mutate()
-      else toast.error("Failed to update task")
+      else toast.error(tr("SessionPage.failedToUpdateTask"))
     } catch {
-      toast.error("Failed to update task")
+      toast.error(tr("SessionPage.failedToUpdateTask"))
     }
   }, [mutate])
 
@@ -480,12 +485,12 @@ export default function SessionPage() {
       })
       if (res.ok) {
         mutate()
-        toast.success("Task updated")
+        toast.success(tr("SessionPage.taskUpdated"))
       } else {
-        toast.error("Failed to update task")
+        toast.error(tr("SessionPage.failedToUpdateTask"))
       }
     } catch {
-      toast.error("Failed to update task")
+      toast.error(tr("SessionPage.failedToUpdateTask"))
     }
     setEditingId(null)
     setEditContent("")
@@ -500,12 +505,12 @@ export default function SessionPage() {
       })
       if (res.ok) {
         mutate()
-        toast.success("Task deleted")
+        toast.success(tr("SessionPage.taskDeleted"))
       } else {
-        toast.error("Failed to delete task")
+        toast.error(tr("SessionPage.failedToDeleteTask"))
       }
     } catch {
-      toast.error("Failed to delete task")
+      toast.error(tr("SessionPage.failedToDeleteTask"))
     }
   }, [mutate])
 
@@ -525,7 +530,7 @@ export default function SessionPage() {
   )
 
   return (
-    <Layout SEO={{ title: "Live Session - LionBot", description: "Your active study session" }}>
+    <Layout SEO={{ title: tr("SessionPage.liveSessionLionbot"), description: tr("SessionPage.yourActiveStudySession") }}>
       <AdminGuard>
         {/* --- AI-REPLACED (2026-03-24) --- */}
         {/* Reason: Migrated to DashboardShell layout wrapper */}
@@ -541,30 +546,30 @@ export default function SessionPage() {
                     <Trophy size={28} className="text-emerald-400" />
                   </div>
                   <div className="space-y-2">
-                    <h2 className="text-xl font-semibold text-foreground">Session Complete</h2>
-                    <p className="text-sm text-muted-foreground">Great work! Here&apos;s your session summary.</p>
+                    <h2 className="text-xl font-semibold text-foreground">{tr("SessionPage.sessionComplete")}</h2>
+                    <p className="text-sm text-muted-foreground">{tr("SessionPage.greatWorkHereSYour")}</p>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 max-w-md w-full">
                     <div className="rounded-xl border border-border bg-card p-4 text-center">
                       <p className="text-2xl font-bold text-foreground tabular-nums">{sessionSummary.duration}</p>
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider mt-1">Duration</p>
+                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider mt-1">{tr("SessionPage.duration")}</p>
                     </div>
                     {sessionSummary.cycles !== null && (
                       <div className="rounded-xl border border-border bg-card p-4 text-center">
                         <p className="text-2xl font-bold text-foreground tabular-nums">{sessionSummary.cycles}</p>
-                        <p className="text-[10px] text-muted-foreground uppercase tracking-wider mt-1">Cycles</p>
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-wider mt-1">{tr("SessionPage.cycles")}</p>
                       </div>
                     )}
                     <div className="rounded-xl border border-border bg-card p-4 text-center">
                       <p className="text-2xl font-bold text-foreground tabular-nums">{sessionSummary.tasksCompleted}</p>
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider mt-1">Tasks Done</p>
+                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider mt-1">{tr("SessionPage.tasksDone")}</p>
                     </div>
                   </div>
                   <button
                     onClick={() => { setSessionSummary(null); router.push("/dashboard") }}
                     className="mt-2 text-sm text-primary hover:text-primary/80 flex items-center gap-1.5 transition-colors"
                   >
-                    <ArrowLeft className="rtl:-scale-x-100" size={14} /> Back to Overview
+                    <ArrowLeft className="rtl:-scale-x-100" size={14} />{" "}{tr("SessionPage.backToOverview")}
                   </button>
                 </div>
               ) : !data?.active ? (
@@ -598,7 +603,7 @@ export default function SessionPage() {
                   </div> */}
                   {/* --- End original code --- */}
                   <PageHeader
-                    title="Live Session"
+                    title={tr("SessionPage.liveSession")}
                     breadcrumbs={[
                       { label: "Dashboard", href: "/dashboard" },
                       { label: "Live Session" },
@@ -647,7 +652,7 @@ export default function SessionPage() {
                       <>
                         <span className="text-border">|</span>
                         <span className="flex items-center gap-1 text-blue-400">
-                          <DoorOpen size={12} /> {data.privateRoom.name || "Private Room"}
+                          <DoorOpen size={12} /> {data.privateRoom.name || tr("SessionPage.privateRoom")}
                         </span>
                       </>
                     )}
@@ -661,12 +666,12 @@ export default function SessionPage() {
                     <span className="font-mono tabular-nums">{elapsed}</span>
                     {data.session!.isCamera && (
                       <span className="flex items-center gap-1 text-blue-400 text-xs">
-                        <Video size={12} /> Camera
+                        <Video size={12} />{" "}{tr("SessionPage.camera")}
                       </span>
                     )}
                     {data.session!.isStream && (
                       <span className="flex items-center gap-1 text-purple-400 text-xs">
-                        <MonitorPlay size={12} /> Stream
+                        <MonitorPlay size={12} />{" "}{tr("SessionPage.stream")}
                       </span>
                     )}
                   </div>
@@ -676,7 +681,7 @@ export default function SessionPage() {
                     <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-3">
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-medium text-amber-300 flex items-center gap-1.5">
-                          <Coins size={14} /> Quick Deposit
+                          <Coins size={14} />{" "}{tr("SessionPage.quickDeposit")}
                         </span>
                         <button onClick={() => setShowRoomDeposit(false)} className="text-muted-foreground hover:text-foreground">
                           <X size={14} />
@@ -690,14 +695,13 @@ export default function SessionPage() {
                             onClick={() => handleQuickDeposit(d)}
                             className="px-3 py-1.5 text-xs font-medium rounded-lg bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 border border-amber-500/20 transition-colors disabled:opacity-50"
                           >
-                            +{d} days
-                            <span className="ms-1 text-muted-foreground">= {d * data.privateRoom!.rentPrice}</span>
+                            <Trans t={tr} i18nKey="SessionPage.days" components={{ c0: <span className="ms-1 text-muted-foreground" /> }} values={{ d, value: d * data.privateRoom!.rentPrice }} />
                           </button>
                         ))}
                       </div>
                       <div className="flex gap-2">
                         <input
-                          type="number" min="1" placeholder="Custom amount"
+                          type="number" min="1" placeholder={tr("SessionPage.customAmount")}
                           value={depositAmount}
                           onChange={(e) => setDepositAmount(e.target.value)}
                           onKeyDown={(e) => e.key === "Enter" && handleCustomDeposit()}
@@ -708,7 +712,7 @@ export default function SessionPage() {
                           onClick={handleCustomDeposit}
                           className="px-4 py-1.5 text-sm font-medium rounded-lg bg-amber-600 text-white hover:bg-amber-500 disabled:opacity-50 transition-colors"
                         >
-                          Deposit
+                          {tr("SessionPage.deposit")}
                         </button>
                       </div>
                     </div>
@@ -723,7 +727,7 @@ export default function SessionPage() {
                     )}>
                       <Clock size={12} />
                       {data.privateRoom.daysRemaining <= 0
-                        ? "Your room will expire on the next rent tick! Deposit coins now."
+                        ? tr("SessionPage.yourRoomWillExpireOn")
                         : `Your room expires in ${data.privateRoom.daysRemaining} day${data.privateRoom.daysRemaining !== 1 ? "s" : ""}. Consider depositing more coins.`
                       }
                     </div>
@@ -737,7 +741,7 @@ export default function SessionPage() {
                       <button onClick={() => setShowOwnerPanel(!showOwnerPanel)}
                         className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-blue-500/10 transition-colors">
                         <span className="flex items-center gap-2 text-sm font-medium text-blue-300">
-                          <Settings size={14} /> Room Controls
+                          <Settings size={14} />{" "}{tr("SessionPage.roomControls")}
                         </span>
                         {showOwnerPanel ? <ChevronUp size={14} className="text-blue-400" /> : <ChevronDown size={14} className="text-blue-400" />}
                       </button>
@@ -745,7 +749,7 @@ export default function SessionPage() {
                         <div className="px-4 pb-4 space-y-4 border-t border-blue-500/10">
                           {/* Room Name (editable) */}
                           <div className="pt-3 space-y-2">
-                            <label className="text-[10px] uppercase tracking-wider text-blue-400/60 font-semibold">Room Name</label>
+                            <label className="text-[10px] uppercase tracking-wider text-blue-400/60 font-semibold">{tr("SessionPage.roomName")}</label>
                             {editingRoomName ? (
                               <div className="flex gap-2">
                                 <input type="text" value={roomNameInput} onChange={(e) => setRoomNameInput(e.target.value)}
@@ -753,12 +757,12 @@ export default function SessionPage() {
                                   maxLength={100} autoFocus
                                   className="flex-1 px-3 py-1.5 text-sm rounded-lg bg-muted border border-blue-500/30 text-foreground focus:border-blue-500/50 focus:outline-none" />
                                 <button disabled={savingRoomName || !roomNameInput.trim()} onClick={handleRoomRename}
-                                  className="px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 text-white disabled:opacity-50">Save</button>
+                                  className="px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 text-white disabled:opacity-50">{tr("SessionPage.save")}</button>
                                 <button onClick={() => setEditingRoomName(false)} className="text-muted-foreground hover:text-foreground"><X size={14} /></button>
                               </div>
                             ) : (
                               <div className="flex items-center gap-2">
-                                <span className="text-sm text-foreground font-medium">{data.privateRoom.name || "Private Room"}</span>
+                                <span className="text-sm text-foreground font-medium">{data.privateRoom.name || tr("SessionPage.privateRoom")}</span>
                                 <button onClick={() => { setRoomNameInput(data.privateRoom!.name || ""); setEditingRoomName(true) }}
                                   className="text-blue-400/60 hover:text-blue-400"><PencilLine size={12} /></button>
                               </div>
@@ -768,14 +772,14 @@ export default function SessionPage() {
                           {/* Room Info Badges */}
                           <div className="flex flex-wrap gap-2">
                             <span className="px-2 py-1 rounded-md text-[10px] bg-muted text-muted-foreground border border-border">
-                              <Coins size={9} className="inline me-1" />{data.privateRoom.rentPrice}/day rent
+                              <Coins size={9} className="inline me-1" />{tr("SessionPage.dayRent", { rentPrice: data.privateRoom.rentPrice })}
                             </span>
                             <span className="px-2 py-1 rounded-md text-[10px] bg-muted text-muted-foreground border border-border">
-                              <Users size={9} className="inline me-1" />{data.privateRoom.memberCount}{roomDetail ? `/${roomDetail.memberCap}` : ""} members
+                              <Users size={9} className="inline me-1" />{tr("SessionPage.members", { memberCount: data.privateRoom.memberCount, value: roomDetail ? `/${roomDetail.memberCap}` : "" })}
                             </span>
                             {data.privateRoom.createdAt && (
                               <span className="px-2 py-1 rounded-md text-[10px] bg-muted text-muted-foreground border border-border">
-                                <Clock size={9} className="inline me-1" />Created {Math.floor((Date.now() - new Date(data.privateRoom.createdAt).getTime()) / 86400000)}d ago
+                                <Clock size={9} className="inline me-1" />{tr("SessionPage.createdDAgo", { Math: Math.floor((Date.now() - new Date(data.privateRoom.createdAt).getTime()) / 86400000) })}
                               </span>
                             )}
                           </div>
@@ -783,21 +787,21 @@ export default function SessionPage() {
                           {/* Member List */}
                           {roomDetail && (
                             <div className="space-y-1.5">
-                              <label className="text-[10px] uppercase tracking-wider text-blue-400/60 font-semibold">Members ({roomDetail.members.length})</label>
+                              <label className="text-[10px] uppercase tracking-wider text-blue-400/60 font-semibold">{tr("SessionPage.members2", { length: roomDetail.members.length })}</label>
                               <div className="space-y-1 max-h-40 overflow-y-auto">
                                 {roomDetail.members.slice(0, 10).map((m) => (
                                   <div key={m.userId} className="flex items-center gap-2 py-1 px-1.5 rounded hover:bg-blue-500/5">
                                     {m.avatarUrl ? <img src={m.avatarUrl} alt="" className="w-5 h-5 rounded-full" /> : <div className="w-5 h-5 rounded-full bg-muted" />}
                                     <span className="text-xs text-foreground flex-1 truncate">{m.displayName}</span>
                                     {m.isOwner && <Crown size={9} className="text-amber-400" />}
-                                    <span className="text-[10px] text-muted-foreground tabular-nums">{Math.floor(m.totalStudySeconds / 3600)}h</span>
+                                    <Trans t={tr} i18nKey="SessionPage.h" components={{ c0: <span className="text-[10px] text-muted-foreground tabular-nums" /> }} values={{ Math: Math.floor(m.totalStudySeconds / 3600) }} />
                                     {!m.isOwner && m.contribution > 0 && (
                                       <span className="text-[10px] text-amber-400/60 tabular-nums">{m.contribution}<Coins size={7} className="inline ms-0.5" /></span>
                                     )}
                                   </div>
                                 ))}
                                 {roomDetail.members.length > 10 && (
-                                  <p className="text-[10px] text-muted-foreground text-center">+{roomDetail.members.length - 10} more</p>
+                                  <p className="text-[10px] text-muted-foreground text-center">{tr("SessionPage.more", { value: roomDetail.members.length - 10 })}</p>
                                 )}
                               </div>
                             </div>
@@ -808,23 +812,23 @@ export default function SessionPage() {
                           {canManageTimer && (
                             <div className="space-y-2">
                               <label className="text-[10px] uppercase tracking-wider text-blue-400/60 font-semibold flex items-center gap-1">
-                                <Timer size={9} /> Room Timer
+                                <Timer size={9} />{" "}{tr("SessionPage.roomTimer")}
                               </label>
                               {!hasRoomTimer && !timerCreating ? (
                                 <button onClick={() => setTimerCreating(true)}
                                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-purple-500/15 text-purple-300 hover:bg-purple-500/25 border border-purple-500/20 transition-colors">
-                                  <Plus size={10} /> Add Timer
+                                  <Plus size={10} />{" "}{tr("SessionPage.addTimer")}
                                 </button>
                               ) : timerCreating ? (
                                 <div className="space-y-2">
                                   <div className="grid grid-cols-2 gap-2">
                                     <div>
-                                      <label className="text-[10px] text-muted-foreground block mb-0.5">Focus</label>
+                                      <label className="text-[10px] text-muted-foreground block mb-0.5">{tr("SessionPage.focus")}</label>
                                       <input type="number" min={1} max={1440} value={timerFocus} onChange={(e) => setTimerFocus(Number(e.target.value))}
                                         className="w-full px-2 py-1 text-xs rounded bg-muted border border-border text-foreground focus:border-purple-500/50 focus:outline-none" />
                                     </div>
                                     <div>
-                                      <label className="text-[10px] text-muted-foreground block mb-0.5">Break</label>
+                                      <label className="text-[10px] text-muted-foreground block mb-0.5">{tr("SessionPage.break")}</label>
                                       <input type="number" min={1} max={1440} value={timerBreak} onChange={(e) => setTimerBreak(Number(e.target.value))}
                                         className="w-full px-2 py-1 text-xs rounded bg-muted border border-border text-foreground focus:border-purple-500/50 focus:outline-none" />
                                     </div>
@@ -832,35 +836,34 @@ export default function SessionPage() {
                                   <label className="flex items-center gap-1.5 text-[10px] text-muted-foreground cursor-pointer">
                                     <input type="checkbox" checked={timerAutoRestart} onChange={(e) => setTimerAutoRestart(e.target.checked)}
                                       className="rounded border-border bg-muted text-purple-500" />
-                                    Auto-restart
+                                    {tr("SessionPage.autoRestart")}
                                   </label>
                                   <div className="flex gap-2">
                                     <button onClick={handleTimerCreate} disabled={timerLoading}
-                                      className="px-3 py-1 text-xs rounded bg-purple-600 text-white hover:bg-purple-500 disabled:opacity-50">Create</button>
+                                      className="px-3 py-1 text-xs rounded bg-purple-600 text-white hover:bg-purple-500 disabled:opacity-50">{tr("SessionPage.create")}</button>
                                     <button onClick={() => setTimerCreating(false)}
-                                      className="px-3 py-1 text-xs rounded bg-muted text-foreground hover:bg-accent">Cancel</button>
+                                      className="px-3 py-1 text-xs rounded bg-muted text-foreground hover:bg-accent">{tr("SessionPage.cancel")}</button>
                                   </div>
                                 </div>
                               ) : data.pomodoro ? (
                                 <div className="space-y-2">
                                   <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                      <span>{Math.floor(data.pomodoro.focusLength / 60)}m / {Math.floor(data.pomodoro.breakLength / 60)}m</span>
-                                      <span className={cn("px-1 py-0.5 rounded text-[9px] font-semibold",
+                                      <Trans t={tr} i18nKey="SessionPage.mM" components={{ c0: <span />, c1: <span className={cn("px-1 py-0.5 rounded text-[9px] font-semibold",
                                         data.pomodoro.stage === "stopped"
                                           ? "bg-muted text-muted-foreground"
                                           : "bg-emerald-500/15 text-emerald-400"
-                                      )}>{data.pomodoro.stage === "stopped" ? "Stopped" : "Running"}</span>
+                                      )} /> }} values={{ Math: Math.floor(data.pomodoro.focusLength / 60), Math2: Math.floor(data.pomodoro.breakLength / 60), value: data.pomodoro.stage === "stopped" ? tr("SessionPage.stopped") : tr("SessionPage.running") }} />
                                     </div>
                                     <div className="flex gap-1">
                                       {data.pomodoro.stage === "stopped" ? (
                                         <button onClick={() => handleTimerStartStop("start")} disabled={timerLoading}
-                                          className="p-1 rounded bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-50" title="Start">
+                                          className="p-1 rounded bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-50" title={tr("SessionPage.start")}>
                                           <Play size={10} />
                                         </button>
                                       ) : (
                                         <button onClick={() => handleTimerStartStop("stop")} disabled={timerLoading}
-                                          className="p-1 rounded bg-red-500/15 text-red-400 hover:bg-red-500/25 disabled:opacity-50" title="Stop">
+                                          className="p-1 rounded bg-red-500/15 text-red-400 hover:bg-red-500/25 disabled:opacity-50" title={tr("SessionPage.stop")}>
                                           <Square size={10} />
                                         </button>
                                       )}
@@ -868,11 +871,11 @@ export default function SessionPage() {
                                         setTimerFocus(Math.floor(data.pomodoro!.focusLength / 60))
                                         setTimerBreak(Math.floor(data.pomodoro!.breakLength / 60))
                                         setTimerEditing(!timerEditing)
-                                      }} className="p-1 rounded bg-muted text-foreground hover:bg-accent" title="Edit">
+                                      }} className="p-1 rounded bg-muted text-foreground hover:bg-accent" title={tr("SessionPage.edit")}>
                                         <Pencil size={10} />
                                       </button>
                                       <button onClick={handleTimerDelete} disabled={timerLoading}
-                                        className="p-1 rounded bg-red-500/10 text-red-400 hover:bg-red-500/20 disabled:opacity-50" title="Delete">
+                                        className="p-1 rounded bg-red-500/10 text-red-400 hover:bg-red-500/20 disabled:opacity-50" title={tr("SessionPage.delete")}>
                                         <Trash2 size={10} />
                                       </button>
                                     </div>
@@ -881,12 +884,12 @@ export default function SessionPage() {
                                     <div className="space-y-2 pt-1">
                                       <div className="grid grid-cols-2 gap-2">
                                         <div>
-                                          <label className="text-[10px] text-muted-foreground block mb-0.5">Focus</label>
+                                          <label className="text-[10px] text-muted-foreground block mb-0.5">{tr("SessionPage.focus")}</label>
                                           <input type="number" min={1} max={1440} value={timerFocus} onChange={(e) => setTimerFocus(Number(e.target.value))}
                                             className="w-full px-2 py-1 text-xs rounded bg-muted border border-border text-foreground focus:border-purple-500/50 focus:outline-none" />
                                         </div>
                                         <div>
-                                          <label className="text-[10px] text-muted-foreground block mb-0.5">Break</label>
+                                          <label className="text-[10px] text-muted-foreground block mb-0.5">{tr("SessionPage.break")}</label>
                                           <input type="number" min={1} max={1440} value={timerBreak} onChange={(e) => setTimerBreak(Number(e.target.value))}
                                             className="w-full px-2 py-1 text-xs rounded bg-muted border border-border text-foreground focus:border-purple-500/50 focus:outline-none" />
                                         </div>
@@ -894,13 +897,13 @@ export default function SessionPage() {
                                       <label className="flex items-center gap-1.5 text-[10px] text-muted-foreground cursor-pointer">
                                         <input type="checkbox" checked={timerAutoRestart} onChange={(e) => setTimerAutoRestart(e.target.checked)}
                                           className="rounded border-border bg-muted text-purple-500" />
-                                        Auto-restart
+                                        {tr("SessionPage.autoRestart")}
                                       </label>
                                       <div className="flex gap-2">
                                         <button onClick={handleTimerEdit} disabled={timerLoading}
-                                          className="px-3 py-1 text-xs rounded bg-purple-600 text-white hover:bg-purple-500 disabled:opacity-50">Save</button>
+                                          className="px-3 py-1 text-xs rounded bg-purple-600 text-white hover:bg-purple-500 disabled:opacity-50">{tr("SessionPage.save")}</button>
                                         <button onClick={() => setTimerEditing(false)}
-                                          className="px-3 py-1 text-xs rounded bg-muted text-foreground hover:bg-accent">Cancel</button>
+                                          className="px-3 py-1 text-xs rounded bg-muted text-foreground hover:bg-accent">{tr("SessionPage.cancel")}</button>
                                       </div>
                                     </div>
                                   )}
@@ -914,7 +917,7 @@ export default function SessionPage() {
                           <div className="flex gap-3 pt-1">
                             <Link href="/dashboard/rooms">
                               <a className="text-[10px] text-blue-400 hover:text-blue-300 flex items-center gap-1">
-                                <ExternalLink size={9} /> Manage All Rooms
+                                <ExternalLink size={9} />{" "}{tr("SessionPage.manageAllRooms")}
                               </a>
                             </Link>
                           </div>
@@ -932,7 +935,7 @@ export default function SessionPage() {
                         <input
                           ref={activityInputRef}
                           type="text"
-                          placeholder="What are you working on?"
+                          placeholder={tr("SessionPage.whatAreYouWorkingOn")}
                           value={activityInput}
                           onChange={(e) => setActivityInput(e.target.value)}
                           onKeyDown={(e) => {
@@ -947,7 +950,7 @@ export default function SessionPage() {
                         <button
                           onClick={() => setActivity(activityInput.trim() || null)}
                           className="text-xs text-primary hover:text-primary/80 font-medium"
-                        >Save</button>
+                        >{tr("SessionPage.save")}</button>
                         <button
                           onClick={() => setEditingActivity(false)}
                           className="text-muted-foreground hover:text-foreground p-0.5"
@@ -959,7 +962,7 @@ export default function SessionPage() {
                           <span className="text-sm text-foreground">{data.session!.activity}</span>
                         ) : (
                           <span className="text-sm text-muted-foreground/60 italic">
-                            What are you working on?
+                            {tr("SessionPage.whatAreYouWorkingOn")}
                           </span>
                         )}
                         <button
@@ -969,7 +972,7 @@ export default function SessionPage() {
                           }}
                           className="text-xs text-muted-foreground hover:text-primary transition-colors"
                         >
-                          {data.session!.activity ? "Edit" : "Set activity"}
+                          {data.session!.activity ? tr("SessionPage.edit") : tr("SessionPage.setActivity")}
                         </button>
                       </div>
                     )}
@@ -995,10 +998,10 @@ export default function SessionPage() {
                           "text-xs font-bold uppercase tracking-[0.2em]",
                           data.pomodoro.stage === "focus" ? "text-amber-400" : "text-cyan-400"
                         )}>
-                          {data.pomodoro.stage === "focus" ? "Focus Time" : "Break Time"}
+                          {data.pomodoro.stage === "focus" ? tr("SessionPage.focusTime") : tr("SessionPage.breakTime")}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {Math.floor(data.pomodoro.focusLength / 60)}m focus / {Math.floor(data.pomodoro.breakLength / 60)}m break
+                          {tr("SessionPage.mFocusMBreak", { Math: Math.floor(data.pomodoro.focusLength / 60), Math2: Math.floor(data.pomodoro.breakLength / 60) })}
                         </p>
                       </div>
 
@@ -1018,9 +1021,7 @@ export default function SessionPage() {
                             )}
                           />
                         ))}
-                        <span className="text-[10px] text-muted-foreground ms-1 tabular-nums">
-                          Cycle {data.pomodoro.cycleNumber}
-                        </span>
+                        <Trans t={tr} i18nKey="SessionPage.cycle" components={{ c0: <span className="text-[10px] text-muted-foreground ms-1 tabular-nums" /> }} values={{ cycleNumber: data.pomodoro.cycleNumber }} />
                       </div>
 
                       <div className="flex items-center gap-3">
@@ -1031,7 +1032,7 @@ export default function SessionPage() {
                               ? "bg-amber-500/15 text-amber-400 hover:bg-amber-500/25"
                               : "bg-cyan-500/15 text-cyan-400 hover:bg-cyan-500/25"
                           )}>
-                            <Maximize2 size={14} /> Focus Mode
+                            <Maximize2 size={14} />{" "}{tr("SessionPage.focusMode")}
                           </a>
                         </Link>
                         <button
@@ -1042,10 +1043,10 @@ export default function SessionPage() {
                               ? "bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25"
                               : "bg-muted/50 text-muted-foreground hover:bg-muted"
                           )}
-                          title={notifications.enabled ? "Disable alerts" : "Enable stage change alerts"}
+                          title={notifications.enabled ? tr("SessionPage.disableAlerts") : tr("SessionPage.enableStageChangeAlerts")}
                         >
                           {notifications.enabled ? <Bell size={13} /> : <BellOff size={13} />}
-                          {notifications.enabled ? "Alerts On" : "Alerts"}
+                          {notifications.enabled ? tr("SessionPage.alertsOn") : tr("SessionPage.alerts")}
                         </button>
                       </div>
                       {/* --- END AI-MODIFIED --- */}
@@ -1057,16 +1058,13 @@ export default function SessionPage() {
                     <div className="flex items-center gap-2">
                       <Users size={16} className="text-muted-foreground" />
                       <h2 className="text-base font-semibold text-foreground">
-                        In This Room
-                        <span className="ms-2 text-xs text-muted-foreground font-normal">
-                          {roomMembers.length + 1} {roomMembers.length === 0 ? "person" : "people"}
-                        </span>
+                        <Trans t={tr} i18nKey="SessionPage.inThisRoom" components={{ c0: <span className="ms-2 text-xs text-muted-foreground font-normal" /> }} values={{ value: roomMembers.length + 1, value2: roomMembers.length === 0 ? tr("SessionPage.person") : tr("SessionPage.people") }} />
                       </h2>
                     </div>
 
                     {roomMembers.length === 0 ? (
                       <div className="rounded-xl border border-border bg-card p-4 text-center text-sm text-muted-foreground">
-                        You&apos;re the only one here right now.
+                        {tr("SessionPage.youReTheOnlyOne")}
                       </div>
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1097,7 +1095,7 @@ export default function SessionPage() {
                                     <p className="text-[10px] text-primary/80 truncate">{member.activity}</p>
                                   ) : member.tasks.length > 0 ? (
                                     <p className="text-[10px] text-muted-foreground">
-                                      {member.tasks.length} active task{member.tasks.length !== 1 ? "s" : ""}
+                                      {tr("SessionPage.activeTask", { length: member.tasks.length, value: member.tasks.length !== 1 ? tr("SessionPage.s") : "" })}
                                     </p>
                                   ) : null}
                                   {member.startTime && (
@@ -1119,13 +1117,13 @@ export default function SessionPage() {
                                 ))}
                                 {member.tasks.length > 5 && (
                                   <p className="text-[10px] text-muted-foreground/60 ps-5">
-                                    +{member.tasks.length - 5} more
+                                    {tr("SessionPage.more", { value: member.tasks.length - 5 })}
                                   </p>
                                 )}
                               </div>
                             )}
                             {member.tasks.length === 0 && (
-                              <p className="text-xs text-muted-foreground/60 italic">No tasks set</p>
+                              <p className="text-xs text-muted-foreground/60 italic">{tr("SessionPage.noTasksSet")}</p>
                             )}
                           </div>
                         ))}
@@ -1139,18 +1137,16 @@ export default function SessionPage() {
                       <div className="flex items-center gap-2">
                         <CheckSquare size={16} className="text-muted-foreground" />
                         <h2 className="text-base font-semibold text-foreground">
-                          My Tasks
+                          {tr("SessionPage.myTasks")}
                           {activeTasks.length > 0 && (
                             <span className="ms-2 text-xs text-muted-foreground font-normal">
-                              {activeTasks.length} active
+                              {tr("SessionPage.active", { length: activeTasks.length })}
                             </span>
                           )}
                         </h2>
                       </div>
                       <Link href="/dashboard/tasks">
-                        <a className="text-xs text-primary hover:text-primary/80 transition-colors">
-                          Full Task List
-                        </a>
+                        <Trans t={tr} i18nKey="SessionPage.fullTaskList" components={{ c0: <a className="text-xs text-primary hover:text-primary/80 transition-colors" /> }} />
                       </Link>
                     </div>
 
@@ -1159,7 +1155,7 @@ export default function SessionPage() {
                       <input
                         ref={addInputRef}
                         type="text"
-                        placeholder="Add a task..."
+                        placeholder={tr("SessionPage.addATask")}
                         value={newTask}
                         onChange={(e) => setNewTask(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && addTask()}
@@ -1171,7 +1167,7 @@ export default function SessionPage() {
                         disabled={adding || !newTask.trim()}
                         className="px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50 hover:bg-primary/90 transition-colors flex items-center gap-1.5"
                       >
-                        <Plus size={14} /> Add
+                        <Plus size={14} />{" "}{tr("SessionPage.add")}
                       </button>
                     </div>
 
@@ -1179,7 +1175,7 @@ export default function SessionPage() {
                     <div className="rounded-xl border border-border bg-card divide-y divide-border">
                       {activeTasks.length === 0 && completedTasks.length === 0 ? (
                         <div className="p-6 text-center text-sm text-muted-foreground">
-                          No tasks yet. Add one above to get started!
+                          {tr("SessionPage.noTasksYetAddOne")}
                         </div>
                       ) : (
                         <>
@@ -1201,7 +1197,7 @@ export default function SessionPage() {
                           {completedTasks.length > 0 && (
                             <div className="px-4 py-2 bg-muted/20">
                               <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 font-semibold">
-                                Completed ({completedTasks.length})
+                                {tr("SessionPage.completed", { length: completedTasks.length })}
                               </p>
                             </div>
                           )}
@@ -1222,9 +1218,9 @@ export default function SessionPage() {
                           ))}
                           {completedTasks.length > 5 && (
                             <div className="px-4 py-2 text-xs text-muted-foreground text-center">
-                              +{completedTasks.length - 5} more completed &middot;{" "}
+                              {tr("SessionPage.moreCompleted", { value: completedTasks.length - 5 })}{" "}
                               <Link href="/dashboard/tasks">
-                                <a className="text-primary hover:underline">View all</a>
+                                <Trans t={tr} i18nKey="SessionPage.viewAll" components={{ c0: <a className="text-primary hover:underline" /> }} />
                               </Link>
                             </div>
                           )}
@@ -1236,10 +1232,7 @@ export default function SessionPage() {
                     {myTasks.length > 0 && (
                       <div className="space-y-1.5">
                         <div className="flex justify-between text-xs text-muted-foreground">
-                          <span>Progress</span>
-                          <span>
-                            {myTasks.filter((t) => t.completed).length} / {myTasks.length} done
-                          </span>
+                          <Trans t={tr} i18nKey="SessionPage.progressDone" components={{ c0: <span />, c1: <span /> }} values={{ length: myTasks.filter((t) => t.completed).length, length2: myTasks.length }} />
                         </div>
                         <div className="h-1.5 rounded-full bg-muted overflow-hidden">
                           <div
@@ -1353,6 +1346,8 @@ function formatCapHours(seconds: number): string {
 }
 
 function NoSession({ capInfo }: { capInfo?: CapInfo[] }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-session")
   const capped = capInfo && capInfo.length > 0 ? capInfo : null
   return (
     <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
@@ -1360,10 +1355,9 @@ function NoSession({ capInfo }: { capInfo?: CapInfo[] }) {
         <Radio size={28} className="text-muted-foreground" />
       </div>
       <div className="space-y-2">
-        <h2 className="text-xl font-semibold text-foreground">No Active Session</h2>
+        <h2 className="text-xl font-semibold text-foreground">{t("NoSession.noActiveSession")}</h2>
         <p className="text-sm text-muted-foreground max-w-sm">
-          Join a voice channel in any server with LionBot to see your live session here.
-          Your study time, room members, and tasks will appear automatically.
+          {t("NoSession.joinAVoiceChannelIn")}
         </p>
       </div>
       {capped && (
@@ -1375,14 +1369,7 @@ function NoSession({ capInfo }: { capInfo?: CapInfo[] }) {
             >
               <Hourglass size={18} className="text-amber-400 flex-shrink-0 mt-0.5" />
               <p className="text-sm text-amber-200/90">
-                You have reached <strong>{c.guildName || "a server"}</strong>&apos;s daily voice limit
-                of {formatCapHours(c.capSeconds)}, so your voice time there is not being counted right
-                now. Tracking resumes at{" "}
-                <strong>
-                  {new Date(c.resumesAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                </strong>{" "}
-                ({new Date(c.resumesAt).toLocaleDateString([], { month: "short", day: "numeric" })}).
-                This limit is set by the server&apos;s admins.
+                <Trans t={t} i18nKey="NoSession.youHaveReachedSDaily" components={{ c0: <strong />, c1: <strong /> }} values={{ value: c.guildName || t("NoSession.aServer"), value2: formatCapHours(c.capSeconds), value3: new Date(c.resumesAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), value4: new Date(c.resumesAt).toLocaleDateString([], { month: "short", day: "numeric" }) }} />
               </p>
             </div>
           ))}
@@ -1390,7 +1377,7 @@ function NoSession({ capInfo }: { capInfo?: CapInfo[] }) {
       )}
       <Link href="/dashboard">
         <a className="mt-2 text-sm text-primary hover:text-primary/80 flex items-center gap-1.5 transition-colors">
-          <ArrowLeft className="rtl:-scale-x-100" size={14} /> Back to Overview
+          <ArrowLeft className="rtl:-scale-x-100" size={14} />{" "}{t("NoSession.backToOverview")}
         </a>
       </Link>
     </div>
@@ -1414,6 +1401,6 @@ function SessionSkeleton() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-session"])),
   },
 })

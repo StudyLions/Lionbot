@@ -8,15 +8,20 @@ import { cn } from "@/lib/utils"
 import { Trophy, Crown } from "lucide-react"
 import { formatDuration } from "./types"
 import type { RoomMember } from "./types"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-rooms.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export default function LeaderboardPanel({ members }: { members: RoomMember[] }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-rooms")
   const sorted = [...members].sort((a, b) => b.totalStudySeconds - a.totalStudySeconds)
   if (sorted.length === 0 || sorted.every((m) => m.totalStudySeconds === 0)) return null
 
   return (
     <div className="space-y-2.5">
       <h4 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-        <Trophy size={14} className="text-amber-400" /> Study Leaderboard
+        <Trophy size={14} className="text-amber-400" />{" "}{t("LeaderboardPanel.studyLeaderboard")}
       </h4>
       <div className="space-y-1">
         {sorted.map((m, i) => (

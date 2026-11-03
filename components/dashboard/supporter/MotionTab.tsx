@@ -18,6 +18,9 @@ import {
   type AnimationSpeed,
 } from "@/constants/CardEffectPresets";
 import type { CardPreferences } from "./types";
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-supporter.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface MotionTabProps {
   prefs: CardPreferences;
@@ -229,15 +232,17 @@ function SpeedometerNeedle({ speed }: { speed: AnimationSpeed }) {
 }
 
 export default function MotionTab({ prefs, onChange, defaultParticleColor }: MotionTabProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-supporter")
   const sparkleColor = prefs.sparkle_color || defaultParticleColor;
 
   return (
     <div className="space-y-5">
       <div className="rounded-2xl border border-border/60 bg-card/30 p-4 sm:p-5 space-y-3">
         <div>
-          <h3 className="text-sm font-bold text-foreground">Particle style</h3>
+          <h3 className="text-sm font-bold text-foreground">{t("MotionTab.particleStyle")}</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Pick what falls behind your card. Each preview is live — no render needed.
+            {t("MotionTab.pickWhatFallsBehindYour")}
           </p>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -256,9 +261,9 @@ export default function MotionTab({ prefs, onChange, defaultParticleColor }: Mot
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="rounded-2xl border border-border/60 bg-card/30 p-4 sm:p-5 space-y-4">
           <div>
-            <h3 className="text-sm font-bold text-foreground">Density</h3>
+            <h3 className="text-sm font-bold text-foreground">{t("MotionTab.density")}</h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              How many particles to fill the frame.
+              {t("MotionTab.howManyParticlesToFill")}
             </p>
           </div>
 
@@ -284,9 +289,9 @@ export default function MotionTab({ prefs, onChange, defaultParticleColor }: Mot
 
         <div className="rounded-2xl border border-border/60 bg-card/30 p-4 sm:p-5 space-y-4">
           <div>
-            <h3 className="text-sm font-bold text-foreground">Speed</h3>
+            <h3 className="text-sm font-bold text-foreground">{t("MotionTab.speed")}</h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              How fast the loop animates.
+              {t("MotionTab.howFastTheLoopAnimates")}
             </p>
           </div>
 
@@ -314,9 +319,9 @@ export default function MotionTab({ prefs, onChange, defaultParticleColor }: Mot
       <div className="rounded-2xl border border-border/60 bg-card/30 p-4 sm:p-5 space-y-3">
         <div className="flex items-start justify-between">
           <div>
-            <h3 className="text-sm font-bold text-foreground">Effect layers</h3>
+            <h3 className="text-sm font-bold text-foreground">{t("MotionTab.effectLayers")}</h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Toggle individual effects on or off without touching colors.
+              {t("MotionTab.toggleIndividualEffectsOnOr")}
             </p>
           </div>
           <button
@@ -330,7 +335,7 @@ export default function MotionTab({ prefs, onChange, defaultParticleColor }: Mot
             }
             className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
           >
-            <RefreshCw size={11} /> All on
+            <RefreshCw size={11} />{" "}{t("MotionTab.allOn")}
           </button>
         </div>
 

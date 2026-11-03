@@ -39,6 +39,9 @@ import {
 } from "lucide-react"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-settings.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 // ── Constants ──────────────────────────────────────────────────────
 
@@ -255,6 +258,8 @@ const SECTION_DEFS: SectionDef[] = [
 // --- AI-MODIFIED (2026-03-22) ---
 // Purpose: Server Premium subscription management card for settings page
 function ServerPremiumCard({ guildId }: { guildId: string }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-settings")
   const { data: session } = useSession()
   // --- AI-MODIFIED (2026-03-25) ---
   // Purpose: Add currency support for dynamic pricing
@@ -289,7 +294,7 @@ function ServerPremiumCard({ guildId }: { guildId: string }) {
       if (!res.ok) throw new Error(data.error || "Failed to start checkout")
       if (data.url) window.location.href = data.url
     } catch (err: unknown) {
-      toast.error((err as { message?: string })?.message || "Failed to start checkout")
+      toast.error((err as { message?: string })?.message || t("ServerPremiumCard.failedToStartCheckout"))
     } finally {
       setCheckingOut(false)
     }
@@ -306,7 +311,7 @@ function ServerPremiumCard({ guildId }: { guildId: string }) {
       if (!res.ok) throw new Error(data.error || "Failed to open billing portal")
       if (data.url) window.location.href = data.url
     } catch (err: unknown) {
-      toast.error((err as { message?: string })?.message || "Failed to open billing portal")
+      toast.error((err as { message?: string })?.message || t("ServerPremiumCard.failedToOpenBillingPortal"))
     }
   }
 
@@ -339,27 +344,26 @@ function ServerPremiumCard({ guildId }: { guildId: string }) {
           </div>
           <div>
             <h3 className="font-semibold text-foreground flex items-center gap-2">
-              Server Premium
+              {t("ServerPremiumCard.serverPremium")}
               {isActive && (
                 <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 font-medium uppercase">
-                  {isCancelling ? "Cancelling" : "Active"}
+                  {isCancelling ? t("ServerPremiumCard.cancelling") : t("ServerPremiumCard.active")}
                 </span>
               )}
             </h3>
             {isActive ? (
               <p className="text-sm text-muted-foreground mt-0.5">
-                {subData?.subscription?.plan === "YEARLY" ? "Yearly" : "Monthly"} plan
-                {isCancelling && periodEnd
+                {t("ServerPremiumCard.plan", { value: subData?.subscription?.plan === "YEARLY" ? t("ServerPremiumCard.yearly") : t("ServerPremiumCard.monthly"), value2: isCancelling && periodEnd
                   ? ` \u2014 expires ${periodEnd}`
                   : periodEnd
                     ? ` \u2014 renews ${periodEnd}`
-                    : ""}
+                    : "" })}
               </p>
             ) : (
               <p className="text-sm text-muted-foreground mt-0.5">
                 {/* --- AI-MODIFIED (2026-04-01) --- */}
                 {/* Purpose: Rename "Branding" to "Visual Branding" for text branding feature */}
-                Unlock custom visual branding, pomodoro themes, ambient sounds, and more.
+                {t("ServerPremiumCard.unlockCustomVisualBrandingPomodoro")}
                 {/* --- END AI-MODIFIED --- */}
               </p>
             )}
@@ -371,7 +375,7 @@ function ServerPremiumCard({ guildId }: { guildId: string }) {
             onClick={handleManage}
             className="px-4 py-2 text-sm font-medium rounded-lg bg-card border border-border hover:border-primary/40 text-foreground transition-colors"
           >
-            Manage Subscription
+            {t("ServerPremiumCard.manageSubscription")}
           </button>
         ) : (
           <div className="flex items-center gap-2">
@@ -398,7 +402,7 @@ function ServerPremiumCard({ guildId }: { guildId: string }) {
 
       {!isActive && subData?.premiumUntil && new Date(subData.premiumUntil) > new Date() && (
         <p className="text-xs text-muted-foreground mt-3 border-t border-border pt-3">
-          Your existing premium is active until {new Date(subData.premiumUntil).toLocaleDateString()}. Subscribe to extend it further.
+          {t("ServerPremiumCard.yourExistingPremiumIsActive", { value: new Date(subData.premiumUntil).toLocaleDateString() })}
         </p>
       )}
     </div>
@@ -409,6 +413,8 @@ function ServerPremiumCard({ guildId }: { guildId: string }) {
 // ── Component ──────────────────────────────────────────────────────
 
 export default function ServerSettings() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server-settings")
   const { data: session } = useSession()
   const router = useRouter()
   const { id } = router.query
@@ -471,12 +477,12 @@ export default function ServerSettings() {
   // Purpose: Show toast on premium subscription success/cancel redirect from Stripe
   useEffect(() => {
     if (router.query.premium === "success") {
-      toast.success("Server premium activated! Premium features are now available.")
+      toast.success(tr("ServerSettings.serverPremiumActivatedPremiumFeatures"))
       router.replace({ pathname: router.pathname, query: { id: router.query.id } }, undefined, { shallow: true })
     } else if (router.query.premium === "cancelled") {
       // --- AI-MODIFIED (2026-04-25) ---
       // Purpose: Use toast.info for neutral cancellation notification
-      toast.info("Premium checkout was cancelled.")
+      toast.info(tr("ServerSettings.premiumCheckoutWasCancelled"))
       // --- END AI-MODIFIED ---
       router.replace({ pathname: router.pathname, query: { id: router.query.id } }, undefined, { shallow: true })
     }
@@ -655,10 +661,10 @@ export default function ServerSettings() {
         (key) => JSON.stringify(lists[key]) !== JSON.stringify(originalLists[key])
       ).length
       const changeCount = changeDiff.length + listChangeCount
-      toast.success(`Saved ${changeCount} setting${changeCount !== 1 ? "s" : ""} — allow 1-2 min for changes to take effect`)
+      toast.success(tr("ServerSettings.savedSettingAllow12", { changeCount, value: changeCount !== 1 ? tr("ServerSettings.s") : "" }))
       // --- END AI-MODIFIED ---
     } catch {
-      toast.error("Failed to save. Check your permissions.")
+      toast.error(tr("ServerSettings.failedToSaveCheckYour"))
     }
     setSaving(false)
   }
@@ -675,7 +681,7 @@ export default function ServerSettings() {
     }
     setPresetPreview(null)
     setShowPresets(false)
-    toast.success(`Applied "${preset.name}" preset. Review and save when ready.`)
+    toast.success(tr("ServerSettings.appliedPresetReviewAndSave", { name: preset.name }))
   }
 
   // Export
@@ -691,9 +697,9 @@ export default function ServerSettings() {
       a.download = `${config?.name || "server"}-settings.json`
       a.click()
       URL.revokeObjectURL(url)
-      toast.success("Settings exported")
+      toast.success(tr("ServerSettings.settingsExported"))
     } catch {
-      toast.error("Failed to export settings")
+      toast.error(tr("ServerSettings.failedToExportSettings"))
     }
   }
 
@@ -717,7 +723,7 @@ export default function ServerSettings() {
         setImportDiff(diff)
         setShowImportModal(true)
       } catch {
-        toast.error("Invalid JSON file")
+        toast.error(tr("ServerSettings.invalidJsonFile"))
       }
     }
     reader.readAsText(file)
@@ -744,19 +750,19 @@ export default function ServerSettings() {
 
     setShowImportModal(false)
     setImportData(null)
-    toast.success("Import applied. Review and save when ready.")
+    toast.success(tr("ServerSettings.importAppliedReviewAndSave"))
   }
 
   // Danger zone actions
   const handleDangerAction = async () => {
     if (showDangerConfirm === "season") {
       set("season_start", new Date().toISOString())
-      toast.success("Season start set to now. Save to apply.")
+      toast.success(tr("ServerSettings.seasonStartSetToNow"))
     } else if (showDangerConfirm === "reset") {
       for (const [key, value] of Object.entries(DEFAULTS)) {
         set(key, value)
       }
-      toast.success("All settings reset to defaults. Save to apply.")
+      toast.success(tr("ServerSettings.allSettingsResetToDefaults"))
     }
     setShowDangerConfirm(null)
   }
@@ -877,7 +883,7 @@ export default function ServerSettings() {
   // --- END AI-MODIFIED ---
 
   return (
-    <Layout SEO={{ title: `Settings - ${config?.name || "Server"} - LionBot`, description: "Server settings" }}>
+    <Layout SEO={{ title: `Settings - ${config?.name || "Server"} - LionBot`, description: tr("ServerSettings.serverSettings") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="admin">
         {/* --- AI-REPLACED (2026-03-24) ---
@@ -901,8 +907,8 @@ export default function ServerSettings() {
             <div className="flex-1 min-w-0 space-y-6">
         {/* --- END AI-REPLACED --- */}
               <PageHeader
-                title="Server Settings"
-                description="Configure how LionBot works in your server. Changes are saved when you click Save. Hover over question mark icons for details."
+                title={tr("ServerSettings.serverSettings2")}
+                description={tr("ServerSettings.configureHowLionbotWorksIn")}
               />
 
               {/* --- AI-MODIFIED (2026-03-22) --- */}
@@ -919,7 +925,7 @@ export default function ServerSettings() {
                     className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg bg-card border border-border hover:border-primary/40 text-muted-foreground hover:text-foreground transition-colors"
                   >
                     <Wand2 size={14} />
-                    Presets
+                    {tr("ServerSettings.presets")}
                   </button>
                   <button
                     type="button"
@@ -927,7 +933,7 @@ export default function ServerSettings() {
                     className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg bg-card border border-border hover:border-primary/40 text-muted-foreground hover:text-foreground transition-colors"
                   >
                     <Upload size={14} />
-                    Import
+                    {tr("ServerSettings.import")}
                   </button>
                   <input ref={fileInputRef} type="file" accept=".json" onChange={handleImportFile} className="hidden" />
                   <button
@@ -936,12 +942,12 @@ export default function ServerSettings() {
                     className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg bg-card border border-border hover:border-primary/40 text-muted-foreground hover:text-foreground transition-colors"
                   >
                     <Download size={14} />
-                    Export
+                    {tr("ServerSettings.export")}
                   </button>
 
                   {changeDiff.length > 0 && (
                     <span className="ms-auto text-xs text-amber-400 font-medium">
-                      {changeDiff.length} unsaved change{changeDiff.length !== 1 ? "s" : ""}
+                      {tr("ServerSettings.unsavedChange", { length: changeDiff.length, value: changeDiff.length !== 1 ? tr("ServerSettings.s") : "" })}
                     </span>
                   )}
                 </div>
@@ -950,8 +956,8 @@ export default function ServerSettings() {
               {/* Presets panel */}
               {showPresets && (
                 <div className="mb-4 bg-card/50 border border-border rounded-xl p-4">
-                  <h3 className="text-sm font-semibold text-foreground mb-3">Quick Presets</h3>
-                  <p className="text-xs text-muted-foreground mb-3">Apply a preset to fill recommended values. You can still review and modify before saving.</p>
+                  <h3 className="text-sm font-semibold text-foreground mb-3">{tr("ServerSettings.quickPresets")}</h3>
+                  <p className="text-xs text-muted-foreground mb-3">{tr("ServerSettings.applyAPresetToFill")}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {PRESETS.map((preset) => (
                       <button
@@ -985,7 +991,7 @@ export default function ServerSettings() {
                 </div>
               ) : !config ? (
                 <div className="text-center py-20">
-                  <p className="text-muted-foreground">Unable to load settings. You may not have admin permissions.</p>
+                  <p className="text-muted-foreground">{tr("ServerSettings.unableToLoadSettingsYou")}</p>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -993,16 +999,16 @@ export default function ServerSettings() {
                   {filteredSections.includes("study-rewards") && (
                     <div id="study-rewards">
                       <SectionCard
-                        title="Study Rewards"
-                        description="Control how members earn coins from studying"
+                        title={tr("ServerSettings.studyRewards")}
+                        description={tr("ServerSettings.controlHowMembersEarnCoins")}
                         icon={<BookOpen size={18} />}
                         {...badgeProps("study-rewards", modifiedCounts["study-rewards"])}
                       >
                         <WarningBanners sectionId="study-rewards" />
                         <SettingRow
-                          label="Hourly Reward"
-                          description="How many coins a member earns for each hour of study time"
-                          tooltip="Members receive this amount of coins for every hour they spend in a voice study channel. Higher values encourage more study time."
+                          label={tr("ServerSettings.hourlyReward")}
+                          description={tr("ServerSettings.howManyCoinsAMember")}
+                          tooltip={tr("ServerSettings.membersReceiveThisAmountOf")}
                           defaultBadge={String(DEFAULTS.study_hourly_reward)}
                           isModified={isModified("study_hourly_reward")}
                           onReset={() => resetField("study_hourly_reward")}
@@ -1011,9 +1017,9 @@ export default function ServerSettings() {
                           <NumberInput value={config.study_hourly_reward} onChange={(v) => set("study_hourly_reward", v)} unit="coins/hr" min={0} defaultValue={DEFAULTS.study_hourly_reward} allowNull placeholder={`Default: ${DEFAULTS.study_hourly_reward}`} />
                         </SettingRow>
                         <SettingRow
-                          label="Camera Bonus"
-                          description="Extra coins per hour when studying with camera on"
-                          tooltip="Members who turn on their camera while studying earn this bonus on top of the hourly reward. Great for accountability."
+                          label={tr("ServerSettings.cameraBonus")}
+                          description={tr("ServerSettings.extraCoinsPerHourWhen")}
+                          tooltip={tr("ServerSettings.membersWhoTurnOnTheir")}
                           defaultBadge={String(DEFAULTS.study_hourly_live_bonus)}
                           isModified={isModified("study_hourly_live_bonus")}
                           onReset={() => resetField("study_hourly_live_bonus")}
@@ -1022,15 +1028,15 @@ export default function ServerSettings() {
                           <NumberInput value={config.study_hourly_live_bonus} onChange={(v) => set("study_hourly_live_bonus", v)} unit="coins/hr" min={0} defaultValue={DEFAULTS.study_hourly_live_bonus} allowNull placeholder={`Default: ${DEFAULTS.study_hourly_live_bonus}`} />
                         </SettingRow>
                         <SettingRow
-                          label="Daily Study Cap"
-                          description="Maximum hours of study that earn rewards per day"
-                          tooltip="After this many hours of study in a day, members stop earning coins. Leave empty for no limit. Prevents coin inflation."
+                          label={tr("ServerSettings.dailyStudyCap")}
+                          description={tr("ServerSettings.maximumHoursOfStudyThat")}
+                          tooltip={tr("ServerSettings.afterThisManyHoursOf")}
                           defaultBadge="No limit"
                           isModified={isModified("daily_study_cap")}
                           onReset={() => resetField("daily_study_cap")}
                           impactText={combineImpact(ctx.avgDailyStudyHours ? `Members average ${ctx.avgDailyStudyHours}h/day of study` : undefined, "daily_study_cap")}
                         >
-                          <NumberInput value={config.daily_study_cap} onChange={(v) => set("daily_study_cap", v)} unit="hours" min={1} placeholder="No limit" allowNull />
+                          <NumberInput value={config.daily_study_cap} onChange={(v) => set("daily_study_cap", v)} unit="hours" min={1} placeholder={tr("ServerSettings.noLimit")} allowNull />
                         </SettingRow>
                       </SectionCard>
                     </div>
@@ -1040,16 +1046,16 @@ export default function ServerSettings() {
                   {filteredSections.includes("economy") && (
                     <div id="economy">
                       <SectionCard
-                        title="Economy"
-                        description="Manage the server's coin economy"
+                        title={tr("ServerSettings.economy")}
+                        description={tr("ServerSettings.manageTheServerSCoin")}
                         icon={<Coins size={18} />}
                         {...badgeProps("economy", modifiedCounts["economy"])}
                       >
                         <WarningBanners sectionId="economy" />
                         <SettingRow
-                          label="Starting Coins"
-                          description="Coins given to new members when they join"
-                          tooltip="Every new member starts with this many coins. Set to 0 if you want members to earn everything from scratch."
+                          label={tr("ServerSettings.startingCoins")}
+                          description={tr("ServerSettings.coinsGivenToNewMembers")}
+                          tooltip={tr("ServerSettings.everyNewMemberStartsWith")}
                           defaultBadge={String(DEFAULTS.starting_funds)}
                           isModified={isModified("starting_funds")}
                           onReset={() => resetField("starting_funds")}
@@ -1058,9 +1064,9 @@ export default function ServerSettings() {
                           <NumberInput value={config.starting_funds} onChange={(v) => set("starting_funds", v)} unit="coins" min={0} defaultValue={DEFAULTS.starting_funds} allowNull placeholder={`Default: ${DEFAULTS.starting_funds}`} />
                         </SettingRow>
                         <SettingRow
-                          label="Allow Transfers"
-                          description="Let members send coins to each other"
-                          tooltip="When enabled, members can use the /transfer command to give coins to other members. Disable if you want a closed economy."
+                          label={tr("ServerSettings.allowTransfers")}
+                          description={tr("ServerSettings.letMembersSendCoinsTo")}
+                          tooltip={tr("ServerSettings.whenEnabledMembersCanUse")}
                           isModified={isModified("allow_transfers")}
                           onReset={() => resetField("allow_transfers")}
                           impactText={ctx.transfersThisWeek ? `${ctx.transfersThisWeek} transfers this week` : undefined}
@@ -1068,9 +1074,9 @@ export default function ServerSettings() {
                           <Toggle checked={config.allow_transfers ?? true} onChange={(v) => set("allow_transfers", v)} />
                         </SettingRow>
                         <SettingRow
-                          label="Coins per 100 XP"
-                          description="How many coins 100 XP is worth"
-                          tooltip="This sets the conversion rate between XP and coins. Higher values make coins easier to earn. XP is earned through text activity (sending messages); voice study time accrues separately and is not part of XP."
+                          label={tr("ServerSettings.coinsPer100Xp")}
+                          description={tr("ServerSettings.howManyCoins100Xp")}
+                          tooltip={tr("ServerSettings.thisSetsTheConversionRate")}
                           defaultBadge={String(DEFAULTS.coins_per_centixp)}
                           isModified={isModified("coins_per_centixp")}
                           onReset={() => resetField("coins_per_centixp")}
@@ -1085,19 +1091,19 @@ export default function ServerSettings() {
                   {filteredSections.includes("tasks") && (
                     <div id="tasks">
                       <SectionCard
-                        title="Tasks"
-                        description="Task completion rewards and limits"
+                        title={tr("ServerSettings.tasks")}
+                        description={tr("ServerSettings.taskCompletionRewardsAndLimits")}
                         icon={<CheckSquare size={18} />}
                         {...badgeProps("tasks", modifiedCounts["tasks"])}
                       >
                         <WarningBanners sectionId="tasks" />
-                        <SettingRow label="Max Tasks" description="Maximum number of tasks a member can have at once" tooltip="Limits how many to-do items each member can create." defaultBadge={String(DEFAULTS.max_tasks)} isModified={isModified("max_tasks")} onReset={() => resetField("max_tasks")}>
+                        <SettingRow label={tr("ServerSettings.maxTasks")} description={tr("ServerSettings.maximumNumberOfTasksA")} tooltip={tr("ServerSettings.limitsHowManyToDo")} defaultBadge={String(DEFAULTS.max_tasks)} isModified={isModified("max_tasks")} onReset={() => resetField("max_tasks")}>
                           <NumberInput value={config.max_tasks} onChange={(v) => set("max_tasks", v)} min={1} max={100} defaultValue={DEFAULTS.max_tasks} allowNull placeholder={`Default: ${DEFAULTS.max_tasks}`} />
                         </SettingRow>
-                        <SettingRow label="Task Reward" description="Coins earned when a member completes a task" defaultBadge={String(DEFAULTS.task_reward)} isModified={isModified("task_reward")} onReset={() => resetField("task_reward")} impactText={combineImpact(ctx.taskRewardsToday ? `${ctx.taskRewardsToday} task rewards given today` : undefined, "task_reward")}>
+                        <SettingRow label={tr("ServerSettings.taskReward")} description={tr("ServerSettings.coinsEarnedWhenAMember")} defaultBadge={String(DEFAULTS.task_reward)} isModified={isModified("task_reward")} onReset={() => resetField("task_reward")} impactText={combineImpact(ctx.taskRewardsToday ? `${ctx.taskRewardsToday} task rewards given today` : undefined, "task_reward")}>
                           <NumberInput value={config.task_reward} onChange={(v) => set("task_reward", v)} unit="coins" min={0} defaultValue={DEFAULTS.task_reward} allowNull placeholder={`Default: ${DEFAULTS.task_reward}`} />
                         </SettingRow>
-                        <SettingRow label="Daily Reward Limit" description="Max task rewards a member can earn per day" tooltip="Prevents members from farming coins by creating and completing many small tasks." defaultBadge={String(DEFAULTS.task_reward_limit)} isModified={isModified("task_reward_limit")} onReset={() => resetField("task_reward_limit")}>
+                        <SettingRow label={tr("ServerSettings.dailyRewardLimit")} description={tr("ServerSettings.maxTaskRewardsAMember")} tooltip={tr("ServerSettings.preventsMembersFromFarmingCoins")} defaultBadge={String(DEFAULTS.task_reward_limit)} isModified={isModified("task_reward_limit")} onReset={() => resetField("task_reward_limit")}>
                           <NumberInput value={config.task_reward_limit} onChange={(v) => set("task_reward_limit", v)} min={0} defaultValue={DEFAULTS.task_reward_limit} allowNull placeholder={`Default: ${DEFAULTS.task_reward_limit}`} />
                         </SettingRow>
                       </SectionCard>
@@ -1108,19 +1114,19 @@ export default function ServerSettings() {
                   {filteredSections.includes("rooms") && (
                     <div id="rooms">
                       <SectionCard
-                        title="Private Rooms"
-                        description="Settings for rentable private study rooms"
+                        title={tr("ServerSettings.privateRooms")}
+                        description={tr("ServerSettings.settingsForRentablePrivateStudy")}
                         icon={<Lock size={18} />}
                         {...badgeProps("rooms", modifiedCounts["rooms"])}
                       >
                         <WarningBanners sectionId="rooms" />
-                        <SettingRow label="Daily Rent" description="Coins it costs to rent a private room per day" tooltip="Members pay this amount daily to keep their private study room." defaultBadge={String(DEFAULTS.renting_price)} isModified={isModified("renting_price")} onReset={() => resetField("renting_price")} impactText={combineImpact(ctx.activeRooms ? `${ctx.activeRooms} active rooms using this price` : undefined, "renting_price")}>
+                        <SettingRow label={tr("ServerSettings.dailyRent")} description={tr("ServerSettings.coinsItCostsToRent")} tooltip={tr("ServerSettings.membersPayThisAmountDaily")} defaultBadge={String(DEFAULTS.renting_price)} isModified={isModified("renting_price")} onReset={() => resetField("renting_price")} impactText={combineImpact(ctx.activeRooms ? `${ctx.activeRooms} active rooms using this price` : undefined, "renting_price")}>
                           <NumberInput value={config.renting_price} onChange={(v) => set("renting_price", v)} unit="coins/day" min={0} defaultValue={DEFAULTS.renting_price} allowNull placeholder={`Default: ${DEFAULTS.renting_price}`} />
                         </SettingRow>
-                        <SettingRow label="Max Members" description="Maximum people allowed in a private room" defaultBadge={String(DEFAULTS.renting_cap)} isModified={isModified("renting_cap")} onReset={() => resetField("renting_cap")}>
+                        <SettingRow label={tr("ServerSettings.maxMembers")} description={tr("ServerSettings.maximumPeopleAllowedInA")} defaultBadge={String(DEFAULTS.renting_cap)} isModified={isModified("renting_cap")} onReset={() => resetField("renting_cap")}>
                           <NumberInput value={config.renting_cap} onChange={(v) => set("renting_cap", v)} min={1} defaultValue={DEFAULTS.renting_cap} allowNull placeholder={`Default: ${DEFAULTS.renting_cap}`} />
                         </SettingRow>
-                        <SettingRow label="Visible to Others" description="Non-members can see private rooms (but can't join)" isModified={isModified("renting_visible")} onReset={() => resetField("renting_visible")}>
+                        <SettingRow label={tr("ServerSettings.visibleToOthers")} description={tr("ServerSettings.nonMembersCanSeePrivate")} isModified={isModified("renting_visible")} onReset={() => resetField("renting_visible")}>
                           {/* --- AI-MODIFIED (2026-05-19) ---
                               Purpose: Align fallback with bot default. Bot's Visible._default = False
                               (StudyLion/src/modules/rooms/settings.py:162). Previously `?? true` made
@@ -1132,57 +1138,55 @@ export default function ServerSettings() {
                           <Toggle checked={config.renting_visible ?? false} onChange={(v) => set("renting_visible", v)} />
                           {/* --- END AI-MODIFIED --- */}
                         </SettingRow>
-                        <SettingRow label="Room Category" description="Discord category where private rooms are created" tooltip="New private study rooms will be created as voice channels under this category.">
-                          <ChannelSelect guildId={guildId} value={config.renting_category ?? null} onChange={(v) => set("renting_category", (v as string) || null)} channelTypes={[4]} placeholder="Select room category" />
+                        <SettingRow label={tr("ServerSettings.roomCategory")} description={tr("ServerSettings.discordCategoryWherePrivateRooms")} tooltip={tr("ServerSettings.newPrivateStudyRoomsWill")}>
+                          <ChannelSelect guildId={guildId} value={config.renting_category ?? null} onChange={(v) => set("renting_category", (v as string) || null)} channelTypes={[4]} placeholder={tr("ServerSettings.selectRoomCategory")} />
                         </SettingRow>
-                        <SettingRow label="Sync Permissions" description="Sync room permissions with the category" isModified={isModified("renting_sync_perms")} onReset={() => resetField("renting_sync_perms")}>
+                        <SettingRow label={tr("ServerSettings.syncPermissions")} description={tr("ServerSettings.syncRoomPermissionsWithThe")} isModified={isModified("renting_sync_perms")} onReset={() => resetField("renting_sync_perms")}>
                           <Toggle checked={config.renting_sync_perms ?? false} onChange={(v) => set("renting_sync_perms", v)} />
                         </SettingRow>
                         {/* --- AI-MODIFIED (2026-04-01) --- */}
                         {/* Purpose: Room moderator role selector for auto-permissions on private rooms */}
-                        <SettingRow label="Room Moderator Role" description="This role automatically gets permissions to view, connect, and send messages in all private rooms" tooltip="Useful for moderation — lets staff see and moderate private channels without being invited." isModified={isModified("renting_role")} onReset={() => resetField("renting_role")}>
-                          <RoleSelect guildId={guildId} value={config.renting_role ?? null} onChange={(v) => set("renting_role", (v as string) || null)} placeholder="Select moderator role for rooms" excludeManaged excludeEveryone />
+                        <SettingRow label={tr("ServerSettings.roomModeratorRole")} description={tr("ServerSettings.thisRoleAutomaticallyGetsPermissions")} tooltip={tr("ServerSettings.usefulForModerationLetsStaff")} isModified={isModified("renting_role")} onReset={() => resetField("renting_role")}>
+                          <RoleSelect guildId={guildId} value={config.renting_role ?? null} onChange={(v) => set("renting_role", (v as string) || null)} placeholder={tr("ServerSettings.selectModeratorRoleForRooms")} excludeManaged excludeEveryone />
                         </SettingRow>
                         {/* --- END AI-MODIFIED --- */}
                         {/* --- AI-MODIFIED (2026-04-04) --- */}
                         {/* Purpose: Toggle for join/leave notification embeds in private rooms */}
-                        <SettingRow label="Room Notifications" description="Post join/leave notification embeds inside private room channels" tooltip="When enabled, the bot sends a 'New Members!' embed when someone is invited and a 'has left the room' embed when someone leaves. Disable to keep private room channels clean." isModified={isModified("renting_notifications")} onReset={() => resetField("renting_notifications")}>
+                        <SettingRow label={tr("ServerSettings.roomNotifications")} description={tr("ServerSettings.postJoinLeaveNotificationEmbeds")} tooltip={tr("ServerSettings.whenEnabledTheBotSends")} isModified={isModified("renting_notifications")} onReset={() => resetField("renting_notifications")}>
                           <Toggle checked={config.renting_notifications ?? true} onChange={(v) => set("renting_notifications", v)} />
                         </SettingRow>
                         {/* --- END AI-MODIFIED --- */}
                         {/* --- AI-MODIFIED (2026-03-22) --- */}
                         {/* Purpose: New advanced room settings + link to admin rooms panel */}
-                        <SettingRow label="Max Rooms Per User" description="Limit how many rooms one user can own (empty = unlimited)" isModified={isModified("renting_max_per_user")} onReset={() => resetField("renting_max_per_user")}>
-                          <NumberInput value={config.renting_max_per_user} onChange={(v) => set("renting_max_per_user", v)} min={1} allowNull placeholder="No limit" />
+                        <SettingRow label={tr("ServerSettings.maxRoomsPerUser")} description={tr("ServerSettings.limitHowManyRoomsOne")} isModified={isModified("renting_max_per_user")} onReset={() => resetField("renting_max_per_user")}>
+                          <NumberInput value={config.renting_max_per_user} onChange={(v) => set("renting_max_per_user", v)} min={1} allowNull placeholder={tr("ServerSettings.noLimit")} />
                         </SettingRow>
-                        <SettingRow label="Name Character Limit" description="Max characters for room names (empty = no limit)" isModified={isModified("renting_name_limit")} onReset={() => resetField("renting_name_limit")}>
-                          <NumberInput value={config.renting_name_limit} onChange={(v) => set("renting_name_limit", v)} min={1} allowNull placeholder="No limit" />
+                        <SettingRow label={tr("ServerSettings.nameCharacterLimit")} description={tr("ServerSettings.maxCharactersForRoomNames")} isModified={isModified("renting_name_limit")} onReset={() => resetField("renting_name_limit")}>
+                          <NumberInput value={config.renting_name_limit} onChange={(v) => set("renting_name_limit", v)} min={1} allowNull placeholder={tr("ServerSettings.noLimit")} />
                         </SettingRow>
-                        <SettingRow label="Minimum Initial Deposit" description="Coins required upfront when renting a room" isModified={isModified("renting_min_deposit")} onReset={() => resetField("renting_min_deposit")}>
+                        <SettingRow label={tr("ServerSettings.minimumInitialDeposit")} description={tr("ServerSettings.coinsRequiredUpfrontWhenRenting")} isModified={isModified("renting_min_deposit")} onReset={() => resetField("renting_min_deposit")}>
                           <NumberInput value={config.renting_min_deposit} onChange={(v) => set("renting_min_deposit", v)} min={0} allowNull placeholder="0" />
                         </SettingRow>
-                        <SettingRow label="Auto-Extend" description="Automatically deduct from owner balance when room runs out" isModified={isModified("renting_auto_extend")} onReset={() => resetField("renting_auto_extend")}>
+                        <SettingRow label={tr("ServerSettings.autoExtend")} description={tr("ServerSettings.automaticallyDeductFromOwnerBalance")} isModified={isModified("renting_auto_extend")} onReset={() => resetField("renting_auto_extend")}>
                           <Toggle checked={config.renting_auto_extend ?? false} onChange={(v) => set("renting_auto_extend", v)} />
                         </SettingRow>
-                        <SettingRow label="Creation Cooldown" description="Minutes between room creations per user (empty = no cooldown)" isModified={isModified("renting_cooldown")} onReset={() => resetField("renting_cooldown")}>
-                          <NumberInput value={config.renting_cooldown} onChange={(v) => set("renting_cooldown", v)} min={0} allowNull placeholder="No cooldown" unit="minutes" />
+                        <SettingRow label={tr("ServerSettings.creationCooldown")} description={tr("ServerSettings.minutesBetweenRoomCreationsPer")} isModified={isModified("renting_cooldown")} onReset={() => resetField("renting_cooldown")}>
+                          <NumberInput value={config.renting_cooldown} onChange={(v) => set("renting_cooldown", v)} min={0} allowNull placeholder={tr("ServerSettings.noCooldown")} unit="minutes" />
                         </SettingRow>
                         {/* --- AI-MODIFIED (2026-04-06) --- */}
                         {/* Purpose: Inactivity auto-delete toggle and configurable period */}
-                        <SettingRow label="Auto-Delete Inactive Rooms" description="Automatically delete rooms after a period of no voice joins or messages" tooltip="When enabled, rooms with no activity (no one joining the voice channel or sending messages in the room's text chat) for the configured number of days will be automatically deleted. The remaining coin balance is refunded to the room owner. Frozen rooms are exempt." isModified={isModified("renting_inactivity_enabled")} onReset={() => resetField("renting_inactivity_enabled")}>
+                        <SettingRow label={tr("ServerSettings.autoDeleteInactiveRooms")} description={tr("ServerSettings.automaticallyDeleteRoomsAfterA")} tooltip={tr("ServerSettings.whenEnabledRoomsWithNo")} isModified={isModified("renting_inactivity_enabled")} onReset={() => resetField("renting_inactivity_enabled")}>
                           <Toggle checked={config.renting_inactivity_enabled ?? false} onChange={(v) => set("renting_inactivity_enabled", v)} />
                         </SettingRow>
                         {(config.renting_inactivity_enabled ?? false) && (
-                          <SettingRow label="Inactivity Period" description="Days of inactivity before a room is auto-deleted (balance refunded to owner)" isModified={isModified("renting_inactivity_days")} onReset={() => resetField("renting_inactivity_days")}>
-                            <NumberInput value={config.renting_inactivity_days} onChange={(v) => set("renting_inactivity_days", v)} min={1} allowNull placeholder="e.g. 14" unit="days" />
+                          <SettingRow label={tr("ServerSettings.inactivityPeriod")} description={tr("ServerSettings.daysOfInactivityBeforeA")} isModified={isModified("renting_inactivity_days")} onReset={() => resetField("renting_inactivity_days")}>
+                            <NumberInput value={config.renting_inactivity_days} onChange={(v) => set("renting_inactivity_days", v)} min={1} allowNull placeholder={tr("ServerSettings.eG14")} unit="days" />
                           </SettingRow>
                         )}
                         {/* --- END AI-MODIFIED --- */}
                         <div className="flex items-center justify-center gap-2 py-3 border-t border-border">
                           <Link href={`/dashboard/servers/${guildId}/rooms`}>
-                            <a className="text-xs text-primary hover:text-primary/80 flex items-center gap-1.5">
-                              Manage rooms and view analytics →
-                            </a>
+                            <Trans t={tr} i18nKey="ServerSettings.manageRoomsAndViewAnalytics" components={{ c0: <a className="text-xs text-primary hover:text-primary/80 flex items-center gap-1.5" /> }} />
                           </Link>
                         </div>
                         {/* --- END AI-MODIFIED --- */}
@@ -1193,15 +1197,15 @@ export default function ServerSettings() {
                   {/* Accountability Sessions */}
                   {filteredSections.includes("schedule") && (
                     <div id="schedule">
-                      <SectionCard title="Accountability Sessions" description="Settings for scheduled group study sessions" icon={<Users size={18} />} {...badgeProps("schedule", modifiedCounts["schedule"])}>
+                      <SectionCard title={tr("ServerSettings.accountabilitySessions")} description={tr("ServerSettings.settingsForScheduledGroupStudy")} icon={<Users size={18} />} {...badgeProps("schedule", modifiedCounts["schedule"])}>
                         <WarningBanners sectionId="schedule" />
-                        <SettingRow label="Booking Cost" description="Coins to book a study session" tooltip="Members pay this to schedule a session. They get it back (plus rewards) if they attend." defaultBadge={String(DEFAULTS.accountability_price)} isModified={isModified("accountability_price")} onReset={() => resetField("accountability_price")} impactText={calcPreviews.accountability_price}>
+                        <SettingRow label={tr("ServerSettings.bookingCost")} description={tr("ServerSettings.coinsToBookAStudy")} tooltip={tr("ServerSettings.membersPayThisToSchedule")} defaultBadge={String(DEFAULTS.accountability_price)} isModified={isModified("accountability_price")} onReset={() => resetField("accountability_price")} impactText={calcPreviews.accountability_price}>
                           <NumberInput value={config.accountability_price} onChange={(v) => set("accountability_price", v)} unit="coins" min={0} defaultValue={DEFAULTS.accountability_price} allowNull placeholder={`Default: ${DEFAULTS.accountability_price}`} />
                         </SettingRow>
-                        <SettingRow label="Attendance Reward" description="Coins earned for attending a booked session" defaultBadge={String(DEFAULTS.accountability_reward)} isModified={isModified("accountability_reward")} onReset={() => resetField("accountability_reward")}>
+                        <SettingRow label={tr("ServerSettings.attendanceReward")} description={tr("ServerSettings.coinsEarnedForAttendingA")} defaultBadge={String(DEFAULTS.accountability_reward)} isModified={isModified("accountability_reward")} onReset={() => resetField("accountability_reward")}>
                           <NumberInput value={config.accountability_reward} onChange={(v) => set("accountability_reward", v)} unit="coins" min={0} defaultValue={DEFAULTS.accountability_reward} allowNull placeholder={`Default: ${DEFAULTS.accountability_reward}`} />
                         </SettingRow>
-                        <SettingRow label="Full Group Bonus" description="Extra coins when every booked member shows up" tooltip="All members in the session get this bonus if 100% attendance is achieved." defaultBadge={String(DEFAULTS.accountability_bonus)} isModified={isModified("accountability_bonus")} onReset={() => resetField("accountability_bonus")}>
+                        <SettingRow label={tr("ServerSettings.fullGroupBonus")} description={tr("ServerSettings.extraCoinsWhenEveryBooked")} tooltip={tr("ServerSettings.allMembersInTheSession")} defaultBadge={String(DEFAULTS.accountability_bonus)} isModified={isModified("accountability_bonus")} onReset={() => resetField("accountability_bonus")}>
                           <NumberInput value={config.accountability_bonus} onChange={(v) => set("accountability_bonus", v)} unit="coins" min={0} defaultValue={DEFAULTS.accountability_bonus} allowNull placeholder={`Default: ${DEFAULTS.accountability_bonus}`} />
                         </SettingRow>
                       </SectionCard>
@@ -1211,22 +1215,22 @@ export default function ServerSettings() {
                   {/* Ranks */}
                   {filteredSections.includes("ranks") && (
                     <div id="ranks">
-                      <SectionCard title="Ranks" description="Configure activity-based rank progression" icon={<Trophy size={18} />} {...badgeProps("ranks", modifiedCounts["ranks"])}>
+                      <SectionCard title={tr("ServerSettings.ranks")} description={tr("ServerSettings.configureActivityBasedRankProgression")} icon={<Trophy size={18} />} {...badgeProps("ranks", modifiedCounts["ranks"])}>
                         {/* --- AI-MODIFIED (2026-04-19) --- */}
                         {/* Purpose: Ticket #0020 — corrected misleading rank type and XP per Period descriptions. */}
                         {/* XP only counts text activity (no voice XP exists). XP per Period is text-active periods. */}
-                        <SettingRow label="Rank Type" description="Which activity drives rank progression" tooltip="Text XP: word-weighted text activity (uses XP per Word + XP per Period settings). Voice Time: voice study hours only. Message Count: number of messages sent. Voice time and text activity are tracked separately — there is no combined option." defaultBadge={DEFAULTS.rank_type} isModified={isModified("rank_type")} onReset={() => resetField("rank_type")} impactText={ctx.rankUpsThisWeek ? `${ctx.rankUpsThisWeek} members currently ranked` : undefined}>
-                          <SearchSelect options={RANK_TYPE_OPTIONS} value={config.rank_type || null} onChange={(v) => set("rank_type", v)} placeholder="Select rank type" />
+                        <SettingRow label={tr("ServerSettings.rankType")} description={tr("ServerSettings.whichActivityDrivesRankProgression")} tooltip={tr("ServerSettings.textXpWordWeightedText")} defaultBadge={DEFAULTS.rank_type} isModified={isModified("rank_type")} onReset={() => resetField("rank_type")} impactText={ctx.rankUpsThisWeek ? `${ctx.rankUpsThisWeek} members currently ranked` : undefined}>
+                          <SearchSelect options={RANK_TYPE_OPTIONS} value={config.rank_type || null} onChange={(v) => set("rank_type", v)} placeholder={tr("ServerSettings.selectRankType")} />
                         </SettingRow>
-                        <SettingRow label="DM Rank-Up Notifications" description="Send members a DM when they reach a new rank" isModified={isModified("dm_ranks")} onReset={() => resetField("dm_ranks")}>
+                        <SettingRow label={tr("ServerSettings.dmRankUpNotifications")} description={tr("ServerSettings.sendMembersADmWhen")} isModified={isModified("dm_ranks")} onReset={() => resetField("dm_ranks")}>
                           <Toggle checked={config.dm_ranks ?? true} onChange={(v) => set("dm_ranks", v)} />
                         </SettingRow>
-                        <SettingRow label="XP per Period" description="Text XP per 5-minute active period" tooltip="Every 5 minutes a member sends at least one message, they earn this much XP. This affects the Text XP rank type and the global Lion economy. It does not apply to voice time." defaultBadge={String(DEFAULTS.xp_per_period)} isModified={isModified("xp_per_period")} onReset={() => resetField("xp_per_period")}>
+                        <SettingRow label={tr("ServerSettings.xpPerPeriod")} description={tr("ServerSettings.textXpPer5Minute")} tooltip={tr("ServerSettings.every5MinutesAMember")} defaultBadge={String(DEFAULTS.xp_per_period)} isModified={isModified("xp_per_period")} onReset={() => resetField("xp_per_period")}>
                           <NumberInput value={config.xp_per_period} onChange={(v) => set("xp_per_period", v)} unit="XP" min={0} defaultValue={DEFAULTS.xp_per_period} allowNull placeholder={`Default: ${DEFAULTS.xp_per_period}`} />
                         </SettingRow>
                         {/* --- END AI-MODIFIED --- */}
-                        <SettingRow label="Rank-Up Channel" description="Fallback channel for rank-up announcements" tooltip="When DM notifications fail, rank-up messages are sent here instead.">
-                          <ChannelSelect guildId={guildId} value={config.rank_channel ?? null} onChange={(v) => set("rank_channel", (v as string) || null)} channelTypes={[0, 5]} placeholder="Select rank-up channel" />
+                        <SettingRow label={tr("ServerSettings.rankUpChannel")} description={tr("ServerSettings.fallbackChannelForRankUp")} tooltip={tr("ServerSettings.whenDmNotificationsFailRank")}>
+                          <ChannelSelect guildId={guildId} value={config.rank_channel ?? null} onChange={(v) => set("rank_channel", (v as string) || null)} channelTypes={[0, 5]} placeholder={tr("ServerSettings.selectRankUpChannel")} />
                         </SettingRow>
                       </SectionCard>
                     </div>
@@ -1235,15 +1239,15 @@ export default function ServerSettings() {
                   {/* Moderation */}
                   {filteredSections.includes("moderation") && (
                     <div id="moderation">
-                      <SectionCard title="Moderation" description="Moderation and enforcement settings" icon={<Shield size={18} />} {...badgeProps("moderation", modifiedCounts["moderation"])}>
+                      <SectionCard title={tr("ServerSettings.moderation")} description={tr("ServerSettings.moderationAndEnforcementSettings")} icon={<Shield size={18} />} {...badgeProps("moderation", modifiedCounts["moderation"])}>
                         <WarningBanners sectionId="moderation" />
-                        <SettingRow label="Video Study Ban" description="Ban members from study channels for camera violations" tooltip="When enabled, members who repeatedly disable their camera in video-required channels get temporarily banned from those channels." isModified={isModified("video_studyban")} onReset={() => resetField("video_studyban")} impactText={ctx.videoChannelCount ? `${ctx.videoChannelCount} video-required channels` : undefined}>
+                        <SettingRow label={tr("ServerSettings.videoStudyBan")} description={tr("ServerSettings.banMembersFromStudyChannels")} tooltip={tr("ServerSettings.whenEnabledMembersWhoRepeatedly")} isModified={isModified("video_studyban")} onReset={() => resetField("video_studyban")} impactText={ctx.videoChannelCount ? `${ctx.videoChannelCount} video-required channels` : undefined}>
                           <Toggle checked={config.video_studyban ?? true} onChange={(v) => set("video_studyban", v)} />
                         </SettingRow>
-                        <SettingRow label="Camera Grace Period" description="Seconds before a member is kicked for no camera" tooltip="When a member joins a video-required channel without camera, they get this many seconds to turn it on." defaultBadge={`${DEFAULTS.video_grace_period}s`} isModified={isModified("video_grace_period")} onReset={() => resetField("video_grace_period")}>
+                        <SettingRow label={tr("ServerSettings.cameraGracePeriod")} description={tr("ServerSettings.secondsBeforeAMemberIs")} tooltip={tr("ServerSettings.whenAMemberJoinsA")} defaultBadge={`${DEFAULTS.video_grace_period}s`} isModified={isModified("video_grace_period")} onReset={() => resetField("video_grace_period")}>
                           <NumberInput value={config.video_grace_period} onChange={(v) => set("video_grace_period", v)} unit="seconds" min={10} defaultValue={DEFAULTS.video_grace_period} allowNull placeholder={`Default: ${DEFAULTS.video_grace_period}`} />
                         </SettingRow>
-                        <SettingRow label="Persist Roles" description="Restore member roles when they rejoin the server" tooltip="When a member leaves and comes back, LionBot will reassign the roles they had before." isModified={isModified("persist_roles")} onReset={() => resetField("persist_roles")}>
+                        <SettingRow label={tr("ServerSettings.persistRoles")} description={tr("ServerSettings.restoreMemberRolesWhenThey")} tooltip={tr("ServerSettings.whenAMemberLeavesAnd")} isModified={isModified("persist_roles")} onReset={() => resetField("persist_roles")}>
                           {/* --- AI-MODIFIED (2026-05-19) ---
                               Purpose: Align fallback with bot default. Bot's RolePersistence._default = True
                               (StudyLion/src/modules/member_admin/settings.py:405). DB column has no default
@@ -1263,8 +1267,8 @@ export default function ServerSettings() {
                   {/* General */}
                   {filteredSections.includes("general") && (
                     <div id="general">
-                      <SectionCard title="General" description="Language, timezone, and regional settings" icon={<Globe size={18} />} {...badgeProps("general", modifiedCounts["general"])}>
-                        <SettingRow label="Timezone" description="Server timezone for schedules and time displays" defaultBadge="UTC" isModified={isModified("timezone")} onReset={() => resetField("timezone")}>
+                      <SectionCard title={tr("ServerSettings.general")} description={tr("ServerSettings.languageTimezoneAndRegionalSettings")} icon={<Globe size={18} />} {...badgeProps("general", modifiedCounts["general"])}>
+                        <SettingRow label={tr("ServerSettings.timezone")} description={tr("ServerSettings.serverTimezoneForSchedulesAnd")} defaultBadge="UTC" isModified={isModified("timezone")} onReset={() => resetField("timezone")}>
                           <div className="space-y-2">
                             <SearchSelect
                               options={
@@ -1274,20 +1278,20 @@ export default function ServerSettings() {
                               }
                               value={config.timezone || null}
                               onChange={(v) => set("timezone", v)}
-                              placeholder="Select timezone"
+                              placeholder={tr("ServerSettings.selectTimezone")}
                             />
                             {(!config.timezone || config.timezone === "") && detectedTimezone && (
                               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                <span>Detected: {detectedTimezone.replace(/_/g, " ")}</span>
-                                <button type="button" onClick={() => set("timezone", detectedTimezone)} className="text-primary hover:text-primary/90 font-medium">Use this</button>
+                                <Trans t={tr} i18nKey="ServerSettings.detected" components={{ c0: <span /> }} values={{ detectedTimezone: detectedTimezone.replace(/_/g, " ") }} />
+                                <button type="button" onClick={() => set("timezone", detectedTimezone)} className="text-primary hover:text-primary/90 font-medium">{tr("ServerSettings.useThis")}</button>
                               </div>
                             )}
                           </div>
                         </SettingRow>
-                        <SettingRow label="Language" description="Bot language for this server" defaultBadge="English" isModified={isModified("locale")} onReset={() => resetField("locale")}>
-                          <SearchSelect options={LOCALE_OPTIONS} value={config.locale || null} onChange={(v) => set("locale", v)} placeholder="Select language" />
+                        <SettingRow label={tr("ServerSettings.language")} description={tr("ServerSettings.botLanguageForThisServer")} defaultBadge="English" isModified={isModified("locale")} onReset={() => resetField("locale")}>
+                          <SearchSelect options={LOCALE_OPTIONS} value={config.locale || null} onChange={(v) => set("locale", v)} placeholder={tr("ServerSettings.selectLanguage")} />
                         </SettingRow>
-                        <SettingRow label="Force Language" description="Override individual member language preferences" tooltip="When enabled, all members see the server language regardless of their personal setting." isModified={isModified("force_locale")} onReset={() => resetField("force_locale")}>
+                        <SettingRow label={tr("ServerSettings.forceLanguage")} description={tr("ServerSettings.overrideIndividualMemberLanguagePreferen")} tooltip={tr("ServerSettings.whenEnabledAllMembersSee")} isModified={isModified("force_locale")} onReset={() => resetField("force_locale")}>
                           <Toggle checked={config.force_locale ?? false} onChange={(v) => set("force_locale", v)} />
                         </SettingRow>
                       </SectionCard>
@@ -1297,24 +1301,24 @@ export default function ServerSettings() {
                   {/* Welcome Messages */}
                   {filteredSections.includes("welcome") && (
                     <div id="welcome">
-                      <SectionCard title="Welcome Messages" description="Greet new and returning members automatically" icon={<MessageSquare size={18} />} {...badgeProps("welcome", modifiedCounts["welcome"])}>
-                        <SettingRow label="Greeting Channel" description="Channel where welcome messages are sent" tooltip="When a new member joins, the welcome/returning message is sent here.">
-                          <ChannelSelect guildId={guildId} value={config.greeting_channel ?? null} onChange={(v) => set("greeting_channel", (v as string) || null)} channelTypes={[0, 5]} placeholder="Select greeting channel" />
+                      <SectionCard title={tr("ServerSettings.welcomeMessages")} description={tr("ServerSettings.greetNewAndReturningMembers")} icon={<MessageSquare size={18} />} {...badgeProps("welcome", modifiedCounts["welcome"])}>
+                        <SettingRow label={tr("ServerSettings.greetingChannel")} description={tr("ServerSettings.channelWhereWelcomeMessagesAre")} tooltip={tr("ServerSettings.whenANewMemberJoins")}>
+                          <ChannelSelect guildId={guildId} value={config.greeting_channel ?? null} onChange={(v) => set("greeting_channel", (v as string) || null)} channelTypes={[0, 5]} placeholder={tr("ServerSettings.selectGreetingChannel")} />
                         </SettingRow>
-                        <SettingRow label="Welcome Message" description="Sent when a new member joins. Use: {mention}, {user_name}, {server_name}" isModified={isModified("greeting_message")} onReset={() => resetField("greeting_message")}>
+                        <SettingRow label={tr("ServerSettings.welcomeMessage")} description={tr("ServerSettings.sentWhenANewMember")} isModified={isModified("greeting_message")} onReset={() => resetField("greeting_message")}>
                           <div className="space-y-2">
-                            <TextInput value={config.greeting_message || ""} onChange={(v) => set("greeting_message", v || null)} multiline rows={3} placeholder="Welcome to {server_name}, {mention}! Start studying to earn coins." maxLength={2000} />
+                            <TextInput value={config.greeting_message || ""} onChange={(v) => set("greeting_message", v || null)} multiline rows={3} placeholder={tr("ServerSettings.welcomeToServerNameMention")} maxLength={2000} />
                             <div className="flex flex-wrap gap-2">
-                              <button type="button" onClick={() => set("greeting_message", `Welcome to {server_name}, {mention}! We're glad you're here. Start studying to earn coins and climb the leaderboard!`)} className="text-xs px-2.5 py-1.5 rounded-md bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors">Friendly</button>
-                              <button type="button" onClick={() => set("greeting_message", "Hey {mention}, welcome! Use /profile to see your stats.")} className="text-xs px-2.5 py-1.5 rounded-md bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors">Simple</button>
-                              <button type="button" onClick={() => set("greeting_message", "{mention} just joined {server_name}! Ready to level up your study game? Join a voice channel to start tracking your progress.")} className="text-xs px-2.5 py-1.5 rounded-md bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors">Motivational</button>
+                              <button type="button" onClick={() => set("greeting_message", `Welcome to {server_name}, {mention}! We're glad you're here. Start studying to earn coins and climb the leaderboard!`)} className="text-xs px-2.5 py-1.5 rounded-md bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors">{tr("ServerSettings.friendly")}</button>
+                              <button type="button" onClick={() => set("greeting_message", "Hey {mention}, welcome! Use /profile to see your stats.")} className="text-xs px-2.5 py-1.5 rounded-md bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors">{tr("ServerSettings.simple")}</button>
+                              <button type="button" onClick={() => set("greeting_message", "{mention} just joined {server_name}! Ready to level up your study game? Join a voice channel to start tracking your progress.")} className="text-xs px-2.5 py-1.5 rounded-md bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors">{tr("ServerSettings.motivational")}</button>
                             </div>
                             <DiscordEmbedPreview message={config.greeting_message || ""} serverName={config.name || "Your Server"} />
                           </div>
                         </SettingRow>
-                        <SettingRow label="Returning Member Message" description="Sent when a member who previously left rejoins" isModified={isModified("returning_message")} onReset={() => resetField("returning_message")}>
+                        <SettingRow label={tr("ServerSettings.returningMemberMessage")} description={tr("ServerSettings.sentWhenAMemberWho")} isModified={isModified("returning_message")} onReset={() => resetField("returning_message")}>
                           <div className="space-y-2">
-                            <TextInput value={config.returning_message || ""} onChange={(v) => set("returning_message", v || null)} multiline rows={3} placeholder="Welcome back, {mention}! Good to see you again." maxLength={2000} />
+                            <TextInput value={config.returning_message || ""} onChange={(v) => set("returning_message", v || null)} multiline rows={3} placeholder={tr("ServerSettings.welcomeBackMentionGoodTo")} maxLength={2000} />
                             {config.returning_message && (
                               <DiscordEmbedPreview message={config.returning_message} serverName={config.name || "Your Server"} userName="ReturningMember" />
                             )}
@@ -1327,11 +1331,11 @@ export default function ServerSettings() {
                   {/* Workouts */}
                   {filteredSections.includes("workouts") && (
                     <div id="workouts">
-                      <SectionCard title="Workouts" description="Workout tracking and rewards" icon={<Dumbbell size={18} />} {...badgeProps("workouts", modifiedCounts["workouts"])}>
-                        <SettingRow label="Minimum Length" description="Shortest workout that counts for a reward" defaultBadge={`${DEFAULTS.min_workout_length} min`} isModified={isModified("min_workout_length")} onReset={() => resetField("min_workout_length")}>
+                      <SectionCard title={tr("ServerSettings.workouts")} description={tr("ServerSettings.workoutTrackingAndRewards")} icon={<Dumbbell size={18} />} {...badgeProps("workouts", modifiedCounts["workouts"])}>
+                        <SettingRow label={tr("ServerSettings.minimumLength")} description={tr("ServerSettings.shortestWorkoutThatCountsFor")} defaultBadge={`${DEFAULTS.min_workout_length} min`} isModified={isModified("min_workout_length")} onReset={() => resetField("min_workout_length")}>
                           <NumberInput value={config.min_workout_length} onChange={(v) => set("min_workout_length", v)} unit="minutes" min={1} defaultValue={DEFAULTS.min_workout_length} allowNull placeholder={`Default: ${DEFAULTS.min_workout_length}`} />
                         </SettingRow>
-                        <SettingRow label="Workout Reward" description="Coins earned per workout session" defaultBadge={String(DEFAULTS.workout_reward)} isModified={isModified("workout_reward")} onReset={() => resetField("workout_reward")} impactText={calcPreviews.workout_reward}>
+                        <SettingRow label={tr("ServerSettings.workoutReward")} description={tr("ServerSettings.coinsEarnedPerWorkoutSession")} defaultBadge={String(DEFAULTS.workout_reward)} isModified={isModified("workout_reward")} onReset={() => resetField("workout_reward")} impactText={calcPreviews.workout_reward}>
                           <NumberInput value={config.workout_reward} onChange={(v) => set("workout_reward", v)} unit="coins" min={0} defaultValue={DEFAULTS.workout_reward} allowNull placeholder={`Default: ${DEFAULTS.workout_reward}`} />
                         </SettingRow>
                       </SectionCard>
@@ -1341,19 +1345,19 @@ export default function ServerSettings() {
                   {/* Channels */}
                   {filteredSections.includes("channels") && (
                     <div id="channels">
-                      <SectionCard title="Channels" description="Log and notification channels" icon={<Hash size={18} />} {...badgeProps("channels", modifiedCounts["channels"])}>
-                        <SettingRow label="Event Log Channel" description="Channel for audit-style event logs" tooltip="LionBot logs server events (joins, leaves, rank changes, etc.) to this channel.">
-                          <ChannelSelect guildId={guildId} value={config.event_log_channel ?? null} onChange={(v) => set("event_log_channel", (v as string) || null)} channelTypes={[0, 5]} placeholder="Select event log channel" />
+                      <SectionCard title={tr("ServerSettings.channels")} description={tr("ServerSettings.logAndNotificationChannels")} icon={<Hash size={18} />} {...badgeProps("channels", modifiedCounts["channels"])}>
+                        <SettingRow label={tr("ServerSettings.eventLogChannel")} description={tr("ServerSettings.channelForAuditStyleEvent")} tooltip={tr("ServerSettings.lionbotLogsServerEventsJoins")}>
+                          <ChannelSelect guildId={guildId} value={config.event_log_channel ?? null} onChange={(v) => set("event_log_channel", (v as string) || null)} channelTypes={[0, 5]} placeholder={tr("ServerSettings.selectEventLogChannel")} />
                         </SettingRow>
-                        <SettingRow label="Moderation Log Channel" description="Channel for moderation record logs">
-                          <ChannelSelect guildId={guildId} value={config.mod_log_channel ?? null} onChange={(v) => set("mod_log_channel", (v as string) || null)} channelTypes={[0, 5]} placeholder="Select mod log channel" />
+                        <SettingRow label={tr("ServerSettings.moderationLogChannel")} description={tr("ServerSettings.channelForModerationRecordLogs")}>
+                          <ChannelSelect guildId={guildId} value={config.mod_log_channel ?? null} onChange={(v) => set("mod_log_channel", (v as string) || null)} channelTypes={[0, 5]} placeholder={tr("ServerSettings.selectModLogChannel")} />
                         </SettingRow>
-                        <SettingRow label="Alert Channel" description="Channel for bot alerts and warnings">
-                          <ChannelSelect guildId={guildId} value={config.alert_channel ?? null} onChange={(v) => set("alert_channel", (v as string) || null)} channelTypes={[0, 5]} placeholder="Select alert channel" />
+                        <SettingRow label={tr("ServerSettings.alertChannel")} description={tr("ServerSettings.channelForBotAlertsAnd")}>
+                          <ChannelSelect guildId={guildId} value={config.alert_channel ?? null} onChange={(v) => set("alert_channel", (v as string) || null)} channelTypes={[0, 5]} placeholder={tr("ServerSettings.selectAlertChannel")} />
                         </SettingRow>
-                        <SettingRow label="Pomodoro Channel" description="Default channel for pomodoro timer notifications">
+                        <SettingRow label={tr("ServerSettings.pomodoroChannel")} description={tr("ServerSettings.defaultChannelForPomodoroTimer")}>
                           {/* --- AI-MODIFIED (2026-06-10) --- Ticket #0111: allow voice channels (type 2) --- */}
-                          <ChannelSelect guildId={guildId} value={config.pomodoro_channel ?? null} onChange={(v) => set("pomodoro_channel", (v as string) || null)} channelTypes={[0, 5, 2]} placeholder="Select pomodoro channel" />
+                          <ChannelSelect guildId={guildId} value={config.pomodoro_channel ?? null} onChange={(v) => set("pomodoro_channel", (v as string) || null)} channelTypes={[0, 5, 2]} placeholder={tr("ServerSettings.selectPomodoroChannel")} />
                           {/* --- END AI-MODIFIED --- */}
                         </SettingRow>
                       </SectionCard>
@@ -1363,12 +1367,12 @@ export default function ServerSettings() {
                   {/* Roles */}
                   {filteredSections.includes("roles") && (
                     <div id="roles">
-                      <SectionCard title="Roles" description="Admin and moderator role assignments" icon={<UserCog size={18} />} {...badgeProps("roles", modifiedCounts["roles"])}>
-                        <SettingRow label="Admin Role" description="Role that grants admin access to LionBot" tooltip="Members with this role can access all admin commands and dashboard settings.">
-                          <RoleSelect guildId={guildId} value={config.admin_role ?? null} onChange={(v) => set("admin_role", (v as string) || null)} placeholder="Select admin role" excludeManaged excludeEveryone />
+                      <SectionCard title={tr("ServerSettings.roles")} description={tr("ServerSettings.adminAndModeratorRoleAssignments")} icon={<UserCog size={18} />} {...badgeProps("roles", modifiedCounts["roles"])}>
+                        <SettingRow label={tr("ServerSettings.adminRole")} description={tr("ServerSettings.roleThatGrantsAdminAccess")} tooltip={tr("ServerSettings.membersWithThisRoleCan")}>
+                          <RoleSelect guildId={guildId} value={config.admin_role ?? null} onChange={(v) => set("admin_role", (v as string) || null)} placeholder={tr("ServerSettings.selectAdminRole")} excludeManaged excludeEveryone />
                         </SettingRow>
-                        <SettingRow label="Moderator Role" description="Role that grants moderator access to LionBot" tooltip="Members with this role can access moderation commands and view member data.">
-                          <RoleSelect guildId={guildId} value={config.mod_role ?? null} onChange={(v) => set("mod_role", (v as string) || null)} placeholder="Select moderator role" excludeManaged excludeEveryone />
+                        <SettingRow label={tr("ServerSettings.moderatorRole")} description={tr("ServerSettings.roleThatGrantsModeratorAccess")} tooltip={tr("ServerSettings.membersWithThisRoleCan2")}>
+                          <RoleSelect guildId={guildId} value={config.mod_role ?? null} onChange={(v) => set("mod_role", (v as string) || null)} placeholder={tr("ServerSettings.selectModeratorRole")} excludeManaged excludeEveryone />
                         </SettingRow>
                       </SectionCard>
                     </div>
@@ -1377,7 +1381,7 @@ export default function ServerSettings() {
                   {/* Tracking (new) */}
                   {filteredSections.includes("tracking") && (
                     <div id="tracking">
-                      <SectionCard title="Tracking Exclusions" description="Channels (or whole categories) excluded from study and XP tracking" icon={<EyeOff size={18} />} {...badgeProps("tracking", modifiedCounts["tracking"])}>
+                      <SectionCard title={tr("ServerSettings.trackingExclusions")} description={tr("ServerSettings.channelsOrWholeCategoriesExcluded")} icon={<EyeOff size={18} />} {...badgeProps("tracking", modifiedCounts["tracking"])}>
                         {/* --- AI-MODIFIED (2026-04-19) --- */}
                         {/* Purpose: Add category (type 4) support to both selectors so admins
                             can untrack a whole category in one click instead of every child
@@ -1385,20 +1389,20 @@ export default function ServerSettings() {
                             limiting factor. Same change motivated the Anti-AFK bug fix shipped
                             today: untracked categories now also auto-skip AFK checks. */}
                         <SettingRow
-                          label="Untracked Voice Channels"
-                          description="Voice channels (or whole categories) where study time is not counted"
-                          tooltip="Members in these channels won't earn coins or XP from studying, and the Anti-AFK system also skips them. You can pick individual voice/stage channels or a whole category to untrack everything inside it."
+                          label={tr("ServerSettings.untrackedVoiceChannels")}
+                          description={tr("ServerSettings.voiceChannelsOrWholeCategories")}
+                          tooltip={tr("ServerSettings.membersInTheseChannelsWon")}
                           impactText={ctx.untrackedVoiceCount !== undefined ? `${ctx.untrackedVoiceCount} channel${ctx.untrackedVoiceCount !== 1 ? "s" : ""} currently excluded` : undefined}
                         >
-                          <ChannelSelect guildId={guildId} value={lists.untrackedVoiceChannels || []} onChange={(v) => setList("untrackedVoiceChannels", (v as string[]) || [])} channelTypes={[2, 13, 4]} placeholder="Select channels or categories to exclude" multiple />
+                          <ChannelSelect guildId={guildId} value={lists.untrackedVoiceChannels || []} onChange={(v) => setList("untrackedVoiceChannels", (v as string[]) || [])} channelTypes={[2, 13, 4]} placeholder={tr("ServerSettings.selectChannelsOrCategoriesTo")} multiple />
                         </SettingRow>
                         <SettingRow
-                          label="Untracked Text Channels"
-                          description="Text channels (or whole categories) where message XP is not counted"
-                          tooltip="Messages in these channels won't earn XP. Useful for bot command channels or off-topic. Pick individual text channels or a whole category to untrack everything inside it."
+                          label={tr("ServerSettings.untrackedTextChannels")}
+                          description={tr("ServerSettings.textChannelsOrWholeCategories")}
+                          tooltip={tr("ServerSettings.messagesInTheseChannelsWon")}
                           impactText={ctx.untrackedTextCount !== undefined ? `${ctx.untrackedTextCount} channel${ctx.untrackedTextCount !== 1 ? "s" : ""} currently excluded` : undefined}
                         >
-                          <ChannelSelect guildId={guildId} value={lists.untrackedTextChannels || []} onChange={(v) => setList("untrackedTextChannels", (v as string[]) || [])} channelTypes={[0, 5, 15, 4]} placeholder="Select channels or categories to exclude" multiple />
+                          <ChannelSelect guildId={guildId} value={lists.untrackedTextChannels || []} onChange={(v) => setList("untrackedTextChannels", (v as string[]) || [])} channelTypes={[0, 5, 15, 4]} placeholder={tr("ServerSettings.selectChannelsOrCategoriesTo")} multiple />
                         </SettingRow>
                         {/* --- END AI-MODIFIED --- */}
                       </SectionCard>
@@ -1408,21 +1412,21 @@ export default function ServerSettings() {
                   {/* Auto-Roles (new) */}
                   {filteredSections.includes("autoroles") && (
                     <div id="autoroles">
-                      <SectionCard title="Auto-Roles" description="Roles automatically assigned to new members and bots" icon={<Bot size={18} />} {...badgeProps("autoroles", modifiedCounts["autoroles"])}>
+                      <SectionCard title={tr("ServerSettings.autoRoles")} description={tr("ServerSettings.rolesAutomaticallyAssignedToNew")} icon={<Bot size={18} />} {...badgeProps("autoroles", modifiedCounts["autoroles"])}>
                         <SettingRow
-                          label="Member Auto-Roles"
-                          description="Roles automatically given to new human members when they join"
-                          tooltip="These roles are assigned immediately when a new member joins. Great for giving default access or ping roles."
+                          label={tr("ServerSettings.memberAutoRoles")}
+                          description={tr("ServerSettings.rolesAutomaticallyGivenToNew")}
+                          tooltip={tr("ServerSettings.theseRolesAreAssignedImmediately")}
                           impactText={ctx.autoroleCount !== undefined ? `${ctx.autoroleCount} autorole${ctx.autoroleCount !== 1 ? "s" : ""} configured` : undefined}
                         >
-                          <RoleSelect guildId={guildId} value={lists.autoroles || []} onChange={(v) => setList("autoroles", (v as string[]) || [])} placeholder="Select roles for new members" multiple excludeManaged excludeEveryone />
+                          <RoleSelect guildId={guildId} value={lists.autoroles || []} onChange={(v) => setList("autoroles", (v as string[]) || [])} placeholder={tr("ServerSettings.selectRolesForNewMembers")} multiple excludeManaged excludeEveryone />
                         </SettingRow>
                         <SettingRow
-                          label="Bot Auto-Roles"
-                          description="Roles automatically given to new bots when they are added"
-                          tooltip="Useful for restricting or identifying bots with specific roles on join."
+                          label={tr("ServerSettings.botAutoRoles")}
+                          description={tr("ServerSettings.rolesAutomaticallyGivenToNew2")}
+                          tooltip={tr("ServerSettings.usefulForRestrictingOrIdentifying")}
                         >
-                          <RoleSelect guildId={guildId} value={lists.botAutoroles || []} onChange={(v) => setList("botAutoroles", (v as string[]) || [])} placeholder="Select roles for new bots" multiple excludeEveryone />
+                          <RoleSelect guildId={guildId} value={lists.botAutoroles || []} onChange={(v) => setList("botAutoroles", (v as string[]) || [])} placeholder={tr("ServerSettings.selectRolesForNewBots")} multiple excludeEveryone />
                         </SettingRow>
                       </SectionCard>
                     </div>
@@ -1467,31 +1471,31 @@ export default function ServerSettings() {
                           <div className="flex items-center gap-3">
                             <AlertTriangle size={18} className="text-red-400" />
                             <div>
-                              <h3 className="text-sm font-semibold text-red-400">Danger Zone</h3>
-                              <p className="text-xs text-muted-foreground">Destructive actions that cannot be easily undone</p>
+                              <h3 className="text-sm font-semibold text-red-400">{tr("ServerSettings.dangerZone")}</h3>
+                              <p className="text-xs text-muted-foreground">{tr("ServerSettings.destructiveActionsThatCannotBe")}</p>
                             </div>
                           </div>
                         </div>
                         <div className="px-5 py-4 space-y-3">
                           <div className="flex items-center justify-between gap-4 py-3 border-b border-border/50">
                             <div>
-                              <p className="text-sm font-medium text-foreground/90">Reset Season</p>
-                              <p className="text-xs text-muted-foreground">Set the season start to now. Leaderboard rankings will be recalculated from this point.</p>
+                              <p className="text-sm font-medium text-foreground/90">{tr("ServerSettings.resetSeason")}</p>
+                              <p className="text-xs text-muted-foreground">{tr("ServerSettings.setTheSeasonStartTo")}</p>
                               {ctx.totalMembers && (
-                                <p className="text-[11px] text-red-400/60 mt-0.5">This affects {ctx.totalMembers} members</p>
+                                <p className="text-[11px] text-red-400/60 mt-0.5">{tr("ServerSettings.thisAffectsMembers", { totalMembers: ctx.totalMembers })}</p>
                               )}
                             </div>
                             <button type="button" onClick={() => setShowDangerConfirm("season")} className="flex-shrink-0 px-4 py-2 text-sm font-medium text-red-400 border border-red-500/30 rounded-lg hover:bg-red-500/10 transition-colors">
-                              Reset Season
+                              {tr("ServerSettings.resetSeason")}
                             </button>
                           </div>
                           <div className="flex items-center justify-between gap-4 py-3">
                             <div>
-                              <p className="text-sm font-medium text-foreground/90">Reset All Settings</p>
-                              <p className="text-xs text-muted-foreground">Revert every setting on this page back to LionBot defaults. You must still click Save to apply.</p>
+                              <p className="text-sm font-medium text-foreground/90">{tr("ServerSettings.resetAllSettings")}</p>
+                              <p className="text-xs text-muted-foreground">{tr("ServerSettings.revertEverySettingOnThis")}</p>
                             </div>
                             <button type="button" onClick={() => setShowDangerConfirm("reset")} className="flex-shrink-0 px-4 py-2 text-sm font-medium text-red-400 border border-red-500/30 rounded-lg hover:bg-red-500/10 transition-colors">
-                              Reset All
+                              {tr("ServerSettings.resetAll")}
                             </button>
                           </div>
                         </div>
@@ -1509,7 +1513,7 @@ export default function ServerSettings() {
                 saving={saving}
                 label={changeDiff.length > 0
                   ? `${changeDiff.length} change${changeDiff.length !== 1 ? "s" : ""}: ${changeDiff.slice(0, 3).map((d) => `${SETTING_LABELS[d.key] || d.key} ${formatValue(d.from)} → ${formatValue(d.to)}`).join(", ")}${changeDiff.length > 3 ? ` +${changeDiff.length - 3} more` : ""}`
-                  : listsHaveChanges ? "List settings changed" : undefined}
+                  : listsHaveChanges ? tr("ServerSettings.listSettingsChanged") : undefined}
               />
         {/* --- AI-REPLACED (2026-03-24) --- Original: </div></div></div> --- */}
             </div>{/* end content column */}
@@ -1522,9 +1526,9 @@ export default function ServerSettings() {
           open={!!presetPreview}
           onConfirm={() => presetPreview && applyPreset(presetPreview)}
           onCancel={() => setPresetPreview(null)}
-          title={`Apply "${presetPreview?.name}" Preset`}
+          title={tr("ServerSettings.applyPreset", { name: presetPreview?.name })}
           message={presetPreview ? `This will change ${Object.keys(presetPreview.values).length} settings:\n\n${Object.entries(presetPreview.values).map(([k, v]) => `• ${SETTING_LABELS[k] || k}: ${formatValue(v)}`).join("\n")}\n\nYou can still review and modify before saving.` : ""}
-          confirmLabel="Apply Preset"
+          confirmLabel={tr("ServerSettings.applyPreset2")}
           variant="info"
         />
 
@@ -1533,11 +1537,11 @@ export default function ServerSettings() {
           open={showImportModal}
           onConfirm={applyImport}
           onCancel={() => { setShowImportModal(false); setImportData(null) }}
-          title="Import Settings"
+          title={tr("ServerSettings.importSettings")}
           message={importDiff.length > 0
             ? `This import will change ${importDiff.length} setting${importDiff.length !== 1 ? "s" : ""}:\n\n${importDiff.slice(0, 10).map((d) => `• ${SETTING_LABELS[d.key] || d.key}: ${formatValue(d.from)} → ${formatValue(d.to)}`).join("\n")}${importDiff.length > 10 ? `\n\n...and ${importDiff.length - 10} more` : ""}\n\nYou can still review and modify before saving.`
-            : "No differences found between the import file and current settings."}
-          confirmLabel="Apply Import"
+            : tr("ServerSettings.noDifferencesFoundBetweenThe")}
+          confirmLabel={tr("ServerSettings.applyImport")}
           variant="info"
         />
 
@@ -1546,11 +1550,11 @@ export default function ServerSettings() {
           open={!!showDangerConfirm}
           onConfirm={handleDangerAction}
           onCancel={() => setShowDangerConfirm(null)}
-          title={showDangerConfirm === "season" ? "Reset Season?" : "Reset All Settings?"}
+          title={showDangerConfirm === "season" ? tr("ServerSettings.resetSeason2") : tr("ServerSettings.resetAllSettings2")}
           message={showDangerConfirm === "season"
             ? `This will set the season start to right now. Leaderboard rankings will be recalculated from this point forward.${ctx.totalMembers ? ` This affects ${ctx.totalMembers} members.` : ""} The change is not applied until you save.`
-            : "This will revert every setting on this page back to LionBot defaults. The changes are not applied until you save, so you can review them first."}
-          confirmLabel={showDangerConfirm === "season" ? "Reset Season" : "Reset All Settings"}
+            : tr("ServerSettings.thisWillRevertEverySetting")}
+          confirmLabel={showDangerConfirm === "season" ? tr("ServerSettings.resetSeason") : tr("ServerSettings.resetAllSettings")}
           variant="danger"
         />
       </ServerGuard>
@@ -1561,6 +1565,6 @@ export default function ServerSettings() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-settings"])),
   },
 })

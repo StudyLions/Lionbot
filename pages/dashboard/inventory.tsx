@@ -50,6 +50,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { SKIN_CATALOG, SKIN_MAP, type SkinDef } from "@/constants/SkinCatalog"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-inventory.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface SkinItem {
   id: number
@@ -148,6 +151,8 @@ function DetailPreview({
   mode: "sample" | "user"
   guildId?: string
 }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-inventory")
   const [url, setUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -200,21 +205,23 @@ function DetailPreview({
       {error && !loading && (
         <div className="flex flex-col items-center gap-2 text-muted-foreground py-12">
           <AlertTriangle size={24} />
-          <p className="text-sm">Preview unavailable</p>
-          <button onClick={fetchPreview} className="text-xs text-primary hover:underline mt-1">Retry</button>
+          <p className="text-sm">{t("DetailPreview.previewUnavailable")}</p>
+          <button onClick={fetchPreview} className="text-xs text-primary hover:underline mt-1">{t("DetailPreview.retry")}</button>
         </div>
       )}
       {url && !error && (
-        <img src={url} alt="Skin preview" className="max-w-full" style={{ maxHeight: 600 }} />
+        <img src={url} alt={t("DetailPreview.skinPreview")} className="max-w-full" style={{ maxHeight: 600 }} />
       )}
       {!url && !error && !loading && (
-        <div className="py-12 text-muted-foreground text-sm">Loading preview...</div>
+        <div className="py-12 text-muted-foreground text-sm">{t("DetailPreview.loadingPreview")}</div>
       )}
     </div>
   )
 }
 
 export default function InventoryPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-inventory")
   const { data: session } = useSession()
   const { data: invData, error, isLoading: loadingInv, mutate } = useDashboard<{ skins: SkinItem[] }>(
     session ? "/api/dashboard/inventory" : null
@@ -260,10 +267,10 @@ export default function InventoryPage() {
         itemId: item.id,
         active: !item.active,
       })
-      toast.success(item.active ? "Skin deactivated" : "Skin equipped!")
+      toast.success(item.active ? t("InventoryPage.skinDeactivated") : t("InventoryPage.skinEquipped"))
       mutate()
     } catch {
-      toast.error("Error toggling skin")
+      toast.error(t("InventoryPage.errorTogglingSkin"))
     } finally {
       setLoadingToggle(false)
     }
@@ -278,10 +285,10 @@ export default function InventoryPage() {
         itemId: activeItem.id,
         active: false,
       })
-      toast.success("Default skin equipped")
+      toast.success(t("InventoryPage.defaultSkinEquipped"))
       mutate()
     } catch {
-      toast.error("Error switching skin")
+      toast.error(t("InventoryPage.errorSwitchingSkin"))
     } finally {
       setLoadingToggle(false)
     }
@@ -291,11 +298,11 @@ export default function InventoryPage() {
     setPurchasing(true)
     try {
       await dashboardMutate("POST", "/api/dashboard/skins/purchase", { skinId })
-      toast.success("Skin purchased!")
+      toast.success(t("InventoryPage.skinPurchased"))
       mutate()
       invalidate("/api/dashboard/gems")
     } catch (err: unknown) {
-      toast.error((err as { message?: string })?.message || "Purchase failed")
+      toast.error((err as { message?: string })?.message || t("InventoryPage.purchaseFailed"))
     } finally {
       setPurchasing(false)
     }
@@ -309,15 +316,15 @@ export default function InventoryPage() {
   }
 
   return (
-    <Layout SEO={{ title: "Skin Shop - LionBot Dashboard", description: "Premium profile card skins" }}>
+    <Layout SEO={{ title: t("InventoryPage.skinShopLionbotDashboard"), description: t("InventoryPage.premiumProfileCardSkins") }}>
       <AdminGuard>
         {/* --- AI-REPLACED (2026-03-24) --- */}
         {/* Reason: Migrated to DashboardShell layout wrapper */}
         {/* Original: <div className="min-h-screen ..."><div className="max-w-6xl ..."><DashboardNav /><div className="flex-1 min-w-0 space-y-8"> */}
         <DashboardShell nav={<DashboardNav />} className="space-y-8">
               <PageHeader
-                title="Skin Shop"
-                description="Preview real bot-rendered card skins across all card types, then purchase with gems."
+                title={t("InventoryPage.skinShop")}
+                description={t("InventoryPage.previewRealBotRenderedCard")}
                 breadcrumbs={[
                   { label: "Dashboard", href: "/dashboard" },
                   { label: "Skins" },
@@ -328,10 +335,10 @@ export default function InventoryPage() {
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 py-3 px-4 rounded-xl bg-card border border-border">
                 <div className="flex items-center gap-4 flex-wrap">
                   <span className="text-foreground font-medium">
-                    Your balance: <span className="text-amber-400 font-semibold">{gems.toLocaleString()} gems</span>
+                    <Trans t={t} i18nKey="InventoryPage.yourBalanceGems" components={{ c0: <span className="text-amber-400 font-semibold" /> }} values={{ gems: gems.toLocaleString() }} />
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    Wearing: <span className="text-foreground font-medium">{equippedCatalog?.name || "Default"}</span>
+                    <Trans t={t} i18nKey="InventoryPage.wearing" components={{ c0: <span className="text-foreground font-medium" /> }} values={{ value: equippedCatalog?.name || t("InventoryPage.default") }} />
                   </span>
                 </div>
                 {/* --- AI-MODIFIED (2026-04-25) --- */}
@@ -339,7 +346,7 @@ export default function InventoryPage() {
                 <Link href="/dashboard/gems">
                   <a className="text-sm text-primary hover:underline font-medium flex items-center gap-1.5 whitespace-nowrap rounded-md px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
                     <Gem size={14} />
-                    Get more gems
+                    {t("InventoryPage.getMoreGems")}
                   </a>
                 </Link>
                 {/* --- END AI-MODIFIED --- */}
@@ -409,7 +416,7 @@ export default function InventoryPage() {
                       )}
                     >
                       <ArrowLeftRight size={13} />
-                      Compare
+                      {t("InventoryPage.compare")}
                     </button>
 
                     {servers.length > 0 && (
@@ -423,7 +430,7 @@ export default function InventoryPage() {
                         )}
                       >
                         <Eye size={13} />
-                        My Data
+                        {t("InventoryPage.myData")}
                       </button>
                     )}
 
@@ -444,7 +451,7 @@ export default function InventoryPage() {
                       className="ms-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-muted/30 text-muted-foreground hover:text-foreground transition-all"
                     >
                       <Maximize2 size={13} />
-                      Fullscreen
+                      {t("InventoryPage.fullscreen")}
                     </button>
                   </div>
 
@@ -453,7 +460,7 @@ export default function InventoryPage() {
                     {compareMode ? (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <p className="text-xs text-muted-foreground mb-2 text-center font-medium">Default</p>
+                          <p className="text-xs text-muted-foreground mb-2 text-center font-medium">{t("InventoryPage.default")}</p>
                           <DetailPreview
                             skinId="original"
                             cardType={activeCard}
@@ -488,12 +495,12 @@ export default function InventoryPage() {
                         {selectedSkin.colors.slice(0, 4).map((c, i) => (
                           <div key={i} className="w-5 h-5 rounded-md border border-white/10 shadow-sm" style={{ backgroundColor: c }} />
                         ))}
-                        <span className="text-xs text-muted-foreground ms-1">Color palette</span>
+                        <Trans t={t} i18nKey="InventoryPage.colorPalette" components={{ c0: <span className="text-xs text-muted-foreground ms-1" /> }} />
                       </div>
                       <div className="flex-1" />
                       <div className="flex items-center gap-3">
                         <span className="text-sm font-semibold text-foreground">
-                          {selectedSkin.price === 0 ? "Free" : `${selectedSkin.price.toLocaleString()} gems`}
+                          {selectedSkin.price === 0 ? t("InventoryPage.free") : `${selectedSkin.price.toLocaleString()} gems`}
                         </span>
                         {renderActionButton(selectedSkin)}
                       </div>
@@ -506,7 +513,7 @@ export default function InventoryPage() {
               <div>
                 <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
                   <Sparkles size={18} className="text-amber-400" />
-                  Browse Skins
+                  {t("InventoryPage.browseSkins")}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                   {SKIN_CATALOG.map((shopSkin) => {
@@ -527,7 +534,7 @@ export default function InventoryPage() {
                             : "border-border hover:border-primary/40 hover:shadow-md"
                         )}
                       >
-                      /* --- END AI-MODIFIED --- */
+                      {t("InventoryPage.endAiModified")}
                         {/* Live preview thumbnail */}
                         <div className="relative bg-gray-950/30 overflow-hidden">
                           <SkinPreviewImage
@@ -545,12 +552,12 @@ export default function InventoryPage() {
                           <div className="absolute top-2 end-2 flex gap-1.5">
                             {equipped && (
                               <span className="bg-primary/90 text-primary-foreground text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm">
-                                EQUIPPED
+                                {t("InventoryPage.equipped")}
                               </span>
                             )}
                             {owned && !equipped && (
                               <span className="bg-emerald-500/80 text-white text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm">
-                                OWNED
+                                {t("InventoryPage.owned")}
                               </span>
                             )}
                           </div>
@@ -559,7 +566,7 @@ export default function InventoryPage() {
                           <div className="flex items-center justify-between gap-2">
                             <h3 className="text-foreground font-semibold text-sm">{shopSkin.name}</h3>
                             <span className="text-xs text-muted-foreground font-medium">
-                              {shopSkin.price === 0 ? "Free" : `${shopSkin.price.toLocaleString()} gems`}
+                              {shopSkin.price === 0 ? t("InventoryPage.free") : `${shopSkin.price.toLocaleString()} gems`}
                             </span>
                           </div>
                         </div>
@@ -570,7 +577,7 @@ export default function InventoryPage() {
               </div>
 
               {/* ============ MY SKINS ============ */}
-              <SectionCard title="My Skins" defaultOpen={true}>
+              <SectionCard title={t("InventoryPage.mySkins")} defaultOpen={true}>
                 {loadingInv ? (
                   // --- AI-MODIFIED (2026-04-25) ---
                   // Purpose: Shared Skeleton primitive for consistent loading look
@@ -583,7 +590,7 @@ export default function InventoryPage() {
                 ) : error ? (
                   <div className="flex flex-col items-center justify-center py-8 gap-4">
                     <p className="text-destructive">{error.message}</p>
-                    <Button variant="outline" size="sm" onClick={() => mutate()}>Retry</Button>
+                    <Button variant="outline" size="sm" onClick={() => mutate()}>{t("InventoryPage.retry")}</Button>
                   </div>
                 ) : (
                   <div className="space-y-3 pt-4">
@@ -602,10 +609,10 @@ export default function InventoryPage() {
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <p className="font-medium text-foreground">Default</p>
+                            <p className="font-medium text-foreground">{t("InventoryPage.default")}</p>
                             {isBaseEquipped && <span className="w-2 h-2 rounded-full bg-emerald-400" />}
                           </div>
-                          <p className="text-xs text-muted-foreground">Free</p>
+                          <p className="text-xs text-muted-foreground">{t("InventoryPage.free")}</p>
                         </div>
                       </div>
                       <Button
@@ -614,7 +621,7 @@ export default function InventoryPage() {
                         onClick={handleEquipBase}
                         disabled={loadingToggle || isBaseEquipped}
                       >
-                        {isBaseEquipped ? "Equipped" : "Equip"}
+                        {isBaseEquipped ? t("InventoryPage.equipped2") : t("InventoryPage.equip")}
                       </Button>
                     </div>
 
@@ -622,8 +629,8 @@ export default function InventoryPage() {
                       <div className="py-6">
                         <EmptyState
                           icon={<ShoppingBag size={40} className="text-muted-foreground" strokeWidth={1} />}
-                          title="No premium skins yet"
-                          description="Browse the shop above and purchase skins with gems."
+                          title={t("InventoryPage.noPremiumSkinsYet")}
+                          description={t("InventoryPage.browseTheShopAboveAnd")}
                           action={{
                             label: "Browse Skins",
                             onClick: () => window.scrollTo({ top: 0, behavior: "smooth" }),
@@ -660,7 +667,7 @@ export default function InventoryPage() {
                                 <p className="text-xs text-muted-foreground">
                                   {item.acquiredAt
                                     ? `Acquired ${new Date(item.acquiredAt).toLocaleDateString()}`
-                                    : "Premium skin"}
+                                    : t("InventoryPage.premiumSkin")}
                                 </p>
                               </div>
                             </div>
@@ -675,7 +682,7 @@ export default function InventoryPage() {
                                     if (cat) openDetail(cat)
                                   }}
                                 >
-                                  Preview
+                                  {t("InventoryPage.preview")}
                                 </Button>
                                 <Button
                                   variant={isActive ? "secondary" : "outline"}
@@ -686,7 +693,7 @@ export default function InventoryPage() {
                                   }}
                                   disabled={loadingToggle}
                                 >
-                                  {isActive ? "Equipped" : "Equip"}
+                                  {isActive ? t("InventoryPage.equipped2") : t("InventoryPage.equip")}
                                 </Button>
                               </div>
                             )}
@@ -705,13 +712,13 @@ export default function InventoryPage() {
           open={!!confirmItem && !!confirmAction}
           onConfirm={() => confirmItem && handleToggle(confirmItem)}
           onCancel={() => { setConfirmItem(null); setConfirmAction(null) }}
-          title={confirmAction === "deactivate" ? "Deactivate skin?" : "Equip skin?"}
+          title={confirmAction === "deactivate" ? t("InventoryPage.deactivateSkin") : t("InventoryPage.equipSkin")}
           message={
             confirmAction === "deactivate"
               ? `This will switch to the default skin. You can re-equip "${confirmItem?.skinName}" anytime.`
               : `Equip "${confirmItem?.skinName}" as your profile card skin?`
           }
-          confirmLabel={confirmAction === "deactivate" ? "Deactivate" : "Equip"}
+          confirmLabel={confirmAction === "deactivate" ? t("InventoryPage.deactivate") : t("InventoryPage.equip")}
           variant={confirmAction === "deactivate" ? "warning" : "info"}
           loading={loadingToggle}
         />
@@ -753,7 +760,7 @@ export default function InventoryPage() {
               {compareMode ? (
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-white/50 text-xs text-center mb-2">Default</p>
+                    <p className="text-white/50 text-xs text-center mb-2">{t("InventoryPage.default")}</p>
                     <DetailPreview
                       skinId="original"
                       cardType={activeCard}
@@ -796,13 +803,13 @@ export default function InventoryPage() {
           disabled={isBaseEquipped || loadingToggle}
           onClick={handleEquipBase}
         >
-          {isBaseEquipped ? "Equipped" : "Equip"}
+          {isBaseEquipped ? t("InventoryPage.equipped2") : t("InventoryPage.equip")}
         </Button>
       )
     }
     if (owned) {
       const invItem = skins.find((s) => normalizeSkinId(s.skinName) === skin.id)
-      if (!invItem) return <Badge variant="purple">Owned</Badge>
+      if (!invItem) return <Badge variant="purple">{t("InventoryPage.owned2")}</Badge>
       return (
         <Button
           variant={invItem.active ? "secondary" : "default"}
@@ -813,7 +820,7 @@ export default function InventoryPage() {
             setConfirmAction("activate")
           }}
         >
-          {invItem.active ? "Equipped" : "Equip"}
+          {invItem.active ? t("InventoryPage.equipped2") : t("InventoryPage.equip")}
         </Button>
       )
     }
@@ -826,17 +833,15 @@ export default function InventoryPage() {
           className="gap-1.5"
         >
           <Gem size={14} />
-          Buy for {skin.price.toLocaleString()}
+          {t("InventoryPage.buyFor", { price: skin.price.toLocaleString() })}
         </Button>
       )
     }
     return (
       <div className="flex items-center gap-2">
-        <span className="text-xs text-destructive font-medium">
-          Need {(skin.price - gems).toLocaleString()} more
-        </span>
+        <Trans t={t} i18nKey="InventoryPage.needMore" components={{ c0: <span className="text-xs text-destructive font-medium" /> }} values={{ value: (skin.price - gems).toLocaleString() }} />
         <Link href="/dashboard/gems">
-          <a className="text-xs text-primary hover:underline font-medium">Get gems</a>
+          <Trans t={t} i18nKey="InventoryPage.getGems" components={{ c0: <a className="text-xs text-primary hover:underline font-medium" /> }} />
         </Link>
       </div>
     )
@@ -845,6 +850,6 @@ export default function InventoryPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-inventory"])),
   },
 })

@@ -34,6 +34,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 // Purpose: add i18n imports for serverSideTranslations
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-gems.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 const QUICK_BUY_PACKS = [
@@ -68,6 +71,8 @@ const txTypeConfig: Record<string, { label: string; variant: "success" | "warnin
 }
 
 export default function GemsPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-gems")
   const { data: session } = useSession()
   // --- AI-MODIFIED (2026-03-22) ---
   // Purpose: Removed gem-based server premium purchase (now uses Stripe subscriptions)
@@ -128,8 +133,8 @@ export default function GemsPage() {
   return (
     <Layout
       SEO={{
-        title: "LionGems - LionBot Dashboard",
-        description: "Your LionGems balance and premium benefits",
+        title: t("GemsPage.liongemsLionbotDashboard"),
+        description: t("GemsPage.yourLiongemsBalanceAndPremium"),
       }}
     >
       <AdminGuard>
@@ -139,7 +144,7 @@ export default function GemsPage() {
         <DashboardShell nav={<DashboardNav />}>
               <PageHeader
                 title="LionGems"
-                description="LionGems are LionBot's premium currency. Use them to unlock custom profile skins and access exclusive cosmetic features."
+                description={t("GemsPage.liongemsAreLionbotSPremium")}
                 breadcrumbs={[
                   { label: "Dashboard", href: "/dashboard" },
                   { label: "LionGems" },
@@ -149,7 +154,7 @@ export default function GemsPage() {
               {loading ? (
                 // --- AI-MODIFIED (2026-04-25) ---
                 // Purpose: Shared Skeleton primitive for consistent pulse + shapes
-                <div className="space-y-6" aria-busy="true" aria-live="polite" aria-label="Loading LionGems">
+                <div className="space-y-6" aria-busy="true" aria-live="polite" aria-label={t("GemsPage.loadingLiongems")}>
                   <Skeleton className="rounded-xl h-32" />
                   <Skeleton className="rounded-xl h-48" />
                   <Skeleton className="rounded-xl h-64" />
@@ -171,11 +176,10 @@ export default function GemsPage() {
                         </div>
                         <div>
                           <p className="text-sm font-medium text-amber-200/90 uppercase tracking-wider mb-1">
-                            Your Balance
+                            {t("GemsPage.yourBalance")}
                           </p>
                           <p className="text-4xl sm:text-5xl font-bold text-amber-50">
-                            {(data?.gemBalance ?? 0).toLocaleString()}
-                            <span className="text-2xl font-normal text-amber-200/80 ms-2">gems</span>
+                            <Trans t={t} i18nKey="GemsPage.gems" components={{ c0: <span className="text-2xl font-normal text-amber-200/80 ms-2" /> }} values={{ value: (data?.gemBalance ?? 0).toLocaleString() }} />
                           </p>
                         </div>
                       </div>
@@ -184,7 +188,7 @@ export default function GemsPage() {
                       <Link href="/donate">
                         <a className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-medium bg-amber-500/30 text-amber-100 hover:bg-amber-500/40 border border-amber-400/40 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-background">
                           <CreditCard size={20} />
-                          Get more gems
+                          {t("GemsPage.getMoreGems")}
                         </a>
                       </Link>
                       {/* --- END AI-MODIFIED --- */}
@@ -193,7 +197,7 @@ export default function GemsPage() {
 
                   {/* Quick-buy packs */}
                   <div className="mb-8">
-                    <h3 className="text-base font-semibold text-foreground mb-3">Quick buy</h3>
+                    <h3 className="text-base font-semibold text-foreground mb-3">{t("GemsPage.quickBuy")}</h3>
                     <div className="flex flex-wrap gap-3">
                       {/* --- AI-MODIFIED (2026-04-25) --- */}
                       {/* Purpose: focus-visible ring + hover-lift for quick-buy cards */}
@@ -201,8 +205,7 @@ export default function GemsPage() {
                         <Link key={pack.gems} href="/donate">
                           <a className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-card border border-border hover:border-amber-500/50 hover:bg-amber-500/5 transition-all motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
                             <Gem size={18} className="text-amber-500" />
-                            <span className="font-medium text-foreground">{pack.label}</span>
-                            <span className="text-sm text-muted-foreground">Buy</span>
+                            <Trans t={t} i18nKey="GemsPage.buy" components={{ c0: <span className="font-medium text-foreground" />, c1: <span className="text-sm text-muted-foreground" /> }} values={{ label: pack.label }} />
                           </a>
                         </Link>
                       ))}
@@ -212,30 +215,30 @@ export default function GemsPage() {
 
                   {/* Premium Benefits */}
                   <SectionCard
-                    title="Premium Benefits"
-                    description="What you can do with LionGems"
+                    title={t("GemsPage.premiumBenefits")}
+                    description={t("GemsPage.whatYouCanDoWith")}
                     icon={<Star size={18} />}
                     defaultOpen={true}
                   >
                     <ul className="space-y-2 text-sm text-foreground/80">
                       <li className="flex items-center gap-2">
                         <Gift size={16} className="text-amber-500 flex-shrink-0" />
-                        Buy custom profile skins from the skin shop
+                        {t("GemsPage.buyCustomProfileSkinsFrom")}
                       </li>
                       <li className="flex items-center gap-2">
                         <Star size={16} className="text-amber-500 flex-shrink-0" />
-                        Gift gems to friends and community members
+                        {t("GemsPage.giftGemsToFriendsAnd")}
                       </li>
                       <li className="flex items-center gap-2">
                         <Gem size={16} className="text-amber-500 flex-shrink-0" />
-                        Unlock exclusive profile card customizations
+                        {t("GemsPage.unlockExclusiveProfileCardCustomizations")}
                       </li>
                     </ul>
                     {/* --- AI-MODIFIED (2026-04-25) --- */}
                     <Link href="/donate">
                       <a className="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-primary hover:bg-primary/90 text-foreground text-sm font-medium rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
                         <CreditCard size={16} />
-                        Purchase gems
+                        {t("GemsPage.purchaseGems")}
                       </a>
                     {/* --- END AI-MODIFIED --- */}
                     </Link>
@@ -243,8 +246,8 @@ export default function GemsPage() {
 
                   {/* Transaction History */}
                   <SectionCard
-                    title="Transaction History"
-                    description="Recent gem activity"
+                    title={t("GemsPage.transactionHistory")}
+                    description={t("GemsPage.recentGemActivity")}
                     icon={<CreditCard size={18} />}
                     defaultOpen={true}
                   >
@@ -253,8 +256,8 @@ export default function GemsPage() {
                         icon={
                           <Gem size={48} className="text-muted-foreground" strokeWidth={1} />
                         }
-                        title="No transactions yet"
-                        description="Your gem purchases and activity will appear here."
+                        title={t("GemsPage.noTransactionsYet")}
+                        description={t("GemsPage.yourGemPurchasesAndActivity")}
                         action={{
                           label: "Get Gems",
                           onClick: () => (window.location.href = "/donate"),
@@ -267,7 +270,7 @@ export default function GemsPage() {
                         keyExtractor={(row) => String(row.transactionId)}
                         searchable={false}
                         pageSize={10}
-                        emptyMessage="No transactions found"
+                        emptyMessage={t("GemsPage.noTransactionsFound")}
                       />
                     )}
                   </SectionCard>
@@ -284,7 +287,7 @@ export default function GemsPage() {
 // Purpose: add getServerSideProps for i18n serverSideTranslations
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-gems"])),
   },
 })
 // --- END AI-MODIFIED ---

@@ -5,6 +5,9 @@
 // ============================================================
 import { useState, useEffect, useCallback } from "react"
 import { X, Loader2 } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-boards-board.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface HistoryEntry {
   id: number
@@ -92,6 +95,8 @@ function timeAgo(dateStr: string | null): string {
 }
 
 export default function HistoryPanel({ listId, onClose }: HistoryPanelProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("dashboard-boards-board")
   const [entries, setEntries] = useState<HistoryEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [nextCursor, setNextCursor] = useState<number | null>(null)
@@ -131,7 +136,7 @@ export default function HistoryPanel({ listId, onClose }: HistoryPanelProps) {
       <div className="fixed inset-0 bg-black/40 z-40" onClick={onClose} />
       <div className="fixed end-0 top-0 bottom-0 w-full max-w-md bg-gray-900 border-s border-gray-800 z-50 flex flex-col shadow-2xl">
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-800">
-          <h2 className="text-lg font-semibold text-white">Activity</h2>
+          <h2 className="text-lg font-semibold text-white">{t("HistoryPanel.activity")}</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-white">
             <X size={20} />
           </button>
@@ -143,7 +148,7 @@ export default function HistoryPanel({ listId, onClose }: HistoryPanelProps) {
               <Loader2 size={24} className="animate-spin text-gray-500" />
             </div>
           ) : entries.length === 0 ? (
-            <p className="text-center text-gray-500 py-10">No activity yet</p>
+            <p className="text-center text-gray-500 py-10">{t("HistoryPanel.noActivityYet")}</p>
           ) : (
             <div className="space-y-1">
               {entries.map((entry) => {
@@ -179,7 +184,7 @@ export default function HistoryPanel({ listId, onClose }: HistoryPanelProps) {
                   className="w-full py-2 text-sm text-gray-400 hover:text-gray-200 flex items-center justify-center gap-2"
                 >
                   {loadingMore ? <Loader2 size={14} className="animate-spin" /> : null}
-                  {loadingMore ? "Loading..." : "Load more"}
+                  {loadingMore ? t("HistoryPanel.loading") : t("HistoryPanel.loadMore")}
                 </button>
               )}
             </div>

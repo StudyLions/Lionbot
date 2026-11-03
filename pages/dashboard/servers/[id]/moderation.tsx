@@ -30,6 +30,9 @@ import {
 } from "lucide-react"
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-moderation.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 interface Ticket {
@@ -130,11 +133,13 @@ function formatDateTime(dateStr: string | null): string {
 }
 
 function ActivityChart({ data }: { data: ModStats["activity"] }) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-moderation")
   const maxVal = Math.max(...data.map((d) => d.warnings + d.restrictions + d.notes + d.resolved), 1)
 
   return (
     <div className="bg-card rounded-2xl border border-border p-5">
-      <h3 className="text-sm font-semibold text-foreground mb-3">Record Activity (30 days)</h3>
+      <h3 className="text-sm font-semibold text-foreground mb-3">{t("ActivityChart.recordActivity30Days")}</h3>
       <div className="flex items-end gap-[2px] h-24">
         {data.map((d) => {
           const total = d.warnings + d.restrictions + d.notes + d.resolved
@@ -143,7 +148,7 @@ function ActivityChart({ data }: { data: ModStats["activity"] }) {
           const rPct = total > 0 ? (d.restrictions / total) * 100 : 0
           const nPct = total > 0 ? (d.notes / total) * 100 : 0
           return (
-            <div key={d.date} className="flex-1 flex flex-col justify-end group relative" title={`${d.date}: ${total} records`}>
+            <div key={d.date} className="flex-1 flex flex-col justify-end group relative" title={t("ActivityChart.records", { date: d.date, total })}>
               <div className="rounded-t-sm overflow-hidden" style={{ height: `${Math.max(heightPct, total > 0 ? 4 : 0)}%` }}>
                 {rPct > 0 && <div className="bg-red-500/70" style={{ height: `${rPct}%` }} />}
                 {wPct > 0 && <div className="bg-amber-500/70" style={{ height: `${wPct}%` }} />}
@@ -156,16 +161,18 @@ function ActivityChart({ data }: { data: ModStats["activity"] }) {
         })}
       </div>
       <div className="flex items-center gap-4 mt-3 text-[10px] text-muted-foreground">
-        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-red-500/70" /> Restrictions</span>
-        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-amber-500/70" /> Warnings</span>
-        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-blue-500/50" /> Notes</span>
-        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-emerald-500/50" /> Resolved</span>
+        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-red-500/70" />{" "}{t("ActivityChart.restrictions")}</span>
+        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-amber-500/70" />{" "}{t("ActivityChart.warnings")}</span>
+        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-blue-500/50" />{" "}{t("ActivityChart.notes")}</span>
+        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-emerald-500/50" />{" "}{t("ActivityChart.resolved")}</span>
       </div>
     </div>
   )
 }
 
 export default function ModerationPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("server-moderation")
   const { data: session } = useSession()
   const router = useRouter()
   const { id } = router.query
@@ -205,7 +212,7 @@ export default function ModerationPage() {
 
   useEffect(() => {
     if (panelError && panelUserId) {
-      toast.error("Could not load member details. This user may not have a profile in this server.")
+      toast.error(tr("ModerationPage.couldNotLoadMemberDetails"))
       setPanelUserId(null)
     }
   }, [panelError, panelUserId])
@@ -252,7 +259,7 @@ export default function ModerationPage() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Failed to resolve")
-      toast.success(data.message || "Resolved")
+      toast.success(data.message || tr("ModerationPage.resolved"))
       refreshData()
       // --- AI-MODIFIED (2026-04-17) ---
       // Purpose: Notify the open MemberDetailPanel to refetch blacklist data
@@ -262,14 +269,14 @@ export default function ModerationPage() {
       // --- END AI-MODIFIED ---
       setSelectedIds(new Set())
     } catch (err: any) {
-      toast.error(err.message || "Failed to resolve")
+      toast.error(err.message || tr("ModerationPage.failedToResolve"))
     } finally {
       setActionLoading(false)
     }
   }
 
   return (
-    <Layout SEO={{ title: `Moderation - ${serverName} - LionBot`, description: "Moderation command center" }}>
+    <Layout SEO={{ title: `Moderation - ${serverName} - LionBot`, description: tr("ModerationPage.moderationCommandCenter") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="moderator">
         {/* --- AI-REPLACED (2026-03-24) ---
@@ -282,8 +289,8 @@ export default function ModerationPage() {
             --- End original code --- */}
         <DashboardShell nav={<ServerNav serverId={id as string} serverName={serverName} isAdmin={isAdmin} isMod={(permsData as any)?.isModerator} />}>
               <PageHeader
-                title="Moderation"
-                description="LionBot moderation records and activity overview. These are bot records, not Discord moderation."
+                title={tr("ModerationPage.moderation")}
+                description={tr("ModerationPage.lionbotModerationRecordsAndActivity")}
               />
 
               {/* Stats Overview */}
@@ -294,38 +301,38 @@ export default function ModerationPage() {
               ) : (
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                   <div className="bg-card rounded-2xl p-4 border border-border">
-                    <div className="flex items-center gap-2 text-red-400/70 mb-1"><Shield size={14} /><span className="text-[10px] uppercase tracking-wider font-medium">Active Records</span></div>
+                    <div className="flex items-center gap-2 text-red-400/70 mb-1"><Shield size={14} /><Trans t={tr} i18nKey="ModerationPage.activeRecords" components={{ c0: <span className="text-[10px] uppercase tracking-wider font-medium" /> }} /></div>
                     <p className="text-2xl font-bold text-foreground">{modStats.summary.totalActive}</p>
                     <p className="text-[10px] text-muted-foreground mt-0.5">
-                      {modStats.summary.activeWarnings}W / {modStats.summary.activeRestrictions}R / {modStats.summary.activeNotes}N
+                      {tr("ModerationPage.wRN", { activeWarnings: modStats.summary.activeWarnings, activeRestrictions: modStats.summary.activeRestrictions, activeNotes: modStats.summary.activeNotes })}
                     </p>
                   </div>
                   <div className="bg-card rounded-2xl p-4 border border-border">
-                    <div className="flex items-center gap-2 text-amber-400/70 mb-1"><TrendingUp size={14} /><span className="text-[10px] uppercase tracking-wider font-medium">This Week</span></div>
+                    <div className="flex items-center gap-2 text-amber-400/70 mb-1"><TrendingUp size={14} /><Trans t={tr} i18nKey="ModerationPage.thisWeek" components={{ c0: <span className="text-[10px] uppercase tracking-wider font-medium" /> }} /></div>
                     <p className="text-2xl font-bold text-foreground">{modStats.summary.createdThisWeek}</p>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">new records</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">{tr("ModerationPage.newRecords")}</p>
                   </div>
                   <div className="bg-card rounded-2xl p-4 border border-border">
-                    <div className="flex items-center gap-2 text-emerald-400/70 mb-1"><CheckCircle2 size={14} /><span className="text-[10px] uppercase tracking-wider font-medium">Resolved</span></div>
+                    <div className="flex items-center gap-2 text-emerald-400/70 mb-1"><CheckCircle2 size={14} /><Trans t={tr} i18nKey="ModerationPage.resolved2" components={{ c0: <span className="text-[10px] uppercase tracking-wider font-medium" /> }} /></div>
                     <p className="text-2xl font-bold text-foreground">{modStats.summary.resolvedThisWeek}</p>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">this week</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">{tr("ModerationPage.thisWeek2")}</p>
                   </div>
                   {modStats.topTargets[0] ? (
                     <div
                       className="bg-card rounded-2xl p-4 border border-border cursor-pointer hover:border-primary/30 transition-colors"
                       onClick={() => setPanelUserId(modStats.topTargets[0].userId)}
                     >
-                      <div className="flex items-center gap-2 text-purple-400/70 mb-1"><Users size={14} /><span className="text-[10px] uppercase tracking-wider font-medium">Top Target</span></div>
+                      <div className="flex items-center gap-2 text-purple-400/70 mb-1"><Users size={14} /><Trans t={tr} i18nKey="ModerationPage.topTarget" components={{ c0: <span className="text-[10px] uppercase tracking-wider font-medium" /> }} /></div>
                       <div className="flex items-center gap-2">
                         <img src={modStats.topTargets[0].avatarUrl} alt="" className="w-6 h-6 rounded-full" />
                         <span className="text-sm font-bold text-foreground truncate">{modStats.topTargets[0].displayName}</span>
                       </div>
-                      <p className="text-[10px] text-muted-foreground mt-0.5">{modStats.topTargets[0].activeCount} active records</p>
+                      <p className="text-[10px] text-muted-foreground mt-0.5">{tr("ModerationPage.activeRecords2", { activeCount: modStats.topTargets[0].activeCount })}</p>
                     </div>
                   ) : (
                     <div className="bg-card rounded-2xl p-4 border border-border">
-                      <div className="flex items-center gap-2 text-purple-400/70 mb-1"><Users size={14} /><span className="text-[10px] uppercase tracking-wider font-medium">Top Target</span></div>
-                      <p className="text-sm text-muted-foreground mt-2">No active records</p>
+                      <div className="flex items-center gap-2 text-purple-400/70 mb-1"><Users size={14} /><Trans t={tr} i18nKey="ModerationPage.topTarget" components={{ c0: <span className="text-[10px] uppercase tracking-wider font-medium" /> }} /></div>
+                      <p className="text-sm text-muted-foreground mt-2">{tr("ModerationPage.noActiveRecords")}</p>
                     </div>
                   )}
                 </div>
@@ -353,14 +360,14 @@ export default function ModerationPage() {
                       <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                     </div>
                     --- End original code --- */}
-                <SearchInput value={searchInput} onChange={setSearchInput} placeholder="Search member name or ID..." className="flex-1 min-w-[180px] max-w-xs" />
+                <SearchInput value={searchInput} onChange={setSearchInput} placeholder={tr("ModerationPage.searchMemberNameOrId")} className="flex-1 min-w-[180px] max-w-xs" />
                 {/* --- END AI-REPLACED --- */}
                 {selectedIds.size > 0 && (
                   <button
                     onClick={() => setResolveTarget(Array.from(selectedIds))}
                     className="flex items-center gap-2 px-3 py-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg text-sm hover:bg-emerald-500/15 transition-colors"
                   >
-                    <CheckCircle2 size={14} /> Resolve {selectedIds.size} selected
+                    <CheckCircle2 size={14} />{" "}{tr("ModerationPage.resolveSelected", { size: selectedIds.size })}
                   </button>
                 )}
               </div>
@@ -371,12 +378,12 @@ export default function ModerationPage() {
                   {[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-24" />)}
                 </div>
               ) : error ? (
-                <div className="text-center py-12 text-destructive">{error.message || "Failed to load records"}</div>
+                <div className="text-center py-12 text-destructive">{error.message || tr("ModerationPage.failedToLoadRecords")}</div>
               ) : tickets.length === 0 ? (
                 <div className="text-center py-16">
                   <Shield size={48} strokeWidth={1} className="mx-auto text-muted-foreground/40 mb-3" />
-                  <p className="text-lg font-medium text-foreground">No records found</p>
-                  <p className="text-sm text-muted-foreground mt-1">Your server is clean! No moderation records match the current filters.</p>
+                  <p className="text-lg font-medium text-foreground">{tr("ModerationPage.noRecordsFound")}</p>
+                  <p className="text-sm text-muted-foreground mt-1">{tr("ModerationPage.yourServerIsCleanNo")}</p>
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -416,7 +423,7 @@ export default function ModerationPage() {
                           <div className="flex items-center gap-1.5 flex-shrink-0">
                             <Badge variant={tl.variant} size="sm">{tl.label}</Badge>
                             <Badge variant={sl.variant} size="sm" dot>{sl.label}</Badge>
-                            {t.auto && <Badge variant="default" size="sm">Auto</Badge>}
+                            {t.auto && <Badge variant="default" size="sm">{tr("ModerationPage.auto")}</Badge>}
                             {/* --- AI-MODIFIED (2026-04-17) --- */}
                             {/* Purpose: Show "Offense #N/M" badge so mods see the
                                 escalation tier without opening the record. */}
@@ -445,51 +452,51 @@ export default function ModerationPage() {
                           <div className="px-4 pb-4 pt-0 border-t border-border/30 space-y-3">
                             {t.content && (
                               <div>
-                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 mb-0.5">Content</p>
+                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 mb-0.5">{tr("ModerationPage.content")}</p>
                                 <p className="text-sm text-foreground">{t.content}</p>
                               </div>
                             )}
                             {t.context && (
                               <div>
-                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 mb-0.5">Context</p>
+                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 mb-0.5">{tr("ModerationPage.context")}</p>
                                 <p className="text-sm text-foreground/80">{t.context}</p>
                               </div>
                             )}
                             {t.addendum && (
                               <div>
-                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 mb-0.5">Addendum</p>
+                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 mb-0.5">{tr("ModerationPage.addendum")}</p>
                                 <p className="text-sm text-foreground/80">{t.addendum}</p>
                               </div>
                             )}
                             {t.type === "STUDY_BAN" && isActive && (
-                              <p className="text-[10px] text-red-400/60">This prevents the member from earning coins/XP in voice channels</p>
+                              <p className="text-[10px] text-red-400/60">{tr("ModerationPage.thisPreventsTheMemberFrom")}</p>
                             )}
                             {t.expiry && isActive && (
-                              <p className="text-xs text-muted-foreground"><Clock size={12} className="inline me-1" />Expires: {formatDateTime(t.expiry)}</p>
+                              <p className="text-xs text-muted-foreground"><Clock size={12} className="inline me-1" />{tr("ModerationPage.expires", { value: formatDateTime(t.expiry) })}</p>
                             )}
                             {t.duration != null && (
-                              <p className="text-xs text-muted-foreground">Duration: {Math.round(t.duration / 3600)}h</p>
+                              <p className="text-xs text-muted-foreground">{tr("ModerationPage.durationH", { Math: Math.round(t.duration / 3600) })}</p>
                             )}
                             {t.pardonedReason && (
                               <div className="bg-emerald-500/10 rounded-lg p-2.5 border border-emerald-500/20">
-                                <p className="text-[10px] uppercase tracking-wider text-emerald-400/60 mb-0.5">Resolved</p>
+                                <p className="text-[10px] uppercase tracking-wider text-emerald-400/60 mb-0.5">{tr("ModerationPage.resolved")}</p>
                                 <p className="text-sm text-emerald-300">{t.pardonedReason}</p>
                               </div>
                             )}
                             <div className="flex items-center gap-3 pt-1">
                               <p className="text-[10px] text-muted-foreground/50">
-                                Record #{t.id} &middot; Moderator: ...{t.moderatorId.slice(-4)} &middot; {t.createdAt ? new Date(t.createdAt).toLocaleString() : ""}
+                                {tr("ModerationPage.recordModerator", { id: t.id, moderatorId: t.moderatorId.slice(-4), value: t.createdAt ? new Date(t.createdAt).toLocaleString() : "" })}
                               </p>
                               {isActive && (
                                 <button
                                   onClick={() => setResolveTarget([t.id])}
                                   className="ms-auto text-xs px-2.5 py-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg hover:bg-emerald-500/15 transition-colors flex items-center gap-1.5"
                                 >
-                                  <CheckCircle2 size={12} /> {resolveButtonLabels[t.type] || "Resolve"}
+                                  <CheckCircle2 size={12} /> {resolveButtonLabels[t.type] || tr("ModerationPage.resolve")}
                                 </button>
                               )}
                               {t.state === "EXPIRED" && (
-                                <p className="ms-auto text-[10px] text-muted-foreground/50">Already expired</p>
+                                <p className="ms-auto text-[10px] text-muted-foreground/50">{tr("ModerationPage.alreadyExpired")}</p>
                               )}
                             </div>
                           </div>
@@ -563,6 +570,6 @@ export default function ModerationPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "server", "server-moderation"])),
   },
 })

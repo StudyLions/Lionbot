@@ -1,0 +1,173 @@
+{
+  "ActivityPanel": {
+    "recentActivity": "Recent Activity",
+    "studiedFor": "<c0>{{displayName}}</c0> studied for {{value}}"
+  },
+  "DepositPanel": {
+    "depositFailed": "Deposit failed",
+    "depositCoins": "Deposit Coins",
+    "yourWalletCoins": "<c0>Your wallet:</c0><c1>{{walletBalance}} coins</c1>",
+    "customAmount": "Custom amount",
+    "deposit": "Deposit",
+    "afterDepositDaysOfRent": "After deposit: ~{{previewDays}} days of rent",
+    "notEnoughCoinsNeedHave": "Not enough coins (need {{customNum}}, have {{walletBalance}})"
+  },
+  "LeaderboardPanel": {
+    "studyLeaderboard": "Study Leaderboard"
+  },
+  "MemberPanel": {
+    "memberInvitedDiscordPermissionsWill": "Member invited! Discord permissions will update within a few minutes.",
+    "failedToInviteMember": "Failed to invite member",
+    "hasBeenRemovedDiscordPermissions": "{{displayName}} has been removed. Discord permissions will update shortly.",
+    "failedToKickMember": "Failed to kick member",
+    "ownershipTransferredTo": "Ownership transferred to {{displayName}}!",
+    "failedToTransferOwnership": "Failed to transfer ownership",
+    "members": "Members ({{length}}/{{memberCap}})",
+    "invite": "Invite",
+    "discordUserId": "Discord User ID",
+    "add": "Add",
+    "remove": "Remove {{displayName}}",
+    "removeMember": "Remove Member?",
+    "removeFromThisRoomThey": "Remove {{displayName}} from this room? They will lose access until you invite them again. Discord permissions update within a few minutes.",
+    "remove2": "Remove",
+    "transferOwnership": "Transfer Ownership?",
+    "transferRoomOwnershipToYou": "Transfer room ownership to {{displayName}}? You will become a regular member and they will become the owner. This cannot be undone from the dashboard.",
+    "transfer": "Transfer"
+  },
+  "TransferSection": {
+    "transferOwnership": "Transfer ownership...",
+    "selectTheNewOwner": "Select the new owner:",
+    "cancel": "Cancel"
+  },
+  "RentRoomModal": {
+    "rentAPrivateRoom": "Rent a Private Room",
+    "createYourOwnVoiceChannel": "Create your own voice channel in Discord",
+    "privateRoomsAreCreatedThrough": "Private rooms are created through Discord. Use the command below in any server that has rooms enabled:",
+    "roomRent": "<c0>/room rent</c0>",
+    "options": "Options:",
+    "daysHowManyDaysTo": "<c0>days</c0> — how many days to rent (1–30)",
+    "nameCustomRoomName": "<c0>name</c0> — custom room name",
+    "membersMentionUsersToInvite": "<c0>members</c0> — @mention users to invite",
+    "yourWallet": "Your Wallet",
+    "unknownServer": "Unknown Server",
+    "gotIt": "Got it"
+  },
+  "RoomCard": {
+    "unnamedRoom": "Unnamed Room",
+    "inVoice": "{{voiceOccupants}} in voice",
+    "expiresNextTick": "Expires next tick!",
+    "frozen": "Frozen",
+    "day": "<c0>{{value}}</c0><c1>{{rentPrice}}/day</c1>"
+  },
+  "RenameInline": {
+    "roomRenamedDiscordUpdatesWithin": "Room renamed! Discord updates within a few minutes.",
+    "renameFailed": "Rename failed",
+    "rename": "Rename"
+  },
+  "RoomDetail": {
+    "roomClosedSuccessfully": "Room closed successfully.",
+    "failedToCloseRoom": "Failed to close room",
+    "youHaveLeftTheRoom": "You have left the room.",
+    "failedToLeaveRoom": "Failed to leave room",
+    "roomNotFound": "Room not found",
+    "unnamedRoom": "Unnamed Room",
+    "frozenByModeratorRentPayments": "<c0>Frozen by moderator</c0><c1>— rent payments paused</c1>",
+    "expiresNextTick": "Expires next tick!",
+    "frozen": "Frozen",
+    "day": "<c0>{{value}}</c0><c1>{{rentPrice}}/day</c1>",
+    "created": "Created {{value}}",
+    "nextRent": "Next rent {{value}}",
+    "autoExtendOn": "Auto-extend ON",
+    "whenTheRoomBankRuns": "When the room bank runs out, the owner's wallet will be charged automatically",
+    "leaderboard": "Leaderboard",
+    "activity": "Activity",
+    "closeRoom": "Close Room",
+    "leaveRoom": "Leave Room",
+    "closePrivateRoom": "Close Private Room?",
+    "thereAreNoCoinsTo": "There are no coins to refund.",
+    "thisWillPermanentlyCloseYour": "This will permanently close your private room. {{value}}",
+    "leavePrivateRoom": "Leave Private Room?",
+    "youWillLoseAccessUntil": "You will lose access until the owner invites you back. Discord permissions update within a few minutes."
+  },
+  "RoomList": {
+    "rentARoom": "Rent a Room",
+    "expiredRooms": "Expired rooms ({{length}})",
+    "unnamedRoom": "Unnamed Room"
+  },
+  "EmptyRoomList": {
+    "noRoomsYet": "No Rooms Yet",
+    "privateRoomsArePersonalVoice": "Private rooms are personal voice channels you rent in a server. Use <c0>/room rent</c0> in Discord to get started."
+  },
+  "SoundPanel": {
+    "failedToRentSoundBot": "Failed to rent sound bot",
+    "failedToExtendRental": "Failed to extend rental",
+    "soundBotRentalCancelled": "Sound bot rental cancelled.",
+    "failedToCancelRental": "Failed to cancel rental",
+    "soundBotActive": "Sound Bot<c0>Active</c0>",
+    "coinsSpent": "<c0>{{total_cost}} coins spent</c0>",
+    "bot": "<c0>{{value}}</c0><c1>Bot #{{bot_number}}</c1>",
+    "expires": "<c0>{{value}}</c0><c1>Expires {{value2}}</c1>",
+    "h": "+{{h}}h<c0>({{value}})</c0>",
+    "cancel": "Cancel",
+    "rentSoundBot": "Rent Sound Bot",
+    "sound": "Sound",
+    "duration": "Duration",
+    "h2": "{{h}}h",
+    "hrH": "<c0>{{hourlyRate}}/hr × {{hours}}h</c0>",
+    "lioncoins": "{{totalCost}} LionCoins",
+    "soundBot": "Sound Bot",
+    "rentASoundBot": "Rent a Sound Bot",
+    "addAmbientSoundsOrLofi": "Add ambient sounds or LoFi music to your room. {{hourlyRate}} coins/hour."
+  },
+  "TimerPanel": {
+    "timerCreated": "Timer created!",
+    "failedToCreateTimer": "Failed to create timer",
+    "timerUpdated": "Timer updated!",
+    "failedToUpdateTimer": "Failed to update timer",
+    "timerStarted": "Timer started!",
+    "timerStopped": "Timer stopped!",
+    "deleteThisTimerThisCannot": "Delete this timer? This cannot be undone.",
+    "timerDeleted": "Timer deleted",
+    "failedToDeleteTimer": "Failed to delete timer",
+    "focusMin": "Focus (min)",
+    "breakMin": "Break (min)",
+    "autoRestartAfterBreak": "Auto-restart after break",
+    "pomodoroTimer": "Pomodoro Timer",
+    "addTimer": "Add Timer",
+    "noTimerConfigured": "No timer configured",
+    "createTimer": "Create Timer",
+    "create": "Create",
+    "cancel": "Cancel",
+    "stopped": "Stopped",
+    "running": "Running",
+    "pomodoroTimer2": "Pomodoro Timer<c0>{{value}}</c0>",
+    "stop": "Stop",
+    "start": "Start",
+    "edit": "Edit",
+    "delete": "Delete",
+    "focusMin2": "Focus: <c0>{{focusMinutes}}min</c0>",
+    "breakMin2": "Break: <c0>{{breakMinutes}}min</c0>",
+    "autoRestart": "Auto-restart",
+    "save": "Save"
+  },
+  "RoomsPage": {
+    "myRoomsLionbotDashboard": "My Rooms - LionBot Dashboard",
+    "manageYourPrivateRooms": "Manage your private rooms",
+    "myRooms": "My Rooms"
+  },
+  "LoadingSkeleton": {
+    "loadingRooms": "Loading rooms"
+  },
+  "EmptyState": {
+    "noPrivateRoomsYet": "No Private Rooms Yet",
+    "privateRoomsArePersonalVoice": "Private rooms are personal voice channels you rent in a server. You get your own space to hang out with friends, set timers, and manage who can join.",
+    "howToGetStarted": "How to get started",
+    "n1JoinAServerThat": "<c0>1</c0><c1>Join a server that has private rooms enabled</c1>",
+    "useRoomRentToCreate": "Use <c0>/room rent</c0> to create your room",
+    "n3InviteFriendsSetTimers": "<c0>3</c0><c1>Invite friends, set timers, and manage everything here!</c1>",
+    "learnMore": "Learn More"
+  },
+  "NoRoomSelected": {
+    "selectARoomToView": "Select a room to view details"
+  }
+}

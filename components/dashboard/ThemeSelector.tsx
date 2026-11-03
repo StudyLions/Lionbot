@@ -8,6 +8,9 @@ import { useTheme } from "next-themes"
 import { cn } from "@/lib/utils"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
 import { Palette, Check } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface ThemeOption {
   id: string
@@ -49,6 +52,8 @@ const themes: ThemeOption[] = [
 ]
 
 export default function ThemeSelector() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("dashboard")
   const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
 
@@ -58,7 +63,7 @@ export default function ThemeSelector() {
     return (
       <button className="flex items-center gap-3 w-full px-3 py-2 rounded-md text-sm text-muted-foreground">
         <span className="flex-shrink-0 opacity-70"><Palette size={16} /></span>
-        <span>Theme</span>
+        <Trans t={tr} i18nKey="ThemeSelector.theme" components={{ c0: <span /> }} />
       </button>
     )
   }
@@ -72,7 +77,7 @@ export default function ThemeSelector() {
           className="flex items-center gap-3 w-full px-3 py-2 rounded-md text-sm transition-colors text-muted-foreground hover:text-foreground hover:bg-accent"
         >
           <span className="flex-shrink-0 opacity-70"><Palette size={16} /></span>
-          <span className="flex-1 text-start">Theme</span>
+          <Trans t={tr} i18nKey="ThemeSelector.theme" components={{ c0: <span className="flex-1 text-start" /> }} />
           <span
             className="w-4 h-4 rounded-full border border-border flex-shrink-0"
             style={{ background: current.colors.primary }}
@@ -80,7 +85,7 @@ export default function ThemeSelector() {
         </button>
       </PopoverTrigger>
       <PopoverContent side="right" align="end" sideOffset={8} className="w-52 p-2">
-        <p className="text-xs font-semibold text-muted-foreground px-2 pb-2">Choose theme</p>
+        <p className="text-xs font-semibold text-muted-foreground px-2 pb-2">{tr("ThemeSelector.chooseTheme")}</p>
         <div className="space-y-1">
           {themes.map((t) => {
             const isActive = theme === t.id

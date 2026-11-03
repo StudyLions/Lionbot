@@ -52,6 +52,9 @@ import {
   overlapsOtherSession,
   applyPendingEdits,
 } from "@/lib/voiceEditorTimeline"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-voice-editor.json
+import { Trans, useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface ServerInfo {
   guildId: string
@@ -91,6 +94,8 @@ function trackClickToTime(day: Date, clientX: number, track: HTMLElement): strin
 }
 
 export default function VoiceEditorPage() {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t: tr } = useTranslation("dashboard-voice-editor")
   const { data: session } = useSession()
   const [selectedGuild, setSelectedGuild] = useState<string>("")
   const [weekMonday, setWeekMonday] = useState(() => startOfWeekMonday(new Date()))
@@ -184,8 +189,8 @@ export default function VoiceEditorPage() {
     const succeeded = results.filter((r) => r.status === "fulfilled").length
     const failed = results.filter((r) => r.status === "rejected").length
 
-    if (failed > 0) toast.error(`${failed} edit(s) failed`)
-    if (succeeded > 0) toast.success(`${succeeded} edit(s) saved`)
+    if (failed > 0) toast.error(tr("VoiceEditorPage.editSFailed", { failed }))
+    if (succeeded > 0) toast.success(tr("VoiceEditorPage.editSSaved", { succeeded }))
 
     const successIndices = entries
       .map(([id], i) => (results[i].status === "fulfilled" ? id : null))
@@ -261,11 +266,11 @@ export default function VoiceEditorPage() {
       const newEndMs = newStart.getTime() + s.duration * 1000
 
       if (newEndMs > Date.now()) {
-        toast.error("Session cannot end in the future")
+        toast.error(tr("VoiceEditorPage.sessionCannotEndInThe"))
         return
       }
       if (overlapsOtherSession(effectiveSessions, id, newStart.getTime(), s.duration)) {
-        toast.error("Overlaps another session")
+        toast.error(tr("VoiceEditorPage.overlapsAnotherSession"))
         return
       }
 
@@ -286,11 +291,11 @@ export default function VoiceEditorPage() {
       const start = new Date(s.startTime)
       const newEndMs = start.getTime() + newDurationSec * 1000
       if (newEndMs > Date.now()) {
-        toast.error("Session cannot end in the future")
+        toast.error(tr("VoiceEditorPage.sessionCannotEndInThe"))
         return
       }
       if (overlapsOtherSession(effectiveSessions, sessionId, start.getTime(), newDurationSec)) {
-        toast.error("Overlaps another session")
+        toast.error(tr("VoiceEditorPage.overlapsAnotherSession"))
         return
       }
 
@@ -325,7 +330,7 @@ export default function VoiceEditorPage() {
 
   const onTrackClick = (day: Date, clientX: number, track: HTMLElement) => {
     if (usageBlocked) {
-      toast.error("Monthly edit limit reached")
+      toast.error(tr("VoiceEditorPage.monthlyEditLimitReached"))
       return
     }
     const t = trackClickToTime(day, clientX, track)
@@ -339,7 +344,7 @@ export default function VoiceEditorPage() {
   const handleDelete = async (sessionId: number) => {
     try {
       await dashboardMutate("DELETE", `/api/dashboard/voice-editor/sessions/${sessionId}`)
-      toast.success("Session deleted")
+      toast.success(tr("VoiceEditorPage.sessionDeleted"))
       setDeletingId(null)
       setSheetOpen(false)
       // Clear any pending edit for the deleted session
@@ -351,7 +356,7 @@ export default function VoiceEditorPage() {
       })
       mutate()
     } catch (err: any) {
-      toast.error(err?.message || "Failed to delete")
+      toast.error(err?.message || tr("VoiceEditorPage.failedToDelete"))
     }
   }
 
@@ -377,7 +382,7 @@ export default function VoiceEditorPage() {
         setPendingEdits(new Map())
         // --- AI-MODIFIED (2026-04-25) ---
         // Purpose: Use toast.info for neutral non-success notifications
-        toast.info("Unsaved changes discarded")
+        toast.info(tr("VoiceEditorPage.unsavedChangesDiscarded"))
         // --- END AI-MODIFIED ---
       }
       setWeekMonday(d)
@@ -391,7 +396,7 @@ export default function VoiceEditorPage() {
         setPendingEdits(new Map())
         // --- AI-MODIFIED (2026-04-25) ---
         // Purpose: Use toast.info for neutral non-success notifications
-        toast.info("Unsaved changes discarded")
+        toast.info(tr("VoiceEditorPage.unsavedChangesDiscarded"))
         // --- END AI-MODIFIED ---
       }
       setSelectedGuild(guildId)
@@ -408,12 +413,12 @@ export default function VoiceEditorPage() {
           <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-amber-500/10 flex items-center justify-center">
             <Crown size={24} className="text-amber-400" />
           </div>
-          <h3 className="text-lg font-semibold text-foreground mb-2">Premium Feature</h3>
+          <h3 className="text-lg font-semibold text-foreground mb-2">{tr("VoiceEditorPage.premiumFeature")}</h3>
           <p className="text-sm text-muted-foreground max-w-md mx-auto mb-1">
-            Voice Time Editor requires a Server Premium subscription.
+            {tr("VoiceEditorPage.voiceTimeEditorRequiresA")}
           </p>
           <p className="text-xs text-muted-foreground max-w-md mx-auto">
-            Ask a server admin to upgrade from the server settings page.
+            {tr("VoiceEditorPage.askAServerAdminTo")}
           </p>
         </div>
       )
@@ -424,12 +429,12 @@ export default function VoiceEditorPage() {
           <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-muted/50 flex items-center justify-center">
             <Lock size={24} className="text-muted-foreground" />
           </div>
-          <h3 className="text-lg font-semibold text-foreground mb-2">Not Enabled</h3>
+          <h3 className="text-lg font-semibold text-foreground mb-2">{tr("VoiceEditorPage.notEnabled")}</h3>
           <p className="text-sm text-muted-foreground max-w-md mx-auto mb-1">
-            Voice Time Editor is not enabled on this server.
+            {tr("VoiceEditorPage.voiceTimeEditorIsNot")}
           </p>
           <p className="text-xs text-muted-foreground max-w-md mx-auto">
-            A server admin can turn it on from the server settings.
+            {tr("VoiceEditorPage.aServerAdminCanTurn")}
           </p>
         </div>
       )
@@ -440,7 +445,7 @@ export default function VoiceEditorPage() {
   const saveLabel = `${pendingEdits.size} unsaved edit${pendingEdits.size !== 1 ? "s" : ""} — press Save to apply`
 
   return (
-    <Layout SEO={{ title: "Voice Time Editor - LionBot Dashboard", description: "Add and edit your voice sessions" }}>
+    <Layout SEO={{ title: tr("VoiceEditorPage.voiceTimeEditorLionbotDashboard"), description: tr("VoiceEditorPage.addAndEditYourVoice") }}>
       <AdminGuard>
         {/* --- AI-REPLACED (2026-03-24) --- */}
         {/* Reason: Migrated to DashboardShell layout wrapper */}
@@ -458,8 +463,8 @@ export default function VoiceEditorPage() {
               </div> */}
               {/* --- End original code --- */}
               <PageHeader
-                title="Voice Time Editor"
-                description="Drag blocks to shift time, drag the right edge to resize. Changes are staged locally until you save."
+                title={tr("VoiceEditorPage.voiceTimeEditor")}
+                description={tr("VoiceEditorPage.dragBlocksToShiftTime")}
                 breadcrumbs={[
                   { label: "Dashboard", href: "/dashboard" },
                   { label: "Voice Time Editor" },
@@ -470,8 +475,8 @@ export default function VoiceEditorPage() {
               <div className="flex items-start gap-2.5 px-4 py-3 rounded-lg bg-blue-500/5 border border-blue-500/15">
                 <Info size={14} className="text-blue-400 mt-0.5 flex-shrink-0" />
                 <p className="text-xs text-blue-300/80 leading-relaxed">
-                  Changes affect stats only (not coins, XP, or LionGotchi).{" "}
-                  {!allowFinePointer && "On touch devices, use the form — drag works best with a mouse."}
+                  {tr("VoiceEditorPage.changesAffectStatsOnlyNot")}{" "}
+                  {!allowFinePointer && tr("VoiceEditorPage.onTouchDevicesUseThe")}
                 </p>
               </div>
 
@@ -482,8 +487,8 @@ export default function VoiceEditorPage() {
               ) : servers.length === 0 ? (
                 <EmptyState
                   icon={<Server size={24} />}
-                  title="No servers found"
-                  description="Join a server with LionBot to start tracking your voice time."
+                  title={tr("VoiceEditorPage.noServersFound")}
+                  description={tr("VoiceEditorPage.joinAServerWithLionbot")}
                 />
               ) : (
                 <div className="relative">
@@ -496,16 +501,16 @@ export default function VoiceEditorPage() {
                       <Server size={16} className="text-muted-foreground flex-shrink-0" />
                       <div className="min-w-0 text-start">
                         <p className="text-sm font-medium text-foreground truncate">
-                          {selectedServer?.guildName ?? "Select a server"}
+                          {selectedServer?.guildName ?? tr("VoiceEditorPage.selectAServer")}
                         </p>
                         {selectedServer && (
                           <p className="text-[10px] text-muted-foreground">
                             {selectedServer.isEnabled ? (
-                              <span className="text-emerald-400">Enabled</span>
+                              <span className="text-emerald-400">{tr("VoiceEditorPage.enabled")}</span>
                             ) : selectedServer.isPremium ? (
-                              <span className="text-muted-foreground">Disabled by admin</span>
+                              <span className="text-muted-foreground">{tr("VoiceEditorPage.disabledByAdmin")}</span>
                             ) : (
-                              <span className="text-amber-400">Premium required</span>
+                              <span className="text-amber-400">{tr("VoiceEditorPage.premiumRequired")}</span>
                             )}
                           </p>
                         )}
@@ -551,10 +556,7 @@ export default function VoiceEditorPage() {
                       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                         <Shield size={12} />
                         <span>
-                          <span className={cn("font-medium", usage.used >= usage.limit ? "text-destructive" : "text-foreground")}>
-                            {usage.used}
-                          </span>
-                          /{usage.limit} edits this month
+                          <Trans t={tr} i18nKey="VoiceEditorPage.editsThisMonth" components={{ c0: <span className={cn("font-medium", usage.used >= usage.limit ? "text-destructive" : "text-foreground")} /> }} values={{ used: usage.used, limit: usage.limit }} />
                         </span>
                       </div>
                       <div className="h-1.5 w-20 bg-muted rounded-full overflow-hidden">
@@ -576,7 +578,7 @@ export default function VoiceEditorPage() {
                       )}
                     >
                       <Plus size={14} />
-                      Add session
+                      {tr("VoiceEditorPage.addSession")}
                     </button>
                   </div>
 
@@ -584,22 +586,22 @@ export default function VoiceEditorPage() {
 
                   {/* Color legend */}
                   <div className="flex items-center gap-4 text-[10px] text-muted-foreground flex-wrap">
-                    <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm bg-blue-500/70" /><Headphones size={10} /> Voice</span>
-                    <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-500/70" /><Camera size={10} /> Camera</span>
-                    <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm bg-purple-500/70" /><Radio size={10} /> Stream</span>
+                    <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm bg-blue-500/70" /><Headphones size={10} />{" "}{tr("VoiceEditorPage.voice")}</span>
+                    <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-500/70" /><Camera size={10} />{" "}{tr("VoiceEditorPage.camera")}</span>
+                    <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm bg-purple-500/70" /><Radio size={10} />{" "}{tr("VoiceEditorPage.stream")}</span>
                     {hasChanges && (
-                      <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm border border-dashed border-amber-400/70 bg-amber-400/10" /> Unsaved</span>
+                      <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm border border-dashed border-amber-400/70 bg-amber-400/10" />{" "}{tr("VoiceEditorPage.unsaved")}</span>
                     )}
                   </div>
 
                   {data?.timelineRange?.capped && (
-                    <p className="text-[10px] text-amber-400/90">Showing up to 200 sessions this week — some may be hidden.</p>
+                    <p className="text-[10px] text-amber-400/90">{tr("VoiceEditorPage.showingUpTo200Sessions")}</p>
                   )}
 
                   {isLoading ? (
                     // --- AI-MODIFIED (2026-04-25) ---
                     // Purpose: Shared Skeleton primitive for week loading state
-                    <div className="space-y-3 mt-4" aria-busy="true" aria-live="polite" aria-label="Loading sessions">
+                    <div className="space-y-3 mt-4" aria-busy="true" aria-live="polite" aria-label={tr("VoiceEditorPage.loadingSessions")}>
                       {[1, 2, 3, 4, 5, 6, 7].map((i) => (
                         <Skeleton key={i} className="h-20 rounded-lg" />
                       ))}
@@ -629,8 +631,8 @@ export default function VoiceEditorPage() {
                   {effectiveSessions.length === 0 && !isLoading && (
                     <EmptyState
                       icon={<Clock size={24} />}
-                      title="No sessions this week"
-                      description="Click empty space on a day or use Add session."
+                      title={tr("VoiceEditorPage.noSessionsThisWeek")}
+                      description={tr("VoiceEditorPage.clickEmptySpaceOnA")}
                     />
                   )}
                 </>
@@ -644,10 +646,10 @@ export default function VoiceEditorPage() {
                 open={deletingId !== null}
                 onCancel={() => setDeletingId(null)}
                 onConfirm={() => { if (deletingId !== null) handleDelete(deletingId) }}
-                title="Delete session?"
-                message="This removes this manual session from your stats."
-                confirmLabel="Delete"
-                cancelLabel="Cancel"
+                title={tr("VoiceEditorPage.deleteSession")}
+                message={tr("VoiceEditorPage.thisRemovesThisManualSession")}
+                confirmLabel={tr("VoiceEditorPage.delete")}
+                cancelLabel={tr("VoiceEditorPage.cancel")}
                 variant="danger"
               />
               {/* --- END AI-MODIFIED --- */}
@@ -689,5 +691,5 @@ export default function VoiceEditorPage() {
 }
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
-  props: { ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"]) /* AI-MODIFIED (2026-11-03): + dashboard (shared dashboard UI text) */) },
+  props: { ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard", "dashboard-voice-editor"]) /* AI-MODIFIED (2026-11-03): + dashboard (shared dashboard UI text) */) },
 })

@@ -10,6 +10,9 @@
 // ============================================================
 import { HelpCircle } from "lucide-react"
 import { useState, useRef, useEffect, useId } from "react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export type JargonTerm =
   | "channel"
@@ -103,6 +106,8 @@ interface Props {
 }
 
 export default function JargonTip({ term, size = 14, className = "" }: Props) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   const [hoverOpen, setHoverOpen] = useState(false)
   const [clickOpen, setClickOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -145,7 +150,7 @@ export default function JargonTip({ term, size = 14, className = "" }: Props) {
         onBlur={() => setHoverOpen(false)}
         // 24px tap area satisfies "small inline" while keeping the icon visually 14px.
         className="inline-flex items-center justify-center w-6 h-6 -m-1 rounded-full text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label={`What's a ${def.title.toLowerCase()}?`}
+        aria-label={t("JargonTip.whatSA", { title: def.title.toLowerCase() })}
         aria-expanded={open}
         aria-describedby={open ? tipId : undefined}
       >

@@ -23,6 +23,9 @@ import ChannelSelect from "@/components/dashboard/ui/ChannelSelect"
 import { useDashboard, dashboardMutate, invalidate } from "@/hooks/useDashboard"
 import { toast } from "@/components/dashboard/ui"
 import type { TaskComponentProps } from "../SetupChecklist"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface RanksApiResponse {
   voiceRanksEnabled: boolean
@@ -41,6 +44,8 @@ interface Draft {
 }
 
 export default function RanksTask({ guildId, open, onClose, onComplete, onSkip }: TaskComponentProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
+  const { t } = useTranslation("server-overview")
   const ranksKey = `/api/dashboard/servers/${guildId}/ranks`
   const configKey = `/api/dashboard/servers/${guildId}/config`
   const { data } = useDashboard<RanksApiResponse>(open ? ranksKey : null)
@@ -73,7 +78,7 @@ export default function RanksTask({ guildId, open, onClose, onComplete, onSkip }
 
   async function save() {
     if (!draft.voice && !draft.msg && !draft.xp) {
-      toast.error("Pick at least one type \u2014 otherwise members can't rank up.")
+      toast.error(t("RanksTask.pickAtLeastOneType"))
       return
     }
     setSaving(true)
@@ -102,11 +107,11 @@ export default function RanksTask({ guildId, open, onClose, onComplete, onSkip }
       invalidate(ranksKey)
       invalidate(configKey)
       invalidate(`/api/dashboard/servers/${guildId}/setup-checklist`)
-      toast.success("Saved.")
+      toast.success(t("RanksTask.saved"))
       onComplete()
       onClose()
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't save \u2014 try again.")
+      toast.error(err?.message || t("RanksTask.couldnTSaveTryAgain"))
     } finally {
       setSaving(false)
     }
@@ -118,8 +123,8 @@ export default function RanksTask({ guildId, open, onClose, onComplete, onSkip }
     <TaskDrawer
       open={open}
       onClose={onClose}
-      title="How members rank up"
-      subtitle="Choose what counts. You can pick more than one."
+      title={t("RanksTask.howMembersRankUp")}
+      subtitle={t("RanksTask.chooseWhatCountsYouCan")}
       icon={Trophy}
       returnFocusTo="setup-task-trigger-ranks"
       footer={
@@ -144,25 +149,25 @@ export default function RanksTask({ guildId, open, onClose, onComplete, onSkip }
       }
     >
       <p className="text-sm text-muted-foreground mb-4">
-        Ranks are how members see their progress. Pick the activity that matches how your server already runs.
+        {t("RanksTask.ranksAreHowMembersSee")}
       </p>
 
       <SettingRow
-        label="Count voice time"
+        label={t("RanksTask.countVoiceTime")}
         help="Hours spent in voice channels."
       >
         <Toggle checked={draft.voice} onChange={(v) => update("voice", v)} disabled={saving} />
       </SettingRow>
 
       <SettingRow
-        label="Count messages"
+        label={t("RanksTask.countMessages")}
         help="Number of messages sent in text channels."
       >
         <Toggle checked={draft.msg} onChange={(v) => update("msg", v)} disabled={saving} />
       </SettingRow>
 
       <SettingRow
-        label="Count XP (combined)"
+        label={t("RanksTask.countXpCombined")}
         jargon="xp"
         help="Awarded for both voice and messages. Useful as an overall activity ladder."
       >
@@ -171,17 +176,17 @@ export default function RanksTask({ guildId, open, onClose, onComplete, onSkip }
 
       {enabledCount === 0 && (
         <p className="mb-4 text-xs text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-md px-3 py-2">
-          Pick at least one type or members won't rank up at all.
+          {t("RanksTask.pickAtLeastOneType2")}
         </p>
       )}
       {enabledCount > 1 && (
         <p className="mb-4 text-xs text-muted-foreground bg-muted/40 rounded-md px-3 py-2">
-          Members will appear on {enabledCount} separate ladders — one per type you enabled.
+          {t("RanksTask.membersWillAppearOnSeparate", { enabledCount })}
         </p>
       )}
 
       <SettingRow
-        label="Send a DM when someone ranks up"
+        label={t("RanksTask.sendADmWhenSomeone")}
         jargon="dm"
         help="A short congratulatory message in their inbox."
       >
@@ -189,7 +194,7 @@ export default function RanksTask({ guildId, open, onClose, onComplete, onSkip }
       </SettingRow>
 
       <SettingRow
-        label="Where to announce rank-ups"
+        label={t("RanksTask.whereToAnnounceRankUps")}
         jargon="channel"
         help="Pick a text channel — leave blank to disable announcements."
       >
@@ -198,12 +203,12 @@ export default function RanksTask({ guildId, open, onClose, onComplete, onSkip }
           value={draft.channel}
           onChange={(v) => update("channel", typeof v === "string" ? v : null)}
           channelTypes={[0, 5]}
-          placeholder="None — silent"
+          placeholder={t("RanksTask.noneSilent")}
           disabled={saving}
         />
         {!draft.dm && !draft.channel && enabledCount > 0 && (
           <p className="mt-1.5 text-[11px] text-amber-400">
-            DMs are off and no channel is picked — members won't see rank-up notifications anywhere.
+            {t("RanksTask.dmsAreOffAndNo")}
           </p>
         )}
       </SettingRow>
