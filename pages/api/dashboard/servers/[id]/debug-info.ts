@@ -9,7 +9,16 @@ import { requireModerator } from "@/utils/adminAuth"
 import { apiHandler, parseBigInt } from "@/utils/apiHandler"
 
 const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN
-const SHARD_COUNT = 32
+// --- AI-REPLACED (2026-11-03) ---
+// Reason: re-shard 32 -> 48 (docs/reshard/RUNBOOK.md 4.5). A fixed 32 shows the wrong shard for
+//         every guild once the bot runs another layout.
+// What the new code does better: reads the layout of the most recent shard login from shard_data
+//         (see GET below) and only falls back to this number when shard_data has no rows.
+// --- Original code (commented out for rollback) ---
+// const SHARD_COUNT = 32
+// --- End original code ---
+const FALLBACK_SHARD_COUNT = 48
+// --- END AI-REPLACED ---
 
 function s(v: bigint | null | undefined): string | null {
   return v != null ? v.toString() : null
@@ -26,7 +35,20 @@ export default apiHandler({
 
     const gid = guildId
 
-    const shardNumber = Number((gid >> BigInt(22)) % BigInt(SHARD_COUNT))
+    // --- AI-REPLACED (2026-11-03) ---
+    // Reason: re-shard; the shard count is no longer fixed at 32.
+    // What the new code does better: uses the layout (appname + shard_count) of the newest shard
+    //         login, so old rows of a previous layout are ignored and a rollback is followed too.
+    // --- Original code (commented out for rollback) ---
+    // const shardNumber = Number((gid >> BigInt(22)) % BigInt(SHARD_COUNT))
+    // --- End original code ---
+    const layout = await prisma.shard_data.findFirst({
+      orderBy: { last_login: { sort: "desc", nulls: "last" } },
+      select: { appname: true, shard_count: true },
+    })
+    const shardCount = layout?.shard_count && layout.shard_count > 0 ? layout.shard_count : FALLBACK_SHARD_COUNT
+    const shardNumber = Number((gid >> BigInt(22)) % BigInt(shardCount))
+    // --- END AI-REPLACED ---
 
     const [
       guildConfig,
@@ -158,10 +180,24 @@ export default apiHandler({
 
       prisma.global_guild_blacklist.findUnique({ where: { guildid: gid } }),
 
+      // --- AI-REPLACED (2026-11-03) ---
+      // Reason: re-shard; shard_id alone matches rows of the old layout too.
+      // What the new code does better: only the row of the current layout (see shardCount above).
+      // --- Original code (commented out for rollback) ---
+      // prisma.shard_data.findFirst({
+      //   where: { shard_id: shardNumber },
+      //   orderBy: { last_login: "desc" },
+      // }),
+      // --- End original code ---
       prisma.shard_data.findFirst({
-        where: { shard_id: shardNumber },
-        orderBy: { last_login: "desc" },
+        where: {
+          shard_id: shardNumber,
+          shard_count: shardCount,
+          ...(layout?.appname ? { appname: layout.appname } : {}),
+        },
+        orderBy: { last_login: { sort: "desc", nulls: "last" } },
       }),
+      // --- END AI-REPLACED ---
 
       prisma.members.count({ where: { guildid: gid } }),
       prisma.timers.count({ where: { guildid: gid } }),
@@ -271,7 +307,9 @@ export default apiHandler({
 
       shard: {
         shard_number: shardNumber,
-        shard_count: SHARD_COUNT,
+        // --- AI-MODIFIED (2026-11-03) --- re-shard: layout from shard_data (was: shard_count: SHARD_COUNT,)
+        shard_count: shardCount,
+        // --- END AI-MODIFIED ---
         shardname: shardData?.shardname || null,
         last_login: shardData?.last_login?.toISOString() || null,
         guild_count: shardData?.guild_count || null,

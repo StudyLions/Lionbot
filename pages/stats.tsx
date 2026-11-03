@@ -122,10 +122,19 @@ export default function StatsPage() {
     <>
       <Head>
         <title>Stats for Nerds | LionBot</title>
-        <meta
+        {/* --- AI-REPLACED (2026-11-03) --- */}
+        {/* Reason: re-shard 32 -> 48; the static description no longer names a shard count. */}
+        {/* --- Original code (commented out for rollback) --- */}
+        {/* <meta
           name="description"
           content="Live statistics from LionBot's mainframe. 500M+ database rows, 32 shards, 69K+ servers, 1.3M users. Real-time data, beautifully visualized."
+        /> */}
+        {/* --- End original code --- */}
+        <meta
+          name="description"
+          content="Live statistics from LionBot's mainframe. 500M+ database rows, 69K+ servers, 1.3M users. Real-time data, beautifully visualized."
         />
+        {/* --- END AI-REPLACED --- */}
         {/* --- AI-MODIFIED (2026-03-22) --- */}
         {/* Purpose: Add OG image meta tags for social sharing */}
         <meta property="og:image" content="https://dj03j4ltfyd6tjzw.public.blob.vercel-storage.com/og-images/stats.png" />
@@ -173,7 +182,9 @@ export default function StatsPage() {
         }
       `}</style>
 
-      {!booted && <BootSequence onComplete={onBootComplete} />}
+      {/* --- AI-MODIFIED (2026-11-03) --- re-shard: pass the live shard count (was: no shardCount prop) */}
+      {!booted && <BootSequence onComplete={onBootComplete} shardCount={data?.live?.totalShards} />}
+      {/* --- END AI-MODIFIED --- */}
 
       <AnimatePresence>
         {booted && (
@@ -198,7 +209,9 @@ export default function StatsPage() {
                   <div className="mt-3 text-xs sm:text-sm text-green-500/60 tracking-wider">
                     system_uptime: {data.records.botAge.days}d{" "}
                     {data.records.botAge.hours}h | shards:{" "}
-                    {data?.live?.totalShards || 32} | status: OPERATIONAL
+                    {/* --- AI-MODIFIED (2026-11-03) --- re-shard: count from the API only (was: data?.live?.totalShards || 32) */}
+                    {data?.live?.totalShards ?? "--"} | status: OPERATIONAL
+                    {/* --- END AI-MODIFIED --- */}
                     <span className="inline-block w-2 h-4 bg-green-400/80 ml-1 animate-pulse align-middle" />
                   </div>
                 )}

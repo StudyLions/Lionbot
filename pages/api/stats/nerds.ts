@@ -187,6 +187,9 @@ export default async function handler(
             shard_count: true,
             guild_count: true,
             last_login: true,
+            // --- AI-MODIFIED (2026-11-03) --- re-shard: needed to pick the current layout below
+            appname: true,
+            // --- END AI-MODIFIED ---
           },
           orderBy: { shard_id: "asc" },
         })
@@ -549,8 +552,30 @@ export default async function handler(
     // online: s.last_login ? new Date(s.last_login) > now10min : false,
     // --- End original code ---
     const now24h = new Date(Date.now() - 24 * 60 * 60 * 1000)
-    const shards = shardsRaw
-      ? shardsRaw.map((s: any) => ({
+    // --- AI-MODIFIED (2026-11-03) ---
+    // Purpose: re-shard 32 -> 48 (docs/reshard/RUNBOOK.md 4.5). shard_data keeps the rows of an old
+    //          layout, so showing every row would give 80 tiles (32 stale "online" ones for 24 h).
+    //          Keep only the layout (appname + shard_count) of the most recent shard login.
+    const loginTime = (s: any) => (s.last_login ? new Date(s.last_login).getTime() : -Infinity)
+    const newestShard = shardsRaw && shardsRaw.length > 0
+      ? shardsRaw.reduce((a: any, b: any) => (loginTime(b) > loginTime(a) ? b : a))
+      : null
+    const layoutShards = newestShard
+      ? shardsRaw!.filter(
+          (s: any) => s.shard_count === newestShard.shard_count && s.appname === newestShard.appname
+        )
+      : shardsRaw
+    const layoutShardCount: number | null = newestShard?.shard_count || null
+    // --- END AI-MODIFIED ---
+    // --- AI-REPLACED (2026-11-03) ---
+    // Reason: re-shard; map only the current layout's rows (layoutShards above).
+    // --- Original code (commented out for rollback) ---
+    // const shards = shardsRaw
+    //   ? shardsRaw.map((s: any) => ({
+    // --- End original code ---
+    const shards = layoutShards
+      ? layoutShards.map((s: any) => ({
+    // --- END AI-REPLACED ---
           shardId: s.shard_id,
           guildCount: s.guild_count || 0,
           online: s.last_login ? new Date(s.last_login) > now24h : false,
@@ -584,7 +609,13 @@ export default async function handler(
         studyingNow: live?.studyingNow || 0,
         activeTimers: live?.activeTimers || 0,
         shardsOnline,
-        totalShards: shards.length || 32,
+        // --- AI-REPLACED (2026-11-03) ---
+        // Reason: re-shard; the count comes from the current layout, 48 only when shard_data is empty.
+        // --- Original code (commented out for rollback) ---
+        // totalShards: shards.length || 32,
+        // --- End original code ---
+        totalShards: layoutShardCount || shards.length || 48,
+        // --- END AI-REPLACED ---
         totalServers: live?.totalServers || 0,
       },
 
