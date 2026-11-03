@@ -74,7 +74,7 @@ function PomodoroDemo() {
       </div>
       <div className="flex justify-center gap-2">
         <div className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center">
-          <Play className="w-3.5 h-3.5 text-gray-300 ml-0.5" />
+          <Play className="w-3.5 h-3.5 text-gray-300 ms-0.5" />
         </div>
         <div className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center">
           <Pause className="w-3.5 h-3.5 text-gray-300" />

@@ -309,13 +309,13 @@ export default function ProfilePage() {
                         <Link href="/dashboard/inventory">
                           <a>
                             <Button variant="outline" size="sm">
-                              <Palette size={14} className="mr-2" />
+                              <Palette size={14} className="me-2" />
                               Change Skin
                             </Button>
                           </a>
                         </Link>
                         <Button variant="ghost" size="sm" onClick={handleRefreshPreview}>
-                          <RefreshCw size={14} className="mr-2" />
+                          <RefreshCw size={14} className="me-2" />
                           Refresh Preview
                         </Button>
                       </div>

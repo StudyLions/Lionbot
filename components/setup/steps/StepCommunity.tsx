@@ -114,7 +114,7 @@ export default function StepCommunity({
 
             <Link href={`/dashboard/servers/${guildId}/rolemenus`}>
               <a className="inline-flex items-center gap-1.5 text-xs text-[#DDB21D] hover:text-[#f57c00] transition-colors">
-                Open Role Menu Editor <ArrowRight className="w-3 h-3" />
+                Open Role Menu Editor <ArrowRight className="w-3 h-3 rtl:-scale-x-100" />
               </a>
             </Link>
           </div>
@@ -251,7 +251,7 @@ export default function StepCommunity({
                     />
                     <label className="text-xs text-gray-400">Copy permissions from the category</label>
                   </div>
-                  <p className="text-[11px] text-gray-500 ml-7">When enabled, each new room inherits the same permissions (who can see/join) as the category it&apos;s created in</p>
+                  <p className="text-[11px] text-gray-500 ms-7">When enabled, each new room inherits the same permissions (who can see/join) as the category it&apos;s created in</p>
                 </div>
                 <div className="space-y-1">
                   <div className="flex items-center gap-3">
@@ -263,7 +263,7 @@ export default function StepCommunity({
                     />
                     <label className="text-xs text-gray-400">Auto-extend rooms when occupied</label>
                   </div>
-                  <p className="text-[11px] text-gray-500 ml-7">Rooms won&apos;t expire while someone is still inside</p>
+                  <p className="text-[11px] text-gray-500 ms-7">Rooms won&apos;t expire while someone is still inside</p>
                 </div>
               </motion.div>
             )}

@@ -395,7 +395,7 @@ export default function FocusModePage() {
           <p className="text-lg text-gray-400">No active session</p>
           <Link href="/dashboard/session">
             <a className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1.5 justify-center">
-              <ArrowLeft size={14} /> Back to Session
+              <ArrowLeft className="rtl:-scale-x-100" size={14} /> Back to Session
             </a>
           </Link>
         </div>
@@ -564,11 +564,11 @@ export default function FocusModePage() {
 
         {/* Top bar */}
         {!isPopout && (
-          <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-6 py-4 z-10">
+          <div className="absolute top-0 start-0 end-0 flex items-center justify-between px-6 py-4 z-10">
             <Link href="/dashboard/session">
               <a className="text-gray-500 hover:text-gray-300 flex items-center gap-1.5 text-sm transition-colors"
                 onClick={() => { if (isFullscreen) document.exitFullscreen().catch(() => {}) }}>
-                <ArrowLeft size={14} /> Back
+                <ArrowLeft className="rtl:-scale-x-100" size={14} /> Back
               </a>
             </Link>
             <div className="flex items-center gap-2">
@@ -752,7 +752,7 @@ export default function FocusModePage() {
                       )}
                     />
                   ))}
-                  <span className="text-[10px] text-gray-600 ml-1 tabular-nums">
+                  <span className="text-[10px] text-gray-600 ms-1 tabular-nums">
                     Cycle {data.pomodoro.cycleNumber}
                   </span>
                 </div>
@@ -788,11 +788,11 @@ export default function FocusModePage() {
 
         {/* Bottom area */}
         {!isPopout && (
-          <div className="absolute bottom-0 left-0 right-0 z-10 px-4 pb-6 flex flex-col items-center gap-4">
+          <div className="absolute bottom-0 start-0 end-0 z-10 px-4 pb-6 flex flex-col items-center gap-4">
             {/* Room member presence */}
             {roomMembers.length > 0 && (
               <div className="flex flex-col items-center gap-2 opacity-60 hover:opacity-100 transition-opacity">
-                <div className="flex -space-x-2">
+                <div className="flex -space-x-2 rtl:space-x-reverse">
                   {roomMembers.slice(0, 8).map((m) => (
                     m.avatarUrl ? (
                       <img

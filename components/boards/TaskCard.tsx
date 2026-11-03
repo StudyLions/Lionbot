@@ -135,7 +135,7 @@ export default function TaskCard({ task, canEdit, memberMap, onToggle, onEdit, o
             <button
               onClick={() => setExpanded(!expanded)}
               className={cn(
-                "text-sm text-left break-words",
+                "text-sm text-start break-words",
                 task.completed ? "line-through text-gray-500" : "text-gray-200"
               )}
             >
@@ -160,7 +160,7 @@ export default function TaskCard({ task, canEdit, memberMap, onToggle, onEdit, o
         </div>
       </div>
       {assignee && (
-        <div className="flex items-center gap-1.5 mt-2 ml-7">
+        <div className="flex items-center gap-1.5 mt-2 ms-7">
           <img
             src={getDiscordAvatarUrl(task.assigneeId!, assignee.avatarHash)}
             alt={assignee.name || ""}

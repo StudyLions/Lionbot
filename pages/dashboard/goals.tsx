@@ -108,7 +108,7 @@ function RadialProgress({
           )}
         </div>
         {isComplete && (
-          <div className="absolute -top-1 -right-1">
+          <div className="absolute -top-1 -end-1">
             <Check size={14} className="text-emerald-400 bg-background rounded-full" />
           </div>
         )}
@@ -333,7 +333,7 @@ export default function GoalsPage() {
                     disabled={!canGoBack}
                     className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                   >
-                    <ChevronLeft size={16} />
+                    <ChevronLeft className="rtl:-scale-x-100" size={16} />
                   </button>
                   <span className="text-xs font-medium text-foreground min-w-[140px] text-center">
                     {periodLabel || "..."}
@@ -343,12 +343,12 @@ export default function GoalsPage() {
                     disabled={!canGoForward}
                     className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                   >
-                    <ChevronRight size={16} />
+                    <ChevronRight className="rtl:-scale-x-100" size={16} />
                   </button>
                   {!isCurrent && (
                     <button
                       onClick={goToCurrent}
-                      className="ml-1 px-2 py-1 rounded-md text-[10px] text-primary hover:bg-primary/10 transition-colors"
+                      className="ms-1 px-2 py-1 rounded-md text-[10px] text-primary hover:bg-primary/10 transition-colors"
                     >
                       Current
                     </button>

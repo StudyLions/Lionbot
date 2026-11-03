@@ -39,7 +39,7 @@ export default function FirstTimeBanner({
     <div className="relative bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-5 mb-6">
       <button
         onClick={handleDismiss}
-        className="absolute top-3 right-3 text-muted-foreground hover:text-foreground transition-colors"
+        className="absolute top-3 end-3 text-muted-foreground hover:text-foreground transition-colors"
       >
         <X size={16} />
       </button>

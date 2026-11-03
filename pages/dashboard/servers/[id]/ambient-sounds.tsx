@@ -575,7 +575,7 @@ export default function AmbientSoundsPage() {
                                           style={{ width: `${pct}%` }}
                                         />
                                       </div>
-                                      <span className="text-xs text-foreground w-12 text-right">{s.hours}h</span>
+                                      <span className="text-xs text-foreground w-12 text-end">{s.hours}h</span>
                                     </div>
                                   )
                                 })}
@@ -640,7 +640,7 @@ export default function AmbientSoundsPage() {
                                   <h3 className="text-sm font-semibold text-foreground">
                                     {botUsername || `Sound Bot #${slot.bot_number}`}
                                     {soundLabel && isAdded && (
-                                      <span className="ml-2 text-xs font-normal text-muted-foreground">
+                                      <span className="ms-2 text-xs font-normal text-muted-foreground">
                                         — {soundLabel}
                                       </span>
                                     )}
@@ -787,7 +787,7 @@ export default function AmbientSoundsPage() {
                                 </div>
                                 <p className="mt-1.5 text-[11px] text-muted-foreground">
                                   Preview: <span className="text-foreground font-medium">{previewNickname(slot.nickname_template, slot.sound_type, slot.bot_number)}</span>
-                                  <span className="ml-2 text-muted-foreground/60">
+                                  <span className="ms-2 text-muted-foreground/60">
                                     — Use {"{emoji}"} {"{sound}"} {"{bot}"} as placeholders
                                   </span>
                                 </p>
@@ -810,7 +810,7 @@ export default function AmbientSoundsPage() {
                                   >
                                     <span className={cn(
                                       "absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform",
-                                      slot.voting_enabled ? "left-[18px]" : "left-0.5",
+                                      slot.voting_enabled ? "start-[18px]" : "start-0.5",
                                     )} />
                                   </button>
                                 </div>
@@ -999,7 +999,7 @@ export default function AmbientSoundsPage() {
                         >
                           <span className={cn(
                             "absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform",
-                            rentalData?.config?.room_rental_enabled ? "left-[18px]" : "left-0.5",
+                            rentalData?.config?.room_rental_enabled ? "start-[18px]" : "start-0.5",
                           )} />
                         </button>
                       </div>
@@ -1057,9 +1057,9 @@ export default function AmbientSoundsPage() {
                         <div className="flex items-center gap-2 mb-4">
                           <ListMusic size={16} className="text-primary" />
                           <h3 className="text-sm font-semibold text-foreground">LoFi Play History</h3>
-                          <span className="text-[10px] text-muted-foreground ml-auto">Last 50 songs</span>
+                          <span className="text-[10px] text-muted-foreground ms-auto">Last 50 songs</span>
                         </div>
-                        <div className="space-y-1 max-h-64 overflow-y-auto pr-1">
+                        <div className="space-y-1 max-h-64 overflow-y-auto pe-1">
                           {(historyData ?? []).map((h) => {
                             const isBlocked = (blacklistData ?? []).some((b) => b.song_filename === h.song_filename)
                             return (
@@ -1111,7 +1111,7 @@ export default function AmbientSoundsPage() {
                         <div className="flex items-center gap-2 mb-4">
                           <Ban size={16} className="text-red-400" />
                           <h3 className="text-sm font-semibold text-foreground">Blocked Songs</h3>
-                          <span className="text-[10px] text-muted-foreground ml-auto">
+                          <span className="text-[10px] text-muted-foreground ms-auto">
                             {blacklistData!.length} song{blacklistData!.length !== 1 && "s"}
                           </span>
                         </div>

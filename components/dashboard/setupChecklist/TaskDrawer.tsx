@@ -122,8 +122,8 @@ export default function TaskDrawer({
         // --- END AI-MODIFIED ---
         className="
           absolute inset-0
-          md:left-auto md:top-0 md:right-0 md:bottom-0 md:w-[480px] md:max-w-[100vw]
-          bg-card border-l border-border shadow-2xl
+          md:start-auto md:top-0 md:end-0 md:bottom-0 md:w-[480px] md:max-w-[100vw]
+          bg-card border-s border-border shadow-2xl
           flex flex-col
           motion-safe:animate-slide-up md:motion-safe:animate-fade-in
           focus-visible:outline-none

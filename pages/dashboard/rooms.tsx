@@ -97,7 +97,7 @@ export default function RoomsPage() {
                   mobileView === "detail" && "hidden"
                 )}
               >
-                <div className="lg:sticky lg:top-4 lg:max-h-[calc(100vh-160px)] lg:overflow-y-auto lg:pr-1 scrollbar-thin">
+                <div className="lg:sticky lg:top-4 lg:max-h-[calc(100vh-160px)] lg:overflow-y-auto lg:pe-1 scrollbar-thin">
                   <RoomList
                     servers={data!.servers}
                     expiredRooms={data!.expiredRooms}
@@ -182,7 +182,7 @@ function EmptyState({ onRentClick }: { onRentClick: () => void }) {
         Private rooms are personal voice channels you rent in a server. You get your own space to
         hang out with friends, set timers, and manage who can join.
       </p>
-      <div className="bg-card/50 rounded-xl p-5 max-w-sm w-full text-left space-y-3 border border-border/50 mb-4">
+      <div className="bg-card/50 rounded-xl p-5 max-w-sm w-full text-start space-y-3 border border-border/50 mb-4">
         <h3 className="text-sm font-semibold text-foreground">How to get started</h3>
         <div className="space-y-2 text-sm text-muted-foreground">
           <div className="flex items-start gap-2">
@@ -230,7 +230,7 @@ function NoRoomSelected() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"]) /* AI-MODIFIED (2026-11-03): + dashboard (shared dashboard UI text) */),
   },
 })
 // --- END AI-REPLACED ---

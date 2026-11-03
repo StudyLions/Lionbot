@@ -101,7 +101,7 @@ export default function PowerUserSection({ guildId }: Props) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between gap-3 px-4 sm:px-6 py-3 min-h-[44px] text-left hover:bg-muted/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="w-full flex items-center justify-between gap-3 px-4 sm:px-6 py-3 min-h-[44px] text-start hover:bg-muted/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-expanded={open}
       >
         <div>
@@ -113,7 +113,7 @@ export default function PowerUserSection({ guildId }: Props) {
         {open ? (
           <ChevronDown size={16} className="text-muted-foreground shrink-0" aria-hidden="true" />
         ) : (
-          <ChevronRight size={16} className="text-muted-foreground shrink-0" aria-hidden="true" />
+          <ChevronRight size={16} className="text-muted-foreground shrink-0 rtl:-scale-x-100" aria-hidden="true" />
         )}
       </button>
       {open && (

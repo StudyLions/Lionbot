@@ -44,7 +44,7 @@ export default function LeaderboardPanel({ members }: { members: RoomMember[] })
             )}
             <span className="flex-1 text-sm text-foreground truncate">
               {m.displayName}
-              {m.isOwner && <Crown size={12} className="inline ml-1 text-amber-400" />}
+              {m.isOwner && <Crown size={12} className="inline ms-1 text-amber-400" />}
             </span>
             <span className="text-xs text-muted-foreground font-mono">
               {formatDuration(m.totalStudySeconds)}

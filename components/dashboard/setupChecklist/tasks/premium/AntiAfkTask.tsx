@@ -173,7 +173,7 @@ export default function AntiAfkTask({ guildId, open, onClose, onComplete, onSkip
                     type="button"
                     onClick={() => !isDisabled && update("action", opt)}
                     disabled={saving || isDisabled}
-                    className={`w-full text-left rounded-lg border px-3 py-2.5 transition-colors min-h-[60px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    className={`w-full text-start rounded-lg border px-3 py-2.5 transition-colors min-h-[60px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       checked
                         ? "border-primary bg-primary/10"
                         : "border-border bg-card hover:bg-muted/50"

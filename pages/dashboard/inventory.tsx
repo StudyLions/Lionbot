@@ -441,7 +441,7 @@ export default function InventoryPage() {
 
                     <button
                       onClick={() => setFullscreen(true)}
-                      className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-muted/30 text-muted-foreground hover:text-foreground transition-all"
+                      className="ms-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-muted/30 text-muted-foreground hover:text-foreground transition-all"
                     >
                       <Maximize2 size={13} />
                       Fullscreen
@@ -488,7 +488,7 @@ export default function InventoryPage() {
                         {selectedSkin.colors.slice(0, 4).map((c, i) => (
                           <div key={i} className="w-5 h-5 rounded-md border border-white/10 shadow-sm" style={{ backgroundColor: c }} />
                         ))}
-                        <span className="text-xs text-muted-foreground ml-1">Color palette</span>
+                        <span className="text-xs text-muted-foreground ms-1">Color palette</span>
                       </div>
                       <div className="flex-1" />
                       <div className="flex items-center gap-3">
@@ -521,7 +521,7 @@ export default function InventoryPage() {
                         key={shopSkin.id}
                         onClick={() => openDetail(shopSkin)}
                         className={cn(
-                          "bg-card rounded-xl border overflow-hidden transition-all text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:hover:-translate-y-0.5",
+                          "bg-card rounded-xl border overflow-hidden transition-all text-start group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:hover:-translate-y-0.5",
                           isSelected
                             ? "border-primary ring-2 ring-primary/20 shadow-lg"
                             : "border-border hover:border-primary/40 hover:shadow-md"
@@ -536,13 +536,13 @@ export default function InventoryPage() {
                             className="w-full transition-transform duration-300 group-hover:scale-[1.02]"
                           />
                           {/* Color strip at top */}
-                          <div className="absolute top-0 left-0 right-0 h-1 flex">
+                          <div className="absolute top-0 start-0 end-0 h-1 flex">
                             {shopSkin.colors.map((c, i) => (
                               <div key={i} className="flex-1" style={{ backgroundColor: c }} />
                             ))}
                           </div>
                           {/* Status badges */}
-                          <div className="absolute top-2 right-2 flex gap-1.5">
+                          <div className="absolute top-2 end-2 flex gap-1.5">
                             {equipped && (
                               <span className="bg-primary/90 text-primary-foreground text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm">
                                 EQUIPPED
@@ -597,7 +597,7 @@ export default function InventoryPage() {
                       <div className="flex items-center gap-3">
                         <div className="flex gap-0.5">
                           {SKIN_CATALOG[0].colors.slice(0, 2).map((c, i) => (
-                            <div key={i} className="w-5 h-10 first:rounded-l-lg last:rounded-r-lg" style={{ backgroundColor: c }} />
+                            <div key={i} className="w-5 h-10 first:rounded-s-lg last:rounded-e-lg" style={{ backgroundColor: c }} />
                           ))}
                         </div>
                         <div>
@@ -649,7 +649,7 @@ export default function InventoryPage() {
                             <div className="flex items-center gap-3">
                               <div className="flex gap-0.5">
                                 {colors.slice(0, 2).map((c, i) => (
-                                  <div key={i} className="w-5 h-10 first:rounded-l-lg last:rounded-r-lg" style={{ backgroundColor: c }} />
+                                  <div key={i} className="w-5 h-10 first:rounded-s-lg last:rounded-e-lg" style={{ backgroundColor: c }} />
                                 ))}
                               </div>
                               <div>
@@ -724,7 +724,7 @@ export default function InventoryPage() {
           >
             <button
               onClick={() => setFullscreen(false)}
-              className="absolute top-4 right-4 p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+              className="absolute top-4 end-4 p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
             >
               <X size={20} />
             </button>

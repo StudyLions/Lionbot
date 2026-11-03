@@ -61,7 +61,7 @@ function EmbedMockup({ contextRegion, text }: { contextRegion: string; text: str
       <BotHeader />
       <div className="flex gap-1">
         <div className="w-0.5 flex-shrink-0 rounded-full bg-primary" />
-        <div className="flex-1 min-w-0 space-y-1 pl-1.5">
+        <div className="flex-1 min-w-0 space-y-1 ps-1.5">
           {isAuthor ? <HighlightBox text={text} /> : <DimText>LionBot</DimText>}
           {isTitle ? (
             <HighlightBox text={text} />

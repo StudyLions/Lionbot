@@ -219,7 +219,7 @@ export default function StepBasics({
                 />
                 <label className="text-xs text-gray-400">Use one language for everyone</label>
               </div>
-              <p className="text-[11px] text-gray-500 ml-7">When enabled, the bot always responds in your server&apos;s language. When disabled, each member can choose their own language.</p>
+              <p className="text-[11px] text-gray-500 ms-7">When enabled, the bot always responds in your server&apos;s language. When disabled, each member can choose their own language.</p>
             </div>
           </motion.div>
         )}

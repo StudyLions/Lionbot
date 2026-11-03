@@ -129,7 +129,7 @@ function EmbedPreview({ form }: { form: StickyForm }) {
             <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded font-medium">BOT</span>
           </div>
           <div
-            className="rounded-md overflow-hidden border-l-4 bg-[#2b2d31] max-w-md"
+            className="rounded-md overflow-hidden border-s-4 bg-[#2b2d31] max-w-md"
             style={{ borderLeftColor: borderColor }}
           >
             <div className="p-3 space-y-1.5">
@@ -484,7 +484,7 @@ export default function StickyMessagesPage() {
                   <span className="text-sm font-semibold text-white">LionBot</span>
                   <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded font-medium">BOT</span>
                 </div>
-                <div className="rounded-md overflow-hidden border-l-4 border-l-amber-500 bg-[#2b2d31] max-w-md">
+                <div className="rounded-md overflow-hidden border-s-4 border-s-amber-500 bg-[#2b2d31] max-w-md">
                   <div className="p-3 space-y-1.5">
                     <p className="text-[11px] text-gray-400 font-medium">📌 Sticky Message</p>
                     <p className="text-sm font-semibold text-white">Server Rules</p>

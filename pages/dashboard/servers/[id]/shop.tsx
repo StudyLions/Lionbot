@@ -319,7 +319,7 @@ export default function ShopPage() {
                       <DoorOpen size={18} className="text-teal-400" />
                       Room Rentals
                       {roomConfig.enabled && (
-                        <span className="text-xs font-normal text-muted-foreground ml-2">
+                        <span className="text-xs font-normal text-muted-foreground ms-2">
                           Daily rent: {roomConfig.dailyRent.toLocaleString()} coins &middot; Max {roomConfig.memberCap} members
                         </span>
                       )}
@@ -382,7 +382,7 @@ export default function ShopPage() {
                     >
                       <Settings size={16} />
                       Shop Management
-                      {showAdminSection ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                      {showAdminSection ? <ChevronDown size={14} /> : <ChevronRight className="rtl:-scale-x-100" size={14} />}
                     </button>
 
                     {showAdminSection && (

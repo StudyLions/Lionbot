@@ -173,7 +173,7 @@ export default function FrameTab({ prefs, onChange, defaultBorderColor }: FrameT
                 <div className="absolute inset-3 flex items-center justify-center">
                   <BorderPreview style={b.id as BorderStyle} color={color} active={active} />
                 </div>
-                <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between">
+                <div className="absolute bottom-2 start-3 end-3 flex items-center justify-between">
                   <span
                     className={cn(
                       "text-[12px] font-semibold",

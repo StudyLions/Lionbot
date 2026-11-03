@@ -42,9 +42,9 @@ function Section({
     <div>
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-1.5 w-full text-left py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+        className="flex items-center gap-1.5 w-full text-start py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
       >
-        {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+        {open ? <ChevronDown size={12} /> : <ChevronRight className="rtl:-scale-x-100" size={12} />}
         {icon}
         {title}
       </button>
@@ -217,7 +217,7 @@ export default function RoomDetail({
               onClick={onBack}
               className="p-1.5 rounded-lg bg-muted text-muted-foreground hover:text-foreground hover:bg-accent transition-colors lg:hidden"
             >
-              <ArrowLeft size={16} />
+              <ArrowLeft className="rtl:-scale-x-100" size={16} />
             </button>
           )}
           <h3 className="text-lg font-semibold text-foreground truncate flex-1">
@@ -234,7 +234,7 @@ export default function RoomDetail({
             <Snowflake size={14} className="flex-shrink-0" />
             <div>
               <span className="font-medium">Frozen by moderator</span>
-              <span className="text-blue-300/70 ml-1">&mdash; rent payments paused</span>
+              <span className="text-blue-300/70 ms-1">&mdash; rent payments paused</span>
             </div>
           </div>
         )}

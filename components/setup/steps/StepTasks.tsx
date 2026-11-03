@@ -116,7 +116,7 @@ export default function StepTasks({
                 {task.text}
               </span>
               {task.done && (
-                <span className="text-[10px] text-[#DDB21D] font-medium ml-auto">
+                <span className="text-[10px] text-[#DDB21D] font-medium ms-auto">
                   +{config.task_reward ?? 50} coins
                 </span>
               )}

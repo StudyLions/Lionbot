@@ -642,7 +642,7 @@ export default function RanksPage() {
                         </div>
                         <p className="text-2xl font-bold text-foreground">
                           {stats.rankedMembers}
-                          <span className="text-sm font-normal text-muted-foreground ml-1">/ {stats.totalMembers}</span>
+                          <span className="text-sm font-normal text-muted-foreground ms-1">/ {stats.totalMembers}</span>
                         </p>
                         <p className="text-xs text-muted-foreground mt-0.5">
                           {stats.totalMembers > 0 ? `${Math.round((stats.rankedMembers / stats.totalMembers) * 100)}% ranked` : "No members"}
@@ -733,9 +733,9 @@ export default function RanksPage() {
                         description={`Add your first rank tier below. Members will earn this role when they reach the required ${unitForType(currentTab)}.`}
                       />
                     ) : (
-                      <div className="relative pl-8">
+                      <div className="relative ps-8">
                         {/* Vertical line */}
-                        <div className="absolute left-3 top-0 bottom-0 w-0.5 bg-gradient-to-t from-border via-primary/30 to-primary/60 rounded-full" />
+                        <div className="absolute start-3 top-0 bottom-0 w-0.5 bg-gradient-to-t from-border via-primary/30 to-primary/60 rounded-full" />
 
                         {[...sortedRanks].reverse().map((rank, idx) => {
                           const reverseIdx = sortedRanks.length - 1 - idx
@@ -752,7 +752,7 @@ export default function RanksPage() {
                             <div key={rank.rankId} className="relative mb-1">
                               {/* Gap marker */}
                               {idx > 0 && (
-                                <div className="flex items-center gap-2 ml-4 mb-1 -mt-1">
+                                <div className="flex items-center gap-2 ms-4 mb-1 -mt-1">
                                   <div className="text-[10px] text-muted-foreground/60 font-mono">
                                     +{formatRequired(gap, currentTab)} gap
                                   </div>
@@ -761,7 +761,7 @@ export default function RanksPage() {
 
                               {/* Node dot */}
                               <div
-                                className="absolute left-[-20.5px] top-4 w-3 h-3 rounded-full border-2 border-background z-10"
+                                className="absolute start-[-20.5px] top-4 w-3 h-3 rounded-full border-2 border-background z-10"
                                 style={{ backgroundColor: role?.colorHex || "#6366f1" }}
                               />
 
@@ -1015,7 +1015,7 @@ export default function RanksPage() {
                   <div className="bg-card/50 border border-border rounded-xl overflow-hidden mb-6">
                     <button
                       onClick={() => setShowSimulator(!showSimulator)}
-                      className="w-full flex items-center justify-between px-5 py-3 text-left hover:bg-accent/20 transition-colors"
+                      className="w-full flex items-center justify-between px-5 py-3 text-start hover:bg-accent/20 transition-colors"
                     >
                       <div className="flex items-center gap-2">
                         <Calculator size={16} className="text-muted-foreground" />
@@ -1058,7 +1058,7 @@ export default function RanksPage() {
                     <div className="bg-card/50 border border-border rounded-xl overflow-hidden mb-6">
                       <button
                         onClick={() => setShowSuggestions(!showSuggestions)}
-                        className="w-full flex items-center justify-between px-5 py-3 text-left hover:bg-accent/20 transition-colors"
+                        className="w-full flex items-center justify-between px-5 py-3 text-start hover:bg-accent/20 transition-colors"
                       >
                         <div className="flex items-center gap-2">
                           <Lightbulb size={16} className="text-amber-400" />
@@ -1077,7 +1077,7 @@ export default function RanksPage() {
                               <div key={i} className="flex items-center justify-between bg-background/50 rounded-lg px-3 py-2">
                                 <div>
                                   <span className="text-xs font-medium text-foreground">{s.label}</span>
-                                  <span className="text-[10px] text-muted-foreground ml-2">{s.desc}</span>
+                                  <span className="text-[10px] text-muted-foreground ms-2">{s.desc}</span>
                                 </div>
                                 <span className="text-sm font-mono text-primary">{formatStat(s.value, currentTab)}</span>
                               </div>
@@ -1157,7 +1157,7 @@ export default function RanksPage() {
                 <button
                   key={p.id}
                   onClick={() => { setShowPresetDialog(false); setPresetConfirm(p) }}
-                  className="w-full text-left px-4 py-3 rounded-lg border border-border bg-card hover:bg-accent/50 transition-colors"
+                  className="w-full text-start px-4 py-3 rounded-lg border border-border bg-card hover:bg-accent/50 transition-colors"
                 >
                   <div className="font-medium text-foreground">{p.name}</div>
                   <div className="text-xs text-muted-foreground">{p.description}</div>

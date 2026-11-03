@@ -354,7 +354,7 @@ function RewardTierEditor({
             className="w-24 px-2 py-1 text-sm bg-gray-800 border border-gray-700 rounded"
           />
           <span className="text-xs text-muted-foreground">LionCoins</span>
-          <button onClick={() => removeTier(i)} className="text-red-400 hover:text-red-300 ml-auto">
+          <button onClick={() => removeTier(i)} className="text-red-400 hover:text-red-300 ms-auto">
             <Trash2 size={14} />
           </button>
         </div>
@@ -501,7 +501,7 @@ function EmbedPreview({ config }: { config: Partial<AutopostConfig> }) {
         </div>
       )}
       <div className="flex" style={{ borderLeft: `3px solid ${colorHex}` }}>
-        <div className="pl-3 py-1 flex-1 min-w-0">
+        <div className="ps-3 py-1 flex-1 min-w-0">
           {config.embed_author_name && (
             <div className="text-[11px] text-gray-400 mb-0.5">
               {renderPreview(config.embed_author_name)}
@@ -523,7 +523,7 @@ function EmbedPreview({ config }: { config: Partial<AutopostConfig> }) {
             </div>
           )}
           {(config.embed_fields ?? []).map((f, i) => (
-            <div key={i} className={`mt-2 ${f.inline ? "inline-block mr-4" : "block"}`}>
+            <div key={i} className={`mt-2 ${f.inline ? "inline-block me-4" : "block"}`}>
               <div className="text-xs font-semibold text-gray-300">
                 {renderPreview(f.name) || "\u200b"}
               </div>
@@ -1170,7 +1170,7 @@ function ConfigEditor({
                 </div>
                 <div className="bg-[#2f3136] rounded-lg p-3 max-w-sm">
                   <div className="flex" style={{ borderLeft: `3px solid ${colorIntToHex(form.embed_color ?? 16766720)}` }}>
-                    <div className="pl-3 py-1">
+                    <div className="ps-3 py-1">
                       {form.dm_template_title && (
                         <div className="text-sm font-semibold text-blue-400 mb-1">
                           {renderPreview(form.dm_template_title)}
@@ -1190,7 +1190,7 @@ function ConfigEditor({
                   <div className="text-xs text-muted-foreground mb-2">Top 1 DM Preview</div>
                   <div className="bg-[#2f3136] rounded-lg p-3 max-w-sm">
                     <div className="flex" style={{ borderLeft: `3px solid ${colorIntToHex(form.embed_color ?? 16766720)}` }}>
-                      <div className="pl-3 py-1">
+                      <div className="ps-3 py-1">
                         {form.top1_dm_template_title && (
                           <div className="text-sm font-semibold text-blue-400 mb-1">
                             {renderPreview(form.top1_dm_template_title)}
@@ -1273,21 +1273,21 @@ function ConfigEditor({
                 <div className="mt-2">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="text-left text-muted-foreground">
-                        <th className="py-1 pr-2">#</th>
-                        <th className="py-1 pr-2">User</th>
-                        <th className="py-1 pr-2">Value</th>
-                        <th className="py-1 pr-2">Coins</th>
+                      <tr className="text-start text-muted-foreground">
+                        <th className="py-1 pe-2">#</th>
+                        <th className="py-1 pe-2">User</th>
+                        <th className="py-1 pe-2">Value</th>
+                        <th className="py-1 pe-2">Coins</th>
                         <th className="py-1">Role</th>
                       </tr>
                     </thead>
                     <tbody>
                       {simulateResult.winners.map((w: any) => (
                         <tr key={w.userid} className="border-t border-gray-700/50">
-                          <td className="py-1 pr-2">{w.rank}</td>
-                          <td className="py-1 pr-2">{w.name}</td>
-                          <td className="py-1 pr-2">{w.value}</td>
-                          <td className="py-1 pr-2">{(w.would_get_coins ?? 0).toLocaleString()}</td>
+                          <td className="py-1 pe-2">{w.rank}</td>
+                          <td className="py-1 pe-2">{w.name}</td>
+                          <td className="py-1 pe-2">{w.value}</td>
+                          <td className="py-1 pe-2">{(w.would_get_coins ?? 0).toLocaleString()}</td>
                           <td className="py-1">
                             {w.would_get_role ? <CheckCircle size={12} className="text-green-400" /> : <XCircle size={12} className="text-gray-600" />}
                           </td>
@@ -1431,7 +1431,7 @@ export default function LeaderboardAutopostPage() {
                   <span className="text-[10px] text-gray-600">Today at 12:00 AM</span>
                 </div>
                 {/* Discord embed */}
-                <div className="rounded bg-[#2b2d31] border-l-4 border-amber-500 p-3 sm:p-4 max-w-md">
+                <div className="rounded bg-[#2b2d31] border-s-4 border-amber-500 p-3 sm:p-4 max-w-md">
                   <p className="text-xs font-bold text-white mb-0.5">Weekly Study Leaderboard</p>
                   <p className="text-[11px] text-gray-400 mb-3">Top performers this week</p>
                   <div className="space-y-1.5">
@@ -1475,7 +1475,7 @@ export default function LeaderboardAutopostPage() {
               <button
                 key={key}
                 onClick={() => startNew(preset)}
-                className="p-4 bg-gray-800/50 border border-gray-700 rounded-lg text-left hover:border-primary/30 hover:bg-gray-800 transition-colors"
+                className="p-4 bg-gray-800/50 border border-gray-700 rounded-lg text-start hover:border-primary/30 hover:bg-gray-800 transition-colors"
               >
                 <div className={`text-sm font-semibold ${preset._color}`}>{preset._label}</div>
                 <div className="text-xs text-muted-foreground mt-1">{preset._desc}</div>

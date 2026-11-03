@@ -470,7 +470,7 @@ export default function HistoryPage() {
                           <button
                             onClick={() => { setGuildFilter(""); setShowFilters(false) }}
                             className={cn(
-                              "w-full text-left px-3 py-1.5 text-xs hover:bg-muted/50 transition-colors",
+                              "w-full text-start px-3 py-1.5 text-xs hover:bg-muted/50 transition-colors",
                               !guildFilter ? "text-primary font-medium" : "text-foreground"
                             )}
                           >
@@ -481,7 +481,7 @@ export default function HistoryPage() {
                               key={s.guildId}
                               onClick={() => { setGuildFilter(s.guildId); setShowFilters(false) }}
                               className={cn(
-                                "w-full text-left px-3 py-1.5 text-xs hover:bg-muted/50 transition-colors truncate",
+                                "w-full text-start px-3 py-1.5 text-xs hover:bg-muted/50 transition-colors truncate",
                                 guildFilter === s.guildId ? "text-primary font-medium" : "text-foreground"
                               )}
                             >
@@ -569,7 +569,7 @@ export default function HistoryPage() {
                     return (
                       <div key={dateKey}>
                         {/* Date Header */}
-                        <div className="sticky top-0 z-10 flex items-center justify-between px-3 py-2 bg-background/95 backdrop-blur-sm border-l-2 border-primary/30 mb-0.5">
+                        <div className="sticky top-0 z-10 flex items-center justify-between px-3 py-2 bg-background/95 backdrop-blur-sm border-s-2 border-primary/30 mb-0.5">
                           <span className="text-xs font-semibold text-foreground">{formatDateHeader(dateKey)}</span>
                           <span className="text-[10px] text-muted-foreground">
                             {daySessions.length} session{daySessions.length !== 1 ? "s" : ""} &middot; {formatDuration(dayTotal)}
@@ -585,7 +585,7 @@ export default function HistoryPage() {
                               <div key={s.id}>
                                 <button
                                   onClick={() => setExpandedId(isExpanded ? null : s.id)}
-                                  className="w-full text-left group"
+                                  className="w-full text-start group"
                                 >
                                   <div className={cn(
                                     "flex items-center gap-3 rounded-lg p-3 transition-colors",
@@ -622,7 +622,7 @@ export default function HistoryPage() {
                                     </div>
 
                                     {/* Duration + Rating */}
-                                    <div className="text-right flex-shrink-0">
+                                    <div className="text-end flex-shrink-0">
                                       <p className="text-sm font-semibold text-foreground tabular-nums">{formatDuration(s.durationMinutes)}</p>
                                       {s.rating && s.rating > 0 && (
                                         <div className="flex items-center gap-0.5 justify-end mt-0.5">
@@ -642,7 +642,7 @@ export default function HistoryPage() {
 
                                 {/* Expanded Detail */}
                                 {isExpanded && (
-                                  <div className="ml-12 mr-3 mb-2 p-3 bg-muted/10 rounded-lg border border-border/50 space-y-3 animate-in slide-in-from-top-1">
+                                  <div className="ms-12 me-3 mb-2 p-3 bg-muted/10 rounded-lg border border-border/50 space-y-3 animate-in slide-in-from-top-1">
                                     {/* Time breakdown bar */}
                                     {s.durationMinutes > 0 && (
                                       <div>

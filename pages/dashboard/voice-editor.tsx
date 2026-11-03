@@ -494,7 +494,7 @@ export default function VoiceEditorPage() {
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <Server size={16} className="text-muted-foreground flex-shrink-0" />
-                      <div className="min-w-0 text-left">
+                      <div className="min-w-0 text-start">
                         <p className="text-sm font-medium text-foreground truncate">
                           {selectedServer?.guildName ?? "Select a server"}
                         </p>
@@ -521,7 +521,7 @@ export default function VoiceEditorPage() {
                           type="button"
                           onClick={() => changeServer(s.guildId)}
                           className={cn(
-                            "w-full text-left px-4 py-2.5 text-sm hover:bg-muted/50 transition-colors flex items-center justify-between gap-2",
+                            "w-full text-start px-4 py-2.5 text-sm hover:bg-muted/50 transition-colors flex items-center justify-between gap-2",
                             selectedGuild === s.guildId && "bg-primary/10"
                           )}
                         >
@@ -689,5 +689,5 @@ export default function VoiceEditorPage() {
 }
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
-  props: { ...(await serverSideTranslations(locale ?? "en", ["common"])) },
+  props: { ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"]) /* AI-MODIFIED (2026-11-03): + dashboard (shared dashboard UI text) */) },
 })

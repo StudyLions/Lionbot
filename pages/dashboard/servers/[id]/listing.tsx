@@ -497,7 +497,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
               <div>
                 <label className="text-sm font-medium text-muted-foreground">Public URL</label>
                 <div className="mt-1 flex items-stretch gap-0 rounded-lg border border-input bg-card overflow-hidden">
-                  <span className="px-3 py-2 text-sm text-muted-foreground bg-muted/40 border-r border-input flex items-center">
+                  <span className="px-3 py-2 text-sm text-muted-foreground bg-muted/40 border-e border-input flex items-center">
                     lionbot.org/servers/
                   </span>
                   <input
@@ -685,7 +685,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
                   checked={form.is_study_server}
                   onChange={(v) => updateField("is_study_server", v)}
                 />
-                <p className="text-xs text-muted-foreground pl-[3.5rem]">Servers tagged as study servers get featured in the Study filter on /servers.</p>
+                <p className="text-xs text-muted-foreground ps-[3.5rem]">Servers tagged as study servers get featured in the Study filter on /servers.</p>
               </div>
             </div>
           </SectionCard>
@@ -793,7 +793,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
                       ...prev,
                       sections_enabled: { ...prev.sections_enabled, [s.key]: !checked },
                     }))}
-                    className={`w-full text-left flex items-start gap-3 p-3 rounded-lg border transition-colors ${
+                    className={`w-full text-start flex items-start gap-3 p-3 rounded-lg border transition-colors ${
                       checked
                         ? "bg-primary/5 border-primary/30"
                         : "bg-card border-border hover:bg-accent/30"
@@ -822,7 +822,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
                   checked={form.nsfw_confirmed}
                   onChange={(v) => updateField("nsfw_confirmed", v)}
                 />
-                <p className="text-xs text-muted-foreground pl-[3.5rem]">Required to submit. This is part of our terms -- false confirmations result in permanent removal.</p>
+                <p className="text-xs text-muted-foreground ps-[3.5rem]">Required to submit. This is part of our terms -- false confirmations result in permanent removal.</p>
               </div>
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <button
@@ -1014,7 +1014,7 @@ function GalleryUploadField({
             <button
               type="button"
               onClick={() => onRemove(i)}
-              className="absolute top-1 right-1 p-1 rounded bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+              className="absolute top-1 end-1 p-1 rounded bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity"
               aria-label="Remove gallery image"
             >
               <Trash2 size={12} />
@@ -1088,7 +1088,7 @@ function EditorialThemePickerGrid({
               key={t.id}
               type="button"
               onClick={() => onSelect(t.id)}
-              className={`group text-left rounded-lg overflow-hidden border-2 transition-all ${
+              className={`group text-start rounded-lg overflow-hidden border-2 transition-all ${
                 active
                   ? "border-primary ring-2 ring-primary/30 shadow-lg shadow-primary/20"
                   : "border-input hover:border-border"
@@ -1238,7 +1238,7 @@ function FeatureUpsell() {
     { icon: Eye,        label: "Full directory listing with search and filters" },
   ]
   return (
-    <div className="grid sm:grid-cols-2 gap-3 text-left">
+    <div className="grid sm:grid-cols-2 gap-3 text-start">
       {features.map((f, i) => (
         <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-amber-500/5 border border-amber-500/15">
           <f.icon size={18} className="text-amber-400 flex-shrink-0 mt-0.5" />
@@ -1331,7 +1331,7 @@ function EmbedSnippetCard({ slug }: { slug: string }) {
           <button
             type="button"
             onClick={copy}
-            className="absolute top-2 right-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-card border border-border text-[11px] text-muted-foreground hover:text-foreground"
+            className="absolute top-2 end-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-card border border-border text-[11px] text-muted-foreground hover:text-foreground"
           >
             {copied ? <><Check size={11} /> Copied</> : <><Save size={11} /> Copy</>}
           </button>
@@ -1558,7 +1558,7 @@ function PromotionCard({
       <div className="space-y-4 pt-4">
         {isPromoted ? (
           <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2.5 text-xs text-amber-200">
-            <Sparkles size={12} className="inline -mt-0.5 mr-1" />
+            <Sparkles size={12} className="inline -mt-0.5 me-1" />
             Currently featured until{" "}
             <strong className="font-semibold">
               {new Date(promotedUntil!).toLocaleString()}

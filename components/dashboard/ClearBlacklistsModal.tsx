@@ -200,7 +200,7 @@ export default function ClearBlacklistsModal({
                         type="button"
                         onClick={() => toggleType(t)}
                         disabled={count === 0 && !checked}
-                        className={`w-full flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 transition-colors text-left ${
+                        className={`w-full flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 transition-colors text-start ${
                           checked
                             ? "border-red-500/50 bg-red-500/5"
                             : "border-border/60 bg-background hover:border-border"

@@ -169,7 +169,7 @@ function StatCard({ icon, label, value, subtitle, delta, color }: {
           <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${
             delta.positive ? "bg-emerald-500/10 text-emerald-400" : "bg-red-500/10 text-red-400"
           }`}>
-            {delta.positive ? <TrendingUp size={10} className="inline mr-0.5" /> : <TrendingDown size={10} className="inline mr-0.5" />}
+            {delta.positive ? <TrendingUp size={10} className="inline me-0.5" /> : <TrendingDown size={10} className="inline me-0.5" />}
             {delta.text}
           </span>
         )}
@@ -421,7 +421,7 @@ export default function EconomyPage() {
                         }`}>
                         {t.label}
                         {tab === t.key && (
-                          <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-400 rounded-full" />
+                          <div className="absolute bottom-0 start-0 end-0 h-0.5 bg-amber-400 rounded-full" />
                         )}
                       </button>
                     ))}
@@ -582,7 +582,7 @@ export default function EconomyPage() {
                               {summaryData!.shopAnalytics.bestSellers.map((item, i) => (
                                 <div key={item.itemId} className="flex items-center justify-between py-1.5 text-sm">
                                   <span className="text-foreground">
-                                    <span className="text-muted-foreground mr-2">#{i + 1}</span>
+                                    <span className="text-muted-foreground me-2">#{i + 1}</span>
                                     {item.itemType} (ID: {item.itemId})
                                   </span>
                                   <span className="text-amber-400 font-mono">
@@ -714,7 +714,7 @@ export default function EconomyPage() {
                               <button
                                 key={earner.userId}
                                 onClick={() => setPanelUserId(earner.userId)}
-                                className="flex items-center gap-3 p-3 bg-background/50 rounded-lg hover:bg-background/80 transition-colors text-left"
+                                className="flex items-center gap-3 p-3 bg-background/50 rounded-lg hover:bg-background/80 transition-colors text-start"
                               >
                                 <img
                                   src={earner.avatarUrl}
@@ -758,9 +758,9 @@ export default function EconomyPage() {
                           <button
                             key={holder.userId}
                             onClick={() => setPanelUserId(holder.userId)}
-                            className="w-full flex items-center gap-4 px-5 py-3 hover:bg-card/80 transition-colors text-left"
+                            className="w-full flex items-center gap-4 px-5 py-3 hover:bg-card/80 transition-colors text-start"
                           >
-                            <span className={`font-bold w-8 text-right ${
+                            <span className={`font-bold w-8 text-end ${
                               i === 0 ? "text-amber-400" : i === 1 ? "text-gray-300" : i === 2 ? "text-amber-700" : "text-muted-foreground"
                             }`}>
                               #{i + 1}
@@ -797,7 +797,7 @@ export default function EconomyPage() {
                           <button
                             key={earner.userId}
                             onClick={() => setPanelUserId(earner.userId)}
-                            className="w-full flex items-center gap-4 py-3 hover:bg-card/80 transition-colors text-left"
+                            className="w-full flex items-center gap-4 py-3 hover:bg-card/80 transition-colors text-start"
                           >
                             <img
                               src={earner.avatarUrl}
@@ -913,7 +913,7 @@ export default function EconomyPage() {
                                     </p>
                                   )}
                                 </div>
-                                <div className="text-right flex-shrink-0">
+                                <div className="text-end flex-shrink-0">
                                   <p className={`font-mono font-medium ${tx.amount >= 0 ? "text-emerald-400" : "text-red-400"}`}>
                                     {tx.amount >= 0 ? "+" : ""}{tx.amount.toLocaleString()}
                                   </p>
@@ -933,11 +933,11 @@ export default function EconomyPage() {
                                 <p className="text-xs text-muted-foreground">{txData.pagination.total.toLocaleString()} transactions</p>
                                 <div className="flex items-center gap-2">
                                   <button onClick={() => setTxPage(p => Math.max(1, p - 1))} disabled={txPage <= 1} ...>
-                                    <ChevronLeft size={16} />
+                                    <ChevronLeft className="rtl:-scale-x-100" size={16} />
                                   </button>
                                   <span>{txPage} / {txData.pagination.totalPages}</span>
                                   <button onClick={() => setTxPage(p => Math.min(txData.pagination.totalPages, p + 1))} disabled={txPage >= txData.pagination.totalPages} ...>
-                                    <ChevronRight size={16} />
+                                    <ChevronRight className="rtl:-scale-x-100" size={16} />
                                   </button>
                                 </div>
                               </div>
@@ -1019,7 +1019,7 @@ export default function EconomyPage() {
 
                     {bulkCountData && (
                       <p className="text-sm text-muted-foreground mb-4">
-                        <Info size={14} className="inline mr-1" />
+                        <Info size={14} className="inline me-1" />
                         This will affect <strong className="text-foreground">{bulkCountData.count.toLocaleString()}</strong> members
                       </p>
                     )}
@@ -1068,25 +1068,25 @@ export default function EconomyPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <button
                       onClick={() => router.push(`/dashboard/servers/${id}/shop`)}
-                      className="flex items-center gap-3 p-4 bg-card/50 border border-border rounded-xl hover:bg-card/80 transition-colors text-left"
+                      className="flex items-center gap-3 p-4 bg-card/50 border border-border rounded-xl hover:bg-card/80 transition-colors text-start"
                     >
                       <ShoppingBag size={20} className="text-amber-400" />
                       <div>
                         <p className="text-sm font-medium text-foreground">Shop Editor</p>
                         <p className="text-xs text-muted-foreground">Add, edit, or remove shop items</p>
                       </div>
-                      <ExternalLink size={14} className="ml-auto text-muted-foreground" />
+                      <ExternalLink size={14} className="ms-auto text-muted-foreground" />
                     </button>
                     <button
                       onClick={() => router.push(`/dashboard/servers/${id}/settings`)}
-                      className="flex items-center gap-3 p-4 bg-card/50 border border-border rounded-xl hover:bg-card/80 transition-colors text-left"
+                      className="flex items-center gap-3 p-4 bg-card/50 border border-border rounded-xl hover:bg-card/80 transition-colors text-start"
                     >
                       <Settings size={20} className="text-muted-foreground" />
                       <div>
                         <p className="text-sm font-medium text-foreground">Economy Settings</p>
                         <p className="text-xs text-muted-foreground">Adjust rewards, transfers, and more</p>
                       </div>
-                      <ExternalLink size={14} className="ml-auto text-muted-foreground" />
+                      <ExternalLink size={14} className="ms-auto text-muted-foreground" />
                     </button>
                   </div>
                 </div>
@@ -1176,7 +1176,7 @@ function PieSection({ title, subtitle, data }: {
                 <div className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ backgroundColor: d.color }} />
                 <span className="text-muted-foreground flex-1 truncate">{d.name}</span>
                 <span className="text-foreground font-mono">{formatNum(d.value)}</span>
-                <span className="text-muted-foreground w-10 text-right">
+                <span className="text-muted-foreground w-10 text-end">
                   {total > 0 ? Math.round((d.value / total) * 100) : 0}%
                 </span>
               </div>

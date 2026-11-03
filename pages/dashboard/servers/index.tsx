@@ -40,12 +40,12 @@ const roleConfig: Record<ServerRole, {
 }> = {
   admin: {
     badge: { label: "Admin", variant: "warning" },
-    borderClass: "border-l-4 border-l-amber-500/70",
+    borderClass: "border-s-4 border-s-amber-500/70",
     hoverBorder: "hover:border-amber-500/40",
   },
   moderator: {
     badge: { label: "Mod", variant: "info" },
-    borderClass: "border-l-4 border-l-blue-500/70",
+    borderClass: "border-s-4 border-s-blue-500/70",
     hoverBorder: "hover:border-blue-500/40",
   },
   member: {
@@ -118,7 +118,7 @@ function ServerCard({ server }: { server: ServerInfo }) {
         </div>
         <ChevronRight
           size={18}
-          className={`flex-shrink-0 mt-1 transition-colors ${server.botPresent ? "text-muted-foreground/40 group-hover:text-primary" : "text-muted-foreground/20"}`}
+          className={`flex-shrink-0 mt-1 transition-colors rtl:-scale-x-100 ${server.botPresent ? "text-muted-foreground/40 group-hover:text-primary" : "text-muted-foreground/20"}`}
         />
       </div>
 
@@ -146,7 +146,7 @@ function ServerCard({ server }: { server: ServerInfo }) {
             )}
           </>
         )}
-        <div className="ml-auto">
+        <div className="ms-auto">
           {server.botPresent ? (
             <span
               className={`text-xs font-medium transition-colors ${

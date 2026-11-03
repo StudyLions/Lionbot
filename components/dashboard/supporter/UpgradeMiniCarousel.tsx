@@ -129,7 +129,7 @@ function UpgradeCard({
     >
       <div
         aria-hidden
-        className="absolute -top-12 -right-12 h-32 w-32 rounded-full pointer-events-none blur-2xl"
+        className="absolute -top-12 -end-12 h-32 w-32 rounded-full pointer-events-none blur-2xl"
         style={{ background: palette.soft }}
       />
 
@@ -169,7 +169,7 @@ function UpgradeCard({
           }}
         >
           {current ? "Upgrade" : "Subscribe"}
-          <ArrowUpRight size={14} className="ml-1" />
+          <ArrowUpRight size={14} className="ms-1" />
         </Button>
       </Link>
     </div>

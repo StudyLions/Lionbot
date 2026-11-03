@@ -176,7 +176,7 @@ function ThemeCard() {
             >
               <div className="flex gap-0.5 flex-shrink-0">
                 <span
-                  className="w-4 h-4 rounded-l-md border border-border"
+                  className="w-4 h-4 rounded-s-md border border-border"
                   style={{ background: t.colors.bg }}
                 />
                 <span
@@ -184,11 +184,11 @@ function ThemeCard() {
                   style={{ background: t.colors.card }}
                 />
                 <span
-                  className="w-4 h-4 rounded-r-md border border-border"
+                  className="w-4 h-4 rounded-e-md border border-border"
                   style={{ background: t.colors.primary }}
                 />
               </div>
-              <span className="flex-1 text-left">{t.label}</span>
+              <span className="flex-1 text-start">{t.label}</span>
               {isActive && <Check size={14} className="text-primary flex-shrink-0" />}
             </button>
           )

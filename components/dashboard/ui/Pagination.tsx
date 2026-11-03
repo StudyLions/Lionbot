@@ -39,7 +39,7 @@ export default function Pagination({ page, totalPages, onChange, showLabel = tru
         aria-label="Previous page"
         type="button"
       >
-        <ChevronLeft size={16} />
+        <ChevronLeft className="rtl:-scale-x-100" size={16} />
       </button>
       {showLabel && (
         <span className="text-xs text-muted-foreground tabular-nums min-w-[80px] text-center">
@@ -53,7 +53,7 @@ export default function Pagination({ page, totalPages, onChange, showLabel = tru
         aria-label="Next page"
         type="button"
       >
-        <ChevronRight size={16} />
+        <ChevronRight className="rtl:-scale-x-100" size={16} />
       </button>
     </div>
   )

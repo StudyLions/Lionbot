@@ -183,7 +183,7 @@ export default function VoiceTimeEditorAdminPage() {
                             {untilDate && (
                               <button
                                 onClick={() => { setUntilDate(""); setHasChanges(true) }}
-                                className="ml-2 text-xs text-muted-foreground hover:text-foreground"
+                                className="ms-2 text-xs text-muted-foreground hover:text-foreground"
                               >
                                 Clear
                               </button>

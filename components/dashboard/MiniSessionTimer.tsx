@@ -105,7 +105,7 @@ export default function MiniSessionTimer() {
         onClick={() => router.push("/dashboard/session")}
         aria-label={`${stageLabel} -- ${timerText}. Open session view`}
         className={cn(
-          "flex items-center gap-2.5 pl-3.5 pr-3 py-2 rounded-full",
+          "flex items-center gap-2.5 ps-3.5 pe-3 py-2 rounded-full",
           "shadow-lg backdrop-blur transition-all duration-200",
           "motion-safe:hover:scale-105 motion-safe:animate-fade-in",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2 focus-visible:ring-offset-background",

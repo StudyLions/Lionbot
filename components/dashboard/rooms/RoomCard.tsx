@@ -27,7 +27,7 @@ export default function RoomCard({
     <button
       onClick={onClick}
       className={cn(
-        "w-full text-left px-3.5 py-3 rounded-xl border-l-[3px] border border-border/50 transition-all",
+        "w-full text-start px-3.5 py-3 rounded-xl border-s-[3px] border border-border/50 transition-all",
         colors.border,
         selected
           ? "bg-accent/50 border-border ring-1 ring-primary/20"
@@ -47,7 +47,7 @@ export default function RoomCard({
             <Snowflake size={11} className="text-blue-400 flex-shrink-0" />
           )}
         </div>
-        <span className="flex items-center gap-1 text-xs text-muted-foreground flex-shrink-0 ml-2">
+        <span className="flex items-center gap-1 text-xs text-muted-foreground flex-shrink-0 ms-2">
           <Users size={11} /> {room.memberCount}/{room.memberCap}
         </span>
       </div>

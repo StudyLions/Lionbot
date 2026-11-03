@@ -89,13 +89,13 @@ export default function DataTable<T extends Record<string, any>>({
         <div className="flex items-center justify-between gap-3 mb-4 sm:flex-col sm:items-stretch">
           {searchable && (
             <div className="relative flex-1 max-w-xs sm:max-w-none">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(0) }}
                 placeholder={searchPlaceholder}
-                className="w-full pl-9 pr-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className="w-full ps-9 pe-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
           )}
@@ -110,7 +110,7 @@ export default function DataTable<T extends Record<string, any>>({
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider ${col.sortable ? "cursor-pointer select-none hover:text-foreground/90" : ""} ${col.className || ""}`}
+                  className={`px-4 py-3 text-start text-xs font-medium text-muted-foreground uppercase tracking-wider ${col.sortable ? "cursor-pointer select-none hover:text-foreground/90" : ""} ${col.className || ""}`}
                   onClick={() => col.sortable && toggleSort(col.key)}
                 >
                   <div className="flex items-center gap-1">
@@ -167,7 +167,7 @@ export default function DataTable<T extends Record<string, any>>({
               disabled={page === 0}
               className="p-1.5 rounded-lg hover:bg-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
-              <ChevronLeft size={16} />
+              <ChevronLeft className="rtl:-scale-x-100" size={16} />
             </button>
             <span className="text-xs">
               {page + 1} / {totalPages}
@@ -177,7 +177,7 @@ export default function DataTable<T extends Record<string, any>>({
               disabled={page >= totalPages - 1}
               className="p-1.5 rounded-lg hover:bg-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
-              <ChevronRight size={16} />
+              <ChevronRight className="rtl:-scale-x-100" size={16} />
             </button>
           </div>
         </div>

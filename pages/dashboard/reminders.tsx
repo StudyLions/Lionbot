@@ -217,13 +217,13 @@ function MiniCalendar({
     <div className="bg-card rounded-xl border border-border p-4">
       <div className="flex items-center justify-between mb-3">
         <button onClick={prevMonth} className="p-1 hover:bg-muted rounded-lg transition-colors">
-          <ChevronLeft size={16} className="text-muted-foreground" />
+          <ChevronLeft size={16} className="text-muted-foreground rtl:-scale-x-100" />
         </button>
         <span className="text-sm font-medium text-foreground">
           {monthNames[month]} {year}
         </span>
         <button onClick={nextMonth} className="p-1 hover:bg-muted rounded-lg transition-colors">
-          <ChevronRight size={16} className="text-muted-foreground" />
+          <ChevronRight size={16} className="text-muted-foreground rtl:-scale-x-100" />
         </button>
       </div>
       <div className="grid grid-cols-7 gap-0.5 text-center">
@@ -550,10 +550,10 @@ export default function RemindersPage() {
   ]
 
   const accentColor = (r: Reminder, isPast: boolean): string => {
-    if (r.failed) return "border-l-red-500"
-    if (isPast && !r.interval) return "border-l-muted-foreground/30"
-    if (r.interval) return "border-l-purple-500"
-    return "border-l-indigo-500"
+    if (r.failed) return "border-s-red-500"
+    if (isPast && !r.interval) return "border-s-muted-foreground/30"
+    if (r.interval) return "border-s-purple-500"
+    return "border-s-indigo-500"
   }
 
   const ReminderCard = ({ r }: { r: Reminder }) => {
@@ -564,7 +564,7 @@ export default function RemindersPage() {
 
     return (
       <div
-        className={`bg-card rounded-xl border border-border border-l-[3px] ${accentColor(r, isPast)} p-4 group transition-all hover:border-border/80 ${
+        className={`bg-card rounded-xl border border-border border-s-[3px] ${accentColor(r, isPast)} p-4 group transition-all hover:border-border/80 ${
           isOverdue ? "opacity-70" : ""
         }`}
       >
@@ -666,7 +666,7 @@ export default function RemindersPage() {
               <MoreVertical size={16} />
             </button>
             {mobileMenuId === r.id && (
-              <div className="absolute right-0 top-8 z-10 bg-card border border-border rounded-xl shadow-xl py-1 min-w-[120px]">
+              <div className="absolute end-0 top-8 z-10 bg-card border border-border rounded-xl shadow-xl py-1 min-w-[120px]">
                 <button
                   onClick={() => startEdit(r)}
                   className="w-full flex items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors"
@@ -755,7 +755,7 @@ export default function RemindersPage() {
               {!showForm && !atLimit && (
                 <div className="mb-5 overflow-x-auto scrollbar-hide">
                   <div className="flex gap-2 pb-1">
-                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap pr-1">
+                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap pe-1">
                       <Zap size={13} />
                       Quick:
                     </span>
@@ -801,7 +801,7 @@ export default function RemindersPage() {
                         onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))}
                         className="w-full bg-muted border border-input text-foreground rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-ring focus:border-transparent outline-none resize-none transition-all"
                       />
-                      <span className={`absolute bottom-2 right-3 text-[10px] ${
+                      <span className={`absolute bottom-2 end-3 text-[10px] ${
                         form.content.length > MAX_CONTENT * 0.9 ? "text-amber-400" : "text-muted-foreground/50"
                       }`}>
                         {form.content.length} / {MAX_CONTENT}
@@ -835,14 +835,14 @@ export default function RemindersPage() {
                           onClick={() => setShowRepeat(!showRepeat)}
                           className={`relative w-9 h-5 rounded-full transition-colors ${showRepeat ? "bg-purple-500" : "bg-muted"}`}
                         >
-                          <span className={`absolute top-0.5 ${showRepeat ? "left-[18px]" : "left-0.5"} w-4 h-4 rounded-full bg-white shadow transition-all`} />
+                          <span className={`absolute top-0.5 ${showRepeat ? "start-[18px]" : "start-0.5"} w-4 h-4 rounded-full bg-white shadow transition-all`} />
                         </button>
                         <label className="text-sm text-foreground cursor-pointer" onClick={() => setShowRepeat(!showRepeat)}>
                           Repeat this reminder
                         </label>
                       </div>
                       {showRepeat && (
-                        <div className="pl-12">
+                        <div className="ps-12">
                           <div className="flex gap-2">
                             <input
                               type="number"
@@ -899,18 +899,18 @@ export default function RemindersPage() {
                 <div className="mb-5 space-y-3">
                   <div className="flex items-center gap-2">
                     <div className="flex-1 relative">
-                      <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                      <Search size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                       <input
                         type="text"
                         placeholder="Search reminders..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full bg-muted border border-input text-foreground rounded-xl pl-9 pr-4 py-2 text-sm focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition-all"
+                        className="w-full bg-muted border border-input text-foreground rounded-xl ps-9 pe-4 py-2 text-sm focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition-all"
                       />
                       {searchQuery && (
                         <button
                           onClick={() => setSearchQuery("")}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                          className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                         >
                           <X size={14} />
                         </button>
@@ -953,7 +953,7 @@ export default function RemindersPage() {
                       <button
                         onClick={handleClearPast}
                         disabled={clearingPast}
-                        className="ml-auto flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-red-400 whitespace-nowrap transition-colors"
+                        className="ms-auto flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-red-400 whitespace-nowrap transition-colors"
                       >
                         <Trash2 size={12} />
                         {clearingPast ? "Clearing..." : `Clear ${pastOneTimeCount} past`}
@@ -985,7 +985,7 @@ export default function RemindersPage() {
                   {/* loading ? (
                     <div className="space-y-3">
                       {[1, 2, 3].map((i) => (
-                        <div key={i} className="bg-card rounded-xl border border-border border-l-[3px] border-l-muted p-4 animate-pulse">
+                        <div key={i} className="bg-card rounded-xl border border-border border-s-[3px] border-s-muted p-4 animate-pulse">
                           <div className="h-3.5 bg-muted rounded w-1/4 mb-2" />
                           <div className="h-3 bg-muted rounded w-3/4 mb-3" />
                           <div className="flex gap-2">
@@ -999,7 +999,7 @@ export default function RemindersPage() {
                   {loading ? (
                     <div className="space-y-3">
                       {[1, 2, 3].map((i) => (
-                        <div key={i} className="bg-card rounded-xl border border-border border-l-[3px] border-l-muted p-4">
+                        <div key={i} className="bg-card rounded-xl border border-border border-s-[3px] border-s-muted p-4">
                           <Skeleton className="h-3.5 w-1/4 mb-2" />
                           <Skeleton className="h-3 w-3/4 mb-3" />
                           <div className="flex gap-2">

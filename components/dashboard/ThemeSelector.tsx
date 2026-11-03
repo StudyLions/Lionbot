@@ -72,7 +72,7 @@ export default function ThemeSelector() {
           className="flex items-center gap-3 w-full px-3 py-2 rounded-md text-sm transition-colors text-muted-foreground hover:text-foreground hover:bg-accent"
         >
           <span className="flex-shrink-0 opacity-70"><Palette size={16} /></span>
-          <span className="flex-1 text-left">Theme</span>
+          <span className="flex-1 text-start">Theme</span>
           <span
             className="w-4 h-4 rounded-full border border-border flex-shrink-0"
             style={{ background: current.colors.primary }}
@@ -97,7 +97,7 @@ export default function ThemeSelector() {
               >
                 <div className="flex gap-0.5 flex-shrink-0">
                   <span
-                    className="w-4 h-4 rounded-l-md border border-border"
+                    className="w-4 h-4 rounded-s-md border border-border"
                     style={{ background: t.colors.bg }}
                   />
                   <span
@@ -105,11 +105,11 @@ export default function ThemeSelector() {
                     style={{ background: t.colors.card }}
                   />
                   <span
-                    className="w-4 h-4 rounded-r-md border border-border"
+                    className="w-4 h-4 rounded-e-md border border-border"
                     style={{ background: t.colors.primary }}
                   />
                 </div>
-                <span className="flex-1 text-left">{t.label}</span>
+                <span className="flex-1 text-start">{t.label}</span>
                 {isActive && <Check size={14} className="text-primary flex-shrink-0" />}
               </button>
             )

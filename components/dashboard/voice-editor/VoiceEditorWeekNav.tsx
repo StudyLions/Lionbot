@@ -56,7 +56,7 @@ export default function VoiceEditorWeekNav({
           className="p-2 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
           aria-label="Previous week"
         >
-          <ChevronLeft size={18} />
+          <ChevronLeft className="rtl:-scale-x-100" size={18} />
         </button>
         <button
           type="button"
@@ -64,7 +64,7 @@ export default function VoiceEditorWeekNav({
           className="p-2 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
           aria-label="Next week"
         >
-          <ChevronRight size={18} />
+          <ChevronRight className="rtl:-scale-x-100" size={18} />
         </button>
       </div>
       <p className="text-sm font-semibold text-foreground tabular-nums">{label}</p>

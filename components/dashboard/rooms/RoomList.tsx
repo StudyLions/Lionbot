@@ -60,7 +60,7 @@ export default function RoomList({
             onClick={() => setShowExpired(!showExpired)}
             className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
-            {showExpired ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+            {showExpired ? <ChevronDown size={12} /> : <ChevronRight className="rtl:-scale-x-100" size={12} />}
             <History size={12} />
             Expired rooms ({expiredRooms.length})
           </button>
@@ -75,7 +75,7 @@ export default function RoomList({
                     <DoorOpen size={12} className="flex-shrink-0 opacity-50" />
                     <span className="truncate">{room.name || "Unnamed Room"}</span>
                   </div>
-                  <div className="flex items-center gap-1 flex-shrink-0 ml-2">
+                  <div className="flex items-center gap-1 flex-shrink-0 ms-2">
                     <Calendar size={10} />
                     {formatDate(room.deletedAt)}
                   </div>

@@ -149,7 +149,7 @@ function ServerPicker({
             {current?.name?.charAt(0) || "?"}
           </div>
         )}
-        <div className="flex-1 text-left">
+        <div className="flex-1 text-start">
           <p className="text-sm font-medium text-foreground truncate max-w-[180px]">
             {current?.name || "Select server"}
           </p>
@@ -166,7 +166,7 @@ function ServerPicker({
         />
       </button>
       {open && (
-        <div role="listbox" className="absolute top-full left-0 mt-1 w-full min-w-[280px] bg-card border border-border rounded-xl shadow-xl z-50 py-1 max-h-64 overflow-auto">
+        <div role="listbox" className="absolute top-full start-0 mt-1 w-full min-w-[280px] bg-card border border-border rounded-xl shadow-xl z-50 py-1 max-h-64 overflow-auto">
           {/* --- AI-MODIFIED (2026-04-25) --- */}
           {/* Purpose: role=option + focus-visible + type=button on each picker row */}
           {servers.map((s) => (
@@ -191,7 +191,7 @@ function ServerPicker({
                   {s.name.charAt(0)}
                 </div>
               )}
-              <span className="text-sm text-foreground truncate flex-1 text-left">
+              <span className="text-sm text-foreground truncate flex-1 text-start">
                 {s.name}
               </span>
               <span className="text-xs text-muted-foreground">
@@ -258,7 +258,7 @@ function Podium({ entries, type }: { entries: LBEntry[]; type: LBType }) {
                 </span>
               )}
             </div>
-            <div className="absolute -top-2 -right-1 z-10">
+            <div className="absolute -top-2 -end-1 z-10">
               <MedalIcon rank={entry.rank} />
             </div>
           </div>
@@ -334,11 +334,11 @@ function LeaderboardTable({
               className={cn(
                 "flex items-center gap-4 px-4 py-3 transition-colors",
                 entry.isYou
-                  ? "bg-indigo-500/10 border-l-2 border-l-indigo-500"
+                  ? "bg-indigo-500/10 border-s-2 border-s-indigo-500"
                   : "hover:bg-muted/30"
               )}
             >
-              <span className="w-10 text-sm font-mono text-muted-foreground text-right">
+              <span className="w-10 text-sm font-mono text-muted-foreground text-end">
                 #{entry.rank}
               </span>
               {entry.avatarUrl ? (
@@ -364,14 +364,14 @@ function LeaderboardTable({
                 >
                   {entry.displayName || "Unknown User"}
                   {entry.isYou && (
-                    <span className="ml-2 text-xs text-indigo-400/70">(you)</span>
+                    <span className="ms-2 text-xs text-indigo-400/70">(you)</span>
                   )}
                 </p>
               </div>
               <span className="text-sm font-semibold text-foreground tabular-nums">
                 {formatValue(entry.value, type)}
               </span>
-              <span className="text-xs text-muted-foreground w-12 text-right">
+              <span className="text-xs text-muted-foreground w-12 text-end">
                 {getTypeUnit(type)}
               </span>
             </div>
@@ -385,11 +385,11 @@ function LeaderboardTable({
           {totalPages > 1 && (
             <div className="flex items-center justify-center gap-2 py-4 border-t border-border">
               <button onClick={() => onPageChange(page - 1)} disabled={page <= 1} ...>
-                <ChevronLeft size={18} />
+                <ChevronLeft className="rtl:-scale-x-100" size={18} />
               </button>
               <span>Page {page} of {totalPages}</span>
               <button onClick={() => onPageChange(page + 1)} disabled={page >= totalPages} ...>
-                <ChevronRight size={18} />
+                <ChevronRight className="rtl:-scale-x-100" size={18} />
               </button>
             </div>
           )}
@@ -555,7 +555,7 @@ export default function LeaderboardPage() {
                               {visiblePeriods.map((opt) => (
                                 <button key={opt.value} onClick={() => setPeriod(opt.value)}
                                   className={cn("px-3 py-1.5 rounded-full text-xs font-medium transition-all", ...)}>
-                                  {opt.value === "custom" && <CalendarRange size={12} className="inline mr-1 -mt-0.5" />}
+                                  {opt.value === "custom" && <CalendarRange size={12} className="inline me-1 -mt-0.5" />}
                                   {opt.label}
                                 </button>
                               ))}
@@ -570,7 +570,7 @@ export default function LeaderboardPage() {
                           {/* --- AI-MODIFIED (2026-03-15) --- */}
                           {/* Purpose: date range picker for custom period */}
                           {period === "custom" && (
-                            <div className="flex items-center gap-2 ml-1">
+                            <div className="flex items-center gap-2 ms-1">
                               <input
                                 type="date"
                                 value={customFrom}
@@ -594,10 +594,10 @@ export default function LeaderboardPage() {
                           Reason: Replaced custom search input with shared SearchInput component
                           --- Original code (commented out for rollback) ---
                           <div className="relative">
-                            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                            <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                             <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
                               placeholder="Search members..."
-                              className="pl-8 pr-3 py-1.5 text-sm rounded-lg bg-muted/40 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring/50 w-48 sm:w-40" />
+                              className="ps-8 pe-3 py-1.5 text-sm rounded-lg bg-muted/40 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring/50 w-48 sm:w-40" />
                           </div>
                           --- End original code --- */}
                       <SearchInput value={searchQuery} onChange={setSearchQuery} placeholder="Search members..." className="w-48 sm:w-40" />
@@ -681,7 +681,7 @@ export default function LeaderboardPage() {
                                 </div>
                               </div>
                               <div className="flex items-center gap-3">
-                                <div className="text-right">
+                                <div className="text-end">
                                   <p className="text-sm font-bold text-foreground tabular-nums">
                                     {formatValue(lbData.yourPosition.value, type)}
                                   </p>
@@ -695,7 +695,7 @@ export default function LeaderboardPage() {
                                     className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                                   >
                                     Jump
-                                    <ArrowRight size={12} />
+                                    <ArrowRight className="rtl:-scale-x-100" size={12} />
                                   </button>
                                 )}
                               </div>
@@ -724,11 +724,11 @@ export default function LeaderboardPage() {
                                   className={cn(
                                     "flex items-center gap-4 px-4 py-3 transition-colors",
                                     entry.isYou
-                                      ? "bg-indigo-500/10 border-l-2 border-l-indigo-500"
+                                      ? "bg-indigo-500/10 border-s-2 border-s-indigo-500"
                                       : "hover:bg-muted/30"
                                   )}
                                 >
-                                  <span className="w-10 text-sm font-mono text-right">
+                                  <span className="w-10 text-sm font-mono text-end">
                                     {entry.rank === 1 && (
                                       <Crown size={16} className="text-yellow-400 inline" />
                                     )}
@@ -754,7 +754,7 @@ export default function LeaderboardPage() {
                                   <span className="text-sm font-semibold text-foreground tabular-nums">
                                     {formatValue(entry.value, type)}
                                   </span>
-                                  <span className="text-xs text-muted-foreground w-12 text-right">
+                                  <span className="text-xs text-muted-foreground w-12 text-end">
                                     {getTypeUnit(type)}
                                   </span>
                                 </div>

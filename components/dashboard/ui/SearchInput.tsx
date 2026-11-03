@@ -36,7 +36,7 @@ export default function SearchInput({
     <div className={cn("relative group", className)}>
       <Search
         size={16}
-        className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none transition-colors duration-150 group-focus-within:text-primary"
+        className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none transition-colors duration-150 group-focus-within:text-primary"
       />
       <input
         type="text"
@@ -46,10 +46,10 @@ export default function SearchInput({
         autoFocus={autoFocus}
         aria-label={ariaLabel || placeholder}
         className={cn(
-          "w-full pl-9 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground",
+          "w-full ps-9 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground",
           "focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent",
           "transition-[border-color,box-shadow] duration-150",
-          showClear && value ? "pr-9" : "pr-3",
+          showClear && value ? "pe-9" : "pe-3",
         )}
       />
       {showClear && value && (
@@ -57,7 +57,7 @@ export default function SearchInput({
           type="button"
           onClick={() => onChange("")}
           aria-label="Clear search"
-          className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center h-7 w-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute end-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center h-7 w-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X size={14} />
         </button>

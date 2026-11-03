@@ -46,12 +46,12 @@ export default function SettingRow({
           className="text-sm font-medium text-foreground/95 leading-tight"
         >
           {label}
-          {required && <span className="ml-1 text-red-400" aria-label="required">*</span>}
+          {required && <span className="ms-1 text-red-400" aria-label="required">*</span>}
         </label>
         {terms.map((t) => (
           <JargonTip key={t} term={t} size={13} />
         ))}
-        {recommended && <div className="ml-auto">{recommended}</div>}
+        {recommended && <div className="ms-auto">{recommended}</div>}
       </div>
       {help && (
         <p className="text-[13px] text-muted-foreground leading-relaxed">{help}</p>

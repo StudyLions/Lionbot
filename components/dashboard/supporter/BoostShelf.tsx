@@ -82,7 +82,7 @@ function Tile({ icon, label, value, detail, accent, glow, delay = 0, visible, lo
     >
       {!locked && (
         <div
-          className="absolute -top-px left-4 right-4 h-px"
+          className="absolute -top-px start-4 end-4 h-px"
           style={{
             background: `linear-gradient(90deg, transparent 0%, ${accent} 50%, transparent 100%)`,
           }}

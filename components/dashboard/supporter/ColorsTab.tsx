@@ -266,7 +266,7 @@ export default function ColorsTab({ prefs, onChange, defaultColor }: ColorsTabPr
 
         <div className="relative">
           <div
-            className="absolute left-6 right-6 top-6 h-px"
+            className="absolute start-6 end-6 top-6 h-px"
             style={{
               background: `linear-gradient(90deg, ${TARGETS.map(
                 (t) => prefs[t.key] || defaultColor
@@ -383,7 +383,7 @@ export default function ColorsTab({ prefs, onChange, defaultColor }: ColorsTabPr
               <button
                 key={rule}
                 onClick={() => applyHarmony(rule)}
-                className="group rounded-xl border border-border/40 hover:border-foreground/30 transition-colors p-2.5 text-left"
+                className="group rounded-xl border border-border/40 hover:border-foreground/30 transition-colors p-2.5 text-start"
               >
                 <div className="flex gap-0.5 mb-1.5">
                   {palette.map((c, i) => (

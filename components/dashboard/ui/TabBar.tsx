@@ -86,7 +86,7 @@ export default function TabBar({ tabs, active, onChange, variant = "underline", 
               {tab.label}
               {tab.count != null && (
                 <span className={cn(
-                  "ml-1 text-xs tabular-nums",
+                  "ms-1 text-xs tabular-nums",
                   isActive ? "text-muted-foreground" : "text-muted-foreground/60"
                 )}>
                   {tab.count}
@@ -129,7 +129,7 @@ export default function TabBar({ tabs, active, onChange, variant = "underline", 
             {tab.label}
             {tab.count != null && (
               <span className={cn(
-                "ml-1 text-xs tabular-nums",
+                "ms-1 text-xs tabular-nums",
                 isActive ? "text-muted-foreground" : "text-muted-foreground/60"
               )}>
                 {tab.count}

@@ -98,7 +98,7 @@ export default function BotPermBadge({ status, message, fix, retryable = false, 
         )}
       </div>
       {open && fix && fix.length > 0 && (
-        <ol className={`mt-2 ml-6 list-decimal space-y-1 text-[12px] text-foreground/85`}>
+        <ol className={`mt-2 ms-6 list-decimal space-y-1 text-[12px] text-foreground/85`}>
           {fix.map((step, i) => (
             <li key={i}>{step}</li>
           ))}
@@ -118,7 +118,7 @@ export default function BotPermBadge({ status, message, fix, retryable = false, 
               type="button"
               onClick={onRetry}
               disabled={retrying}
-              className="inline-flex items-center gap-1 min-h-[32px] px-2 -ml-2 font-medium underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md disabled:opacity-60"
+              className="inline-flex items-center gap-1 min-h-[32px] px-2 -ms-2 font-medium underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md disabled:opacity-60"
             >
               <RotateCw
                 size={12}

@@ -33,7 +33,7 @@ export default function PageHeader({ title, description, breadcrumbs, actions }:
               const isLast = i === breadcrumbs.length - 1
               return (
                 <li key={i} className="flex items-center gap-1">
-                  {i > 0 && <ChevronRight size={12} className="text-muted-foreground/60" aria-hidden="true" />}
+                  {i > 0 && <ChevronRight size={12} className="text-muted-foreground/60 rtl:-scale-x-100" aria-hidden="true" />}
                   {crumb.href && !isLast ? (
                     <Link
                       href={crumb.href}

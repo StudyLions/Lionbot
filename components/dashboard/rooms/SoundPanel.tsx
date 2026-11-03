@@ -168,13 +168,13 @@ export default function SoundPanel({
                 className="px-2.5 py-1 text-xs font-medium rounded-lg bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25 border border-indigo-500/20 transition-colors disabled:opacity-50"
               >
                 +{h}h
-                <span className="ml-1 text-muted-foreground">({data.hourlyRate * h})</span>
+                <span className="ms-1 text-muted-foreground">({data.hourlyRate * h})</span>
               </button>
             ))}
             <button
               disabled={loading}
               onClick={handleCancel}
-              className="ml-auto px-2.5 py-1 text-xs font-medium rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 transition-colors disabled:opacity-50 flex items-center gap-1"
+              className="ms-auto px-2.5 py-1 text-xs font-medium rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 transition-colors disabled:opacity-50 flex items-center gap-1"
             >
               <StopCircle size={10} /> Cancel
             </button>

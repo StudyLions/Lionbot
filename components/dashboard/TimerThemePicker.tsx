@@ -149,7 +149,7 @@ export default function TimerThemePicker({
                 onClick={() => handleSelect(theme.id)}
                 disabled={!accessible || isSaving}
                 className={cn(
-                  "relative flex items-center gap-3 p-3 rounded-xl border transition-all text-left",
+                  "relative flex items-center gap-3 p-3 rounded-xl border transition-all text-start",
                   active
                     ? "border-white/20 bg-white/[0.06]"
                     : accessible
@@ -192,7 +192,7 @@ export default function TimerThemePicker({
                 </div>
 
                 {active && (
-                  <div className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <div className="absolute top-2 end-2 w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 )}
               </button>
             )

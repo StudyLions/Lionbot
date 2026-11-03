@@ -394,7 +394,7 @@ function WeeklyInsight({ stats, pomStats }: { stats: StatsData; pomStats: Pomodo
         <p className="text-sm text-foreground font-medium">{insight.text}</p>
       </div>
       {insights.length > 1 && (
-        <div className="flex gap-1 mt-3 ml-11">
+        <div className="flex gap-1 mt-3 ms-11">
           {insights.slice(1, 3).map((ins, i) => (
             <span key={i} className="text-xs text-muted-foreground">{ins.text}</span>
           ))}
@@ -716,7 +716,7 @@ export default function Dashboard() {
                           <CardTitle className="text-foreground text-base">Recent Activity</CardTitle>
                           <Link href="/dashboard/history">
                             <a className="text-xs text-primary hover:text-primary/80 flex items-center gap-0.5">
-                              View all <ChevronRight size={12} />
+                              View all <ChevronRight className="rtl:-scale-x-100" size={12} />
                             </a>
                           </Link>
                         </div>
@@ -779,7 +779,7 @@ export default function Dashboard() {
                           <CardTitle className="text-foreground text-base">Your Servers</CardTitle>
                           <Link href="/dashboard/servers">
                             <a className="text-xs text-primary hover:text-primary/80 flex items-center gap-0.5">
-                              View all <ChevronRight size={12} />
+                              View all <ChevronRight className="rtl:-scale-x-100" size={12} />
                             </a>
                           </Link>
                         </div>
@@ -826,7 +826,7 @@ export default function Dashboard() {
                                           <Shield size={10} /> Mod
                                         </span>
                                       )}
-                                      <ChevronRight size={14} className="text-muted-foreground/40" />
+                                      <ChevronRight size={14} className="text-muted-foreground/40 rtl:-scale-x-100" />
                                     </div>
                                   </div>
                                 </Link>

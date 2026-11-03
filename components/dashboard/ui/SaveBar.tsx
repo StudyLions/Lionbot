@@ -26,12 +26,12 @@ export default function SaveBar({ show, onSave, onReset, saving = false, label }
   // proper Loader2 spinner instead of just disabled state
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-40 min-[1024px]:left-56 motion-safe:animate-slide-up"
+      className="fixed bottom-0 start-0 end-0 z-40 min-[1024px]:start-56 motion-safe:animate-slide-up"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="mx-auto max-w-5xl px-4 py-3">
         <div className="flex flex-col sm:flex-row items-center sm:justify-between gap-2 sm:gap-4 bg-card border border-primary/30 rounded-xl px-4 sm:px-5 py-3 shadow-2xl shadow-black/40 backdrop-blur-sm">
-          <span className="text-sm text-muted-foreground text-center sm:text-left flex items-center gap-2">
+          <span className="text-sm text-muted-foreground text-center sm:text-start flex items-center gap-2">
             <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-primary motion-safe:animate-pulse" aria-hidden="true" />
             {label || "You have unsaved changes"}
           </span>

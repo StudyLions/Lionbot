@@ -259,7 +259,7 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
       <div className="px-4 py-4">
         <Link href="/dashboard/servers" onClick={onNavigate}>
           <span className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5 mb-3">
-            <ArrowLeft size={12} />
+            <ArrowLeft className="rtl:-scale-x-100" size={12} />
             All Servers
           </span>
         </Link>
@@ -276,7 +276,7 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
             <Crown size={11} className="text-amber-400" />
             <span className="text-[10px] font-semibold text-amber-400 uppercase tracking-wide">Premium</span>
             {subData.subscription?.status === "CANCELLING" && (
-              <span className="text-[9px] text-amber-400/60 ml-auto">ends {subData.premiumUntil ? new Date(subData.premiumUntil).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : ""}</span>
+              <span className="text-[9px] text-amber-400/60 ms-auto">ends {subData.premiumUntil ? new Date(subData.premiumUntil).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : ""}</span>
             )}
           </div>
         ) : subData && !subData.isPremium ? (
@@ -298,21 +298,21 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
             comfortable touch targets, focus-color icon, focus-visible rings on
             both the input and the inline buttons, aria-label on Ctrl+K shortcut */}
         <div className="relative group">
-          <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/50 transition-colors group-focus-within:text-primary" />
+          <Search size={13} className="absolute start-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/50 transition-colors group-focus-within:text-primary" />
           <input
             type="text"
             value={sidebarQuery}
             onChange={(e) => setSidebarQuery(e.target.value)}
             placeholder="Find settings..."
             aria-label="Find settings in this server"
-            className="w-full bg-accent/30 border border-border/40 text-foreground text-xs rounded-md pl-8 pr-16 py-2 placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring focus:bg-accent/50 transition-[box-shadow,background-color]"
+            className="w-full bg-accent/30 border border-border/40 text-foreground text-xs rounded-md ps-8 pe-16 py-2 placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring focus:bg-accent/50 transition-[box-shadow,background-color]"
           />
           {isSearching ? (
             <button
               type="button"
               onClick={() => setSidebarQuery("")}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center h-5 w-5 rounded text-muted-foreground/40 hover:text-muted-foreground hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute end-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center h-5 w-5 rounded text-muted-foreground/40 hover:text-muted-foreground hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X size={12} />
             </button>
@@ -321,7 +321,7 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
               type="button"
               onClick={onOpenPalette}
               aria-label="Open command palette (Ctrl+K)"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[9px] font-mono text-muted-foreground/35 bg-accent/50 border border-border/30 rounded px-1 py-0.5 hover:text-muted-foreground/60 hover:bg-accent/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute end-1.5 top-1/2 -translate-y-1/2 text-[9px] font-mono text-muted-foreground/35 bg-accent/50 border border-border/30 rounded px-1 py-0.5 hover:text-muted-foreground/60 hover:bg-accent/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               title="Open command palette"
             >
               Ctrl+K
@@ -487,14 +487,14 @@ export default function ServerNav({ serverId, serverName, isAdmin = false, isMod
   return (
     <>
       {/* Desktop sidebar */}
-      <nav className="hidden lg:flex flex-col w-56 flex-shrink-0 sticky top-6 self-start border-r border-border/40 h-[calc(100vh-3rem)]" aria-label="Server navigation">
+      <nav className="hidden lg:flex flex-col w-56 flex-shrink-0 sticky top-6 self-start border-e border-border/40 h-[calc(100vh-3rem)]" aria-label="Server navigation">
         <NavContent serverId={serverId} serverName={serverName} sections={sections} isAdmin={isAdmin} isMod={isMod} onOpenPalette={() => setPaletteOpen(true)} />
       </nav>
 
       {/* --- AI-MODIFIED (2026-03-24) --- */}
       {/* Purpose: Standardize mobile trigger to top-16 left-4 z-50 (consistent with DashboardNav/PetNav) */}
       {/* Mobile trigger */}
-      <div className="fixed top-16 left-4 z-50 lg:hidden">
+      <div className="fixed top-16 start-4 z-50 lg:hidden">
       {/* --- END AI-MODIFIED --- */}
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>

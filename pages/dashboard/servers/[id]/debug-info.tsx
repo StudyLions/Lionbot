@@ -58,13 +58,13 @@ function Section({ title, icon, badge, defaultOpen = true, children }: {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-muted/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        className="w-full flex items-center gap-3 px-4 py-3 text-start hover:bg-muted/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
-        {open ? <ChevronDown size={16} className="text-muted-foreground shrink-0" /> : <ChevronRight size={16} className="text-muted-foreground shrink-0" />}
+        {open ? <ChevronDown size={16} className="text-muted-foreground shrink-0" /> : <ChevronRight size={16} className="text-muted-foreground shrink-0 rtl:-scale-x-100" />}
         <span className="text-muted-foreground">{icon}</span>
         <span className="font-medium text-foreground">{title}</span>
         {badge !== undefined && (
-          <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">{badge}</span>
+          <span className="ms-auto text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">{badge}</span>
         )}
       </button>
       {open && <div className="px-4 pb-4 space-y-2 border-t border-border/60">{children}</div>}
@@ -113,7 +113,7 @@ function PermRow({ name, has, features }: { name: string; has: boolean; features
     <div className="flex items-center gap-2 py-1">
       {has ? <CheckCircle2 size={14} className="text-green-400 shrink-0" /> : <XCircle size={14} className="text-red-400 shrink-0" />}
       <span className={`text-sm ${has ? "text-gray-200" : "text-red-300"}`}>{name}</span>
-      <span className="text-xs text-gray-500 ml-auto">{features.join(", ")}</span>
+      <span className="text-xs text-gray-500 ms-auto">{features.join(", ")}</span>
     </div>
   )
 }
@@ -549,7 +549,7 @@ export default function DebugInfoPage() {
                       <div key={key} className="flex items-center gap-2 py-0.5">
                         <span className={`w-2 h-2 rounded-full shrink-0 ${val ? "bg-green-400" : key === "rank_type" ? "bg-gray-500" : "bg-gray-600"}`} />
                         <span className="text-sm text-gray-300">{key.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}</span>
-                        <span className="text-xs text-gray-500 ml-auto">{typeof val === "boolean" ? (val ? "ON" : "OFF") : val || "—"}</span>
+                        <span className="text-xs text-gray-500 ms-auto">{typeof val === "boolean" ? (val ? "ON" : "OFF") : val || "—"}</span>
                       </div>
                     ))}
                   </div>
@@ -657,8 +657,8 @@ export default function DebugInfoPage() {
                         {d.autopost.recent_history.map((h: any) => (
                           <div key={h.historyid} className={`text-sm py-1 ${h.status !== "success" ? "text-red-300" : "text-gray-300"}`}>
                             {new Date(h.posted_at).toLocaleString()} — {h.status}
-                            {h.error_message && <span className="text-red-400 ml-1">({h.error_message})</span>}
-                            <span className="text-gray-500 ml-2">roles +{h.roles_added}/-{h.roles_removed} coins:{h.coins_awarded} DMs:{h.dms_sent}/{h.dms_failed}f</span>
+                            {h.error_message && <span className="text-red-400 ms-1">({h.error_message})</span>}
+                            <span className="text-gray-500 ms-2">roles +{h.roles_added}/-{h.roles_removed} coins:{h.coins_awarded} DMs:{h.dms_sent}/{h.dms_failed}f</span>
                           </div>
                         ))}
                       </div>
@@ -760,7 +760,7 @@ export default function DebugInfoPage() {
                           <span className={`px-1.5 py-0.5 rounded text-xs ${t.ticket_state === "OPEN" ? "bg-red-900/40 text-red-300" : "bg-gray-700 text-gray-400"}`}>{t.ticket_state}</span>
                           {" "}{t.ticket_type} — target: <span className="font-mono text-xs">{t.targetid}</span> by <span className="font-mono text-xs">{t.moderator_id}</span>
                           {t.auto && " [auto]"}
-                          <span className="text-gray-500 ml-2">{t.created_at ? new Date(t.created_at).toLocaleString() : ""}</span>
+                          <span className="text-gray-500 ms-2">{t.created_at ? new Date(t.created_at).toLocaleString() : ""}</span>
                         </div>
                       ))}
                     </div>
@@ -771,7 +771,7 @@ export default function DebugInfoPage() {
                       {d.recent_activity.admin_transactions.map((t: any) => (
                         <div key={t.transactionid} className="text-sm text-gray-300 py-0.5">
                           {t.transactiontype} — {t.amount > 0 ? "+" : ""}{t.amount} coins by <span className="font-mono text-xs">{t.actorid}</span>
-                          <span className="text-gray-500 ml-2">{t.created_at ? new Date(t.created_at).toLocaleString() : ""}</span>
+                          <span className="text-gray-500 ms-2">{t.created_at ? new Date(t.created_at).toLocaleString() : ""}</span>
                         </div>
                       ))}
                     </div>
@@ -782,7 +782,7 @@ export default function DebugInfoPage() {
                       {d.recent_activity.room_admin_log.map((l: any) => (
                         <div key={l.logid} className="text-sm text-gray-300 py-0.5">
                           {l.action} in <span className="font-mono text-xs">{chName(l.channelid) ? `#${chName(l.channelid)}` : l.channelid}</span> by <span className="font-mono text-xs">{l.adminid}</span>
-                          <span className="text-gray-500 ml-2">{new Date(l.created_at).toLocaleString()}</span>
+                          <span className="text-gray-500 ms-2">{new Date(l.created_at).toLocaleString()}</span>
                         </div>
                       ))}
                     </div>
@@ -795,7 +795,7 @@ export default function DebugInfoPage() {
                           {l.action} — user <span className="font-mono text-xs">{l.userid}</span>
                           {l.old_duration != null && l.new_duration != null && <span className="text-gray-400"> ({Math.round(l.old_duration / 60)}m → {Math.round(l.new_duration / 60)}m)</span>}
                           {l.reason && <span className="text-gray-400"> "{l.reason}"</span>}
-                          <span className="text-gray-500 ml-2">{new Date(l.created_at).toLocaleString()}</span>
+                          <span className="text-gray-500 ms-2">{new Date(l.created_at).toLocaleString()}</span>
                         </div>
                       ))}
                     </div>

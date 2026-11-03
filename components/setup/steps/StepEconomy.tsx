@@ -143,7 +143,7 @@ export default function StepEconomy({
             </p>
             <Link href={`/dashboard/servers/${guildId}/shop`}>
               <a className="inline-flex items-center gap-1 text-xs text-[#DDB21D] hover:text-[#f57c00] transition-colors">
-                Set up shop later <ArrowRight className="w-3 h-3" />
+                Set up shop later <ArrowRight className="w-3 h-3 rtl:-scale-x-100" />
               </a>
             </Link>
           </div>

@@ -260,7 +260,7 @@ export default function PrivacyPage() {
                 <AlertTriangle size={20} className="text-amber-400 flex-shrink-0 mt-0.5" />
                 <div className="text-sm space-y-2">
                   <p className="text-amber-200 font-medium">Important: Read before requesting deletion</p>
-                  <ul className="text-muted-foreground space-y-1.5 list-disc pl-4">
+                  <ul className="text-muted-foreground space-y-1.5 list-disc ps-4">
                     <li>
                       If you remain in Discord servers where LionBot is active, the bot will <strong className="text-foreground">automatically recreate your data</strong> when
                       it detects your activity (joining voice channels, sending messages, etc.).
@@ -396,6 +396,6 @@ function CountCard({ label, value }: { label: string; value: number }) {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"]) /* AI-MODIFIED (2026-11-03): + dashboard (shared dashboard UI text) */),
   },
 })

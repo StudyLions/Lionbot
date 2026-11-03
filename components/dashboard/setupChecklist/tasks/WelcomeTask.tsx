@@ -270,7 +270,7 @@ export default function WelcomeTask({ guildId, open, onClose, onComplete, onSkip
           disabled={saving}
         />
         <div className="mt-2 flex flex-wrap gap-2">
-          <span className="text-[11px] text-muted-foreground self-center mr-1">Templates:</span>
+          <span className="text-[11px] text-muted-foreground self-center me-1">Templates:</span>
           {(Object.entries(TEMPLATES) as Array<[keyof typeof TEMPLATES, string]>).map(([id, tpl]) => (
             <button
               key={id}

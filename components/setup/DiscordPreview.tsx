@@ -58,7 +58,7 @@ export function GreetingPreview({ message, serverName }: GreetingPreviewProps) {
           <BotHeader />
           <div className="flex gap-1 mt-1">
             <div className="w-1 flex-shrink-0 rounded-full bg-[#f57c00]" />
-            <div className="flex-1 min-w-0 pl-2">
+            <div className="flex-1 min-w-0 ps-2">
               <AnimatePresence mode="wait">
                 <motion.p
                   key={rendered.slice(0, 30)}
@@ -117,7 +117,7 @@ export function RewardPreview({ hourlyReward, cameraBonus, dailyCap }: RewardPre
           <BotHeader timestamp="Today at 3:00 PM" />
           <div className="flex gap-1 mt-1">
             <div className="w-1 flex-shrink-0 rounded-full bg-[#f57c00]" />
-            <div className="flex-1 min-w-0 pl-2 space-y-2">
+            <div className="flex-1 min-w-0 ps-2 space-y-2">
               <p className="text-xs font-semibold text-[#f57c00]">Study Session Summary</p>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
                 <span className="text-[#72767d]">Study Time</span>
@@ -212,7 +212,7 @@ export function RankUpPreview({ serverName, rankType }: RankUpPreviewProps) {
             <BotHeader />
             <div className="flex gap-1 mt-1">
               <div className="w-1 flex-shrink-0 rounded-full bg-[#f57c00]" />
-              <div className="flex-1 min-w-0 pl-2">
+              <div className="flex-1 min-w-0 ps-2">
                 <p className="text-xs font-semibold text-[#f57c00] mb-1">New Activity Rank Attained!</p>
                 <AnimatePresence mode="wait">
                   <motion.p

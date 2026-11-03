@@ -88,7 +88,7 @@ export default function DepositPanel({
               title={!canAfford ? `Need ${cost.toLocaleString()} coins` : undefined}
             >
               {p.label}
-              <span className="ml-1 text-muted-foreground">= {cost.toLocaleString()}</span>
+              <span className="ms-1 text-muted-foreground">= {cost.toLocaleString()}</span>
             </button>
           )
         })}
@@ -114,7 +114,7 @@ export default function DepositPanel({
 
       {previewDays !== null && customNum > 0 && customNum <= walletBalance && (
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <ArrowRight size={12} className="text-amber-400" />
+          <ArrowRight size={12} className="text-amber-400 rtl:-scale-x-100" />
           After deposit: ~{previewDays} days of rent
         </div>
       )}

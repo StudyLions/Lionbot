@@ -48,7 +48,7 @@ export default function SectionCard({
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-controls={panelId}
-        className={`w-full flex items-center gap-3 px-5 py-4 text-left hover:bg-accent/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${open ? "rounded-t-xl" : "rounded-xl"}`}
+        className={`w-full flex items-center gap-3 px-5 py-4 text-start hover:bg-accent/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${open ? "rounded-t-xl" : "rounded-xl"}`}
       >
         {icon && <span className="text-muted-foreground flex-shrink-0">{icon}</span>}
         <div className="flex-1 min-w-0">

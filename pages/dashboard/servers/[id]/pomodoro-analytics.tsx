@@ -241,11 +241,11 @@ export default function PomodoroAnalyticsPage() {
                             <tr className="text-xs text-muted-foreground uppercase tracking-wider">
                               {/* --- AI-MODIFIED (2026-03-21) --- */}
                               {/* Purpose: Hide less important columns on mobile */}
-                              <th className="text-left py-2 px-2 w-12">Rank</th>
-                              <th className="text-left py-2 px-2">Member</th>
-                              <th className="text-right py-2 px-2">Current Streak</th>
-                              <th className="text-right py-2 px-2 hidden sm:table-cell">Longest Streak</th>
-                              <th className="text-right py-2 px-2 hidden sm:table-cell">Total Cycles</th>
+                              <th className="text-start py-2 px-2 w-12">Rank</th>
+                              <th className="text-start py-2 px-2">Member</th>
+                              <th className="text-end py-2 px-2">Current Streak</th>
+                              <th className="text-end py-2 px-2 hidden sm:table-cell">Longest Streak</th>
+                              <th className="text-end py-2 px-2 hidden sm:table-cell">Total Cycles</th>
                               {/* --- END AI-MODIFIED --- */}
                             </tr>
                           </thead>
@@ -269,17 +269,17 @@ export default function PomodoroAnalyticsPage() {
                                 </td>
                                 {/* --- AI-MODIFIED (2026-04-25) --- */}
                                 {/* Purpose: Replace 🔥 emoji with Lucide Flame for consistent rendering across OS */}
-                                <td className="py-2.5 px-2 text-right">
+                                <td className="py-2.5 px-2 text-end">
                                   <span className="font-bold text-orange-400 inline-flex items-center justify-end gap-1">
                                     {user.current_daily_streak}
                                     <Flame size={13} className="text-orange-400" aria-hidden="true" />
                                   </span>
                                 </td>
                                 {/* --- END AI-MODIFIED --- */}
-                                <td className="py-2.5 px-2 text-right text-muted-foreground hidden sm:table-cell">
+                                <td className="py-2.5 px-2 text-end text-muted-foreground hidden sm:table-cell">
                                   {user.longest_daily_streak}
                                 </td>
-                                <td className="py-2.5 px-2 text-right text-muted-foreground hidden sm:table-cell">
+                                <td className="py-2.5 px-2 text-end text-muted-foreground hidden sm:table-cell">
                                   {user.total_cycles_completed.toLocaleString()}
                                 </td>
                               </tr>
@@ -304,10 +304,10 @@ export default function PomodoroAnalyticsPage() {
                         <table className="w-full text-sm">
                           <thead>
                             <tr className="text-xs text-muted-foreground uppercase tracking-wider">
-                              <th className="text-left py-2 px-2 w-12">Rank</th>
-                              <th className="text-left py-2 px-2">Member</th>
-                              <th className="text-right py-2 px-2">Focus Power</th>
-                              <th className="text-right py-2 px-2 hidden sm:table-cell">Total Focus Hours</th>
+                              <th className="text-start py-2 px-2 w-12">Rank</th>
+                              <th className="text-start py-2 px-2">Member</th>
+                              <th className="text-end py-2 px-2">Focus Power</th>
+                              <th className="text-end py-2 px-2 hidden sm:table-cell">Total Focus Hours</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-border/50">
@@ -328,13 +328,13 @@ export default function PomodoroAnalyticsPage() {
                                     </span>
                                   </div>
                                 </td>
-                                <td className="py-2.5 px-2 text-right">
+                                <td className="py-2.5 px-2 text-end">
                                   <span className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${focusPowerColor(user.focus_power)}`}>
                                     <Zap size={12} />
                                     {user.focus_power}
                                   </span>
                                 </td>
-                                <td className="py-2.5 px-2 text-right text-muted-foreground hidden sm:table-cell">
+                                <td className="py-2.5 px-2 text-end text-muted-foreground hidden sm:table-cell">
                                   {Math.round(user.total_focus_minutes / 60).toLocaleString()}h
                                 </td>
                               </tr>

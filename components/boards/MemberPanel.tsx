@@ -129,7 +129,7 @@ export default function MemberPanel({ listId, members, myRole, onClose, onUpdate
   return (
     <>
       <div className="fixed inset-0 bg-black/40 z-40" onClick={onClose} />
-      <div className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-gray-900 border-l border-gray-800 z-50 flex flex-col shadow-2xl">
+      <div className="fixed end-0 top-0 bottom-0 w-full max-w-md bg-gray-900 border-s border-gray-800 z-50 flex flex-col shadow-2xl">
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-800">
           <h2 className="text-lg font-semibold text-white">Members ({members.length})</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-white">

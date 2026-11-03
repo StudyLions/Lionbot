@@ -564,7 +564,7 @@ export default function SessionPage() {
                     onClick={() => { setSessionSummary(null); router.push("/dashboard") }}
                     className="mt-2 text-sm text-primary hover:text-primary/80 flex items-center gap-1.5 transition-colors"
                   >
-                    <ArrowLeft size={14} /> Back to Overview
+                    <ArrowLeft className="rtl:-scale-x-100" size={14} /> Back to Overview
                   </button>
                 </div>
               ) : !data?.active ? (
@@ -616,7 +616,7 @@ export default function SessionPage() {
                                   : "bg-red-500/10 text-red-400 border-red-500/20"
                             )}>
                               <Coins size={12} /> {data.privateRoom.coinBalance.toLocaleString()}
-                              <span className="text-[10px] opacity-70 ml-0.5">
+                              <span className="text-[10px] opacity-70 ms-0.5">
                                 ({data.privateRoom.daysRemaining}d)
                               </span>
                             </span>
@@ -631,7 +631,7 @@ export default function SessionPage() {
                         <Link href="/dashboard">
                           <a className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-colors"
                             onClick={() => sessionStorage.setItem("dismissed-session-redirect", "true")}>
-                            <ArrowLeft size={14} /> Overview
+                            <ArrowLeft className="rtl:-scale-x-100" size={14} /> Overview
                           </a>
                         </Link>
                       </div>
@@ -691,7 +691,7 @@ export default function SessionPage() {
                             className="px-3 py-1.5 text-xs font-medium rounded-lg bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 border border-amber-500/20 transition-colors disabled:opacity-50"
                           >
                             +{d} days
-                            <span className="ml-1 text-muted-foreground">= {d * data.privateRoom!.rentPrice}</span>
+                            <span className="ms-1 text-muted-foreground">= {d * data.privateRoom!.rentPrice}</span>
                           </button>
                         ))}
                       </div>
@@ -768,14 +768,14 @@ export default function SessionPage() {
                           {/* Room Info Badges */}
                           <div className="flex flex-wrap gap-2">
                             <span className="px-2 py-1 rounded-md text-[10px] bg-muted text-muted-foreground border border-border">
-                              <Coins size={9} className="inline mr-1" />{data.privateRoom.rentPrice}/day rent
+                              <Coins size={9} className="inline me-1" />{data.privateRoom.rentPrice}/day rent
                             </span>
                             <span className="px-2 py-1 rounded-md text-[10px] bg-muted text-muted-foreground border border-border">
-                              <Users size={9} className="inline mr-1" />{data.privateRoom.memberCount}{roomDetail ? `/${roomDetail.memberCap}` : ""} members
+                              <Users size={9} className="inline me-1" />{data.privateRoom.memberCount}{roomDetail ? `/${roomDetail.memberCap}` : ""} members
                             </span>
                             {data.privateRoom.createdAt && (
                               <span className="px-2 py-1 rounded-md text-[10px] bg-muted text-muted-foreground border border-border">
-                                <Clock size={9} className="inline mr-1" />Created {Math.floor((Date.now() - new Date(data.privateRoom.createdAt).getTime()) / 86400000)}d ago
+                                <Clock size={9} className="inline me-1" />Created {Math.floor((Date.now() - new Date(data.privateRoom.createdAt).getTime()) / 86400000)}d ago
                               </span>
                             )}
                           </div>
@@ -792,7 +792,7 @@ export default function SessionPage() {
                                     {m.isOwner && <Crown size={9} className="text-amber-400" />}
                                     <span className="text-[10px] text-muted-foreground tabular-nums">{Math.floor(m.totalStudySeconds / 3600)}h</span>
                                     {!m.isOwner && m.contribution > 0 && (
-                                      <span className="text-[10px] text-amber-400/60 tabular-nums">{m.contribution}<Coins size={7} className="inline ml-0.5" /></span>
+                                      <span className="text-[10px] text-amber-400/60 tabular-nums">{m.contribution}<Coins size={7} className="inline ms-0.5" /></span>
                                     )}
                                   </div>
                                 ))}
@@ -1018,7 +1018,7 @@ export default function SessionPage() {
                             )}
                           />
                         ))}
-                        <span className="text-[10px] text-muted-foreground ml-1 tabular-nums">
+                        <span className="text-[10px] text-muted-foreground ms-1 tabular-nums">
                           Cycle {data.pomodoro.cycleNumber}
                         </span>
                       </div>
@@ -1058,7 +1058,7 @@ export default function SessionPage() {
                       <Users size={16} className="text-muted-foreground" />
                       <h2 className="text-base font-semibold text-foreground">
                         In This Room
-                        <span className="ml-2 text-xs text-muted-foreground font-normal">
+                        <span className="ms-2 text-xs text-muted-foreground font-normal">
                           {roomMembers.length + 1} {roomMembers.length === 0 ? "person" : "people"}
                         </span>
                       </h2>
@@ -1110,7 +1110,7 @@ export default function SessionPage() {
                             </div>
                             {/* --- END AI-MODIFIED --- */}
                             {member.tasks.length > 0 && (
-                              <div className="space-y-1.5 pl-1">
+                              <div className="space-y-1.5 ps-1">
                                 {member.tasks.slice(0, 5).map((task) => (
                                   <div key={task.id} className="flex items-start gap-2 text-sm">
                                     <Circle size={12} className="text-muted-foreground mt-0.5 flex-shrink-0" />
@@ -1118,7 +1118,7 @@ export default function SessionPage() {
                                   </div>
                                 ))}
                                 {member.tasks.length > 5 && (
-                                  <p className="text-[10px] text-muted-foreground/60 pl-5">
+                                  <p className="text-[10px] text-muted-foreground/60 ps-5">
                                     +{member.tasks.length - 5} more
                                   </p>
                                 )}
@@ -1141,7 +1141,7 @@ export default function SessionPage() {
                         <h2 className="text-base font-semibold text-foreground">
                           My Tasks
                           {activeTasks.length > 0 && (
-                            <span className="ml-2 text-xs text-muted-foreground font-normal">
+                            <span className="ms-2 text-xs text-muted-foreground font-normal">
                               {activeTasks.length} active
                             </span>
                           )}
@@ -1371,7 +1371,7 @@ function NoSession({ capInfo }: { capInfo?: CapInfo[] }) {
           {capped.map((c) => (
             <div
               key={c.guildId}
-              className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-left"
+              className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-start"
             >
               <Hourglass size={18} className="text-amber-400 flex-shrink-0 mt-0.5" />
               <p className="text-sm text-amber-200/90">
@@ -1390,7 +1390,7 @@ function NoSession({ capInfo }: { capInfo?: CapInfo[] }) {
       )}
       <Link href="/dashboard">
         <a className="mt-2 text-sm text-primary hover:text-primary/80 flex items-center gap-1.5 transition-colors">
-          <ArrowLeft size={14} /> Back to Overview
+          <ArrowLeft className="rtl:-scale-x-100" size={14} /> Back to Overview
         </a>
       </Link>
     </div>

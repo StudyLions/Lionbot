@@ -61,7 +61,7 @@ function StepDot({ completed, active }: { completed: boolean; active: boolean })
 
 export function WizardNavDesktop({ currentStep, completedSteps, configuredSteps, onStepClick }: WizardNavProps) {
   return (
-    <nav className="hidden lg:flex flex-col w-64 bg-gray-800/50 border-r border-gray-700/50 p-4 gap-1 overflow-y-auto">
+    <nav className="hidden lg:flex flex-col w-64 bg-gray-800/50 border-e border-gray-700/50 p-4 gap-1 overflow-y-auto">
       <div className="px-3 py-2 mb-2">
         <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Setup Wizard</h3>
         <div className="mt-2 h-1.5 bg-gray-700 rounded-full overflow-hidden">
@@ -86,7 +86,7 @@ export function WizardNavDesktop({ currentStep, completedSteps, configuredSteps,
           <button
             key={step.id}
             onClick={() => onStepClick(i)}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200 text-left group ${
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200 text-start group ${
               isActive
                 ? "bg-[#DDB21D]/15 text-[#DDB21D] font-medium"
                 : isCompleted
@@ -100,7 +100,7 @@ export function WizardNavDesktop({ currentStep, completedSteps, configuredSteps,
               <span className="truncate">{step.label}</span>
             </span>
             {isConfigured && (
-              <Wrench className="w-3 h-3 text-[#DDB21D]/60 ml-auto flex-shrink-0" />
+              <Wrench className="w-3 h-3 text-[#DDB21D]/60 ms-auto flex-shrink-0" />
             )}
           </button>
         )
@@ -115,7 +115,7 @@ export function WizardNavMobile({ currentStep, completedSteps, configuredSteps, 
 
   return (
     <>
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-gray-800 border-t border-gray-700 pb-[env(safe-area-inset-bottom)]">
+      <div className="lg:hidden fixed bottom-0 start-0 end-0 z-40 bg-gray-800 border-t border-gray-700 pb-[env(safe-area-inset-bottom)]">
         <button
           onClick={() => setExpanded(!expanded)}
           className="w-full flex items-center justify-between px-4 py-3"
@@ -152,7 +152,7 @@ export function WizardNavMobile({ currentStep, completedSteps, configuredSteps, 
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-gray-800 rounded-t-2xl max-h-[70vh] overflow-y-auto pb-[env(safe-area-inset-bottom)]"
+              className="lg:hidden fixed bottom-0 start-0 end-0 z-50 bg-gray-800 rounded-t-2xl max-h-[70vh] overflow-y-auto pb-[env(safe-area-inset-bottom)]"
             >
               <div className="flex items-center justify-between px-4 py-3 border-b border-gray-700">
                 <h3 className="text-sm font-semibold text-gray-300">Setup Steps</h3>
@@ -187,7 +187,7 @@ export function WizardNavMobile({ currentStep, completedSteps, configuredSteps, 
                         {s.label}
                       </span>
                       {isConfigured && (
-                        <Wrench className="w-3 h-3 text-[#DDB21D]/60 ml-auto flex-shrink-0" />
+                        <Wrench className="w-3 h-3 text-[#DDB21D]/60 ms-auto flex-shrink-0" />
                       )}
                     </button>
                   )

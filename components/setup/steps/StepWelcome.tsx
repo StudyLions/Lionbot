@@ -111,7 +111,7 @@ export default function StepWelcome({ serverName, onNext, onSkipWizard }: StepWe
           className="flex items-center gap-2 px-8 py-3.5 bg-[#DDB21D] hover:bg-[#C4961A] text-gray-900 font-semibold rounded-xl transition-colors text-base"
         >
           Let&apos;s Set Up {serverName}
-          <ArrowRight className="w-5 h-5" />
+          <ArrowRight className="w-5 h-5 rtl:-scale-x-100" />
         </button>
         <button
           onClick={onSkipWizard}

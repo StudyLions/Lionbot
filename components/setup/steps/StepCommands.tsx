@@ -120,13 +120,13 @@ export default function StepCommands({ serverName, onNext, onBack, direction }: 
           </button>
         </div>
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search commands..."
-            className="w-full bg-gray-800/60 border border-gray-700/50 rounded-xl pl-9 pr-3 py-2.5 text-sm text-gray-200 focus:ring-2 focus:ring-[#DDB21D]/50 outline-none"
+            className="w-full bg-gray-800/60 border border-gray-700/50 rounded-xl ps-9 pe-3 py-2.5 text-sm text-gray-200 focus:ring-2 focus:ring-[#DDB21D]/50 outline-none"
           />
         </div>
       </div>

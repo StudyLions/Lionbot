@@ -178,7 +178,7 @@ export default function StepCelebration({
                     </p>
                     <p className="text-[10px] text-gray-500">{action.desc}</p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-gray-600 group-hover:text-gray-400 transition-colors mt-1" />
+                  <ArrowRight className="w-4 h-4 text-gray-600 group-hover:text-gray-400 transition-colors mt-1 rtl:-scale-x-100" />
                 </a>
               </Link>
             </motion.div>

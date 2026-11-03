@@ -155,7 +155,7 @@ function NavItemLink({ item, isActive, onClick }: { item: NavItem; isActive: boo
         aria-current={isActive ? "page" : undefined}
       >
         {isActive && (
-          <span aria-hidden="true" className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-0.5 rounded-r bg-primary" />
+          <span aria-hidden="true" className="absolute start-0 top-1/2 -translate-y-1/2 h-4 w-0.5 rounded-e bg-primary" />
         )}
         <span className={cn("flex-shrink-0", isActive ? "opacity-100" : "opacity-70")}>{item.icon}</span>
         {t(item.label)}
@@ -302,7 +302,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
                 {isInPrivateRoom ? <DoorOpen size={16} /> : <Radio size={16} />}
                 {/* --- AI-MODIFIED (2026-04-25) --- */}
                 {/* Purpose: motion-safe so reduced-motion users don't get the ping */}
-                <span className="absolute -top-0.5 -right-0.5 flex h-2 w-2">
+                <span className="absolute -top-0.5 -end-0.5 flex h-2 w-2">
                   <span className={cn(
                     "absolute inline-flex h-full w-full rounded-full opacity-75 motion-safe:animate-ping",
                     isInPrivateRoom ? "bg-blue-400" : "bg-emerald-400"
@@ -373,7 +373,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
                 {t("sidebar.myServersCaption")}
               </span>
             </div>
-            <ChevronRight size={16} className="flex-shrink-0 opacity-60" />
+            <ChevronRight size={16} className="flex-shrink-0 opacity-60 rtl:-scale-x-100" />
           </span>
         </Link>
       </div>
@@ -400,7 +400,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
                 {t("sidebar.petCaption")}
               </span>
             </div>
-            <ChevronRight size={16} className="flex-shrink-0 opacity-60" />
+            <ChevronRight size={16} className="flex-shrink-0 opacity-60 rtl:-scale-x-100" />
           </span>
         </Link>
       </div>
@@ -424,7 +424,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
             >
               <Crown size={16} className="flex-shrink-0" />
               <span className="font-medium">LionHeart</span>
-              <span className="ml-auto text-[10px] opacity-60">{t("sidebar.supporter")}</span>
+              <span className="ms-auto text-[10px] opacity-60">{t("sidebar.supporter")}</span>
             </span>
           </Link>
         </div>
@@ -452,7 +452,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
                     {showRoomBadge && (
                       // --- AI-MODIFIED (2026-04-25) ---
                       // Purpose: motion-safe ping for reduced-motion users
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 flex h-2 w-2" aria-label={t("sidebar.roomsExpiring")}>
+                      <span className="absolute end-3 top-1/2 -translate-y-1/2 flex h-2 w-2" aria-label={t("sidebar.roomsExpiring")}>
                         <span className="absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75 motion-safe:animate-ping" />
                         <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
                       </span>
@@ -512,14 +512,14 @@ export default function DashboardNav() {
   return (
     <>
       {/* Desktop sidebar */}
-      <nav className="hidden lg:flex flex-col w-56 flex-shrink-0 sticky top-6 self-start border-r border-border/40 h-[calc(100vh-3rem)]" aria-label={t("sidebar.navLabel")}>
+      <nav className="hidden lg:flex flex-col w-56 flex-shrink-0 sticky top-6 self-start border-e border-border/40 h-[calc(100vh-3rem)]" aria-label={t("sidebar.navLabel")}>
         <NavContent />
       </nav>
 
       {/* --- AI-MODIFIED (2026-03-24) --- */}
       {/* Purpose: Standardize mobile trigger position to z-50 */}
       {/* Mobile trigger — positioned below the sticky Header (h-14 = 56px) */}
-      <div className="fixed top-16 left-4 z-50 lg:hidden">
+      <div className="fixed top-16 start-4 z-50 lg:hidden">
       {/* --- END AI-MODIFIED --- */}
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>

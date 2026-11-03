@@ -300,7 +300,7 @@ export default function LeaderboardConfigPage() {
                       >
                         <span
                           className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                            data.roleFilterEnabled ? "translate-x-6" : "translate-x-1"
+                            data.roleFilterEnabled ? "translate-x-6 rtl:-translate-x-6" : "translate-x-1 rtl:-translate-x-1" /* AI-MODIFIED (2026-11-03): rtl knob moves the other way */
                           }`}
                         />
                       </button>

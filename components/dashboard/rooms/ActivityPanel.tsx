@@ -16,7 +16,7 @@ export default function ActivityPanel({ entries }: { entries: ActivityEntry[] })
       <h4 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
         <Activity size={14} className="text-blue-400" /> Recent Activity
       </h4>
-      <div className="max-h-48 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
+      <div className="max-h-48 overflow-y-auto space-y-1 pe-1 scrollbar-thin">
         {entries.map((e, i) => (
           <div
             key={i}
@@ -32,7 +32,7 @@ export default function ActivityPanel({ entries }: { entries: ActivityEntry[] })
               <span className="font-medium">{e.displayName}</span> studied for{" "}
               {formatDuration(e.durationSeconds)}
               {e.tag && (
-                <span className="text-muted-foreground ml-1">({e.tag})</span>
+                <span className="text-muted-foreground ms-1">({e.tag})</span>
               )}
             </span>
           </div>

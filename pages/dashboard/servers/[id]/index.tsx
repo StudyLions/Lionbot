@@ -670,7 +670,7 @@ export default function ServerDetail() {
                               </p>
                             </div>
                             <Link href={`/dashboard/servers/${id}/branding`}>
-                              <a className="ml-auto px-4 py-2 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 text-sm font-medium transition-colors">
+                              <a className="ms-auto px-4 py-2 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 text-sm font-medium transition-colors">
                                 {/* --- AI-MODIFIED (2026-04-01) --- */}
                                 {/* Purpose: Rename "Branding" to "Visual Branding" for text branding feature */}
                                 Edit Visual Branding
@@ -760,7 +760,7 @@ export default function ServerDetail() {
                                   </div>
                                   <p className="text-xl font-bold text-foreground">
                                     {adminStats.activity.newMembersThisWeek}
-                                    <span className="text-xs text-muted-foreground ml-1.5 font-normal">/ {adminStats.activity.totalMembers} total</span>
+                                    <span className="text-xs text-muted-foreground ms-1.5 font-normal">/ {adminStats.activity.totalMembers} total</span>
                                   </p>
                                 </div>
                               </div>
@@ -768,38 +768,38 @@ export default function ServerDetail() {
                               {/* Purpose: Add flex-wrap so moderation stats wrap on mobile */}
                               <div className="flex items-center gap-2 sm:gap-4 px-4 py-3 bg-muted/30 rounded-xl text-sm flex-wrap">
                                 <Shield size={16} className="text-rose-400 flex-shrink-0" />
-                                <span className="text-muted-foreground font-medium mr-auto">Moderation</span>
+                                <span className="text-muted-foreground font-medium me-auto">Moderation</span>
                                 <Link href={`/dashboard/servers/${id}/moderation`}>
                                   <span className="text-foreground hover:text-primary transition-colors cursor-pointer">
                                     <span className="font-bold">{adminStats.moderation.openTickets}</span>
-                                    <span className="text-muted-foreground ml-1">open</span>
+                                    <span className="text-muted-foreground ms-1">open</span>
                                   </span>
                                 </Link>
                                 <span className="text-border">|</span>
-                                <span><span className="font-bold text-foreground">{adminStats.moderation.recentWarnings}</span><span className="text-muted-foreground ml-1">warnings</span></span>
+                                <span><span className="font-bold text-foreground">{adminStats.moderation.recentWarnings}</span><span className="text-muted-foreground ms-1">warnings</span></span>
                                 <span className="text-border">|</span>
-                                <span><span className="font-bold text-foreground">{adminStats.moderation.activeStudyBans}</span><span className="text-muted-foreground ml-1">bans</span></span>
+                                <span><span className="font-bold text-foreground">{adminStats.moderation.activeStudyBans}</span><span className="text-muted-foreground ms-1">bans</span></span>
                               </div>
                               {/* --- AI-MODIFIED (2026-03-21) --- */}
                               {/* Purpose: Add flex-wrap so economy stats wrap on mobile */}
                               <div className="flex items-center gap-2 sm:gap-4 px-4 py-3 bg-muted/30 rounded-xl text-sm flex-wrap">
                               {/* --- END AI-MODIFIED --- */}
                                 <Coins size={16} className="text-amber-400 flex-shrink-0" />
-                                <span className="text-muted-foreground font-medium mr-auto">Economy</span>
+                                <span className="text-muted-foreground font-medium me-auto">Economy</span>
                                 <Link href={`/dashboard/servers/${id}/economy`}>
                                   <span className="text-foreground hover:text-primary transition-colors cursor-pointer">
                                     <span className="font-bold">{adminStats.economy.totalCoinsInCirculation.toLocaleString()}</span>
-                                    <span className="text-muted-foreground ml-1">coins total</span>
+                                    <span className="text-muted-foreground ms-1">coins total</span>
                                   </span>
                                 </Link>
                                 <span className="text-border">|</span>
-                                <span><span className="font-bold text-foreground">{adminStats.economy.transactionsToday}</span><span className="text-muted-foreground ml-1">txns today</span></span>
+                                <span><span className="font-bold text-foreground">{adminStats.economy.transactionsToday}</span><span className="text-muted-foreground ms-1">txns today</span></span>
                                 {adminStats.economy.topEarner && (
                                   <>
                                     <span className="text-border">|</span>
                                     <span className="truncate">
                                       <span className="text-warning font-bold">{adminStats.economy.topEarner.coins.toLocaleString()}</span>
-                                      <span className="text-muted-foreground ml-1">{adminStats.economy.topEarner.displayName}</span>
+                                      <span className="text-muted-foreground ms-1">{adminStats.economy.topEarner.displayName}</span>
                                     </span>
                                   </>
                                 )}
@@ -905,7 +905,7 @@ export default function ServerDetail() {
                           <h3 className="text-base font-bold text-foreground mb-4 flex items-center gap-2">
                             <TrendingUp size={18} className="text-emerald-400" />
                             Study Activity
-                            <span className="text-xs text-muted-foreground font-normal ml-auto">Last 30 days</span>
+                            <span className="text-xs text-muted-foreground font-normal ms-auto">Last 30 days</span>
                           </h3>
                           <div className="h-40">
                             <ResponsiveContainer width="100%" height="100%">
@@ -936,7 +936,7 @@ export default function ServerDetail() {
                             </h3>
                             <Link href="/dashboard/goals">
                               <span className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer flex items-center gap-1">
-                                View all <ChevronRight size={12} />
+                                View all <ChevronRight className="rtl:-scale-x-100" size={12} />
                               </span>
                             </Link>
                           </div>
@@ -996,12 +996,12 @@ export default function ServerDetail() {
                                       <span className="text-sm font-medium text-foreground">{formatMinutes(s.durationMinutes)}</span>
                                       {s.cameraMins > 0 && (
                                         <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">
-                                          <Camera size={10} className="inline mr-0.5" />{formatMinutes(s.cameraMins)}
+                                          <Camera size={10} className="inline me-0.5" />{formatMinutes(s.cameraMins)}
                                         </span>
                                       )}
                                       {s.streamMins > 0 && (
                                         <span className="text-[10px] text-purple-400 bg-purple-500/10 px-1.5 py-0.5 rounded">
-                                          <Monitor size={10} className="inline mr-0.5" />{formatMinutes(s.streamMins)}
+                                          <Monitor size={10} className="inline me-0.5" />{formatMinutes(s.streamMins)}
                                         </span>
                                       )}
                                       {s.tag && (
@@ -1031,7 +1031,7 @@ export default function ServerDetail() {
                                   <p className="text-2xl font-bold text-warning">{memberData.economy.coins.toLocaleString()}</p>
                                   <p className="text-xs text-muted-foreground">coins</p>
                                 </div>
-                                <div className="text-right">
+                                <div className="text-end">
                                   {memberData.economy.rewardRate > 0 && (
                                     <p className="text-xs text-muted-foreground">
                                       Earn <span className="text-warning font-medium">{memberData.economy.rewardRate}</span> coins/hr studying
@@ -1174,21 +1174,21 @@ export default function ServerDetail() {
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                           {(perms.isAdmin || permsLoading) && (
                             permsLoading ? <Skeleton className="h-[68px] rounded-2xl" /> : (
-                              <button onClick={() => router.push(`/dashboard/servers/${id}/settings`)} className="bg-card rounded-2xl p-4 border border-border hover:border-indigo-500/50 transition-all text-left cursor-pointer flex items-start gap-3">
+                              <button onClick={() => router.push(`/dashboard/servers/${id}/settings`)} className="bg-card rounded-2xl p-4 border border-border hover:border-indigo-500/50 transition-all text-start cursor-pointer flex items-start gap-3">
                                 <Settings size={20} className="text-primary flex-shrink-0 mt-0.5" />
                                 <div><p className="text-foreground text-sm font-medium">Settings</p><p className="text-muted-foreground text-xs">Configure bot</p></div>
                               </button>
                             )
                           )}
-                          <button onClick={() => router.push(`/dashboard/servers/${id}/members`)} className="bg-card rounded-2xl p-4 border border-border hover:border-blue-500/50 transition-all text-left cursor-pointer flex items-start gap-3">
+                          <button onClick={() => router.push(`/dashboard/servers/${id}/members`)} className="bg-card rounded-2xl p-4 border border-border hover:border-blue-500/50 transition-all text-start cursor-pointer flex items-start gap-3">
                             <Users size={20} className="text-blue-400 flex-shrink-0 mt-0.5" />
                             <div><p className="text-foreground text-sm font-medium">Members</p><p className="text-muted-foreground text-xs">View & manage</p></div>
                           </button>
-                          <button onClick={() => router.push(`/dashboard/servers/${id}/moderation`)} className="bg-card rounded-2xl p-4 border border-border hover:border-rose-500/50 transition-all text-left cursor-pointer flex items-start gap-3">
+                          <button onClick={() => router.push(`/dashboard/servers/${id}/moderation`)} className="bg-card rounded-2xl p-4 border border-border hover:border-rose-500/50 transition-all text-start cursor-pointer flex items-start gap-3">
                             <Shield size={20} className="text-rose-400 flex-shrink-0 mt-0.5" />
                             <div><p className="text-foreground text-sm font-medium">Moderation</p><p className="text-muted-foreground text-xs">Tickets & bans</p></div>
                           </button>
-                          <button onClick={() => router.push(`/dashboard/servers/${id}/economy`)} className="bg-card rounded-2xl p-4 border border-border hover:border-amber-500/50 transition-all text-left cursor-pointer flex items-start gap-3">
+                          <button onClick={() => router.push(`/dashboard/servers/${id}/economy`)} className="bg-card rounded-2xl p-4 border border-border hover:border-amber-500/50 transition-all text-start cursor-pointer flex items-start gap-3">
                             <Wallet size={20} className="text-warning flex-shrink-0 mt-0.5" />
                             <div><p className="text-foreground text-sm font-medium">Economy</p><p className="text-muted-foreground text-xs">Coins & shop</p></div>
                           </button>
@@ -1223,7 +1223,7 @@ export default function ServerDetail() {
                                 <div key={i} className="flex items-center gap-3">
                                   <Skeleton className="w-8 h-8 rounded-full" />
                                   <Skeleton className="h-4 flex-1 max-w-[200px]" />
-                                  <Skeleton className="h-4 w-16 ml-auto" />
+                                  <Skeleton className="h-4 w-16 ms-auto" />
                                 </div>
                               ))}
                             </div>
@@ -1242,7 +1242,7 @@ export default function ServerDetail() {
                                   <div className="min-w-0">
                                     <p className="text-sm font-medium text-foreground truncate">{user.displayName}</p>
                                   </div>
-                                  <span className="ml-auto text-xs text-emerald-400 font-mono whitespace-nowrap">
+                                  <span className="ms-auto text-xs text-emerald-400 font-mono whitespace-nowrap">
                                     {formatDuration(user.startTime)}
                                   </span>
                                 </div>
@@ -1365,10 +1365,10 @@ export default function ServerDetail() {
                               Reason: Replaced custom search input with shared SearchInput component
                               --- Original code (commented out for rollback) ---
                               <div className="relative">
-                                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                                <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                                 <input type="text" value={lbSearch} onChange={(e) => setLbSearch(e.target.value)}
                                   placeholder="Search members..."
-                                  className="pl-8 pr-3 py-1.5 text-sm rounded-lg bg-muted/40 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring/50 w-48 sm:w-40" />
+                                  className="ps-8 pe-3 py-1.5 text-sm rounded-lg bg-muted/40 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring/50 w-48 sm:w-40" />
                               </div>
                               --- End original code --- */}
                           <SearchInput value={lbSearch} onChange={setLbSearch} placeholder="Search members..." className="w-48 sm:w-40" />
@@ -1397,14 +1397,14 @@ export default function ServerDetail() {
                             </div>
                           </div>
                           <div className="flex items-center gap-3">
-                            <div className="text-right">
+                            <div className="text-end">
                               <p className="text-sm font-bold text-foreground tabular-nums">{lbFormatValue(lbData.yourPosition.value, lbType)}</p>
                               <p className="text-xs text-muted-foreground">{lbUnit(lbType)}</p>
                             </div>
                             {Math.ceil(lbData.yourPosition.rank / 25) !== lbPage && (
                               <button onClick={lbJumpToYou}
                                 className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-                                Jump <ArrowRight size={12} />
+                                Jump <ArrowRight className="rtl:-scale-x-100" size={12} />
                               </button>
                             )}
                           </div>
@@ -1468,7 +1468,7 @@ export default function ServerDetail() {
                                               </span>
                                             )}
                                           </div>
-                                          <div className="absolute -top-2 -right-1 z-10">
+                                          <div className="absolute -top-2 -end-1 z-10">
                                             {entry.rank === 1 ? <Crown size={18} className="text-yellow-400" /> :
                                              entry.rank === 2 ? <Medal size={16} className="text-gray-300" /> :
                                              <Award size={16} className="text-amber-600" />}
@@ -1500,9 +1500,9 @@ export default function ServerDetail() {
                               {lbData.entries.filter((e) => e.rank > 3 || lbDebouncedSearch).map((entry) => (
                                 <div key={entry.userId}
                                   className={`flex items-center gap-4 px-4 py-3 transition-colors ${
-                                    entry.isYou ? "bg-indigo-500/10 border-l-2 border-l-indigo-500" : "hover:bg-muted/30"
+                                    entry.isYou ? "bg-indigo-500/10 border-s-2 border-s-indigo-500" : "hover:bg-muted/30"
                                   }`}>
-                                  <span className="w-10 text-sm font-mono text-muted-foreground text-right">
+                                  <span className="w-10 text-sm font-mono text-muted-foreground text-end">
                                     {entry.rank <= 3 ? (
                                       entry.rank === 1 ? <Crown size={16} className="text-yellow-400 inline" /> :
                                       entry.rank === 2 ? <Medal size={16} className="text-gray-300 inline" /> :
@@ -1521,11 +1521,11 @@ export default function ServerDetail() {
                                   <div className="flex-1 min-w-0">
                                     <p className={`text-sm font-medium truncate ${entry.isYou ? "text-indigo-400" : "text-foreground"}`}>
                                       {entry.displayName || "Unknown User"}
-                                      {entry.isYou && <span className="ml-2 text-xs text-indigo-400/70">(you)</span>}
+                                      {entry.isYou && <span className="ms-2 text-xs text-indigo-400/70">(you)</span>}
                                     </p>
                                   </div>
                                   <span className="text-sm font-semibold text-foreground tabular-nums">{lbFormatValue(entry.value, lbType)}</span>
-                                  <span className="text-xs text-muted-foreground w-12 text-right">{lbUnit(lbType)}</span>
+                                  <span className="text-xs text-muted-foreground w-12 text-end">{lbUnit(lbType)}</span>
                                 </div>
                               ))}
                             </div>
@@ -1537,11 +1537,11 @@ export default function ServerDetail() {
                                 {lbData.totalPages > 1 && (
                                   <div className="flex items-center justify-center gap-2 py-4 border-t border-border">
                                     <button onClick={() => setLbPage(lbPage - 1)} disabled={lbPage <= 1} ...>
-                                      <ChevronLeft size={18} />
+                                      <ChevronLeft className="rtl:-scale-x-100" size={18} />
                                     </button>
                                     <span>Page {lbPage} of {lbData.totalPages}</span>
                                     <button onClick={() => setLbPage(lbPage + 1)} disabled={lbPage >= lbData.totalPages} ...>
-                                      <ChevronRight size={18} />
+                                      <ChevronRight className="rtl:-scale-x-100" size={18} />
                                     </button>
                                   </div>
                                 )}
@@ -1582,7 +1582,7 @@ function SetupCheckItem({ configured, label, detail, href }: { configured: boole
             <p className="text-sm text-muted-foreground">{detail}</p>
           </div>
         </div>
-        <ChevronRight size={18} className="text-muted-foreground" />
+        <ChevronRight size={18} className="text-muted-foreground rtl:-scale-x-100" />
       </a>
     </Link>
   )

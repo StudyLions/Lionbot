@@ -202,7 +202,7 @@ export default function RoleMenusPage() {
                           <div className="p-4 flex items-center justify-between cursor-pointer hover:bg-accent/30 transition-colors"
                             onClick={() => setExpandedId(isExpanded ? null : menu.menuId)}>
                             <div className="flex items-center gap-3 min-w-0">
-                              {isExpanded ? <ChevronDown size={16} className="text-muted-foreground flex-shrink-0" /> : <ChevronRight size={16} className="text-muted-foreground flex-shrink-0" />}
+                              {isExpanded ? <ChevronDown size={16} className="text-muted-foreground flex-shrink-0" /> : <ChevronRight size={16} className="text-muted-foreground flex-shrink-0 rtl:-scale-x-100" />}
                               <h3 className="text-foreground font-medium truncate">{menu.name}</h3>
                               <Badge variant={typeConfig.variant}>{typeConfig.label}</Badge>
                               {/* --- AI-MODIFIED (2026-06-10) ---
@@ -243,11 +243,11 @@ export default function RoleMenusPage() {
                                       <tr className="border-b border-border bg-card/50">
                                         {/* --- AI-MODIFIED (2026-03-21) --- */}
                                         {/* Purpose: Hide non-essential columns on mobile */}
-                                        <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase">Label</th>
-                                        <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase hidden sm:table-cell">Emoji</th>
-                                        <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase">Role</th>
-                                        <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase hidden sm:table-cell">Price</th>
-                                        <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase hidden sm:table-cell">Duration</th>
+                                        <th className="px-4 py-2.5 text-start text-xs font-medium text-muted-foreground uppercase">Label</th>
+                                        <th className="px-4 py-2.5 text-start text-xs font-medium text-muted-foreground uppercase hidden sm:table-cell">Emoji</th>
+                                        <th className="px-4 py-2.5 text-start text-xs font-medium text-muted-foreground uppercase">Role</th>
+                                        <th className="px-4 py-2.5 text-start text-xs font-medium text-muted-foreground uppercase hidden sm:table-cell">Price</th>
+                                        <th className="px-4 py-2.5 text-start text-xs font-medium text-muted-foreground uppercase hidden sm:table-cell">Duration</th>
                                         <th className="px-4 py-2.5 w-12" />
                                         {/* --- END AI-MODIFIED --- */}
                                       </tr>

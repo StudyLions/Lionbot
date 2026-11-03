@@ -283,11 +283,11 @@ function StringEditor({
         type="button"
         aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}
-        className="w-full text-left px-4 py-3 flex items-start gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        className="w-full text-start px-4 py-3 flex items-start gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
       {/* --- END AI-MODIFIED --- */}
         <div className="pt-0.5 flex-shrink-0">
-          {expanded ? <ChevronDown size={14} className="text-muted-foreground" /> : <ChevronRight size={14} className="text-muted-foreground" />}
+          {expanded ? <ChevronDown size={14} className="text-muted-foreground" /> : <ChevronRight size={14} className="text-muted-foreground rtl:-scale-x-100" />}
         </div>
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
@@ -304,7 +304,7 @@ function StringEditor({
               </span>
             )}
           </div>
-          <div className="pr-4">
+          <div className="pe-4">
             <HighlightedText text={entry.default} truncate={120} />
           </div>
         </div>
@@ -353,7 +353,7 @@ function StringEditor({
                         className="bg-cyan-500/15 text-cyan-300 border border-cyan-500/20 text-[11px] font-mono px-2 py-0.5 rounded hover:bg-cyan-500/25 transition-colors cursor-pointer"
                       >
                         {`{${ph.name}}`}
-                        {ph.required && <span className="text-red-400 ml-0.5">*</span>}
+                        {ph.required && <span className="text-red-400 ms-0.5">*</span>}
                       </button>
                     ))}
                   </div>
@@ -392,7 +392,7 @@ function StringEditor({
                 <button
                   onClick={handleSave}
                   disabled={saving || !isDirty || missingPlaceholders.length > 0}
-                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ml-auto"
+                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ms-auto"
                 >
                   <Save size={12} />
                   {saving ? "Saving..." : "Save"}
@@ -705,7 +705,7 @@ export default function TextBrandingPage() {
                             setSearch(card.key)
                             setSelectedGroup(null)
                           }}
-                          className={`text-left rounded-xl border border-border/50 bg-card/30 hover:bg-card/50 hover:border-primary/30 transition-all p-4 space-y-2 ${isCustomized ? "ring-1 ring-amber-500/20" : ""}`}
+                          className={`text-start rounded-xl border border-border/50 bg-card/30 hover:bg-card/50 hover:border-primary/30 transition-all p-4 space-y-2 ${isCustomized ? "ring-1 ring-amber-500/20" : ""}`}
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
@@ -737,18 +737,18 @@ export default function TextBrandingPage() {
 
               {/* Search */}
               <div className="relative">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => { setSearch(e.target.value); setSelectedGroup(null) }}
                   placeholder="What do you want to customize? Try 'welcome', 'rank', 'timer'..."
-                  className="w-full pl-10 pr-10 py-3 bg-card/50 border border-border rounded-xl text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-primary/50"
+                  className="w-full ps-10 pe-10 py-3 bg-card/50 border border-border rounded-xl text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-primary/50"
                 />
                 {search && (
                   <button
                     onClick={() => setSearch("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   >
                     <X size={16} />
                   </button>
@@ -770,12 +770,12 @@ export default function TextBrandingPage() {
                     onClick={() => setSelectedGroup(null)}
                     className="flex items-center gap-1.5 text-xs text-primary hover:underline mb-3"
                   >
-                    <ChevronRight size={12} className="rotate-180" />
+                    <ChevronRight size={12} className="rotate-180 rtl:rotate-0" />
                     Back to all features
                   </button>
                   <h3 className="text-base font-semibold text-foreground mb-3">
                     {FEATURE_GROUPS[selectedGroup]?.label}
-                    <span className="text-muted-foreground font-normal ml-2 text-sm">({groupStrings.length})</span>
+                    <span className="text-muted-foreground font-normal ms-2 text-sm">({groupStrings.length})</span>
                   </h3>
                   {renderStringList(groupStrings)}
                 </div>
@@ -792,7 +792,7 @@ export default function TextBrandingPage() {
                         <button
                           key={group.key}
                           onClick={() => setSelectedGroup(group.key)}
-                          className="text-left rounded-xl border border-border/50 bg-card/30 hover:bg-card/50 hover:border-primary/30 transition-all px-4 py-3 flex items-center justify-between group"
+                          className="text-start rounded-xl border border-border/50 bg-card/30 hover:bg-card/50 hover:border-primary/30 transition-all px-4 py-3 flex items-center justify-between group"
                         >
                           <div className="flex items-center gap-3">
                             <Icon size={16} className="text-muted-foreground group-hover:text-primary transition-colors" />
@@ -807,7 +807,7 @@ export default function TextBrandingPage() {
                                 {group.modified} customized
                               </span>
                             )}
-                            <ChevronRight size={14} className="text-muted-foreground" />
+                            <ChevronRight size={14} className="text-muted-foreground rtl:-scale-x-100" />
                           </div>
                         </button>
                       )

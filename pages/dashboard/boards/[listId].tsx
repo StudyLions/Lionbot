@@ -245,7 +245,7 @@ export default function BoardPage() {
         <DashboardShell nav={<DashboardNav />} className="max-w-full space-y-4">
           <div className="flex items-center gap-3 mb-1">
             <button onClick={() => router.push("/dashboard/boards")} className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors">
-              <ArrowLeft size={18} />
+              <ArrowLeft className="rtl:-scale-x-100" size={18} />
             </button>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3">
@@ -260,7 +260,7 @@ export default function BoardPage() {
               )}
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <div className="flex -space-x-2 mr-2">
+              <div className="flex -space-x-2 rtl:space-x-reverse me-2">
                 {board.members.slice(0, 5).map((m) => (
                   <img
                     key={m.userId}

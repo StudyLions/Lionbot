@@ -110,7 +110,7 @@ export default function MobileSlider({
             onBlur={commitDraft}
             // 16px font prevents iOS Safari auto-zoom on focus; w-20 keeps it tight
             // but readable on small screens.
-            className="w-20 px-2 py-2 text-base text-right bg-card border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-foreground tabular-nums"
+            className="w-20 px-2 py-2 text-base text-end bg-card border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-foreground tabular-nums"
             aria-label={`${label} value`}
           />
         )}

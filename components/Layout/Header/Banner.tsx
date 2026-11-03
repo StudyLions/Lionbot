@@ -42,7 +42,7 @@ export default function Banner() {
       </a>
       <button
         onClick={handleDismiss}
-        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md hover:bg-white/20 transition-colors"
+        className="absolute end-2 top-1/2 -translate-y-1/2 p-1 rounded-md hover:bg-white/20 transition-colors"
         aria-label="Dismiss banner"
       >
         <X className="h-3.5 w-3.5" />

@@ -216,7 +216,7 @@ export default function StepRanks({
                   }}
                 >
                   <span
-                    className="absolute -top-5 left-0 text-[9px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap"
+                    className="absolute -top-5 start-0 text-[9px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap"
                     style={{ backgroundColor: ann.color, color: "#fff" }}
                   >
                     {ann.label}

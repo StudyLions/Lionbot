@@ -120,7 +120,7 @@ export default function GiftedPremiumCard({ guildId }: Props) {
             <span className="font-semibold text-foreground">{senderLabel}</span>
           </p>
           {info.giftMessage && (
-            <p className="mt-2 text-sm italic text-foreground/90 border-l-2 border-amber-500/40 pl-3">
+            <p className="mt-2 text-sm italic text-foreground/90 border-s-2 border-amber-500/40 ps-3">
               {info.giftMessage}
             </p>
           )}

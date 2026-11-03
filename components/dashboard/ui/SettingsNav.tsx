@@ -72,7 +72,7 @@ export default function SettingsNav({ sections, searchQuery, onSearchChange }: S
               <button
                 type="button"
                 onClick={() => scrollTo(s.id)}
-                className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs transition-colors text-left ${
+                className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs transition-colors text-start ${
                   activeId === s.id
                     ? "bg-primary/15 text-primary font-medium"
                     : "text-muted-foreground hover:text-foreground hover:bg-accent/30"

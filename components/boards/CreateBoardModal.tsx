@@ -54,7 +54,7 @@ export default function CreateBoardModal({ open, onClose, onCreated }: CreateBoa
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div className="relative bg-gray-900 border border-gray-700 rounded-2xl p-6 w-full max-w-md mx-4 shadow-2xl">
-        <button onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-white">
+        <button onClick={onClose} className="absolute top-4 end-4 text-gray-400 hover:text-white">
           <X size={20} />
         </button>
         <h2 className="text-xl font-bold text-white mb-4">Create a Board</h2>

@@ -349,7 +349,7 @@ export default function ResetMemberStatsModal({
         <button
           onClick={onClose}
           disabled={loading}
-          className="absolute top-3 right-3 text-muted-foreground hover:text-foreground transition-colors"
+          className="absolute top-3 end-3 text-muted-foreground hover:text-foreground transition-colors"
           aria-label="Close"
         >
           <X size={18} />

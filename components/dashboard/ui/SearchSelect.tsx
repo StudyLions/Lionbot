@@ -182,7 +182,7 @@ export default function SearchSelect({
           disabled={opt.disabled}
           onClick={() => handleSelect(opt.value)}
           className={`
-            w-full flex items-center gap-2.5 px-3 py-2 text-left text-sm transition-colors
+            w-full flex items-center gap-2.5 px-3 py-2 text-start text-sm transition-colors
             ${isSelected ? "bg-primary/20 text-primary" : "text-muted-foreground hover:bg-accent/30"}
             ${opt.disabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}
           `}
@@ -216,14 +216,14 @@ export default function SearchSelect({
       {options.length > 5 && (
         <div className="p-2 border-b border-border">
           <div className="relative">
-            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search size={14} className="absolute start-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               ref={inputRef}
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search..."
-              className="w-full pl-8 pr-3 py-1.5 bg-muted/50 border-0 rounded text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+              className="w-full ps-8 pe-3 py-1.5 bg-muted/50 border-0 rounded text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
           </div>
         </div>
@@ -260,7 +260,7 @@ export default function SearchSelect({
         disabled={disabled || loading}
         onClick={() => setOpen(!open)}
         className={`
-          w-full flex items-center justify-between gap-2 px-3 py-2 bg-card border rounded-lg text-sm text-left
+          w-full flex items-center justify-between gap-2 px-3 py-2 bg-card border rounded-lg text-sm text-start
           transition-colors
           ${open ? "border-primary ring-2 ring-ring/20" : "border-input hover:border-border"}
           ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}

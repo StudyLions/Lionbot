@@ -106,11 +106,11 @@ export default function BoardsListPage() {
                   <button
                     key={board.id}
                     onClick={() => router.push(`/dashboard/boards/${board.id}`)}
-                    className="text-left bg-card border border-border rounded-xl p-4 hover:border-gray-600 transition-all group relative overflow-hidden"
+                    className="text-start bg-card border border-border rounded-xl p-4 hover:border-gray-600 transition-all group relative overflow-hidden"
                   >
                     {board.color && (
                       <div
-                        className="absolute top-0 left-0 right-0 h-1 rounded-t-xl"
+                        className="absolute top-0 start-0 end-0 h-1 rounded-t-xl"
                         style={{ backgroundColor: board.color }}
                       />
                     )}
@@ -138,7 +138,7 @@ export default function BoardsListPage() {
                             {board.members.length}
                           </span>
                         </div>
-                        <div className="flex -space-x-2">
+                        <div className="flex -space-x-2 rtl:space-x-reverse">
                           {board.members.slice(0, 4).map((m) => (
                             <img
                               key={m.userId}

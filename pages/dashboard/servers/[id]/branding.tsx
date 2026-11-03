@@ -934,7 +934,7 @@ export default function BrandingPage() {
                     </div>
                     <Link href="/dashboard/gems">
                       <Button variant="outline" size="sm" className="border-amber-500/30 text-amber-400 hover:bg-amber-500/10">
-                        <Heart size={14} className="mr-1.5" />
+                        <Heart size={14} className="me-1.5" />
                         Support LionBot
                       </Button>
                     </Link>
@@ -953,7 +953,7 @@ export default function BrandingPage() {
                         <button key={ct.id} type="button" onClick={() => setActiveCardType(ct.id)}
                           className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap relative", ...)}>
                           {ct.icon} {ct.label}
-                          {changeCount > 0 && <span className="w-1.5 h-1.5 rounded-full bg-amber-400 absolute top-1 right-1" />}
+                          {changeCount > 0 && <span className="w-1.5 h-1.5 rounded-full bg-amber-400 absolute top-1 end-1" />}
                         </button>
                       )
                     })}
@@ -985,7 +985,7 @@ export default function BrandingPage() {
                       title="Undo (Ctrl+Z)"
                       className="h-7 px-2 text-xs"
                     >
-                      <Undo2 size={12} className="mr-1" /> Undo
+                      <Undo2 size={12} className="me-1" /> Undo
                     </Button>
                     <Button
                       variant="ghost"
@@ -995,7 +995,7 @@ export default function BrandingPage() {
                       title="Redo (Ctrl+Y)"
                       className="h-7 px-2 text-xs"
                     >
-                      <Redo2 size={12} className="mr-1" /> Redo
+                      <Redo2 size={12} className="me-1" /> Redo
                     </Button>
                     <div className="w-px h-4 bg-border" />
                     <Button
@@ -1005,7 +1005,7 @@ export default function BrandingPage() {
                       title="Reset this card type to defaults"
                       className="h-7 px-2 text-xs"
                     >
-                      <RotateCcw size={12} className="mr-1" /> Reset Card
+                      <RotateCcw size={12} className="me-1" /> Reset Card
                     </Button>
 
                     {/* Copy from dropdown */}
@@ -1016,18 +1016,18 @@ export default function BrandingPage() {
                         onClick={() => setCopyFrom(copyFrom ? "" : "open")}
                         className="h-7 px-2 text-xs"
                       >
-                        <Copy size={12} className="mr-1" /> Copy from...
+                        <Copy size={12} className="me-1" /> Copy from...
                       </Button>
                       {copyFrom === "open" && (
                         <>
                           <div className="fixed inset-0 z-40" onClick={() => setCopyFrom("")} />
-                          <div className="absolute top-full left-0 mt-1 bg-card border border-border rounded-lg shadow-xl z-50 py-1 min-w-[160px]">
+                          <div className="absolute top-full start-0 mt-1 bg-card border border-border rounded-lg shadow-xl z-50 py-1 min-w-[160px]">
                             {CARD_TYPES.filter((c) => c.id !== activeCardType).map((ct) => (
                               <button
                                 key={ct.id}
                                 type="button"
                                 onClick={() => handleCopyFrom(ct.id)}
-                                className="w-full text-left px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-accent flex items-center gap-2"
+                                className="w-full text-start px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-accent flex items-center gap-2"
                               >
                                 {ct.icon} {ct.label}
                               </button>
@@ -1046,7 +1046,7 @@ export default function BrandingPage() {
                       onClick={() => setPaletteOpen(!paletteOpen)}
                       className="h-7 px-2 text-xs"
                     >
-                      <Palette size={12} className="mr-1" /> Palette
+                      <Palette size={12} className="me-1" /> Palette
                     </Button>
                   </div>
 
@@ -1128,9 +1128,9 @@ export default function BrandingPage() {
                           onClick={() => toggleGroup(group.id)}
                           className="w-full flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
                         >
-                          {isCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
+                          {isCollapsed ? <ChevronRight className="rtl:-scale-x-100" size={14} /> : <ChevronDown size={14} />}
                           {group.label}
-                          <span className="ml-auto flex items-center gap-2">
+                          <span className="ms-auto flex items-center gap-2">
                             {editedCount > 0 && (
                               <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-medium">
                                 {editedCount} edited
@@ -1228,7 +1228,7 @@ export default function BrandingPage() {
                       )}
                       {!previewUrl && !previewError && !previewLoading && (
                         <div className="flex items-center justify-center text-muted-foreground">
-                          <Loader2 size={20} className="animate-spin mr-2" />
+                          <Loader2 size={20} className="animate-spin me-2" />
                           Loading preview...
                         </div>
                       )}

@@ -835,6 +835,6 @@ export default function SubscriptionsPage() {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale || "en", ["common"])),
+    ...(await serverSideTranslations(locale || "en", ["common", "dashboard"]) /* AI-MODIFIED (2026-11-03): + dashboard (shared dashboard UI text) */),
   },
 })

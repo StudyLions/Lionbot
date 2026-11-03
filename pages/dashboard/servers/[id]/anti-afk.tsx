@@ -380,14 +380,14 @@ export default function AntiAfkPage() {
                         className="w-full bg-gray-800 border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-amber-500/50 resize-none"
                         placeholder="Are you still studying?"
                       />
-                      <p className="text-xs text-gray-500 mt-1 text-right">
+                      <p className="text-xs text-gray-500 mt-1 text-end">
                         {config.warning_message.length}/500
                       </p>
 
                       {/* Live preview */}
                       <div className="mt-3 p-3 bg-gray-800/80 rounded-lg border border-gray-700/50">
                         <p className="text-xs text-gray-500 mb-2 uppercase tracking-wider font-medium">Preview</p>
-                        <div className="bg-[#2b2d31] rounded-md p-3 border-l-4 border-amber-500">
+                        <div className="bg-[#2b2d31] rounded-md p-3 border-s-4 border-amber-500">
                           <div className="flex items-center gap-2 mb-1">
                             <ShieldAlert size={14} className="text-amber-400" />
                             <span className="text-xs font-semibold text-amber-400">Anti AFK Check</span>
@@ -424,7 +424,7 @@ export default function AntiAfkPage() {
                               <button
                                 onClick={() => update({ use_dms: false, prompt_channelid: null })}
                                 className={cn(
-                                  "flex flex-col items-start gap-1 p-4 rounded-lg border transition-all text-left",
+                                  "flex flex-col items-start gap-1 p-4 rounded-lg border transition-all text-start",
                                   mode === "vc"
                                     ? "bg-amber-500/15 border-amber-500/50"
                                     : "bg-gray-800/50 border-gray-700 hover:border-gray-600",
@@ -440,7 +440,7 @@ export default function AntiAfkPage() {
                               <button
                                 onClick={() => update({ use_dms: false, prompt_channelid: "__pending" })}
                                 className={cn(
-                                  "flex flex-col items-start gap-1 p-4 rounded-lg border transition-all text-left",
+                                  "flex flex-col items-start gap-1 p-4 rounded-lg border transition-all text-start",
                                   mode === "custom"
                                     ? "bg-amber-500/15 border-amber-500/50"
                                     : "bg-gray-800/50 border-gray-700 hover:border-gray-600",
@@ -456,7 +456,7 @@ export default function AntiAfkPage() {
                               <button
                                 onClick={() => update({ use_dms: true, prompt_channelid: null })}
                                 className={cn(
-                                  "flex flex-col items-start gap-1 p-4 rounded-lg border transition-all text-left",
+                                  "flex flex-col items-start gap-1 p-4 rounded-lg border transition-all text-start",
                                   mode === "dm"
                                     ? "bg-amber-500/15 border-amber-500/50"
                                     : "bg-gray-800/50 border-gray-700 hover:border-gray-600",

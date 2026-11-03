@@ -151,7 +151,7 @@ function CountrySearch({
                 <button
                   type="button"
                   onClick={() => { onChange(c); setQuery(""); setOpen(false) }}
-                  className="w-full text-left px-3 py-2 text-sm text-foreground hover:bg-muted/80 cursor-pointer first:rounded-t-lg last:rounded-b-lg"
+                  className="w-full text-start px-3 py-2 text-sm text-foreground hover:bg-muted/80 cursor-pointer first:rounded-t-lg last:rounded-b-lg"
                 >
                   {c}
                 </button>
@@ -319,8 +319,8 @@ export default function SurveyWidget() {
       {visible && (
         <div className={cn(
           "fixed z-[60]",
-          "bottom-24 right-4",
-          "max-[639px]:bottom-0 max-[639px]:right-0 max-[639px]:left-0 max-[639px]:w-full"
+          "bottom-24 end-4",
+          "max-[639px]:bottom-0 max-[639px]:end-0 max-[639px]:start-0 max-[639px]:w-full"
         )}>
           {/* Teaser pill (shown when not expanded) */}
           <AnimatePresence>
@@ -364,7 +364,7 @@ export default function SurveyWidget() {
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); dismiss() }}
-                  className="ml-1 text-white/60 hover:text-white cursor-pointer"
+                  className="ms-1 text-white/60 hover:text-white cursor-pointer"
                 >
                   <X size={14} />
                 </button>
@@ -437,7 +437,7 @@ export default function SurveyWidget() {
                       <button
                         type="button"
                         onClick={dismiss}
-                        className="text-muted-foreground hover:text-foreground p-1 -mt-1 -mr-1 cursor-pointer"
+                        className="text-muted-foreground hover:text-foreground p-1 -mt-1 -me-1 cursor-pointer"
                       >
                         <X size={16} />
                       </button>

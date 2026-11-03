@@ -207,7 +207,7 @@ function TypewriterText({ text, id, onComplete }: { text: string; id: string; on
     <span>
       {displayed}
       {displayed.length < text.length && (
-        <span className="inline-block w-0.5 h-4 bg-gray-400 ml-0.5 animate-pulse align-middle" />
+        <span className="inline-block w-0.5 h-4 bg-gray-400 ms-0.5 animate-pulse align-middle" />
       )}
     </span>
   )
@@ -262,7 +262,7 @@ export default function LeoMascot({ pose, message, hintMessage, className = "", 
         transition={{ delay: 0.2, duration: 0.4 }}
         className={`relative ${compact ? "max-w-xs" : "max-w-sm"} bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 shadow-lg`}
       >
-        <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-gray-800 border-l border-t border-gray-700 rotate-45" />
+        <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-gray-800 border-s border-t border-gray-700 rotate-45" />
         <p className={`relative ${compact ? "text-xs" : "text-sm"} text-gray-200 leading-relaxed`}>
           <TypewriterText
             text={displayMessage}

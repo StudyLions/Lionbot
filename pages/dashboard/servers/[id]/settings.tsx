@@ -940,7 +940,7 @@ export default function ServerSettings() {
                   </button>
 
                   {changeDiff.length > 0 && (
-                    <span className="ml-auto text-xs text-amber-400 font-medium">
+                    <span className="ms-auto text-xs text-amber-400 font-medium">
                       {changeDiff.length} unsaved change{changeDiff.length !== 1 ? "s" : ""}
                     </span>
                   )}
@@ -958,7 +958,7 @@ export default function ServerSettings() {
                         key={preset.name}
                         type="button"
                         onClick={() => setPresetPreview(preset)}
-                        className="text-left p-3 rounded-lg border border-border hover:border-primary/40 bg-background/50 hover:bg-accent/10 transition-colors"
+                        className="text-start p-3 rounded-lg border border-border hover:border-primary/40 bg-background/50 hover:bg-accent/10 transition-colors"
                       >
                         <div className="flex items-center gap-2 mb-1.5">
                           <preset.icon size={16} className="text-primary" />

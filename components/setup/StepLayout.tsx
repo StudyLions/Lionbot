@@ -114,7 +114,7 @@ export default function StepLayout({
                 onClick={onBack}
                 className="flex items-center gap-1.5 px-4 py-2 text-sm text-gray-400 hover:text-gray-200 transition-colors rounded-lg hover:bg-gray-800"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-4 h-4 rtl:-scale-x-100" />
                 Back
               </button>
             )}
@@ -144,7 +144,7 @@ export default function StepLayout({
                 ) : (
                   <>
                     {nextLabel}
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="w-4 h-4 rtl:-scale-x-100" />
                   </>
                 )}
               </button>

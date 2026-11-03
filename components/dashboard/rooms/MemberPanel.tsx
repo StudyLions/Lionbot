@@ -150,7 +150,7 @@ export default function MemberPanel({
                 </div>
               )}
               {m.isInVoice && (
-                <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-card flex items-center justify-center">
+                <div className="absolute -bottom-0.5 -end-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-card flex items-center justify-center">
                   <Mic size={6} className="text-white" />
                 </div>
               )}
@@ -240,7 +240,7 @@ function TransferSection({
           <button
             key={m.userId}
             onClick={() => onSelect(m)}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-foreground hover:bg-muted transition-colors text-left"
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-foreground hover:bg-muted transition-colors text-start"
           >
             {m.avatarUrl ? (
               <img src={m.avatarUrl} alt="" className="w-5 h-5 rounded-full" />

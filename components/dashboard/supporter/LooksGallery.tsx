@@ -169,14 +169,14 @@ function LookCard({
       </div>
 
       {disabled && (
-        <div className="absolute top-2 right-2 h-6 w-6 rounded-full bg-black/65 backdrop-blur-sm flex items-center justify-center">
+        <div className="absolute top-2 end-2 h-6 w-6 rounded-full bg-black/65 backdrop-blur-sm flex items-center justify-center">
           <Lock size={11} className="text-white/80" />
         </div>
       )}
 
       {active && (
         <div
-          className="absolute top-2 right-2 h-2.5 w-2.5 rounded-full"
+          className="absolute top-2 end-2 h-2.5 w-2.5 rounded-full"
           style={{
             background: "white",
             boxShadow: `0 0 0 2px ${accent}, 0 0 12px ${accent}`,

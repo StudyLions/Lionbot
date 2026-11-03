@@ -291,12 +291,12 @@ function TierLadder({ ladder, activeOffenseCount, atPermanentTier }: TierLadderP
             >
               T{tier.tier} {tier.label}
             </div>
-            {i < ladder.length - 1 && <ArrowRight size={10} className="text-muted-foreground/40" />}
+            {i < ladder.length - 1 && <ArrowRight size={10} className="text-muted-foreground/40 rtl:-scale-x-100" />}
           </div>
         )
       })}
       {atPermanentTier && (
-        <span className="ml-1 text-[10px] uppercase tracking-wider text-red-400 font-bold">
+        <span className="ms-1 text-[10px] uppercase tracking-wider text-red-400 font-bold">
           Next offense: Permanent
         </span>
       )}
@@ -325,7 +325,7 @@ function BlacklistTypeCard({ kind, entry, onResolveActive }: BlacklistTypeCardPr
       <div className="flex items-center gap-2">
         <Icon size={14} className={a.iconText} />
         <span className="text-sm font-semibold text-foreground">{entry.label}</span>
-        <div className="ml-auto flex items-center gap-1 text-[10px] text-muted-foreground">
+        <div className="ms-auto flex items-center gap-1 text-[10px] text-muted-foreground">
           <span><span className="font-bold text-foreground">{entry.total}</span> total</span>
           <span className="opacity-30">|</span>
           <span><span className="font-bold text-red-400">{entry.active}</span> active</span>
@@ -518,7 +518,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
             <>
               {/* Header */}
               <SheetHeader className="p-6 pb-4 border-b border-border">
-                <div className="flex items-start gap-3 pr-8">
+                <div className="flex items-start gap-3 pe-8">
                   {/* --- AI-MODIFIED (2026-03-24) ---
                       Purpose: Changed avatar from rounded-xl to rounded-full for consistency with other dashboard pages */}
                   {data.member.avatarUrl ? (
@@ -586,7 +586,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                     </div>
                     <div className="bg-muted/30 rounded-xl p-3">
                       <div className="flex items-center gap-1.5 text-cyan-400/70 mb-1"><CheckSquare size={12} /><span className="text-[10px] uppercase tracking-wider">Tasks Done</span></div>
-                      <p className="text-lg font-bold text-foreground">{data.taskStats.totalCompleted}<span className="text-xs text-muted-foreground ml-1">/ {data.taskStats.totalCreated}</span></p>
+                      <p className="text-lg font-bold text-foreground">{data.taskStats.totalCompleted}<span className="text-xs text-muted-foreground ms-1">/ {data.taskStats.totalCreated}</span></p>
                     </div>
                     <div className="bg-muted/30 rounded-xl p-3">
                       <div className="flex items-center gap-1.5 text-indigo-400/70 mb-1"><CalendarCheck size={12} /><span className="text-[10px] uppercase tracking-wider">Attendance</span></div>
@@ -602,7 +602,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                       <span className="text-foreground font-medium truncate">{data.room.name || "Private Room"}</span>
                       <span className="text-warning font-mono text-xs">{data.room.coinBalance} coins</span>
                       <Link href={`/dashboard/servers/${serverId}/rooms?search=${data.member.userId}`}>
-                        <a className="ml-auto text-[10px] text-primary hover:text-primary/80 whitespace-nowrap">Room History →</a>
+                        <a className="ms-auto text-[10px] text-primary hover:text-primary/80 whitespace-nowrap">Room History →</a>
                       </Link>
                     </div>
                   )}
@@ -707,7 +707,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                             <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                               <Badge variant={tl.variant} size="sm">{tl.label}</Badge>
                               <Badge variant={sl.variant} size="sm" dot>{sl.label}</Badge>
-                              <span className="text-[10px] text-muted-foreground ml-auto">{formatDateTime(r.createdAt)}</span>
+                              <span className="text-[10px] text-muted-foreground ms-auto">{formatDateTime(r.createdAt)}</span>
                             </div>
                             {r.content && <p className="text-sm text-foreground/80 mb-1">{r.content}</p>}
                             {/* --- AI-MODIFIED (2026-04-17) ---
@@ -821,7 +821,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
 
                   {blacklistLoading && (
                     <div className="flex items-center justify-center py-10 text-muted-foreground">
-                      <Loader2 size={18} className="animate-spin mr-2" />
+                      <Loader2 size={18} className="animate-spin me-2" />
                       <span className="text-sm">Loading blacklist history...</span>
                     </div>
                   )}
@@ -867,7 +867,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                               {activeIds.length > 1 && (
                                 <button
                                   onClick={() => handleResolveAndRefresh(activeIds)}
-                                  className="ml-auto text-xs px-2.5 py-1.5 rounded-lg bg-red-500/15 text-red-300 border border-red-500/25 hover:bg-red-500/25 flex items-center gap-1.5"
+                                  className="ms-auto text-xs px-2.5 py-1.5 rounded-lg bg-red-500/15 text-red-300 border border-red-500/25 hover:bg-red-500/25 flex items-center gap-1.5"
                                   title="End all currently-active blacklists for this member"
                                 >
                                   <CheckCircle2 size={12} /> End all ({activeIds.length})
@@ -939,7 +939,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                                         )}
                                         <Badge variant={tl.variant} size="sm">{tl.label}</Badge>
                                         <Badge variant={sl.variant} size="sm" dot>{sl.label}</Badge>
-                                        <span className="text-[10px] text-muted-foreground ml-auto">
+                                        <span className="text-[10px] text-muted-foreground ms-auto">
                                           {formatDate(t.createdAt)}
                                         </span>
                                       </div>
@@ -1035,7 +1035,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                     <div className="flex items-center gap-4 px-3 py-2.5 bg-muted/20 rounded-lg text-sm">
                       <span><span className="font-bold text-foreground">{data.schedule.totalAttended}</span> <span className="text-muted-foreground">attended</span></span>
                       <span><span className="font-bold text-foreground">{data.schedule.totalMissed}</span> <span className="text-muted-foreground">missed</span></span>
-                      <span className="ml-auto font-bold text-foreground">{data.schedule.attendanceRate}%</span>
+                      <span className="ms-auto font-bold text-foreground">{data.schedule.attendanceRate}%</span>
                     </div>
                   </div>
 
@@ -1063,7 +1063,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                                   <RotateCcw size={10} /> Refund
                                 </button>
                               )}
-                              <span className="text-[10px] text-muted-foreground/60 ml-auto whitespace-nowrap">{formatDate(t.createdAt)}</span>
+                              <span className="text-[10px] text-muted-foreground/60 ms-auto whitespace-nowrap">{formatDate(t.createdAt)}</span>
                             </div>
                           )
                         })}

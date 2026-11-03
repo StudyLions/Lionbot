@@ -48,10 +48,10 @@ function MockEmbed({ color, bio }: { color: string; bio: string | null }) {
       style={{ background: "#2B2D31" }}
     >
       <div
-        className="absolute left-0 top-0 bottom-0 w-1"
+        className="absolute start-0 top-0 bottom-0 w-1"
         style={{ background: color, boxShadow: `0 0 12px ${color}88` }}
       />
-      <div className="pl-3.5 pr-3 py-2.5">
+      <div className="ps-3.5 pe-3 py-2.5">
         <div className="text-[12px] font-semibold text-white">Daily Study Summary</div>
         <div className="text-[11px] text-[#DBDEE1] mt-0.5 leading-snug">
           You studied <span className="font-bold text-white">2h 14m</span> across 4 sessions.
@@ -152,7 +152,7 @@ export default function ProfileTab({
             <div
               className={cn(
                 "h-5 w-5 rounded-full bg-white transition-transform",
-                prefs.seasonal_effects ? "translate-x-5" : "translate-x-0"
+                prefs.seasonal_effects ? "translate-x-5 rtl:-translate-x-5" : "translate-x-0" /* AI-MODIFIED (2026-11-03): rtl knob moves the other way */
               )}
             />
           </button>
@@ -265,7 +265,7 @@ export default function ProfileTab({
               {timerPrefs.custom_accent_color && (
                 <button
                   onClick={() => onTimerChange({ custom_accent_color: null })}
-                  className="text-[10px] text-muted-foreground hover:text-foreground underline ml-auto"
+                  className="text-[10px] text-muted-foreground hover:text-foreground underline ms-auto"
                 >
                   Reset
                 </button>

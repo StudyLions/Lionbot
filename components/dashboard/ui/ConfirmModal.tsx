@@ -114,7 +114,7 @@ export default function ConfirmModal({
           type="button"
           onClick={onCancel}
           aria-label="Close dialog"
-          className="absolute top-3 right-3 inline-flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute top-3 end-3 inline-flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X size={16} />
         </button>
@@ -123,7 +123,7 @@ export default function ConfirmModal({
             <div className={`p-2 rounded-lg ${colors.bg} ${colors.icon}`}>
               <AlertTriangle size={22} aria-hidden="true" />
             </div>
-            <div className="flex-1 min-w-0 pr-6">
+            <div className="flex-1 min-w-0 pe-6">
               <h3 id={titleId} className="text-base font-semibold text-foreground mb-1">{title}</h3>
               <p id={descId} className="text-sm text-muted-foreground leading-relaxed">{message}</p>
             </div>

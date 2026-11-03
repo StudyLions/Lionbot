@@ -256,13 +256,13 @@ export default function ScheduledSessionsPage() {
                   {/* Month nav */}
                   <div className="flex items-center justify-between px-1">
                     <button onClick={prevMonth} className="p-1.5 rounded-lg hover:bg-accent transition-colors">
-                      <ChevronLeft size={18} className="text-muted-foreground" />
+                      <ChevronLeft size={18} className="text-muted-foreground rtl:-scale-x-100" />
                     </button>
                     <h3 className="text-sm font-semibold text-foreground">
                       {viewDate.toLocaleDateString([], { month: "long", year: "numeric" })}
                     </h3>
                     <button onClick={nextMonth} className="p-1.5 rounded-lg hover:bg-accent transition-colors">
-                      <ChevronRight size={18} className="text-muted-foreground" />
+                      <ChevronRight size={18} className="text-muted-foreground rtl:-scale-x-100" />
                     </button>
                   </div>
 
@@ -300,7 +300,7 @@ export default function ScheduledSessionsPage() {
                             key={i}
                             onClick={() => hasSessions ? setSelectedDay(isSelected ? null : key) : undefined}
                             className={cn(
-                              "relative min-h-[60px] p-1.5 border-b border-r border-border/30 transition-all text-left",
+                              "relative min-h-[60px] p-1.5 border-b border-e border-border/30 transition-all text-start",
                               bgColor,
                               hasSessions && "cursor-pointer hover:brightness-125",
                               isSelected && "ring-1 ring-primary/40",
@@ -349,7 +349,7 @@ export default function ScheduledSessionsPage() {
                     <span className="flex items-center gap-1.5"><span className="w-5 h-1.5 rounded-full bg-red-500/70" /> Missed</span>
                     <span className="flex items-center gap-1.5"><span className="w-5 h-1.5 rounded-full bg-blue-500/70" /> Upcoming</span>
                     {calendarData?.timezone && (
-                      <span className="ml-auto text-muted-foreground/40">Timezone: {calendarData.timezone}</span>
+                      <span className="ms-auto text-muted-foreground/40">Timezone: {calendarData.timezone}</span>
                     )}
                   </div>
 
@@ -459,7 +459,7 @@ export default function ScheduledSessionsPage() {
                                   {formatTime(s.slotTime)} — {formatTime(end.toISOString())}
                                 </p>
                               </div>
-                              <div className="text-right flex-shrink-0">
+                              <div className="text-end flex-shrink-0">
                                 <p className={cn(
                                   "text-xs font-medium",
                                   s.isLive ? "text-emerald-400" : "text-blue-400"
@@ -592,7 +592,7 @@ export default function ScheduledSessionsPage() {
                               {s.totalAttended}/{s.totalBooked}
                             </span>
                             <span className={cn(
-                              "text-[10px] font-medium tabular-nums min-w-[36px] text-right",
+                              "text-[10px] font-medium tabular-nums min-w-[36px] text-end",
                               s.attendanceRate >= 80 ? "text-emerald-400" : s.attendanceRate >= 50 ? "text-amber-400" : "text-red-400",
                             )}>
                               {s.attendanceRate}%

@@ -177,7 +177,7 @@ function UsageHeatmap({ data }: { data: Array<{ dayOfWeek: number; hour: number;
   return (
     <div className="relative">
       <div className="flex gap-1">
-        <div className="flex flex-col gap-1 pr-1 pt-6">
+        <div className="flex flex-col gap-1 pe-1 pt-6">
           {[1, 2, 3, 4, 5, 6, 0].map((d) => (
             <div key={d} className="h-5 flex items-center text-[10px] text-muted-foreground font-medium">
               {DAY_LABELS[d]}
@@ -700,7 +700,7 @@ export default function PomodoroPage() {
                                   <div key={pt.channelid} className="bg-card/50 rounded-lg p-3">
                                     <div className="flex items-center justify-between mb-1">
                                       <span className="text-sm font-medium text-foreground truncate">{pt.prettyName}</span>
-                                      <span className="text-xs font-bold text-amber-400 ml-2 flex-shrink-0">{pt.totalHours}h</span>
+                                      <span className="text-xs font-bold text-amber-400 ms-2 flex-shrink-0">{pt.totalHours}h</span>
                                     </div>
                                     <div className="h-1.5 bg-muted rounded-full overflow-hidden mb-1.5">
                                       <div className="h-full bg-amber-500 rounded-full" style={{ width: `${pct}%` }} />
@@ -728,7 +728,7 @@ export default function PomodoroPage() {
                               <button
                                 key={u.userId}
                                 onClick={() => setPanelUserId(u.userId)}
-                                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-accent transition-colors text-left"
+                                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-accent transition-colors text-start"
                               >
                                 <span className="text-xs font-bold text-muted-foreground w-5">#{i + 1}</span>
                                 <MemberAvatar url={u.avatarUrl} name={u.name} />
@@ -969,7 +969,7 @@ export default function PomodoroPage() {
                             )}
                           >
                             <span className="font-medium">{p.label}</span>
-                            <span className="text-xs ml-1.5 opacity-70">{p.focus}/{p.break}</span>
+                            <span className="text-xs ms-1.5 opacity-70">{p.focus}/{p.break}</span>
                           </button>
                         ))}
                       </div>

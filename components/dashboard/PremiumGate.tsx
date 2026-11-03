@@ -291,7 +291,7 @@ export default function PremiumGate({ title, subtitle, children }: PremiumGatePr
                     <Crown size={16} />
                     {loading === plan.id ? "Redirecting..." : `${symbol}${getServerPremiumPrice(plan.id, currency)}${plan.period}`}
                     {plan.badge && (
-                      <span className="ml-1 px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase tracking-wide">
+                      <span className="ms-1 px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase tracking-wide">
                         {plan.badge}
                       </span>
                     )}

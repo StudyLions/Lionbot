@@ -63,7 +63,7 @@ export default function FundraiserBanner() {
         type="button"
         onClick={dismiss}
         aria-label={t("fundraiser.dismiss")}
-        className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md transition-colors hover:bg-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-950"
+        className="absolute end-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md transition-colors hover:bg-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-950"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>

@@ -175,7 +175,7 @@ export default function GemsPage() {
                           </p>
                           <p className="text-4xl sm:text-5xl font-bold text-amber-50">
                             {(data?.gemBalance ?? 0).toLocaleString()}
-                            <span className="text-2xl font-normal text-amber-200/80 ml-2">gems</span>
+                            <span className="text-2xl font-normal text-amber-200/80 ms-2">gems</span>
                           </p>
                         </div>
                       </div>

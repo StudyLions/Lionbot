@@ -349,8 +349,8 @@ export default function ModerationPage() {
                       <input type="text" placeholder="Search member name or ID..." value={searchInput}
                         onChange={(e) => setSearchInput(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                        className="w-full pl-9 pr-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
-                      <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                        className="w-full ps-9 pe-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
+                      <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                     </div>
                     --- End original code --- */}
                 <SearchInput value={searchInput} onChange={setSearchInput} placeholder="Search member name or ID..." className="flex-1 min-w-[180px] max-w-xs" />
@@ -437,7 +437,7 @@ export default function ModerationPage() {
 
                           {/* Date + expand */}
                           <span className="text-[10px] text-muted-foreground whitespace-nowrap flex-shrink-0">{formatDateTime(t.createdAt)}</span>
-                          {isExpanded ? <ChevronDown size={14} className="text-muted-foreground flex-shrink-0" /> : <ChevronRight size={14} className="text-muted-foreground flex-shrink-0" />}
+                          {isExpanded ? <ChevronDown size={14} className="text-muted-foreground flex-shrink-0" /> : <ChevronRight size={14} className="text-muted-foreground flex-shrink-0 rtl:-scale-x-100" />}
                         </div>
 
                         {/* Expanded details */}
@@ -465,7 +465,7 @@ export default function ModerationPage() {
                               <p className="text-[10px] text-red-400/60">This prevents the member from earning coins/XP in voice channels</p>
                             )}
                             {t.expiry && isActive && (
-                              <p className="text-xs text-muted-foreground"><Clock size={12} className="inline mr-1" />Expires: {formatDateTime(t.expiry)}</p>
+                              <p className="text-xs text-muted-foreground"><Clock size={12} className="inline me-1" />Expires: {formatDateTime(t.expiry)}</p>
                             )}
                             {t.duration != null && (
                               <p className="text-xs text-muted-foreground">Duration: {Math.round(t.duration / 3600)}h</p>
@@ -483,13 +483,13 @@ export default function ModerationPage() {
                               {isActive && (
                                 <button
                                   onClick={() => setResolveTarget([t.id])}
-                                  className="ml-auto text-xs px-2.5 py-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg hover:bg-emerald-500/15 transition-colors flex items-center gap-1.5"
+                                  className="ms-auto text-xs px-2.5 py-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg hover:bg-emerald-500/15 transition-colors flex items-center gap-1.5"
                                 >
                                   <CheckCircle2 size={12} /> {resolveButtonLabels[t.type] || "Resolve"}
                                 </button>
                               )}
                               {t.state === "EXPIRED" && (
-                                <p className="ml-auto text-[10px] text-muted-foreground/50">Already expired</p>
+                                <p className="ms-auto text-[10px] text-muted-foreground/50">Already expired</p>
                               )}
                             </div>
                           </div>
@@ -509,10 +509,10 @@ export default function ModerationPage() {
                       <span>Page {pagination.page} of {pagination.totalPages} ({pagination.total} records)</span>
                       <div className="flex gap-2">
                         <button onClick={() => setCurrentPage((p) => p - 1)} ...>
-                          <ChevronLeft size={14} /> Previous
+                          <ChevronLeft className="rtl:-scale-x-100" size={14} /> Previous
                         </button>
                         <button onClick={() => setCurrentPage((p) => p + 1)} ...>
-                          Next <ChevronRight size={14} />
+                          Next <ChevronRight className="rtl:-scale-x-100" size={14} />
                         </button>
                       </div>
                     </div>

@@ -132,7 +132,7 @@ function StyleCard({
         ))}
       </div>
 
-      <div className="absolute bottom-0 left-0 right-0 px-3 py-2 bg-gradient-to-t from-black/65 to-transparent">
+      <div className="absolute bottom-0 start-0 end-0 px-3 py-2 bg-gradient-to-t from-black/65 to-transparent">
         <div className="flex items-center justify-between">
           <span
             className={cn(
@@ -343,7 +343,7 @@ export default function MotionTab({ prefs, onChange, defaultParticleColor }: Mot
                 key={key}
                 onClick={() => onChange({ [key]: !checked } as Partial<CardPreferences>)}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-xl border text-left transition-all",
+                  "flex items-center gap-3 px-3 py-2.5 rounded-xl border text-start transition-all",
                   checked
                     ? "border-primary/40 bg-primary/5"
                     : "border-border/40 hover:border-border/60"
@@ -377,7 +377,7 @@ export default function MotionTab({ prefs, onChange, defaultParticleColor }: Mot
                   <div
                     className={cn(
                       "h-4 w-4 rounded-full bg-white transition-transform",
-                      checked ? "translate-x-4" : "translate-x-0"
+                      checked ? "translate-x-4 rtl:-translate-x-4" : "translate-x-0" /* AI-MODIFIED (2026-11-03): rtl knob moves the other way */
                     )}
                   />
                 </div>

@@ -151,7 +151,7 @@ export default function SessionBlock({
         <div
           role="slider"
           aria-label="Resize duration"
-          className="w-2 flex-shrink-0 cursor-ew-resize bg-white/20 hover:bg-white/40 border-l border-white/20 touch-none"
+          className="w-2 flex-shrink-0 cursor-ew-resize bg-white/20 hover:bg-white/40 border-s border-white/20 touch-none"
           onPointerDown={onResizePointerDown}
         />
       )}

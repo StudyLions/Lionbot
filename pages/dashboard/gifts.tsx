@@ -305,7 +305,7 @@ function SentRow({ g }: { g: SentGift }) {
   return (
     <li
       className={`rounded-xl border bg-card p-4 ${
-        isPending ? "border-l-2 border-l-amber-500/60 border-border" : "border-border"
+        isPending ? "border-s-2 border-s-amber-500/60 border-border" : "border-border"
       }`}
     >
       <div className="flex items-start gap-3">
@@ -339,7 +339,7 @@ function SentRow({ g }: { g: SentGift }) {
           </div>
 
           {g.giftMessage && (
-            <p className="mt-1.5 text-xs italic text-muted-foreground border-l-2 border-amber-500/30 pl-2">
+            <p className="mt-1.5 text-xs italic text-muted-foreground border-s-2 border-amber-500/30 ps-2">
               "{g.giftMessage}"
             </p>
           )}
@@ -420,7 +420,7 @@ function ReceivedRow({ g }: { g: ReceivedGift }) {
           </div>
 
           {g.giftMessage && (
-            <p className="mt-1.5 text-xs italic text-muted-foreground border-l-2 border-amber-500/30 pl-2">
+            <p className="mt-1.5 text-xs italic text-muted-foreground border-s-2 border-amber-500/30 ps-2">
               "{g.giftMessage}"
             </p>
           )}
@@ -448,6 +448,6 @@ function ReceivedRow({ g }: { g: ReceivedGift }) {
 
 export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["common"])),
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"]) /* AI-MODIFIED (2026-11-03): + dashboard (shared dashboard UI text) */),
   },
 })

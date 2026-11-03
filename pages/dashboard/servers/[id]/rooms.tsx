@@ -190,7 +190,7 @@ function UsageHeatmap({ data }: { data: Array<{ dow: number; hour: number; count
       </div>
       {grid.map((row, di) => (
         <div key={di} className="flex gap-px items-center">
-          <div className="w-8 text-[9px] text-muted-foreground/60 text-right pr-1">{days[di]}</div>
+          <div className="w-8 text-[9px] text-muted-foreground/60 text-end pe-1">{days[di]}</div>
           {row.map((v, hi) => (
             <div
               key={hi}
@@ -356,7 +356,7 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
               <span className="text-foreground">{e.displayName}</span>
               <span className="text-muted-foreground">studied {formatStudyHours(e.durationSeconds)}</span>
               {e.tag && <Badge variant="default" size="sm">{e.tag}</Badge>}
-              <span className="text-muted-foreground/60 ml-auto">{relativeTime(e.timestamp)}</span>
+              <span className="text-muted-foreground/60 ms-auto">{relativeTime(e.timestamp)}</span>
             </div>
           ))}
         </div>
@@ -371,7 +371,7 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
               <Shield size={10} className="text-muted-foreground flex-shrink-0" />
               <span className="text-foreground font-medium">{e.adminName}</span>
               <span className="text-muted-foreground">{ACTION_LABELS[e.action] || e.action}</span>
-              <span className="text-muted-foreground/60 ml-auto">{relativeTime(e.createdAt)}</span>
+              <span className="text-muted-foreground/60 ms-auto">{relativeTime(e.createdAt)}</span>
             </div>
           ))}
         </div>
@@ -498,7 +498,7 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
               {[7, 14, 30].map((d) => (
                 <button key={d} disabled={actionLoading} onClick={() => doAction("extend_free", { amount: d * room.rentPrice })}
                   className="px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/20 disabled:opacity-50">
-                  +{d}d <span className="text-muted-foreground ml-1">({(d * room.rentPrice).toLocaleString()})</span>
+                  +{d}d <span className="text-muted-foreground ms-1">({(d * room.rentPrice).toLocaleString()})</span>
                 </button>
               ))}
             </div>
@@ -738,7 +738,7 @@ export default function AdminRoomsPage() {
                           <p className="text-sm text-muted-foreground text-center py-4">No study data yet</p>
                         ) : stats.topRooms.map((r, i) => (
                           <div key={r.channelId} className="flex items-center gap-3 py-1">
-                            <span className="text-xs text-muted-foreground w-4 text-right">#{i + 1}</span>
+                            <span className="text-xs text-muted-foreground w-4 text-end">#{i + 1}</span>
                             {r.ownerAvatar ? <img src={r.ownerAvatar} alt="" className="w-6 h-6 rounded-full" /> : <div className="w-6 h-6 rounded-full bg-muted" />}
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-medium text-foreground truncate">{r.name}</p>
@@ -790,10 +790,10 @@ export default function AdminRoomsPage() {
                       ))}
                     </div>
                     <div className="relative flex-1 min-w-[200px]">
-                      <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                      <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                       <input type="text" placeholder="Search by name or owner ID..."
                         value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }}
-                        className="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground" />
+                        className="w-full ps-9 pe-3 py-1.5 text-sm rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground" />
                     </div>
                     <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1) }}
                       className="px-3 py-1.5 text-xs rounded-lg bg-background border border-border text-foreground">
@@ -848,7 +848,7 @@ export default function AdminRoomsPage() {
                               </div>
                               <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
                                 <span>Owner: {room.owner.displayName}</span>
-                                <span><Users size={9} className="inline mr-0.5" />{room.memberCount}</span>
+                                <span><Users size={9} className="inline me-0.5" />{room.memberCount}</span>
                                 {room.createdAt && <span>{relativeTime(room.createdAt)}</span>}
                                 {/* --- AI-MODIFIED (2026-04-06) --- */}
                                 {/* Purpose: Show last activity timestamp for inactivity tracking */}
@@ -858,12 +858,12 @@ export default function AdminRoomsPage() {
                             </div>
                             <div className="flex items-center gap-3 flex-shrink-0">
                               {room.isLive && room.liveUsers.length > 0 && (
-                                <div className="flex -space-x-1.5">
+                                <div className="flex -space-x-1.5 rtl:space-x-reverse">
                                   {room.liveUsers.slice(0, 3).map((u) => (
                                     u.avatarUrl ? <img key={u.userId} src={u.avatarUrl} alt="" className="w-5 h-5 rounded-full border border-card" title={u.displayName} />
                                     : <div key={u.userId} className="w-5 h-5 rounded-full bg-muted border border-card" title={u.displayName} />
                                   ))}
-                                  {room.liveUsers.length > 3 && <span className="text-[9px] text-muted-foreground ml-1">+{room.liveUsers.length - 3}</span>}
+                                  {room.liveUsers.length > 3 && <span className="text-[9px] text-muted-foreground ms-1">+{room.liveUsers.length - 3}</span>}
                                 </div>
                               )}
                               {!room.deletedAt && (
@@ -897,10 +897,10 @@ export default function AdminRoomsPage() {
                     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl bg-card border border-border shadow-xl">
                       <span className="text-sm font-medium text-foreground">{selectedRooms.size} selected</span>
                       <button onClick={() => setShowBulkConfirm("close")} className="px-3 py-1.5 text-xs font-medium rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20">
-                        <Trash2 size={12} className="inline mr-1" />Close All
+                        <Trash2 size={12} className="inline me-1" />Close All
                       </button>
                       <button onClick={() => setShowBulkConfirm("adjust")} className="px-3 py-1.5 text-xs font-medium rounded-lg bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 border border-amber-500/20">
-                        <Coins size={12} className="inline mr-1" />Adjust Balance
+                        <Coins size={12} className="inline me-1" />Adjust Balance
                       </button>
                       <button onClick={() => setSelectedRooms(new Set())} className="text-muted-foreground hover:text-foreground p-1"><X size={14} /></button>
                     </div>

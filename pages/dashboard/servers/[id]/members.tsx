@@ -136,13 +136,13 @@ function ActionMenu({ isOpen, onToggle, onClose, onView, onWarn, onCoins, onRese
         <>
           <div className="fixed inset-0 z-[90]" onClick={onClose} />
           <div className="fixed z-[95] w-44 bg-card border border-border rounded-lg shadow-xl py-1" style={{ top: pos.top, left: pos.left }}>
-            <button onClick={onView} className="w-full text-left px-3 py-2 text-sm text-foreground hover:bg-accent flex items-center gap-2"><Eye size={14} /> View Profile</button>
-            <button onClick={onWarn} className="w-full text-left px-3 py-2 text-sm text-amber-400 hover:bg-accent flex items-center gap-2"><AlertTriangle size={14} /> Add Warning</button>
-            <button onClick={onCoins} className="w-full text-left px-3 py-2 text-sm text-amber-400 hover:bg-accent flex items-center gap-2"><Coins size={14} /> Adjust Coins</button>
+            <button onClick={onView} className="w-full text-start px-3 py-2 text-sm text-foreground hover:bg-accent flex items-center gap-2"><Eye size={14} /> View Profile</button>
+            <button onClick={onWarn} className="w-full text-start px-3 py-2 text-sm text-amber-400 hover:bg-accent flex items-center gap-2"><AlertTriangle size={14} /> Add Warning</button>
+            <button onClick={onCoins} className="w-full text-start px-3 py-2 text-sm text-amber-400 hover:bg-accent flex items-center gap-2"><Coins size={14} /> Adjust Coins</button>
             {isAdmin && onReset && (
               <>
                 <div className="my-1 border-t border-border/50" />
-                <button onClick={onReset} className="w-full text-left px-3 py-2 text-sm text-red-400 hover:bg-accent flex items-center gap-2"><RotateCcw size={14} /> Reset stats...</button>
+                <button onClick={onReset} className="w-full text-start px-3 py-2 text-sm text-red-400 hover:bg-accent flex items-center gap-2"><RotateCcw size={14} /> Reset stats...</button>
               </>
             )}
           </div>
@@ -318,8 +318,8 @@ export default function MembersPage() {
                     <div className="relative flex-1 min-w-[180px] max-w-sm">
                       <input type="text" placeholder="Search by name or user ID..." value={searchInput}
                         onChange={(e) => setSearchInput(e.target.value)}
-                        className="w-full pl-9 pr-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
-                      <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                        className="w-full ps-9 pe-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
+                      <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                     </div>
                     --- End original code --- */}
                 <SearchInput value={searchInput} onChange={setSearchInput} placeholder="Search by name or user ID..." className="flex-1 min-w-[180px] max-w-sm" />
@@ -328,13 +328,13 @@ export default function MembersPage() {
                   <select
                     value={filter}
                     onChange={(e) => { setFilter(e.target.value); setCurrentPage(1) }}
-                    className="appearance-none pl-8 pr-8 py-2 bg-card border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer"
+                    className="appearance-none ps-8 pe-8 py-2 bg-card border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer"
                   >
                     {filterOptions.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
                     ))}
                   </select>
-                  <Filter size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                  <Filter size={14} className="absolute start-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
                 </div>
                 <button
                   onClick={exportCSV}
@@ -364,10 +364,10 @@ export default function MembersPage() {
                         <th className="w-10 py-3 px-3">
                           <input type="checkbox" checked={members.length > 0 && selectedIds.size === members.length} onChange={toggleAll} className="rounded border-border accent-primary" />
                         </th>
-                        <th className="text-left py-3 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">Member</th>
-                        <th className="text-right py-3 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider hidden sm:table-cell">Study</th>
-                        <th className="text-right py-3 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider hidden sm:table-cell">Coins</th>
-                        <th className="text-right py-3 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider hidden md:table-cell">Last Active</th>
+                        <th className="text-start py-3 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">Member</th>
+                        <th className="text-end py-3 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider hidden sm:table-cell">Study</th>
+                        <th className="text-end py-3 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider hidden sm:table-cell">Coins</th>
+                        <th className="text-end py-3 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider hidden md:table-cell">Last Active</th>
                         <th className="w-10 py-3 px-3"></th>
                       </tr>
                     </thead>
@@ -389,7 +389,7 @@ export default function MembersPage() {
                                 hasRestriction ? "bg-red-500/5" : selectedIds.has(m.userId) ? "bg-primary/10" : "hover:bg-accent"
                               }`}
                             >
-                              <td className={`py-2.5 px-3 ${hasRestriction ? "border-l-3 border-l-red-500/70" : ""}`} onClick={(e) => e.stopPropagation()}>
+                              <td className={`py-2.5 px-3 ${hasRestriction ? "border-s-3 border-s-red-500/70" : ""}`} onClick={(e) => e.stopPropagation()}>
                                 <input type="checkbox" checked={selectedIds.has(m.userId)} onChange={() => toggleSelect(m.userId)} className="rounded border-border accent-primary" />
                               </td>
                               <td className="py-2.5 px-3">
@@ -397,7 +397,7 @@ export default function MembersPage() {
                                   <div className="relative flex-shrink-0">
                                     <img src={m.avatarUrl} alt="" className="w-8 h-8 rounded-full object-cover" loading="lazy" onError={(e) => { e.currentTarget.src = `https://cdn.discordapp.com/embed/avatars/${Number(BigInt(m.userId) % BigInt(5))}.png` }} />
                                     {isActive && (
-                                      <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
+                                      <span className="absolute -bottom-0.5 -end-0.5 flex h-3 w-3">
                                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                                         <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-card" />
                                       </span>
@@ -416,13 +416,13 @@ export default function MembersPage() {
                                   </div>
                                 </div>
                               </td>
-                              <td className="py-2.5 px-3 text-right hidden sm:table-cell">
+                              <td className="py-2.5 px-3 text-end hidden sm:table-cell">
                                 <span className="text-success font-mono text-sm">{m.trackedTimeHours}h</span>
                               </td>
-                              <td className="py-2.5 px-3 text-right hidden sm:table-cell">
+                              <td className="py-2.5 px-3 text-end hidden sm:table-cell">
                                 <span className="text-warning font-mono text-sm">{m.coins.toLocaleString()}</span>
                               </td>
-                              <td className="py-2.5 px-3 text-right hidden md:table-cell">
+                              <td className="py-2.5 px-3 text-end hidden md:table-cell">
                                 <span className={`text-sm ${isActive ? "text-emerald-400" : "text-muted-foreground"}`}>
                                   {/* --- AI-REPLACED (2026-03-24) --- */}
 {/* Reason: Use shared relativeTime, handle null for "--" */}
@@ -464,10 +464,10 @@ export default function MembersPage() {
                       <span>Page {pagination.page} of {pagination.totalPages}</span>
                       <div className="flex gap-2">
                         <button onClick={() => setCurrentPage((p) => p - 1)} disabled={pagination.page <= 1} className="...">
-                          <ChevronLeft size={14} /> Previous
+                          <ChevronLeft className="rtl:-scale-x-100" size={14} /> Previous
                         </button>
                         <button onClick={() => setCurrentPage((p) => p + 1)} disabled={pagination.page >= pagination.totalPages} className="...">
-                          Next <ChevronRight size={14} />
+                          Next <ChevronRight className="rtl:-scale-x-100" size={14} />
                         </button>
                       </div>
                     </div>

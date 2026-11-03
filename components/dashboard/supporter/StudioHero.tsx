@@ -143,7 +143,7 @@ export default function StudioHero({
                     />
                   </div>
                   {sub.cancelAtPeriodEnd && (
-                    <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/20 text-amber-400">
+                    <span className="ms-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/20 text-amber-400">
                       <AlertTriangle size={10} />
                       Cancelling
                     </span>
@@ -209,7 +209,7 @@ export default function StudioHero({
                   onClick={openPortal}
                   disabled={portalLoading}
                 >
-                  <ExternalLink size={14} className="mr-1.5" />
+                  <ExternalLink size={14} className="me-1.5" />
                   {portalLoading ? "Opening\u2026" : "Manage subscription"}
                 </Button>
                 <div className="flex gap-2">
@@ -219,7 +219,7 @@ export default function StudioHero({
                     onClick={onSurpriseMe}
                     title="Apply a random curated look"
                   >
-                    <Shuffle size={14} className="mr-1.5" />
+                    <Shuffle size={14} className="me-1.5" />
                     Surprise me
                   </Button>
                   <Button
@@ -228,7 +228,7 @@ export default function StudioHero({
                     onClick={onReset}
                     title="Reset all card effects to default"
                   >
-                    <RotateCcw size={14} className="mr-1.5" />
+                    <RotateCcw size={14} className="me-1.5" />
                     Reset
                   </Button>
                 </div>
@@ -244,7 +244,7 @@ export default function StudioHero({
                   }}
                 >
                   View plans
-                  <ChevronRight size={16} className="ml-1" />
+                  <ChevronRight size={16} className="ms-1 rtl:-scale-x-100" />
                 </Button>
               </Link>
             )}

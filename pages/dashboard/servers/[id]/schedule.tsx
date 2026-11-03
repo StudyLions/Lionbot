@@ -162,7 +162,7 @@ function BookingHeatmap({ data }: { data: Array<{ dayOfWeek: number; hour: numbe
   return (
     <div className="relative">
       <div className="flex gap-1">
-        <div className="flex flex-col gap-1 pr-1 pt-6">
+        <div className="flex flex-col gap-1 pe-1 pt-6">
           {[1, 2, 3, 4, 5, 6, 0].map((d) => (
             <div key={d} className="h-5 flex items-center text-[10px] text-muted-foreground font-medium">
               {DAY_LABELS[d]}
@@ -519,7 +519,7 @@ export default function SchedulePage() {
                                       </button>
                                     ))}
                                     {s.members.length > 8 && (
-                                      <span className="text-xs text-muted-foreground ml-1">+{s.members.length - 8}</span>
+                                      <span className="text-xs text-muted-foreground ms-1">+{s.members.length - 8}</span>
                                     )}
                                   </div>
                                 </div>
@@ -545,13 +545,13 @@ export default function SchedulePage() {
                             <p className="text-2xl font-bold text-red-400">{stats.coinFlow.totalSpent.toLocaleString()}</p>
                             <p className="text-xs text-muted-foreground">coins collected</p>
                           </div>
-                          <ArrowRight size={24} className="text-muted-foreground/40" />
+                          <ArrowRight size={24} className="text-muted-foreground/40 rtl:-scale-x-100" />
                           <div className="text-center">
                             <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Rewards Paid</p>
                             <p className="text-2xl font-bold text-emerald-400">{stats.coinFlow.totalEarned.toLocaleString()}</p>
                             <p className="text-xs text-muted-foreground">coins distributed</p>
                           </div>
-                          <ArrowRight size={24} className="text-muted-foreground/40" />
+                          <ArrowRight size={24} className="text-muted-foreground/40 rtl:-scale-x-100" />
                           <div className="text-center">
                             <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Net Flow</p>
                             <p className={`text-2xl font-bold ${stats.coinFlow.netFlow >= 0 ? "text-emerald-400" : "text-red-400"}`}>
@@ -633,7 +633,7 @@ export default function SchedulePage() {
                                 <button key={i}
                                   onClick={() => daySessions.length > 0 ? setCalSelectedDay(isSelected ? null : k) : undefined}
                                   className={[
-                                    "relative min-h-[52px] p-1.5 border-b border-r border-border/30 transition-colors text-left",
+                                    "relative min-h-[52px] p-1.5 border-b border-e border-border/30 transition-colors text-start",
                                     inMonth ? "bg-card" : "bg-muted/30",
                                     daySessions.length > 0 ? "cursor-pointer hover:bg-accent/50" : "",
                                     isSelected ? "bg-primary/10 ring-1 ring-primary/30" : "",
@@ -688,7 +688,7 @@ export default function SchedulePage() {
                                   ].join(" ")}>
                                     {s.closedAt ? `${s.attendanceRate}%` : "Open"}
                                   </span>
-                                  <div className="flex -space-x-1.5">
+                                  <div className="flex -space-x-1.5 rtl:space-x-reverse">
                                     {s.members.slice(0, 5).map((m) => (
                                       <img key={m.userId} src={m.avatarUrl} alt="" className="w-5 h-5 rounded-full ring-1 ring-card" />
                                     ))}
@@ -740,7 +740,7 @@ export default function SchedulePage() {
                           <div key={s.slotid} className="bg-card/50 border border-border rounded-xl overflow-hidden">
                             <button
                               onClick={() => toggleSession(s.slotid)}
-                              className="w-full p-4 flex items-center gap-4 hover:bg-accent transition-colors text-left"
+                              className="w-full p-4 flex items-center gap-4 hover:bg-accent transition-colors text-start"
                             >
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 mb-1">
@@ -773,7 +773,7 @@ export default function SchedulePage() {
                                   <div className="space-y-2">
                                     {s.members.map((m) => (
                                       <div key={m.userId} className="flex items-center gap-3 py-1">
-                                        <button onClick={() => setPanelUserId(m.userId)} className="flex items-center gap-2 min-w-0 flex-1 hover:opacity-80 text-left">
+                                        <button onClick={() => setPanelUserId(m.userId)} className="flex items-center gap-2 min-w-0 flex-1 hover:opacity-80 text-start">
                                           <MemberAvatar url={m.avatarUrl} name={m.name} size={24} />
                                           <span className="text-sm text-foreground truncate">{m.name}</span>
                                         </button>
@@ -802,11 +802,11 @@ export default function SchedulePage() {
                           {totalHistoryPages > 1 && (
                             <div className="flex items-center justify-center gap-2 pt-2">
                               <button onClick={() => setHistoryPage((p) => Math.max(1, p - 1))} disabled={historyPage <= 1} ...>
-                                <ChevronLeft size={16} />
+                                <ChevronLeft className="rtl:-scale-x-100" size={16} />
                               </button>
                               <span>Page {historyPage} of {totalHistoryPages}</span>
                               <button onClick={() => setHistoryPage((p) => Math.min(totalHistoryPages, p + 1))} disabled={historyPage >= totalHistoryPages} ...>
-                                <ChevronRight size={16} />
+                                <ChevronRight className="rtl:-scale-x-100" size={16} />
                               </button>
                             </div>
                           )}
@@ -847,7 +847,7 @@ export default function SchedulePage() {
                               <button
                                 key={m.userId}
                                 onClick={() => setPanelUserId(m.userId)}
-                                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-accent/40 transition-colors text-left"
+                                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-accent/40 transition-colors text-start"
                               >
                                 <span className="text-xs font-bold text-muted-foreground w-5">#{i + 1}</span>
                                 <MemberAvatar url={m.avatarUrl} name={m.name} />
@@ -874,7 +874,7 @@ export default function SchedulePage() {
                               <button
                                 key={m.userId}
                                 onClick={() => setPanelUserId(m.userId)}
-                                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-accent/40 transition-colors text-left"
+                                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-accent/40 transition-colors text-start"
                               >
                                 <span className="text-xs font-bold text-muted-foreground w-5">#{i + 1}</span>
                                 <MemberAvatar url={m.avatarUrl} name={m.name} />
@@ -896,7 +896,7 @@ export default function SchedulePage() {
                               <button
                                 key={m.userId}
                                 onClick={() => setPanelUserId(m.userId)}
-                                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-accent/40 transition-colors text-left"
+                                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-accent/40 transition-colors text-start"
                               >
                                 <span className="text-xs font-bold text-muted-foreground w-5">#{i + 1}</span>
                                 <MemberAvatar url={m.avatarUrl} name={m.name} />

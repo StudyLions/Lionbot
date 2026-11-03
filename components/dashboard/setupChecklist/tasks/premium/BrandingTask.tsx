@@ -120,7 +120,7 @@ export default function BrandingTask({ guildId, open, onClose, onComplete, onSki
               type="button"
               onClick={() => pick(skin)}
               disabled={saving}
-              className={`text-left rounded-lg border px-3 py-2.5 transition-colors min-h-[64px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              className={`text-start rounded-lg border px-3 py-2.5 transition-colors min-h-[64px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 checked ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-muted/50"
               }`}
               aria-pressed={checked}

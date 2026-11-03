@@ -110,7 +110,7 @@ function NavBadge({ kind }: { kind: "NEW" | "BETA" }) {
   return (
     <span
       className={cn(
-        "ml-1 inline-flex items-center rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none tracking-wide",
+        "ms-1 inline-flex items-center rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none tracking-wide",
         kind === "NEW"
           ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
           : "bg-amber-500/15 text-amber-400 border-amber-500/30"
@@ -320,7 +320,7 @@ export default function Header() {
               href={INVITE_URL}
               target="_blank"
               rel="noreferrer"
-              className="ml-0.5 px-4 py-2 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors inline-flex items-center gap-2 shadow-sm shadow-primary/20"
+              className="ms-0.5 px-4 py-2 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors inline-flex items-center gap-2 shadow-sm shadow-primary/20"
             >
               <Bot className="h-4 w-4" />
               {t("nav.inviteBot")}
@@ -503,7 +503,7 @@ export default function Header() {
                                 <Link key={child.href} href={child.href}>
                                   <a
                                     className={cn(
-                                      "flex items-center gap-3 px-3 py-3 pl-5 rounded-md text-sm font-medium transition-colors",
+                                      "flex items-center gap-3 px-3 py-3 ps-5 rounded-md text-sm font-medium transition-colors",
                                       isActive(child.href)
                                         ? "text-foreground bg-accent"
                                         : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
@@ -530,7 +530,7 @@ export default function Header() {
                         >
                           <Icon className="h-4 w-4 opacity-70" />
                           {t(link.labelKey)}
-                          <ExternalLink className="h-3 w-3 opacity-50 ml-auto" />
+                          <ExternalLink className="h-3 w-3 opacity-50 ms-auto" />
                         </a>
                       ) : (
                         <Link key={link.href} href={link.href}>
@@ -582,7 +582,7 @@ export default function Header() {
                     >
                       <Bot className="h-4 w-4" />
                       {t("nav.inviteBot")}
-                      <ExternalLink className="h-3 w-3 opacity-50 ml-auto" />
+                      <ExternalLink className="h-3 w-3 opacity-50 ms-auto" />
                     </a>
 
                     {session && (

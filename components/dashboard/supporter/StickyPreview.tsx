@@ -262,7 +262,7 @@ export default function StickyPreview({
                       <ImageOff size={22} className="text-rose-300" />
                       <span className="text-[12px] text-[#DBDEE1]">{previewError}</span>
                       <Button variant="ghost" size="sm" onClick={onRefresh} className="mt-1 h-7 text-[11px]">
-                        <RefreshCw size={11} className="mr-1" /> Try again
+                        <RefreshCw size={11} className="me-1" /> Try again
                       </Button>
                     </div>
                   </div>

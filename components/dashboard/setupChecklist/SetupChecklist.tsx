@@ -471,7 +471,7 @@ export default function SetupChecklist({ guildId }: Props) {
                 type="button"
                 onClick={() => setConfirmDismissAll(true)}
                 disabled={bulkSkipping}
-                className="shrink-0 inline-flex items-center min-h-[32px] px-2 -mr-2 text-[11px] text-muted-foreground/90 hover:text-foreground/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md whitespace-nowrap"
+                className="shrink-0 inline-flex items-center min-h-[32px] px-2 -me-2 text-[11px] text-muted-foreground/90 hover:text-foreground/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md whitespace-nowrap"
               >
                 I've already set this up
               </button>
@@ -557,7 +557,7 @@ export default function SetupChecklist({ guildId }: Props) {
                         id={triggerId}
                         type="button"
                         onClick={() => setOpenTask(task.id)}
-                        className="w-full text-left min-h-[44px] -my-2 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+                        className="w-full text-start min-h-[44px] -my-2 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
                         aria-label={`${task.title}: ${task.summary}. Status: ${status}.`}
                       >
                         <div className="flex items-center gap-2 flex-wrap">
@@ -609,7 +609,7 @@ export default function SetupChecklist({ guildId }: Props) {
                         className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
                         aria-label={`Open ${task.title}`}
                       >
-                        <ChevronRight size={18} aria-hidden="true" />
+                        <ChevronRight className="rtl:-scale-x-100" size={18} aria-hidden="true" />
                       </button>
                     </div>
                   </div>

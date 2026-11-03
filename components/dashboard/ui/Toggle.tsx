@@ -54,7 +54,7 @@ export default function Toggle({ checked, onChange, label, disabled = false, id,
             pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-md
             transform motion-safe:transition-transform motion-safe:duration-200 ease-out
             group-active:motion-safe:scale-90
-            ${checked ? "translate-x-5" : "translate-x-0"}
+            ${checked ? "translate-x-5 rtl:-translate-x-5" : "translate-x-0"}
           `}
         />
       </button>

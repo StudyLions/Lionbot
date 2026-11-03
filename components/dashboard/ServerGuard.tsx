@@ -138,7 +138,7 @@ export default function ServerGuard({ children, requiredLevel }: ServerGuardProp
           </p>
           <Link href="/dashboard/servers">
             <span className="inline-flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors mt-2">
-              <ArrowLeft size={14} />
+              <ArrowLeft className="rtl:-scale-x-100" size={14} />
               Back to your servers
             </span>
           </Link>

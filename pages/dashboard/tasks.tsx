@@ -422,7 +422,7 @@ export default function TasksPage() {
                         <button key={tab.key} onClick={() => setFilter(tab.key)}
                           className={cn("px-3 py-1.5 rounded-md text-xs font-medium transition-colors", ...)}>
                           {tab.label}
-                          <span className={cn("ml-1.5 text-[10px] px-1 py-0.5 rounded-full", ...)}>{tab.count}</span>
+                          <span className={cn("ms-1.5 text-[10px] px-1 py-0.5 rounded-full", ...)}>{tab.count}</span>
                         </button>
                       ))}
                     </div>
@@ -460,7 +460,7 @@ export default function TasksPage() {
                         : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                     )}
                   >
-                    <SquareCheck size={12} className="inline mr-1" />
+                    <SquareCheck size={12} className="inline me-1" />
                     {selectMode ? "Cancel" : "Select"}
                   </button>
                 </div>
@@ -476,7 +476,7 @@ export default function TasksPage() {
                     onClick={() => setBulkDeleteConfirm(true)}
                     className="px-3 py-1.5 rounded-lg bg-destructive/15 text-destructive hover:bg-destructive/25 text-xs font-medium transition-colors"
                   >
-                    <Trash2 size={12} className="inline mr-1" />
+                    <Trash2 size={12} className="inline me-1" />
                     Delete
                   </button>
                 </div>
@@ -551,7 +551,7 @@ export default function TasksPage() {
                           <button
                             key={t.id}
                             onClick={() => { setSelectedParentId(t.id); setParentDropdown(false) }}
-                            className="w-full text-left px-2 py-1 rounded text-xs text-foreground/80 hover:bg-muted/50 truncate transition-colors"
+                            className="w-full text-start px-2 py-1 rounded text-xs text-foreground/80 hover:bg-muted/50 truncate transition-colors"
                           >
                             {t.content}
                           </button>
@@ -639,7 +639,7 @@ export default function TasksPage() {
 
                         {/* Subtasks */}
                         {children.length > 0 && !isCollapsed && (
-                          <div className="ml-7 border-l border-border/40 pl-3 space-y-0.5 mt-0.5">
+                          <div className="ms-7 border-s border-border/40 ps-3 space-y-0.5 mt-0.5">
                             {filteredChildren.map(child => (
                               <TaskRow
                                 key={child.id}
@@ -669,7 +669,7 @@ export default function TasksPage() {
 
                         {/* Inline subtask add */}
                         {addingSubtaskFor === task.id && (
-                          <div className="ml-7 border-l border-border/40 pl-3 mt-0.5">
+                          <div className="ms-7 border-s border-border/40 ps-3 mt-0.5">
                             <div className="flex items-center gap-2 p-2 bg-card/50 rounded-lg border border-border/50">
                               <input
                                 ref={subtaskInputRef}
@@ -822,7 +822,7 @@ function TaskRow({
       {/* Collapse toggle for parents */}
       {childCount > 0 && !selectMode && (
         <button onClick={onToggleCollapse} className="flex-shrink-0 p-0.5 text-muted-foreground hover:text-foreground transition-colors">
-          {isCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
+          {isCollapsed ? <ChevronRight className="rtl:-scale-x-100" size={14} /> : <ChevronDown size={14} />}
         </button>
       )}
       {childCount === 0 && !selectMode && !isSubtask && <div className="w-5" />}

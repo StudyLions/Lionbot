@@ -159,7 +159,7 @@ export default function SessionEditSheet({
       <div
         className={cn(
           "fixed z-[70] bg-card border-border shadow-2xl flex flex-col",
-          "inset-x-0 bottom-0 top-[20%] rounded-t-xl border-t sm:top-0 sm:right-0 sm:left-auto sm:w-full sm:max-w-md sm:rounded-none sm:border-l sm:border-t-0"
+          "inset-x-0 bottom-0 top-[20%] rounded-t-xl border-t sm:top-0 sm:end-0 sm:start-auto sm:w-full sm:max-w-md sm:rounded-none sm:border-s sm:border-t-0"
         )}
         role="dialog"
         aria-labelledby="voice-editor-sheet-title"
@@ -177,7 +177,7 @@ export default function SessionEditSheet({
           <div className="text-xs text-muted-foreground flex items-center gap-1.5 flex-wrap">
             <Server size={12} />
             <span>{guildName}</span>
-            <span className="ml-auto text-primary font-medium">{usage.used}/{usage.limit} edits</span>
+            <span className="ms-auto text-primary font-medium">{usage.used}/{usage.limit} edits</span>
           </div>
 
           {/* Mini timeline for preview day */}
