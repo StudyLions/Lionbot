@@ -83,10 +83,10 @@ export default function RoomsPage() {
             title={t("RoomsPage.myRooms")}
             description={
               data && data.totalActiveRooms > 0
-                ? `${data.totalActiveRooms} active room${data.totalActiveRooms !== 1 ? "s" : ""} across ${data.servers.length} server${data.servers.length !== 1 ? "s" : ""}`
+                ? t("RoomsPage.activeRoomsAcrossServers", { rooms: t("RoomsPage.activeRoomCount", { count: data.totalActiveRooms }), servers: t("RoomsPage.serverCount", { count: data.servers.length }) }) // AI-MODIFIED (2026-11-03)
                 : undefined
             }
-            breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "My Rooms" }]}
+            breadcrumbs={[{ label: t("dashboard:sidebar.sections.dashboard"), href: "/dashboard" }, { label: t("RoomsPage.myRooms") }] /* AI-MODIFIED (2026-11-03) */}
           />
 
           {isLoading ? (

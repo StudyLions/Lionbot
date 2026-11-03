@@ -98,7 +98,15 @@
   },
   "ThemeSelector": {
     "theme": "<c0>Theme</c0>",
-    "chooseTheme": "Choose theme"
+    "chooseTheme": "Choose theme",
+    "themes": {
+      "midnight": "Midnight",
+      "light": "Light",
+      "ocean": "Ocean",
+      "forest": "Forest",
+      "pink": "Pink",
+      "sunset": "Sunset"
+    }
   },
   "ChannelSelect": {
     "couldnTLoadChannels": "Couldn't load channels.",

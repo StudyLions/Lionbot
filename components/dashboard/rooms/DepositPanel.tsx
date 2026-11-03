@@ -31,10 +31,11 @@ export default function DepositPanel({
   const [customAmount, setCustomAmount] = useState("")
   const [loading, setLoading] = useState(false)
 
+  // AI-MODIFIED (2026-11-03): preset labels via t()
   const presets = [
-    { days: 7, label: "+7 days" },
-    { days: 14, label: "+14 days" },
-    { days: 30, label: "+30 days" },
+    { days: 7, label: t("DepositPanel.plusDays", { count: 7 }) },
+    { days: 14, label: t("DepositPanel.plusDays", { count: 14 }) },
+    { days: 30, label: t("DepositPanel.plusDays", { count: 30 }) },
   ]
 
   const doDeposit = useCallback(
@@ -47,7 +48,7 @@ export default function DepositPanel({
           payload
         )
         toast.success(
-          `Deposited ${result.deposited.toLocaleString()} coins! Balance: ${result.newCoinBalance.toLocaleString()} (${result.newDaysRemaining} days)`
+          t("DepositPanel.depositedCoinsBalanceDays", { deposited: result.deposited.toLocaleString(), balance: result.newCoinBalance.toLocaleString(), days: result.newDaysRemaining }) // AI-MODIFIED (2026-11-03)
         )
         setCustomAmount("")
         onDeposit()
@@ -87,7 +88,7 @@ export default function DepositPanel({
               disabled={loading || !canAfford}
               onClick={() => doDeposit({ days: p.days })}
               className="px-3 py-1.5 text-xs font-medium rounded-lg bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 border border-amber-500/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-              title={!canAfford ? `Need ${cost.toLocaleString()} coins` : undefined}
+              title={!canAfford ? t("DepositPanel.needCoins", { cost: cost.toLocaleString() }) : undefined /* AI-MODIFIED (2026-11-03) */}
             >
               {p.label}
               <span className="ms-1 text-muted-foreground">= {cost.toLocaleString()}</span>

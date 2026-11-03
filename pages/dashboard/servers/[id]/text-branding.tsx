@@ -80,25 +80,32 @@ interface OverridesResponse {
 
 // ── Color System ─────────────────────────────────────────────
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: label below is a translation key (typeBadges.*) from public/locales/en/server-text-branding.json;
+// TypeBadge shows it through t(). Colors and icons are unchanged.
+// --- END AI-MODIFIED ---
 const TYPE_COLORS: Record<string, { bg: string; text: string; border: string; label: string; icon: typeof MessageSquare }> = {
-  gui:          { bg: "bg-fuchsia-500/15", text: "text-fuchsia-400", border: "border-fuchsia-500/20", label: "Card Image", icon: Image },
-  embed:        { bg: "bg-violet-500/15",  text: "text-violet-400",  border: "border-violet-500/20",  label: "Embed",      icon: Hash },
-  button:       { bg: "bg-emerald-500/15", text: "text-emerald-400", border: "border-emerald-500/20", label: "Button",     icon: SquareMousePointer },
-  select:       { bg: "bg-teal-500/15",    text: "text-teal-400",    border: "border-teal-500/20",    label: "Menu",       icon: ListFilter },
-  modal:        { bg: "bg-amber-500/15",   text: "text-amber-400",   border: "border-amber-500/20",   label: "Form",       icon: FileText },
-  command:      { bg: "bg-blue-500/15",    text: "text-blue-400",    border: "border-blue-500/20",    label: "Response",   icon: MessageSquare },
-  notification: { bg: "bg-orange-500/15",  text: "text-orange-400",  border: "border-orange-500/20",  label: "Log Entry",  icon: Bell },
-  setting:      { bg: "bg-sky-500/15",     text: "text-sky-400",     border: "border-sky-500/20",     label: "Setting",    icon: Cog },
-  text:         { bg: "bg-slate-500/15",   text: "text-slate-400",   border: "border-slate-500/20",   label: "Message",    icon: MessageSquare },
+  gui:          { bg: "bg-fuchsia-500/15", text: "text-fuchsia-400", border: "border-fuchsia-500/20", label: "typeBadges.gui",          icon: Image },
+  embed:        { bg: "bg-violet-500/15",  text: "text-violet-400",  border: "border-violet-500/20",  label: "typeBadges.embed",        icon: Hash },
+  button:       { bg: "bg-emerald-500/15", text: "text-emerald-400", border: "border-emerald-500/20", label: "typeBadges.button",       icon: SquareMousePointer },
+  select:       { bg: "bg-teal-500/15",    text: "text-teal-400",    border: "border-teal-500/20",    label: "typeBadges.select",       icon: ListFilter },
+  modal:        { bg: "bg-amber-500/15",   text: "text-amber-400",   border: "border-amber-500/20",   label: "typeBadges.modal",        icon: FileText },
+  command:      { bg: "bg-blue-500/15",    text: "text-blue-400",    border: "border-blue-500/20",    label: "typeBadges.command",      icon: MessageSquare },
+  notification: { bg: "bg-orange-500/15",  text: "text-orange-400",  border: "border-orange-500/20",  label: "typeBadges.notification", icon: Bell },
+  setting:      { bg: "bg-sky-500/15",     text: "text-sky-400",     border: "border-sky-500/20",     label: "typeBadges.setting",      icon: Cog },
+  text:         { bg: "bg-slate-500/15",   text: "text-slate-400",   border: "border-slate-500/20",   label: "typeBadges.text",         icon: MessageSquare },
 }
 
 function TypeBadge({ type }: { type: string }) {
+  // --- AI-MODIFIED (2026-11-03) --- badge labels are translation keys (typeBadges.*)
+  const { t } = useTranslation("server-text-branding")
+  // --- END AI-MODIFIED ---
   const c = TYPE_COLORS[type] || TYPE_COLORS.text
   const Icon = c.icon
   return (
     <span className={`inline-flex items-center gap-1 ${c.bg} ${c.text} border ${c.border} text-[10px] font-medium px-1.5 py-0.5 rounded-full whitespace-nowrap`}>
       <Icon size={10} />
-      {c.label}
+      {t(c.label)}
     </span>
   )
 }
@@ -128,48 +135,56 @@ function HighlightedText({ text, truncate }: { text: string; truncate?: number }
 
 // ── Feature Groups ───────────────────────────────────────────
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: label below is a translation key (featureGroups.<group>) from public/locales/en/server-text-branding.json;
+// the page shows it through t(). icon and domains (string-catalog domains) are unchanged.
+// --- END AI-MODIFIED ---
 const FEATURE_GROUPS: Record<string, { label: string; icon: typeof Star; domains: string[] }> = {
-  ranks:       { label: "Rank Notifications",   icon: Star,    domains: ["ranks"] },
-  welcome:     { label: "Welcome & Goodbye",    icon: Heart,   domains: ["config", "member_admin"] },
-  economy:     { label: "Economy & Shop",       icon: Hash,    domains: ["economy", "shop"] },
-  schedule:    { label: "Study Sessions",       icon: Cog,     domains: ["schedule", "voice-tracker"] },
-  reminders:   { label: "Reminders",            icon: Bell,    domains: ["reminders"] },
-  tasks:       { label: "Tasks & To-Do",        icon: FileText, domains: ["tasklist"] },
-  pomodoro:    { label: "Pomodoro Timer",        icon: Cog,     domains: ["Pomodoro", "timer-gui"] },
-  moderation:  { label: "Moderation",            icon: Shield,  domains: ["moderation"] },
-  profile:     { label: "Profile & Statistics",  icon: Image,   domains: ["statistics", "profile-gui", "stats-gui", "weekly-gui", "monthly-gui"] },
-  leaderboard: { label: "Leaderboard",           icon: Star,    domains: ["leaderboard-gui", "leaderboard_autopost"] },
-  rooms:       { label: "Private Rooms",         icon: Hash,    domains: ["rooms"] },
-  rolemenus:   { label: "Role Menus",            icon: ListFilter, domains: ["rolemenus"] },
-  language:    { label: "Language Settings",     icon: Type,    domains: ["babel"] },
-  liongotchi:  { label: "LionGotchi Pet",        icon: Heart,   domains: ["liongotchi"] },
-  ui:          { label: "Buttons & UI",          icon: SquareMousePointer, domains: ["utils", "settings_base"] },
-  permissions: { label: "Permissions",           icon: Shield,  domains: ["wards"] },
-  video:       { label: "Video Channels",        icon: Image,   domains: ["video", "screen"] },
-  meta:        { label: "Help & Commands",       icon: MessageSquare, domains: ["meta"] },
-  core:        { label: "Core Bot",              icon: Cog,     domains: ["lion-core", "text-tracker"] },
-  goals:       { label: "Goals Cards",           icon: Star,    domains: ["goals-gui"] },
-  topgg:       { label: "Voting & Top.gg",       icon: Star,    domains: ["topgg"] },
-  sticky:      { label: "Sticky Messages",       icon: FileText, domains: ["sticky_messages"] },
-  shared:      { label: "Shared Task Boards",    icon: FileText, domains: ["shared_tasklist"] },
-  userconf:    { label: "User Settings",         icon: Cog,     domains: ["user_config"] },
+  ranks:       { label: "featureGroups.ranks",       icon: Star,    domains: ["ranks"] },
+  welcome:     { label: "featureGroups.welcome",     icon: Heart,   domains: ["config", "member_admin"] },
+  economy:     { label: "featureGroups.economy",     icon: Hash,    domains: ["economy", "shop"] },
+  schedule:    { label: "featureGroups.schedule",    icon: Cog,     domains: ["schedule", "voice-tracker"] },
+  reminders:   { label: "featureGroups.reminders",   icon: Bell,    domains: ["reminders"] },
+  tasks:       { label: "featureGroups.tasks",       icon: FileText, domains: ["tasklist"] },
+  pomodoro:    { label: "featureGroups.pomodoro",    icon: Cog,     domains: ["Pomodoro", "timer-gui"] },
+  moderation:  { label: "featureGroups.moderation",  icon: Shield,  domains: ["moderation"] },
+  profile:     { label: "featureGroups.profile",     icon: Image,   domains: ["statistics", "profile-gui", "stats-gui", "weekly-gui", "monthly-gui"] },
+  leaderboard: { label: "featureGroups.leaderboard", icon: Star,    domains: ["leaderboard-gui", "leaderboard_autopost"] },
+  rooms:       { label: "featureGroups.rooms",       icon: Hash,    domains: ["rooms"] },
+  rolemenus:   { label: "featureGroups.rolemenus",   icon: ListFilter, domains: ["rolemenus"] },
+  language:    { label: "featureGroups.language",    icon: Type,    domains: ["babel"] },
+  liongotchi:  { label: "featureGroups.liongotchi",  icon: Heart,   domains: ["liongotchi"] },
+  ui:          { label: "featureGroups.ui",          icon: SquareMousePointer, domains: ["utils", "settings_base"] },
+  permissions: { label: "featureGroups.permissions", icon: Shield,  domains: ["wards"] },
+  video:       { label: "featureGroups.video",       icon: Image,   domains: ["video", "screen"] },
+  meta:        { label: "featureGroups.meta",        icon: MessageSquare, domains: ["meta"] },
+  core:        { label: "featureGroups.core",        icon: Cog,     domains: ["lion-core", "text-tracker"] },
+  goals:       { label: "featureGroups.goals",       icon: Star,    domains: ["goals-gui"] },
+  topgg:       { label: "featureGroups.topgg",       icon: Star,    domains: ["topgg"] },
+  sticky:      { label: "featureGroups.sticky",      icon: FileText, domains: ["sticky_messages"] },
+  shared:      { label: "featureGroups.shared",      icon: FileText, domains: ["shared_tasklist"] },
+  userconf:    { label: "featureGroups.userconf",    icon: Cog,     domains: ["user_config"] },
 }
 
 // ── Start Here Curations ─────────────────────────────────────
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: title / desc are translation keys (startHereCards.<card>.title / .desc) from
+// public/locales/en/server-text-branding.json; the page shows them through t(). key is the string-catalog key and stays.
+// --- END AI-MODIFIED ---
 const START_HERE_CARDS = [
-  { key: "guildset:greeting_message|default", title: "Welcome Message", desc: "What new members see when joining", icon: Heart },
-  { key: "guildset:returning_message|default", title: "Returning Member", desc: "Message for returning members", icon: Heart },
-  { key: "event:rank_update|embed:notify", title: "Rank Notification", desc: "When someone earns a new rank", icon: Star },
-  { key: "timer|status|stage:focus|statusline", title: "Focus Timer Start", desc: "Posted when focus stage begins", icon: Cog },
-  { key: "skin:leaderboard|mode:study|header_text", title: "Leaderboard Title", desc: "Header on the leaderboard card", icon: Image },
-  { key: "cmd:economy_balance|embed:single|desc", title: "Balance Check", desc: "When checking someone's coins", icon: Hash },
-  { key: "skin:profile|header:achievements", title: "Profile Header", desc: "Achievement section on profile card", icon: Image },
-  { key: "skin:stats|mode:study|header:col2", title: "Stats Streak", desc: "Study streak header on stats card", icon: Image },
-  { key: "timer|status|warningline", title: "Timer Warning", desc: "Warning to inactive timer users", icon: Bell },
-  { key: "cmd:tasks_edit|resp:success|desc", title: "Task Updated", desc: "Confirmation after editing a task", icon: FileText },
-  { key: "timer|status|stage:break|statusline", title: "Break Timer Start", desc: "Posted when break stage begins", icon: Cog },
-  { key: "ui:reminderlist|button:new|modal|title", title: "New Reminder", desc: "Title of the reminder popup", icon: Bell },
+  { key: "guildset:greeting_message|default", title: "startHereCards.welcomeMessage.title", desc: "startHereCards.welcomeMessage.desc", icon: Heart },
+  { key: "guildset:returning_message|default", title: "startHereCards.returningMember.title", desc: "startHereCards.returningMember.desc", icon: Heart },
+  { key: "event:rank_update|embed:notify", title: "startHereCards.rankNotification.title", desc: "startHereCards.rankNotification.desc", icon: Star },
+  { key: "timer|status|stage:focus|statusline", title: "startHereCards.focusTimerStart.title", desc: "startHereCards.focusTimerStart.desc", icon: Cog },
+  { key: "skin:leaderboard|mode:study|header_text", title: "startHereCards.leaderboardTitle.title", desc: "startHereCards.leaderboardTitle.desc", icon: Image },
+  { key: "cmd:economy_balance|embed:single|desc", title: "startHereCards.balanceCheck.title", desc: "startHereCards.balanceCheck.desc", icon: Hash },
+  { key: "skin:profile|header:achievements", title: "startHereCards.profileHeader.title", desc: "startHereCards.profileHeader.desc", icon: Image },
+  { key: "skin:stats|mode:study|header:col2", title: "startHereCards.statsStreak.title", desc: "startHereCards.statsStreak.desc", icon: Image },
+  { key: "timer|status|warningline", title: "startHereCards.timerWarning.title", desc: "startHereCards.timerWarning.desc", icon: Bell },
+  { key: "cmd:tasks_edit|resp:success|desc", title: "startHereCards.taskUpdated.title", desc: "startHereCards.taskUpdated.desc", icon: FileText },
+  { key: "timer|status|stage:break|statusline", title: "startHereCards.breakTimerStart.title", desc: "startHereCards.breakTimerStart.desc", icon: Cog },
+  { key: "ui:reminderlist|button:new|modal|title", title: "startHereCards.newReminder.title", desc: "startHereCards.newReminder.desc", icon: Bell },
 ]
 
 // ── String Editor ────────────────────────────────────────────
@@ -430,7 +445,7 @@ export default function TextBrandingPage() {
   const { id } = router.query
   const guildId = typeof id === "string" ? id : ""
   const { data: dashData } = useDashboard<{ serverName: string; isAdmin: boolean; isMod: boolean }>(guildId, "overview")
-  const serverName = dashData?.serverName || "Server"
+  const serverName = dashData?.serverName || t("TextBrandingPage.server") // AI-MODIFIED (2026-11-03): visible fallback via t()
   const isAdmin = dashData?.isAdmin ?? false
 
   const [catalog, setCatalog] = useState<CatalogData | null>(null)
@@ -570,7 +585,16 @@ export default function TextBrandingPage() {
           else toast.error(result.error || t("TextBrandingPage.importFailed"))
           return
         }
-        toast.success(`Imported ${result.imported} strings${result.skipped ? `, ${result.skipped} skipped` : ""}`)
+        // --- AI-MODIFIED (2026-11-03) --- one translated sentence per case instead of an English template literal
+        // --- Original code (commented out for rollback) ---
+        // toast.success(`Imported ${result.imported} strings${result.skipped ? `, ${result.skipped} skipped` : ""}`)
+        // --- End original code ---
+        toast.success(
+          result.skipped
+            ? t("TextBrandingPage.importedStringsSkipped", { imported: result.imported, skipped: result.skipped })
+            : t("TextBrandingPage.importedStrings", { imported: result.imported })
+        )
+        // --- END AI-MODIFIED ---
         loadOverrides()
       } catch {
         toast.error(t("TextBrandingPage.invalidFile"))
@@ -667,7 +691,14 @@ export default function TextBrandingPage() {
                       {isPremium ? t("TextBrandingPage.premiumActive") : t("TextBrandingPage.freeTier")}
                     </p>
                     <p className="text-xs text-muted-foreground">
+                      {/* --- AI-MODIFIED (2026-11-03) --- the free-tier text is one translated sentence instead of an English suffix glued on */}
+                      {/* --- Original code (commented out for rollback) ---
                       {t("TextBrandingPage.customized", { overrideCount })}{!isPremium && ` (${overrideCount}/${maxOverrides} free)`}
+                      --- End original code --- */}
+                      {isPremium
+                        ? t("TextBrandingPage.customized", { overrideCount })
+                        : t("TextBrandingPage.customizedFree", { overrideCount, maxOverrides })}
+                      {/* --- END AI-MODIFIED --- */}
                     </p>
                   </div>
                 </div>
@@ -720,8 +751,8 @@ export default function TextBrandingPage() {
                                 <Icon size={14} className={typeColor.text} />
                               </div>
                               <div>
-                                <p className="text-sm font-medium text-foreground">{card.title}</p>
-                                <p className="text-[10px] text-muted-foreground">{card.desc}</p>
+                                <p className="text-sm font-medium text-foreground">{t(card.title)}</p>
+                                <p className="text-[10px] text-muted-foreground">{t(card.desc)}</p>
                               </div>
                             </div>
                             {isCustomized && (
@@ -781,7 +812,7 @@ export default function TextBrandingPage() {
                     {t("TextBrandingPage.backToAllFeatures")}
                   </button>
                   <h3 className="text-base font-semibold text-foreground mb-3">
-                    {FEATURE_GROUPS[selectedGroup]?.label}
+                    {FEATURE_GROUPS[selectedGroup]?.label ? t(FEATURE_GROUPS[selectedGroup].label) : null}
                     <span className="text-muted-foreground font-normal ms-2 text-sm">({groupStrings.length})</span>
                   </h3>
                   {renderStringList(groupStrings)}
@@ -804,7 +835,7 @@ export default function TextBrandingPage() {
                           <div className="flex items-center gap-3">
                             <Icon size={16} className="text-muted-foreground group-hover:text-primary transition-colors" />
                             <div>
-                              <p className="text-sm font-medium text-foreground">{group.label}</p>
+                              <p className="text-sm font-medium text-foreground">{t(group.label)}</p>
                               <p className="text-[10px] text-muted-foreground">{t("TextBrandingPage.strings", { total: group.total })}</p>
                             </div>
                           </div>

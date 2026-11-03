@@ -29,6 +29,35 @@
     "session": "<c0>·</c0><c1>{{elapsed}} session</c1>",
     "studyingWithYou": "{{length}} studying with you",
     "sound": "Sound",
-    "ambientSound": "Ambient Sound"
+    "ambientSound": "Ambient Sound",
+    "stageFocus": "FOCUS",
+    "stageBreak": "BREAK",
+    "stageSession": "SESSION",
+    "focus": "Focus",
+    "break": "Break",
+    "studySession": "Study Session"
+  },
+  "breakTips": {
+    "standUp": "Stand up and stretch your shoulders",
+    "drinkWater": "Drink a glass of water",
+    "lookAway": "Look at something 20 feet away for 20 seconds",
+    "rollNeck": "Roll your neck gently side to side",
+    "deepBreaths": "Take 3 deep breaths",
+    "wiggle": "Wiggle your fingers and toes",
+    "relaxJaw": "Close your eyes and relax your jaw",
+    "walkAround": "Walk around the room for a moment",
+    "splashWater": "Splash cold water on your face",
+    "shoulderRoll": "Do a quick shoulder roll",
+    "stretchWrists": "Stretch your wrists and forearms",
+    "appreciateProgress": "Take a moment to appreciate your progress",
+    "posture": "Straighten your posture",
+    "eyeBreak": "Give your eyes a break from the screen",
+    "hydrate": "Hydrate -- your brain needs water to focus"
+  },
+  "soundOptions": {
+    "off": "Off",
+    "white": "White Noise",
+    "brown": "Brown Noise",
+    "rain": "Rain"
   }
 }

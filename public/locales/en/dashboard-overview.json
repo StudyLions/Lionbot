@@ -43,6 +43,56 @@
     "supportLionbot": "Support LionBot",
     "gems": "{{gemBalance}} gems",
     "lionbotIsFreeAndOpen": "LionBot is free and open source. LionGems help keep the project running and unlock cosmetic perks like custom skins and server branding.",
-    "getGems": "Get Gems"
+    "getGems": "Get Gems",
+    "studier": "Studier",
+    "productiveToday": "You've been productive for {{time}} today",
+    "streakBadge": "{{count}}-day streak",
+    "memberSince": "Member since {{date}}"
+  },
+  "formatMinutes": {
+    "minutes": "{{value}}m",
+    "hoursMinutes": "{{hours}}h {{minutes}}m",
+    "hours": "{{value}}h"
+  },
+  "getGreeting": {
+    "night": "Good night, {{name}}!",
+    "morning": "Good morning, {{name}}!",
+    "afternoon": "Good afternoon, {{name}}!",
+    "evening": "Good evening, {{name}}!"
+  },
+  "timeAgo": {
+    "justNow": "just now",
+    "minutesAgo": "{{count}}m ago",
+    "hoursAgo": "{{count}}h ago",
+    "yesterday": "yesterday",
+    "daysAgo": "{{count}}d ago"
+  },
+  "quickLinks": {
+    "servers": "Servers",
+    "tasks": "Tasks",
+    "history": "History",
+    "skins": "Skins",
+    "reminders": "Reminders",
+    "profile": "Profile"
+  },
+  "StreakCalendar": {
+    "weekdays": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    }
+  },
+  "WeeklyInsight": {
+    "studiedMore": "You studied {{time}} more this week than last week!",
+    "studiedLess": "You studied {{time}} less this week than last week. You got this!",
+    "dayStreak": "You're on a {{count}}-day streak -- keep it going!",
+    "pomodoroSessions": "{{count}} pomodoro sessions completed.",
+    "pomodoroSessionsWithStreak": "{{count}} pomodoro sessions completed. {{streak}}-day focus streak!",
+    "almostThere": "Almost there! \"{{label}}\" is {{percent}}% complete.",
+    "joinVoiceToSeeYourWeeklyInsights": "Join voice to see your weekly insights here!"
   }
 }

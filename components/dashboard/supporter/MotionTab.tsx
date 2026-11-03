@@ -41,26 +41,30 @@ const EFFECT_LABELS: Record<
   "sparkles_enabled" | "ring_enabled" | "edge_glow_enabled" | "particles_enabled",
   { label: string; icon: React.ReactNode; desc: string }
 > = {
+  // --- AI-MODIFIED (2026-11-03) ---
+  // Purpose: label/desc are translation keys (dashboard-supporter.json, "MotionTab.effects.*");
+  // translated where shown in MotionTab.
   sparkles_enabled: {
-    label: "Sparkles",
+    label: "MotionTab.effects.sparkles.label",
     icon: <Sparkles size={14} />,
-    desc: "Tiny twinkling lights",
+    desc: "MotionTab.effects.sparkles.desc",
   },
   ring_enabled: {
-    label: "Avatar ring",
+    label: "MotionTab.effects.ring.label",
     icon: <Layers size={14} />,
-    desc: "Glowing halo around your avatar",
+    desc: "MotionTab.effects.ring.desc",
   },
   edge_glow_enabled: {
-    label: "Card glow",
+    label: "MotionTab.effects.edgeGlow.label",
     icon: <Wind size={14} />,
-    desc: "Soft outer light around the card",
+    desc: "MotionTab.effects.edgeGlow.desc",
   },
   particles_enabled: {
-    label: "Particles",
+    label: "MotionTab.effects.particles.label",
     icon: <Zap size={14} />,
-    desc: "Larger floating shapes",
+    desc: "MotionTab.effects.particles.desc",
   },
+  // --- END AI-MODIFIED ---
 };
 
 function StyleCard({
@@ -74,6 +78,9 @@ function StyleCard({
   color: string;
   onClick: () => void;
 }) {
+  // --- AI-MODIFIED (2026-11-03) --- style name through t() (English from constants kept as defaultValue)
+  const { t } = useTranslation("dashboard-supporter")
+  // --- END AI-MODIFIED ---
   const meta = PARTICLE_STYLES.find((s) => s.id === styleId)!;
   const animKey = `motion-${styleId}`;
 
@@ -143,7 +150,7 @@ function StyleCard({
               active ? "text-foreground" : "text-muted-foreground"
             )}
           >
-            {meta.name}
+            {t(`MotionTab.particleStyles.${styleId}`, { defaultValue: meta.name })}
           </span>
           {active && (
             <span
@@ -281,7 +288,7 @@ export default function MotionTab({ prefs, onChange, defaultParticleColor }: Mot
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                {i.name}
+                {t(`MotionTab.intensities.${i.id}`, { defaultValue: i.name })}
               </button>
             ))}
           </div>
@@ -309,7 +316,7 @@ export default function MotionTab({ prefs, onChange, defaultParticleColor }: Mot
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                {s.name}
+                {t(`MotionTab.speeds.${s.id}`, { defaultValue: s.name })}
               </button>
             ))}
           </div>
@@ -367,10 +374,10 @@ export default function MotionTab({ prefs, onChange, defaultParticleColor }: Mot
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-[12.5px] font-semibold text-foreground">
-                    {meta.label}
+                    {t(meta.label)}
                   </div>
                   <div className="text-[10.5px] text-muted-foreground truncate">
-                    {meta.desc}
+                    {t(meta.desc)}
                   </div>
                 </div>
                 <div

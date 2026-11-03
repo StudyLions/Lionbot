@@ -2,7 +2,16 @@
   "BookingHeatmap": {
     "n00Bookings": "{{value}} {{hour}}:00 — <c0>{{count}}</c0> bookings",
     "less": "<c0>Less</c0>",
-    "more": "<c0>More</c0>"
+    "more": "<c0>More</c0>",
+    "days": {
+      "sun": "Sun",
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat"
+    }
   },
   "SchedulePage": {
     "couldNotLoadMemberDetails": "Could not load member details",
@@ -96,6 +105,30 @@
     "selectBlacklistRole": "Select blacklist role",
     "blacklistAfter": "Blacklist After",
     "missedSessionsWithin24Hours": "Missed sessions within 24 hours before auto-blacklist",
-    "eG3": "e.g. 3"
+    "eG3": "e.g. 3",
+    "tabs": {
+      "overview": "Overview",
+      "calendar": "Calendar",
+      "sessions": "Sessions",
+      "members": "Members",
+      "settings": "Settings"
+    },
+    "server": "Server",
+    "countThisWeek": "{{value}} this week",
+    "attendedMissed": "{{attended}} attended, {{missed}} missed",
+    "allTimeMembers": "{{value}} all-time members",
+    "spentEarned": "{{spent}} spent, {{earned}} earned",
+    "bookingsSeries": "Bookings",
+    "attendedSeries": "Attended",
+    "rateSeries": "Rate (%)",
+    "under50Percent": "<50%",
+    "sessionsAnnouncedThisWeek": "{{value}} sessions announced this week",
+    "notSetNoRoom": "Not set — sessions cannot run without a room",
+    "coinsCollectedAllTime": "{{value}} coins collected from bookings all-time",
+    "coinsPaidAllTime": "{{value}} coins paid in rewards all-time",
+    "units": {
+      "coins": "coins",
+      "minutes": "minutes"
+    }
   }
 }

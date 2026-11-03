@@ -21,6 +21,7 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { tierPalette } from "./types";
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-supporter.json
 import { Trans, useTranslation } from "next-i18next"
+import type { TFunction } from "i18next"
 // --- END AI-MODIFIED ---
 
 interface UpgradeMiniCarouselProps {
@@ -55,7 +56,20 @@ function tierFromString(t: string | SubscriptionTier | null): SubscriptionTier |
   return t as SubscriptionTier;
 }
 
-function buildDeltas(target: SubscriptionTier, current: SubscriptionTier | null) {
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: delta pill texts through t() (dashboard-supporter.json, "UpgradeCard.delta*").
+// A translate function `tr` is now passed in (the local `t` below is the tier data).
+// --- Original code (commented out for rollback) ---
+// function buildDeltas(target: SubscriptionTier, current: SubscriptionTier | null) {
+//   ...
+//     text: `+${dGems.toLocaleString()} gems/mo`,
+//     text: `+${dGrowth.toFixed(2)}\u00d7 farm growth`,
+//     text: `+${Math.round(dDrop * 100)}% drop rate`,
+//     text: `+${dCoin.toFixed(2)}\u00d7 coin boost`,
+//     text: "Server premium included",
+//     text: "Pet never dies",
+// --- End original code ---
+function buildDeltas(target: SubscriptionTier, current: SubscriptionTier | null, tr: TFunction) {
   const t = SUBSCRIPTION_TIERS[target];
   const c = current ? SUBSCRIPTION_TIERS[current] : null;
   const deltas: { icon: React.ReactNode; text: string; positive: boolean }[] = [];
@@ -63,35 +77,35 @@ function buildDeltas(target: SubscriptionTier, current: SubscriptionTier | null)
   const dGems = t.monthlyGems - (c?.monthlyGems ?? 0);
   if (dGems > 0) deltas.push({
     icon: <Gem size={9} />,
-    text: `+${dGems.toLocaleString()} gems/mo`,
+    text: tr("UpgradeCard.deltaGemsPerMonth", { value: dGems.toLocaleString() }),
     positive: true,
   });
 
   const dGrowth = t.farmGrowthSpeed - (c?.farmGrowthSpeed ?? 1);
   if (dGrowth > 0.001) deltas.push({
     icon: <Sprout size={9} />,
-    text: `+${dGrowth.toFixed(2)}\u00d7 farm growth`,
+    text: tr("UpgradeCard.deltaFarmGrowth", { value: dGrowth.toFixed(2) }),
     positive: true,
   });
 
   const dDrop = t.dropRateBonus - (c?.dropRateBonus ?? 0);
   if (dDrop > 0.001) deltas.push({
     icon: <Sparkles size={9} />,
-    text: `+${Math.round(dDrop * 100)}% drop rate`,
+    text: tr("UpgradeCard.deltaDropRate", { value: Math.round(dDrop * 100) }),
     positive: true,
   });
 
   const dCoin = t.lionCoinBoost - (c?.lionCoinBoost ?? 1);
   if (dCoin > 0.001) deltas.push({
     icon: <Coins size={9} />,
-    text: `+${dCoin.toFixed(2)}\u00d7 coin boost`,
+    text: tr("UpgradeCard.deltaCoinBoost", { value: dCoin.toFixed(2) }),
     positive: true,
   });
 
   if (t.includesServerPremium && !(c?.includesServerPremium ?? false)) {
     deltas.push({
       icon: <Server size={9} />,
-      text: "Server premium included",
+      text: tr("UpgradeCard.serverPremiumIncluded"),
       positive: true,
     });
   }
@@ -99,13 +113,14 @@ function buildDeltas(target: SubscriptionTier, current: SubscriptionTier | null)
   if (t.deathTimerHours === null) {
     deltas.push({
       icon: <Heart size={9} />,
-      text: "Pet never dies",
+      text: tr("UpgradeCard.petNeverDies"),
       positive: true,
     });
   }
 
   return deltas.slice(0, 5);
 }
+// --- END AI-MODIFIED ---
 
 function UpgradeCard({
   target,
@@ -119,7 +134,7 @@ function UpgradeCard({
   const { currency, symbol } = useCurrency();
   const tier = SUBSCRIPTION_TIERS[target];
   const palette = tierPalette(target);
-  const deltas = buildDeltas(target, current);
+  const deltas = buildDeltas(target, current, t);
   const price = getSubscriptionPrice(target, currency as "eur" | "usd");
 
   return (
@@ -299,19 +314,32 @@ export default function UpgradeMiniCarousel({ currentTier }: UpgradeMiniCarousel
 
   if (tiersToShow.length === 0) return null;
 
-  const heading = current ? "Upgrade your tier" : "Pick your tier";
+  // --- AI-MODIFIED (2026-11-03) --- heading/subhead through t(); subhead is plain text now (was an HTML string)
+  // --- Original code (commented out for rollback) ---
+  // const heading = current ? "Upgrade your tier" : "Pick your tier";
+  // const subhead = current
+  //   ? "What you&apos;d gain on top of what you already have."
+  //   : "All tiers unlock the full card studio. Pick the boost level that fits.";
+  // --- End original code ---
+  const heading = current ? tr("UpgradeMiniCarousel.upgradeYourTier") : tr("UpgradeMiniCarousel.pickYourTier");
   const subhead = current
-    ? "What you&apos;d gain on top of what you already have."
-    : "All tiers unlock the full card studio. Pick the boost level that fits.";
+    ? tr("UpgradeMiniCarousel.whatYouDGainOnTop")
+    : tr("UpgradeMiniCarousel.allTiersUnlockTheFull");
+  // --- END AI-MODIFIED ---
 
   return (
     <div>
       <div className="mb-4">
         <h3 className="text-lg font-bold text-foreground">{heading}</h3>
+        {/* --- AI-MODIFIED (2026-11-03) --- subhead is plain translated text (no HTML injection) */}
+        {/* --- Original code (commented out for rollback) ---
         <p
           className="text-xs text-muted-foreground mt-0.5"
           dangerouslySetInnerHTML={{ __html: subhead }}
         />
+        --- End original code --- */}
+        <p className="text-xs text-muted-foreground mt-0.5">{subhead}</p>
+        {/* --- END AI-MODIFIED --- */}
       </div>
 
       <div

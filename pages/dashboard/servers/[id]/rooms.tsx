@@ -41,6 +41,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-rooms.json
 import { Trans, useTranslation } from "next-i18next"
+import type { TFunction } from "i18next"
 // --- END AI-MODIFIED ---
 
 // ---- Types ----
@@ -113,34 +114,63 @@ interface ServerConfig {
 
 // ---- Helpers ----
 
-function formatDays(d: number): string {
-  if (d <= 0) return "Expiring"
-  if (d === 1) return "1 day"
-  return `${d} days`
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: formatDays and relativeTime return translated text (the component's t is passed in)
+// --- Original code (commented out for rollback) ---
+// function formatDays(d: number): string {
+//   if (d <= 0) return "Expiring"
+//   if (d === 1) return "1 day"
+//   return `${d} days`
+// }
+// --- End original code ---
+function formatDays(d: number, t: TFunction): string {
+  if (d <= 0) return t("Helpers.expiring")
+  return t("Helpers.days", { count: d })
 }
+// --- END AI-MODIFIED ---
 function formatStudyHours(seconds: number): string {
   const h = Math.floor(seconds / 3600)
   const m = Math.floor((seconds % 3600) / 60)
   if (h > 0) return `${h}h ${m}m`
   return `${m}m`
 }
-function relativeTime(iso: string): string {
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: see formatDays above
+// --- Original code (commented out for rollback) ---
+// function relativeTime(iso: string): string {
+//   const diff = Date.now() - new Date(iso).getTime()
+//   const m = Math.floor(diff / 60000)
+//   if (m < 60) return `${m}m ago`
+//   const h = Math.floor(m / 60)
+//   if (h < 24) return `${h}h ago`
+//   const d = Math.floor(h / 24)
+//   return `${d}d ago`
+// }
+// --- End original code ---
+function relativeTime(iso: string, t: TFunction): string {
   const diff = Date.now() - new Date(iso).getTime()
   const m = Math.floor(diff / 60000)
-  if (m < 60) return `${m}m ago`
+  if (m < 60) return t("Helpers.minutesAgo", { count: m })
   const h = Math.floor(m / 60)
-  if (h < 24) return `${h}h ago`
+  if (h < 24) return t("Helpers.hoursAgo", { count: h })
   const d = Math.floor(h / 24)
-  return `${d}d ago`
+  return t("Helpers.daysAgo", { count: d })
 }
+// --- END AI-MODIFIED ---
 // --- AI-MODIFIED (2026-03-22) ---
 // Purpose: Added edit_timer and delete_timer action labels
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: the values are translation keys now (English lives in server-rooms.json);
+//   show them with actionLabel(action, t), which falls back to the raw action code like before
 const ACTION_LABELS: Record<string, string> = {
-  force_close: "Force Closed", adjust_balance: "Balance Adjusted",
-  rename: "Renamed", kick_member: "Kicked Member",
-  transfer_ownership: "Transferred Ownership", freeze: "Frozen",
-  unfreeze: "Unfrozen", extend_free: "Extended Free",
-  edit_timer: "Timer Edited", delete_timer: "Timer Deleted",
+  force_close: "RoomDetailPanel.actionLabels.forceClose", adjust_balance: "RoomDetailPanel.actionLabels.adjustBalance",
+  rename: "RoomDetailPanel.actionLabels.rename", kick_member: "RoomDetailPanel.actionLabels.kickMember",
+  transfer_ownership: "RoomDetailPanel.actionLabels.transferOwnership", freeze: "RoomDetailPanel.actionLabels.freeze",
+  unfreeze: "RoomDetailPanel.actionLabels.unfreeze", extend_free: "RoomDetailPanel.actionLabels.extendFree",
+  edit_timer: "RoomDetailPanel.actionLabels.editTimer", delete_timer: "RoomDetailPanel.actionLabels.deleteTimer",
+}
+function actionLabel(action: string, t: TFunction): string {
+  return ACTION_LABELS[action] ? t(ACTION_LABELS[action]) : action
 }
 // --- END AI-MODIFIED ---
 
@@ -162,6 +192,8 @@ function StatCard({ label, value, sub, icon }: { label: string; value: string | 
 // ---- Health Bar ----
 
 function HealthBar({ daysRemaining, maxDays = 30 }: { daysRemaining: number; maxDays?: number }) {
+  // AI-MODIFIED (2026-11-03): formatDays needs t
+  const { t } = useTranslation("server-rooms")
   const pct = Math.min(100, Math.max(0, (daysRemaining / maxDays) * 100))
   const color = daysRemaining <= 1 ? "bg-red-500" : daysRemaining <= 3 ? "bg-amber-500" : daysRemaining <= 7 ? "bg-yellow-500" : "bg-emerald-500"
   return (
@@ -169,7 +201,7 @@ function HealthBar({ daysRemaining, maxDays = 30 }: { daysRemaining: number; max
       <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
         <div className={cn("h-full rounded-full transition-all", color)} style={{ width: `${pct}%` }} />
       </div>
-      <span className="text-[10px] text-muted-foreground tabular-nums whitespace-nowrap">{formatDays(daysRemaining)}</span>
+      <span className="text-[10px] text-muted-foreground tabular-nums whitespace-nowrap">{formatDays(daysRemaining, t)}</span>
     </div>
   )
 }
@@ -179,7 +211,7 @@ function HealthBar({ daysRemaining, maxDays = 30 }: { daysRemaining: number; max
 function UsageHeatmap({ data }: { data: Array<{ dow: number; hour: number; count: number }> }) {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
   const { t } = useTranslation("server-rooms")
-  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+  const days = [t("UsageHeatmap.days.sun"), t("UsageHeatmap.days.mon"), t("UsageHeatmap.days.tue"), t("UsageHeatmap.days.wed"), t("UsageHeatmap.days.thu"), t("UsageHeatmap.days.fri"), t("UsageHeatmap.days.sat")]
   const grid = Array.from({ length: 7 }, () => Array(24).fill(0))
   let max = 1
   for (const d of data) { grid[d.dow][d.hour] = d.count; if (d.count > max) max = d.count }
@@ -201,7 +233,7 @@ function UsageHeatmap({ data }: { data: Array<{ dow: number; hour: number; count
               key={hi}
               className="flex-1 aspect-square rounded-[2px] transition-colors"
               style={{ backgroundColor: v === 0 ? "hsl(var(--muted))" : `rgba(34,197,94,${Math.max(0.15, v / max)})` }}
-              title={`${days[di]} ${hi}:00 — ${v} sessions`}
+              title={t("UsageHeatmap.cellTitle", { day: days[di], hour: hi, value: v })}
             />
           ))}
         </div>
@@ -245,24 +277,24 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
         body: JSON.stringify({ action, ...body }),
       })
       const d = await res.json()
-      if (!res.ok) throw new Error(d.error || "Failed")
-      toast.success(tr("RoomDetailPanel.actionCompleted", { value: ACTION_LABELS[action] || action }))
+      if (!res.ok) throw new Error(d.error || tr("RoomDetailPanel.failed"))
+      toast.success(tr("RoomDetailPanel.actionCompleted", { value: actionLabel(action, tr) }))
       onMutate()
     } catch (err: any) { toast.error(err.message) }
     finally { setActionLoading(false) }
-  }, [serverId, room.channelId, onMutate])
+  }, [serverId, room.channelId, onMutate, tr])
 
   const doDelete = useCallback(async () => {
     setActionLoading(true)
     try {
       const res = await fetch(`/api/dashboard/servers/${serverId}/rooms/${room.channelId}`, { method: "DELETE" })
       const d = await res.json()
-      if (!res.ok) throw new Error(d.error || "Failed")
+      if (!res.ok) throw new Error(d.error || tr("RoomDetailPanel.failed"))
       toast.success(tr("RoomDetailPanel.roomForceClosed"))
       onMutate()
     } catch (err: any) { toast.error(err.message) }
     finally { setActionLoading(false); setShowConfirmClose(false) }
-  }, [serverId, room.channelId, onMutate])
+  }, [serverId, room.channelId, onMutate, tr])
 
   const doKick = useCallback(async (userId: string) => {
     setActionLoading(true)
@@ -272,12 +304,12 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
         body: JSON.stringify({ userId }),
       })
       const d = await res.json()
-      if (!res.ok) throw new Error(d.error || "Failed")
+      if (!res.ok) throw new Error(d.error || tr("RoomDetailPanel.failed"))
       toast.success(tr("RoomDetailPanel.memberKicked"))
       onMutate()
     } catch (err: any) { toast.error(err.message) }
     finally { setActionLoading(false); setConfirmKick(null) }
-  }, [serverId, room.channelId, onMutate])
+  }, [serverId, room.channelId, onMutate, tr])
 
   // --- AI-MODIFIED (2026-03-22) ---
   // Purpose: Added Timer tab alongside existing tabs
@@ -294,19 +326,19 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
         body: JSON.stringify({ action, ...body }),
       })
       const d = await res.json()
-      if (!res.ok) throw new Error(d.error || "Failed")
-      toast.success(tr("RoomDetailPanel.actionCompleted", { value: ACTION_LABELS[action] || action }))
+      if (!res.ok) throw new Error(d.error || tr("RoomDetailPanel.failed"))
+      toast.success(tr("RoomDetailPanel.actionCompleted", { value: actionLabel(action, tr) }))
       onMutate()
     } catch (err: any) { toast.error(err.message) }
     finally { setTimerLoading(false) }
-  }, [serverId, room.channelId, onMutate])
+  }, [serverId, room.channelId, onMutate, tr])
 
   const tabs = [
-    { id: "members" as const, label: "Members" },
-    { id: "activity" as const, label: "Activity" },
-    { id: "timer" as const, label: "Timer" },
-    { id: "log" as const, label: "Admin Log" },
-    ...(isAdmin && !room.deletedAt ? [{ id: "actions" as const, label: "Actions" }] : []),
+    { id: "members" as const, label: tr("RoomDetailPanel.tabs.members") },
+    { id: "activity" as const, label: tr("RoomDetailPanel.tabs.activity") },
+    { id: "timer" as const, label: tr("RoomDetailPanel.tabs.timer") },
+    { id: "log" as const, label: tr("RoomDetailPanel.tabs.adminLog") },
+    ...(isAdmin && !room.deletedAt ? [{ id: "actions" as const, label: tr("RoomDetailPanel.tabs.actions") }] : []),
   ]
   // --- END AI-MODIFIED ---
 
@@ -362,7 +394,7 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
               <Activity size={10} className="text-muted-foreground flex-shrink-0" />
               <Trans t={tr} i18nKey="RoomDetailPanel.studied2" components={{ c0: <span className="text-foreground" />, c1: <span className="text-muted-foreground" /> }} values={{ displayName: e.displayName, value: formatStudyHours(e.durationSeconds) }} />
               {e.tag && <Badge variant="default" size="sm">{e.tag}</Badge>}
-              <span className="text-muted-foreground/60 ms-auto">{relativeTime(e.timestamp)}</span>
+              <span className="text-muted-foreground/60 ms-auto">{relativeTime(e.timestamp, tr)}</span>
             </div>
           ))}
         </div>
@@ -376,8 +408,8 @@ function RoomDetailPanel({ room, serverId, isAdmin, onMutate }: {
             <div key={e.logId} className="flex items-center gap-2 py-1.5 text-xs">
               <Shield size={10} className="text-muted-foreground flex-shrink-0" />
               <span className="text-foreground font-medium">{e.adminName}</span>
-              <span className="text-muted-foreground">{ACTION_LABELS[e.action] || e.action}</span>
-              <span className="text-muted-foreground/60 ms-auto">{relativeTime(e.createdAt)}</span>
+              <span className="text-muted-foreground">{actionLabel(e.action, tr)}</span>
+              <span className="text-muted-foreground/60 ms-auto">{relativeTime(e.createdAt, tr)}</span>
             </div>
           ))}
         </div>
@@ -595,7 +627,7 @@ export default function AdminRoomsPage() {
 
   const isAdmin = permsData?.isAdmin ?? false
   const isMod = permsData?.isMod ?? false
-  const serverName = serverData?.name || "Server"
+  const serverName = serverData?.name || t("AdminRoomsPage.server")
 
   const toggleSelect = useCallback((channelId: string) => {
     setSelectedRooms((prev) => {
@@ -614,12 +646,12 @@ export default function AdminRoomsPage() {
         body: JSON.stringify({ action, channelIds: Array.from(selectedRooms), amount }),
       })
       const d = await res.json()
-      if (!res.ok) throw new Error(d.error || "Failed")
-      toast.success(`Bulk action completed on ${d.affected} rooms`)
+      if (!res.ok) throw new Error(d.error || t("AdminRoomsPage.failed"))
+      toast.success(t("AdminRoomsPage.bulkActionCompleted", { count: d.affected }))
       setSelectedRooms(new Set()); mutateList()
     } catch (err: any) { toast.error(err.message) }
     finally { setBulkLoading(false); setShowBulkConfirm(null); setBulkAmount("") }
-  }, [serverId, selectedRooms, mutateList])
+  }, [serverId, selectedRooms, mutateList, t])
 
   const saveConfig = useCallback(async () => {
     setSavingConfig(true)
@@ -628,12 +660,12 @@ export default function AdminRoomsPage() {
         method: "PATCH", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(configDraft),
       })
-      if (!res.ok) { const d = await res.json(); throw new Error(d.error || "Failed") }
+      if (!res.ok) { const d = await res.json(); throw new Error(d.error || t("AdminRoomsPage.failed")) }
       toast.success(t("AdminRoomsPage.roomSettingsSavedAllow1"))
       setConfigDraft({}); mutateConfig()
     } catch (err: any) { toast.error(err.message) }
     finally { setSavingConfig(false) }
-  }, [serverId, configDraft, mutateConfig])
+  }, [serverId, configDraft, mutateConfig, t])
 
   const configVal = useCallback((key: keyof ServerConfig) => {
     if (key in configDraft) return configDraft[key]
@@ -672,8 +704,8 @@ export default function AdminRoomsPage() {
                       <StatCard label={t("AdminRoomsPage.coinsInBanks")} value={stats.summary.totalCoinsInBanks.toLocaleString()} icon={<Coins size={14} />} />
                       <StatCard label={t("AdminRoomsPage.avgLifespan")} value={`${stats.summary.avgLifespanDays}d`} icon={<Clock size={14} />} />
                       <StatCard label={t("AdminRoomsPage.createdThisWeek")} value={stats.summary.createdThisWeek} icon={<TrendingUp size={14} />} />
-                      <StatCard label={t("AdminRoomsPage.liveNow")} value={stats.summary.liveOccupants} sub="users in rooms" icon={<Activity size={14} />} />
-                      <StatCard label={t("AdminRoomsPage.studyHours")} value={stats.summary.totalStudyHours.toLocaleString()} sub="all-time" icon={<BarChart3 size={14} />} />
+                      <StatCard label={t("AdminRoomsPage.liveNow")} value={stats.summary.liveOccupants} sub={t("AdminRoomsPage.usersInRooms")} icon={<Activity size={14} />} />
+                      <StatCard label={t("AdminRoomsPage.studyHours")} value={stats.summary.totalStudyHours.toLocaleString()} sub={t("AdminRoomsPage.allTime")} icon={<BarChart3 size={14} />} />
                     </div>
 
                     {/* Health Distribution */}
@@ -681,10 +713,10 @@ export default function AdminRoomsPage() {
                       <h3 className="text-sm font-semibold text-foreground">{t("AdminRoomsPage.roomHealthDistribution")}</h3>
                       <div className="flex gap-2 h-6">
                         {[
-                          { key: "critical", label: "Critical (0-1d)", color: "bg-red-500", count: stats.healthDistribution.critical },
-                          { key: "low", label: "Low (1-3d)", color: "bg-amber-500", count: stats.healthDistribution.low },
-                          { key: "medium", label: "Medium (3-7d)", color: "bg-yellow-500", count: stats.healthDistribution.medium },
-                          { key: "healthy", label: "Healthy (7d+)", color: "bg-emerald-500", count: stats.healthDistribution.healthy },
+                          { key: "critical", label: t("AdminRoomsPage.health.criticalRange"), color: "bg-red-500", count: stats.healthDistribution.critical },
+                          { key: "low", label: t("AdminRoomsPage.health.lowRange"), color: "bg-amber-500", count: stats.healthDistribution.low },
+                          { key: "medium", label: t("AdminRoomsPage.health.mediumRange"), color: "bg-yellow-500", count: stats.healthDistribution.medium },
+                          { key: "healthy", label: t("AdminRoomsPage.health.healthyRange"), color: "bg-emerald-500", count: stats.healthDistribution.healthy },
                         ].map((b) => {
                           const total = stats.summary.activeRooms || 1
                           const pct = Math.max(0, (b.count / total) * 100)
@@ -699,10 +731,10 @@ export default function AdminRoomsPage() {
                       </div>
                       <div className="flex flex-wrap gap-3">
                         {[
-                          { label: "Critical", color: "bg-red-500", count: stats.healthDistribution.critical },
-                          { label: "Low", color: "bg-amber-500", count: stats.healthDistribution.low },
-                          { label: "Medium", color: "bg-yellow-500", count: stats.healthDistribution.medium },
-                          { label: "Healthy", color: "bg-emerald-500", count: stats.healthDistribution.healthy },
+                          { label: t("AdminRoomsPage.health.critical"), color: "bg-red-500", count: stats.healthDistribution.critical },
+                          { label: t("AdminRoomsPage.health.low"), color: "bg-amber-500", count: stats.healthDistribution.low },
+                          { label: t("AdminRoomsPage.health.medium"), color: "bg-yellow-500", count: stats.healthDistribution.medium },
+                          { label: t("AdminRoomsPage.health.healthy"), color: "bg-emerald-500", count: stats.healthDistribution.healthy },
                         ].map((b) => (
                           <div key={b.label} className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
                             <div className={cn("w-2 h-2 rounded-sm", b.color)} /> {b.label}: {b.count}
@@ -723,8 +755,8 @@ export default function AdminRoomsPage() {
                               <XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={(v) => v.slice(5)} />
                               <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
                               <RechartsTooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "8px", fontSize: "12px" }} />
-                              <Area type="monotone" dataKey="created" stroke="#22c55e" fill="#22c55e" fillOpacity={0.15} name="Created" />
-                              <Area type="monotone" dataKey="expired" stroke="#ef4444" fill="#ef4444" fillOpacity={0.15} name="Expired" />
+                              <Area type="monotone" dataKey="created" stroke="#22c55e" fill="#22c55e" fillOpacity={0.15} name={t("AdminRoomsPage.created")} />
+                              <Area type="monotone" dataKey="expired" stroke="#ef4444" fill="#ef4444" fillOpacity={0.15} name={t("AdminRoomsPage.expired")} />
                             </AreaChart>
                           </ResponsiveContainer>
                         </div>
@@ -856,10 +888,10 @@ export default function AdminRoomsPage() {
                               <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
                                 <Trans t={t} i18nKey="AdminRoomsPage.owner" components={{ c0: <span /> }} values={{ displayName: room.owner.displayName }} />
                                 <span><Users size={9} className="inline me-0.5" />{room.memberCount}</span>
-                                {room.createdAt && <span>{relativeTime(room.createdAt)}</span>}
+                                {room.createdAt && <span>{relativeTime(room.createdAt, t)}</span>}
                                 {/* --- AI-MODIFIED (2026-04-06) --- */}
                                 {/* Purpose: Show last activity timestamp for inactivity tracking */}
-                                {room.lastActivity && !room.deletedAt && <span title={t("AdminRoomsPage.lastActivity", { value: new Date(room.lastActivity).toLocaleString() })}>{t("AdminRoomsPage.active", { value: relativeTime(room.lastActivity) })}</span>}
+                                {room.lastActivity && !room.deletedAt && <span title={t("AdminRoomsPage.lastActivity", { value: new Date(room.lastActivity).toLocaleString() })}>{t("AdminRoomsPage.active", { value: relativeTime(room.lastActivity, t) })}</span>}
                                 {/* --- END AI-MODIFIED --- */}
                               </div>
                             </div>

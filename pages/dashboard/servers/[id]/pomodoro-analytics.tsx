@@ -25,6 +25,7 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { Trophy, Zap, Award, TrendingUp, Clock, Flame } from "lucide-react"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-pomodoro-analytics.json
 import { useTranslation } from "next-i18next"
+import type { TFunction } from "i18next"
 // --- END AI-MODIFIED ---
 
 // ---- Types ----
@@ -81,15 +82,29 @@ interface AnalyticsData {
 // --- End original code ---
 // --- END AI-REPLACED ---
 
-function milestoneLabel(type: string, value: number): string {
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: milestoneLabel returns translated text (the component's t is passed in)
+// --- Original code (commented out for rollback) ---
+// function milestoneLabel(type: string, value: number): string {
+//   switch (type) {
+//     case "cycles": return `Completed ${value.toLocaleString()} cycles`
+//     case "streak": return `Reached a ${value}-day streak`
+//     case "focus_hours": return `Studied ${value.toLocaleString()} focus hours`
+//     case "focus_power": return `Achieved Focus Power level ${value}`
+//     default: return `${type}: ${value}`
+//   }
+// }
+// --- End original code ---
+function milestoneLabel(type: string, value: number, t: TFunction): string {
   switch (type) {
-    case "cycles": return `Completed ${value.toLocaleString()} cycles`
-    case "streak": return `Reached a ${value}-day streak`
-    case "focus_hours": return `Studied ${value.toLocaleString()} focus hours`
-    case "focus_power": return `Achieved Focus Power level ${value}`
+    case "cycles": return t("PomodoroAnalyticsPage.milestones.cycles", { value: value.toLocaleString() })
+    case "streak": return t("PomodoroAnalyticsPage.milestones.streak", { value })
+    case "focus_hours": return t("PomodoroAnalyticsPage.milestones.focusHours", { value: value.toLocaleString() })
+    case "focus_power": return t("PomodoroAnalyticsPage.milestones.focusPower", { value })
     default: return `${type}: ${value}`
   }
 }
+// --- END AI-MODIFIED ---
 
 function focusPowerColor(power: number): string {
   if (power >= 5) return "bg-red-500/15 text-red-400"
@@ -147,7 +162,7 @@ export default function PomodoroAnalyticsPage() {
   const { data: serverData } = useDashboard<{ server?: { name?: string } }>(
     id && session ? `/api/dashboard/servers/${id}` : null
   )
-  const serverName = serverData?.server?.name || "Server"
+  const serverName = serverData?.server?.name || t("PomodoroAnalyticsPage.server")
 
   const { data: permsData } = useDashboard(
     id && session ? `/api/dashboard/servers/${id}/permissions` : null
@@ -179,8 +194,8 @@ export default function PomodoroAnalyticsPage() {
                 description={t("PomodoroAnalyticsPage.streaksFocusPowerRankingsMilestones")}
                 breadcrumbs={[
                   { label: serverName, href: `/dashboard/servers/${id}` },
-                  { label: "Pomodoro", href: `/dashboard/servers/${id}/pomodoro` },
-                  { label: "Analytics" },
+                  { label: t("PomodoroAnalyticsPage.breadcrumbs.pomodoro"), href: `/dashboard/servers/${id}/pomodoro` },
+                  { label: t("PomodoroAnalyticsPage.breadcrumbs.analytics") },
                 ]}
               />
 
@@ -268,9 +283,9 @@ export default function PomodoroAnalyticsPage() {
                                 </td>
                                 <td className="py-2.5 px-2">
                                   <div className="flex items-center gap-2.5">
-                                    <MemberAvatar url={user.avatar_url} name={user.name || "User"} />
+                                    <MemberAvatar url={user.avatar_url} name={user.name || t("MemberAvatar.user")} />
                                     <span className="text-foreground truncate max-w-[180px]">
-                                      {user.name || `User ...${user.userid.slice(-4)}`}
+                                      {user.name || t("PomodoroAnalyticsPage.userFallback", { id: user.userid.slice(-4) })}
                                     </span>
                                   </div>
                                 </td>
@@ -329,9 +344,9 @@ export default function PomodoroAnalyticsPage() {
                                 </td>
                                 <td className="py-2.5 px-2">
                                   <div className="flex items-center gap-2.5">
-                                    <MemberAvatar url={user.avatar_url} name={user.name || "User"} />
+                                    <MemberAvatar url={user.avatar_url} name={user.name || t("MemberAvatar.user")} />
                                     <span className="text-foreground truncate max-w-[180px]">
-                                      {user.name || `User ...${user.userid.slice(-4)}`}
+                                      {user.name || t("PomodoroAnalyticsPage.userFallback", { id: user.userid.slice(-4) })}
                                     </span>
                                   </div>
                                 </td>
@@ -373,9 +388,9 @@ export default function PomodoroAnalyticsPage() {
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-sm text-foreground">
-                                <span className="font-medium">{m.name || `User ...${m.userid.slice(-4)}`}</span>
+                                <span className="font-medium">{m.name || t("PomodoroAnalyticsPage.userFallback", { id: m.userid.slice(-4) })}</span>
                                 {" "}
-                                <span className="text-muted-foreground">{milestoneLabel(m.milestone_type, m.milestone_value)}</span>
+                                <span className="text-muted-foreground">{milestoneLabel(m.milestone_type, m.milestone_value, t)}</span>
                               </p>
                             </div>
                             <span className="text-xs text-muted-foreground flex-shrink-0">

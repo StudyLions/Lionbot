@@ -109,16 +109,18 @@ interface TaskMeta {
   section?: "core" | "premium"
 }
 
+// --- AI-MODIFIED (2026-11-03) --- title/summary are translation keys (server-overview.json "SetupChecklist.tasks"), translated where rendered
 const CORE_TASKS: TaskMeta[] = [
-  { id: "essentials",    title: "Server essentials",         summary: "Timezone + admin and moderator roles.",                          icon: Settings,  section: "core" },
-  { id: "ranks",         title: "How members rank up",       summary: "Voice time, messages, or XP \u2014 mix and match.",                       icon: Trophy,    section: "core" },
-  { id: "rewards",       title: "Member rewards",            summary: "How many LionCoins members earn from voice activity.",            icon: Coins,     section: "core" },
-  { id: "welcome",       title: "Welcome new members",       summary: "Greet people when they join.",                                    icon: Hand,      section: "core" },
-  { id: "notifications", title: "Notification channels",     summary: "Where the bot sends logs, mod alerts and rank-up posts.",         icon: Bell,      section: "core" },
-  { id: "focus",         title: "Tasks and focus timer",     summary: "Reward members for tasks and Pomodoro sessions.",                 icon: Timer,     section: "core" },
-  { id: "schedule",      title: "Accountability sessions",   summary: "Optional. Members book a slot, show up, earn rewards.",           icon: Calendar,  section: "core", optional: true },
-  { id: "pet",           title: "Pet game",                  summary: "Optional. LionGotchi pets that members raise by being active.",   icon: PawPrint,  section: "core", optional: true },
+  { id: "essentials",    title: "SetupChecklist.tasks.essentials.title",     summary: "SetupChecklist.tasks.essentials.summary",     icon: Settings,  section: "core" },
+  { id: "ranks",         title: "SetupChecklist.tasks.ranks.title",          summary: "SetupChecklist.tasks.ranks.summary",          icon: Trophy,    section: "core" },
+  { id: "rewards",       title: "SetupChecklist.tasks.rewards.title",        summary: "SetupChecklist.tasks.rewards.summary",        icon: Coins,     section: "core" },
+  { id: "welcome",       title: "SetupChecklist.tasks.welcome.title",        summary: "SetupChecklist.tasks.welcome.summary",        icon: Hand,      section: "core" },
+  { id: "notifications", title: "SetupChecklist.tasks.notifications.title",  summary: "SetupChecklist.tasks.notifications.summary",  icon: Bell,      section: "core" },
+  { id: "focus",         title: "SetupChecklist.tasks.focus.title",          summary: "SetupChecklist.tasks.focus.summary",          icon: Timer,     section: "core" },
+  { id: "schedule",      title: "SetupChecklist.tasks.schedule.title",       summary: "SetupChecklist.tasks.schedule.summary",       icon: Calendar,  section: "core", optional: true },
+  { id: "pet",           title: "SetupChecklist.tasks.pet.title",            summary: "SetupChecklist.tasks.pet.summary",            icon: PawPrint,  section: "core", optional: true },
 ]
+// --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-04-30) ---
 // Purpose: 7 premium-gated tasks. Order is "high engagement" first --
@@ -129,29 +131,33 @@ const CORE_TASKS: TaskMeta[] = [
 // Purpose: Filter out the "Feature your server" task while the public
 // directory is hidden. The TaskId union still includes "listing" so
 // nothing else has to change when the flag flips back on.
+// --- AI-MODIFIED (2026-11-03) --- title/summary are translation keys, translated where rendered
 const PREMIUM_TASKS: TaskMeta[] = [
-  { id: "ambient_sounds",       title: "Ambient sounds",         summary: "Up to 10 ambient sound bots playing rain, ocean, LoFi and more.",  icon: Music2,    section: "premium" },
-  { id: "anti_afk",             title: "Anti-AFK in voice rooms", summary: "Kick or move members who go idle for too long.",                  icon: ShieldOff, section: "premium" },
-  { id: "premium_pomodoro",     title: "Premium Pomodoro extras", summary: "Themes, animated timer, group goals, golden hour multiplier.",     icon: Hourglass, section: "premium" },
-  { id: "leaderboard_autopost", title: "Leaderboard auto-post",   summary: "Schedule daily, weekly or monthly top-member posts.",              icon: BarChart3, section: "premium" },
-  { id: "sticky_messages",      title: "Sticky messages",         summary: "Auto-repost a pinned-style embed at the bottom of channels.",      icon: Pin,       section: "premium" },
-  { id: "branding",             title: "Card branding",           summary: "Pick the colours and theme used on Leo's stat cards.",             icon: Palette,   section: "premium" },
+  { id: "ambient_sounds",       title: "SetupChecklist.tasks.ambientSounds.title",        summary: "SetupChecklist.tasks.ambientSounds.summary",        icon: Music2,    section: "premium" },
+  { id: "anti_afk",             title: "SetupChecklist.tasks.antiAfk.title",              summary: "SetupChecklist.tasks.antiAfk.summary",              icon: ShieldOff, section: "premium" },
+  { id: "premium_pomodoro",     title: "SetupChecklist.tasks.premiumPomodoro.title",      summary: "SetupChecklist.tasks.premiumPomodoro.summary",      icon: Hourglass, section: "premium" },
+  { id: "leaderboard_autopost", title: "SetupChecklist.tasks.leaderboardAutopost.title",  summary: "SetupChecklist.tasks.leaderboardAutopost.summary",  icon: BarChart3, section: "premium" },
+  { id: "sticky_messages",      title: "SetupChecklist.tasks.stickyMessages.title",       summary: "SetupChecklist.tasks.stickyMessages.summary",       icon: Pin,       section: "premium" },
+  { id: "branding",             title: "SetupChecklist.tasks.branding.title",             summary: "SetupChecklist.tasks.branding.summary",             icon: Palette,   section: "premium" },
   ...(SERVERS_DIRECTORY_ENABLED
-    ? [{ id: "listing" as TaskId, title: "Feature your server", summary: "Build a public profile page and get a real backlink.", icon: Sparkles, section: "premium" as const }]
+    ? [{ id: "listing" as TaskId, title: "SetupChecklist.tasks.listing.title", summary: "SetupChecklist.tasks.listing.summary", icon: Sparkles, section: "premium" as const }]
     : []),
 ]
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 // Single teaser row used for non-premium servers. Lives in its own array
 // so the visible task list stays simple to assemble below.
+// --- AI-MODIFIED (2026-11-03) --- title/summary are translation keys, translated where rendered
 const PREMIUM_PREVIEW_TASK: TaskMeta = {
   id: "premium_preview",
-  title: "Premium features",
-  summary: "Have a look at what's available with premium \u2014 no rush.",
+  title: "SetupChecklist.tasks.premiumPreview.title",
+  summary: "SetupChecklist.tasks.premiumPreview.summary",
   icon: Crown,
   section: "premium",
   optional: true,
 }
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 type TaskStatus = "pending" | "done" | "skipped"
@@ -258,14 +264,30 @@ export default function SetupChecklist({ guildId }: Props) {
       // Purpose: Announce status changes to assistive tech.
       const meta = visibleTasks.find((t) => t.id === task)
       if (meta) {
-        const verb = status === "done" ? "marked done" : status === "skipped" ? "skipped" : "reopened"
+        // --- AI-MODIFIED (2026-11-03) --- announcement sentences come from translation keys; a count picks "1 task left" / "N tasks left"
+// --- Original code (commented out for rollback) ---
+//         const verb = status === "done" ? "marked done" : status === "skipped" ? "skipped" : "reopened"
+//         const remaining = next ? next.total - next.completed_count - next.skipped_count : 0
+//         const tail = next?.all_done
+//           ? " Setup checklist complete."
+//           : remaining === 1
+//           ? " 1 task left."
+//           : ` ${remaining} tasks left.`
+//         setLiveAnnouncement(`${meta.title} ${verb}.${tail}`)
+// --- End original code ---
+        const title = tr(meta.title)
+        const first =
+          status === "done"
+            ? tr("SetupChecklist.announceDone", { title })
+            : status === "skipped"
+            ? tr("SetupChecklist.announceSkipped", { title })
+            : tr("SetupChecklist.announceReopened", { title })
         const remaining = next ? next.total - next.completed_count - next.skipped_count : 0
-        const tail = next?.all_done
-          ? " Setup checklist complete."
-          : remaining === 1
-          ? " 1 task left."
-          : ` ${remaining} tasks left.`
-        setLiveAnnouncement(`${meta.title} ${verb}.${tail}`)
+        const second = next?.all_done
+          ? tr("SetupChecklist.announceComplete")
+          : tr("SetupChecklist.announceTasksLeft", { count: remaining })
+        setLiveAnnouncement(`${first} ${second}`)
+        // --- END AI-MODIFIED ---
       }
       // --- END AI-MODIFIED ---
     } catch (err: any) {
@@ -294,7 +316,7 @@ export default function SetupChecklist({ guildId }: Props) {
         ),
       )
       invalidate(apiKey)
-      setLiveAnnouncement(`Marked ${pending.length} remaining tasks as set up.`)
+      setLiveAnnouncement(tr("SetupChecklist.markedRemainingTasksAsSetUp", { count: pending.length }))
       toast.success(tr("SetupChecklist.hiddenReOpenFromThe"))
       setConfirmDismissAll(false)
     } catch (err: any) {
@@ -438,7 +460,7 @@ export default function SetupChecklist({ guildId }: Props) {
               <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                 {data.completed_count === 0 && data.skipped_count === 0
                   ? tr("SetupChecklist.aShortListOfThings")
-                  : `Nice — keep going. ${data.completed_count + data.skipped_count} of ${data.total} done.`}
+                  : tr("SetupChecklist.niceKeepGoing", { done: data.completed_count + data.skipped_count, total: data.total })}
               </p>
             </div>
           </div>
@@ -555,7 +577,7 @@ export default function SetupChecklist({ guildId }: Props) {
                         type="button"
                         onClick={() => setOpenTask(task.id)}
                         className="w-full text-start min-h-[44px] -my-2 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
-                        aria-label={tr("SetupChecklist.status", { title: task.title, summary: task.summary, status })}
+                        aria-label={tr("SetupChecklist.status", { title: tr(task.title), summary: tr(task.summary), status: status === "done" ? tr("SetupChecklist.statusDone") : status === "skipped" ? tr("SetupChecklist.statusSkipped") : tr("SetupChecklist.statusPending") })}
                       >
                         <div className="flex items-center gap-2 flex-wrap">
                           <task.icon
@@ -567,7 +589,7 @@ export default function SetupChecklist({ guildId }: Props) {
                             }
                             aria-hidden="true"
                           />
-                          <span className="text-sm font-medium text-foreground">{task.title}</span>
+                          <span className="text-sm font-medium text-foreground">{tr(task.title)}</span>
                           {/* Tiny premium pill on each premium row. Subtle,
                               not screaming. Skipped on the teaser row since
                               the section header already says "Premium". */}
@@ -587,7 +609,7 @@ export default function SetupChecklist({ guildId }: Props) {
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{task.summary}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tr(task.summary)}</p>
                       </button>
                     </div>
                     <div className="shrink-0 self-center flex items-center gap-1">
@@ -604,7 +626,7 @@ export default function SetupChecklist({ guildId }: Props) {
                         type="button"
                         onClick={() => setOpenTask(task.id)}
                         className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
-                        aria-label={tr("SetupChecklist.open", { title: task.title })}
+                        aria-label={tr("SetupChecklist.open", { title: tr(task.title) })}
                       >
                         <ChevronRight className="rtl:-scale-x-100" size={18} aria-hidden="true" />
                       </button>

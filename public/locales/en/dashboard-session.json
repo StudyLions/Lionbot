@@ -84,13 +84,26 @@
     "completed": "Completed ({{length}})",
     "moreCompleted": "+{{value}} more completed ·",
     "viewAll": "<c0>View all</c0>",
-    "progressDone": "<c0>Progress</c0><c1>{{length}} / {{length2}} done</c1>"
+    "progressDone": "<c0>Progress</c0><c1>{{length}} / {{length2}} done</c1>",
+    "depositedCoinsDaysRemaining": "Deposited {{deposited}} coins! ({{days}} days remaining)",
+    "depositFailed": "Deposit failed",
+    "renameFailed": "Rename failed",
+    "failedToCreateTimer": "Failed to create timer",
+    "failedToUpdateTimer": "Failed to update timer",
+    "failedToStartTimer": "Failed to start timer",
+    "failedToStopTimer": "Failed to stop timer",
+    "failedToDeleteTimer": "Failed to delete timer",
+    "overview": "Overview",
+    "yourRoomExpiresInDays_one": "Your room expires in {{count}} day. Consider depositing more coins.",
+    "yourRoomExpiresInDays_other": "Your room expires in {{count}} days. Consider depositing more coins."
   },
   "NoSession": {
     "noActiveSession": "No Active Session",
     "joinAVoiceChannelIn": "Join a voice channel in any server with LionBot to see your live session here. Your study time, room members, and tasks will appear automatically.",
     "aServer": "a server",
     "youHaveReachedSDaily": "You have reached <c0>{{value}}</c0>'s daily voice limit of {{value2}}, so your voice time there is not being counted right now. Tracking resumes at <c1>{{value3}}</c1> ({{value4}}). This limit is set by the server's admins.",
-    "backToOverview": "Back to Overview"
+    "backToOverview": "Back to Overview",
+    "capHours_one": "{{value}} hour",
+    "capHours_other": "{{value}} hours"
   }
 }

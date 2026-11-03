@@ -24,7 +24,58 @@
     "generatesTheOtherFiveColors": "Generates the other five colors from the current pick.",
     "monochrome": "Monochrome",
     "recent": "Recent",
-    "presets": "Presets"
+    "presets": "Presets",
+    "targets": {
+      "sparkles": {
+        "label": "Sparkles",
+        "short": "S",
+        "desc": "Tiny twinkling lights drifting across the card"
+      },
+      "avatarRing": {
+        "label": "Avatar ring",
+        "short": "R",
+        "desc": "Glowing halo around your profile picture"
+      },
+      "cardGlow": {
+        "label": "Card glow",
+        "short": "G",
+        "desc": "Soft outer light hugging the card border"
+      },
+      "particles": {
+        "label": "Particles",
+        "short": "P",
+        "desc": "Larger floating shapes in your chosen style"
+      },
+      "username": {
+        "label": "Username",
+        "short": "U",
+        "desc": "Your display name color in the card header"
+      },
+      "embedBar": {
+        "label": "Embed bar",
+        "short": "E",
+        "desc": "Discord embed accent strip on the side"
+      }
+    },
+    "analogous": "Analogous",
+    "complementary": "Complementary",
+    "triadic": "Triadic",
+    "presetNames": {
+      "royal_gold": "Royal Gold",
+      "rose": "Rose",
+      "crimson": "Crimson",
+      "sunset": "Sunset",
+      "amber": "Amber",
+      "ice_blue": "Ice Blue",
+      "arctic": "Arctic",
+      "emerald": "Emerald",
+      "mint": "Mint",
+      "violet": "Violet",
+      "lavender": "Lavender",
+      "sakura": "Sakura",
+      "neon_green": "Neon Green",
+      "silver": "Silver"
+    }
   },
   "FrameTab": {
     "borderStyle": "Border style",
@@ -45,7 +96,44 @@
     "howFastTheLoopAnimates": "How fast the loop animates.",
     "effectLayers": "Effect layers",
     "toggleIndividualEffectsOnOr": "Toggle individual effects on or off without touching colors.",
-    "allOn": "All on"
+    "allOn": "All on",
+    "effects": {
+      "sparkles": {
+        "label": "Sparkles",
+        "desc": "Tiny twinkling lights"
+      },
+      "ring": {
+        "label": "Avatar ring",
+        "desc": "Glowing halo around your avatar"
+      },
+      "edgeGlow": {
+        "label": "Card glow",
+        "desc": "Soft outer light around the card"
+      },
+      "particles": {
+        "label": "Particles",
+        "desc": "Larger floating shapes"
+      }
+    },
+    "particleStyles": {
+      "stars": "Stars",
+      "hearts": "Hearts",
+      "diamonds": "Diamonds",
+      "circles": "Circles",
+      "snowflakes": "Snowflakes",
+      "lightning": "Lightning"
+    },
+    "intensities": {
+      "subtle": "Subtle",
+      "normal": "Normal",
+      "dense": "Dense",
+      "maximum": "Maximum"
+    },
+    "speeds": {
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    }
   },
   "MockEmbed": {
     "dailyStudySummary": "Daily Study Summary",
@@ -56,7 +144,7 @@
   "ProfileTab": {
     "bioStatusText": "Bio / status text",
     "aShortMessageThatShows": "A short message that shows on your profile card. Up to 50 characters.",
-    "eGGrindingForFinals": "e.g. Grinding for finals\\u2026",
+    "eGGrindingForFinals": "e.g. Grinding for finals…",
     "n50Characters": "{{length}}/50 characters",
     "clear": "Clear",
     "seasonalEffects": "Seasonal effects",
@@ -73,7 +161,23 @@
     "accentColor": "Accent color",
     "usingThemeDefault": "Using theme default",
     "reset": "Reset",
-    "savesAutomaticallyAMomentAfter": "Saves automatically a moment after you finish typing."
+    "savesAutomaticallyAMomentAfter": "Saves automatically a moment after you finish typing.",
+    "seasonal": {
+      "snowflakes": "Snowflakes",
+      "hearts": "Hearts (Valentine's)",
+      "stars": "Stars (Spring)",
+      "diamonds": "Diamonds (Halloween)",
+      "snowflakesRange": "Dec 1 → Feb 28",
+      "heartsRange": "Feb 1 → Feb 14",
+      "starsRange": "Mar 1 → Apr 30",
+      "diamondsRange": "Oct 1 → Oct 31"
+    },
+    "focusStage": "Focus stage",
+    "breakStage": "Break stage",
+    "sessionLabel": "Session label",
+    "focusPlaceholder": "FOCUS",
+    "breakPlaceholder": "BREAK",
+    "sessionPlaceholder": "SESSION"
   },
   "DiscordChatFrame": {
     "justHit2h14mOf": "Just hit <c0>2h 14m</c0> of focused study today — here's my profile"
@@ -122,7 +226,13 @@
   "UpgradeCard": {
     "mo": "{{symbol}}{{price}}<c0>/mo</c0>",
     "upgrade": "Upgrade",
-    "subscribe": "Subscribe"
+    "subscribe": "Subscribe",
+    "deltaGemsPerMonth": "+{{value}} gems/mo",
+    "deltaFarmGrowth": "+{{value}}× farm growth",
+    "deltaDropRate": "+{{value}}% drop rate",
+    "deltaCoinBoost": "+{{value}}× coin boost",
+    "serverPremiumIncluded": "Server premium included",
+    "petNeverDies": "Pet never dies"
   },
   "ThankYouCard": {
     "topTierSupporter": "Top tier supporter",
@@ -130,7 +240,11 @@
     "yourSupportKeepsTheBot": "Your support keeps the bot running, the servers warm and the new features shipping. Every animation in your card is a tiny thank-you we drew for you."
   },
   "UpgradeMiniCarousel": {
-    "subscribingUnlocksTheLivePreview": "Subscribing unlocks the live preview, all 12 curated looks, the full studio of sliders, and your monthly gem allowance starts the same day."
+    "subscribingUnlocksTheLivePreview": "Subscribing unlocks the live preview, all 12 curated looks, the full studio of sliders, and your monthly gem allowance starts the same day.",
+    "upgradeYourTier": "Upgrade your tier",
+    "pickYourTier": "Pick your tier",
+    "whatYouDGainOnTop": "What you'd gain on top of what you already have.",
+    "allTiersUnlockTheFull": "All tiers unlock the full card studio. Pick the boost level that fits."
   },
   "SupporterPage": {
     "couldnTSaveYourChanges": "Couldn't save your changes — will retry on next edit",
@@ -140,6 +254,15 @@
     "allCardEffectsResetTo": "All card effects reset to defaults",
     "lionheartStudioLionbotDashboard": "LionHeart Studio - LionBot Dashboard",
     "customizeYourAnimatedProfileCard": "Customize your animated profile card and manage your LionHeart subscription.",
-    "loadingLionheartStudio": "Loading LionHeart Studio"
+    "loadingLionheartStudio": "Loading LionHeart Studio",
+    "tabs": {
+      "looks": "Looks",
+      "colors": "Colors",
+      "motion": "Motion",
+      "frame": "Frame",
+      "profile": "Profile"
+    },
+    "renderFailed": "Render failed ({{status}})",
+    "cardRenderingServiceUnavailable": "Card rendering service unavailable"
   }
 }

@@ -38,6 +38,22 @@
     "signOutThisDevice": "Sign out this device",
     "donTHaveTheAddon": "Don't have the addon yet?",
     "installLiongotchiForAnkiTo": "Install LionGotchi for Anki to start earning rewards from your reviews.",
-    "download": "Download"
+    "download": "Download",
+    "failedToLoadDevices": "Failed to load devices",
+    "failedToLoad": "Failed to load",
+    "renameThisDevice": "Rename this device"
+  },
+  "relativeTime": {
+    "justNow": "just now",
+    "minutesAgo_one": "{{count}} min ago",
+    "minutesAgo_other": "{{count}} min ago",
+    "hoursAgo_one": "{{count}} hour ago",
+    "hoursAgo_other": "{{count}} hours ago",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "monthsAgo_one": "{{count}} month ago",
+    "monthsAgo_other": "{{count}} months ago",
+    "yearsAgo_one": "{{count}} year ago",
+    "yearsAgo_other": "{{count}} years ago"
   }
 }

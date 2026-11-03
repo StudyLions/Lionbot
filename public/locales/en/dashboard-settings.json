@@ -40,5 +40,13 @@
     "settings": "Settings",
     "personalizeTheDashboardUiPreferences": "Personalize the dashboard. UI preferences are saved to your browser; email preferences are saved to your account.",
     "morePreferencesComingSoonNotification": "More preferences coming soon: notification rules, language, and per-module display options. Want something specific? Let us know on <c0>Discord</c0>."
+  },
+  "themes": {
+    "midnight": "Midnight",
+    "light": "Light",
+    "ocean": "Ocean",
+    "forest": "Forest",
+    "pink": "Pink",
+    "sunset": "Sunset"
   }
 }

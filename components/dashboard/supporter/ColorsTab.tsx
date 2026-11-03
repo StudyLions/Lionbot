@@ -30,14 +30,26 @@ interface ColorTarget {
   desc: string;
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: label/short/desc are translation keys (public/locales/en/dashboard-supporter.json,
+// "ColorsTab.targets.*"); they are translated where shown. The English text lives in the JSON.
 const TARGETS: ColorTarget[] = [
-  { key: "sparkle_color", label: "Sparkles", short: "S", desc: "Tiny twinkling lights drifting across the card" },
-  { key: "ring_color", label: "Avatar ring", short: "R", desc: "Glowing halo around your profile picture" },
-  { key: "edge_glow_color", label: "Card glow", short: "G", desc: "Soft outer light hugging the card border" },
-  { key: "particle_color", label: "Particles", short: "P", desc: "Larger floating shapes in your chosen style" },
-  { key: "username_color", label: "Username", short: "U", desc: "Your display name color in the card header" },
-  { key: "embed_color", label: "Embed bar", short: "E", desc: "Discord embed accent strip on the side" },
+  { key: "sparkle_color", label: "ColorsTab.targets.sparkles.label", short: "ColorsTab.targets.sparkles.short", desc: "ColorsTab.targets.sparkles.desc" },
+  { key: "ring_color", label: "ColorsTab.targets.avatarRing.label", short: "ColorsTab.targets.avatarRing.short", desc: "ColorsTab.targets.avatarRing.desc" },
+  { key: "edge_glow_color", label: "ColorsTab.targets.cardGlow.label", short: "ColorsTab.targets.cardGlow.short", desc: "ColorsTab.targets.cardGlow.desc" },
+  { key: "particle_color", label: "ColorsTab.targets.particles.label", short: "ColorsTab.targets.particles.short", desc: "ColorsTab.targets.particles.desc" },
+  { key: "username_color", label: "ColorsTab.targets.username.label", short: "ColorsTab.targets.username.short", desc: "ColorsTab.targets.username.desc" },
+  { key: "embed_color", label: "ColorsTab.targets.embedBar.label", short: "ColorsTab.targets.embedBar.short", desc: "ColorsTab.targets.embedBar.desc" },
 ];
+
+// Harmony rule names (the buttons used to print the raw rule id, e.g. "analogous").
+const HARMONY_LABELS = {
+  mono: "ColorsTab.monochrome",
+  analogous: "ColorsTab.analogous",
+  complementary: "ColorsTab.complementary",
+  triadic: "ColorsTab.triadic",
+} as const;
+// --- END AI-MODIFIED ---
 
 interface ColorsTabProps {
   prefs: CardPreferences;
@@ -133,6 +145,9 @@ function ColorSwatchNode({
   active: boolean;
   onClick: () => void;
 }) {
+  // --- AI-MODIFIED (2026-11-03) --- target label/desc/short are translation keys
+  const { t: tr } = useTranslation("dashboard-supporter")
+  // --- END AI-MODIFIED ---
   return (
     <button
       type="button"
@@ -141,7 +156,7 @@ function ColorSwatchNode({
         "group relative flex flex-col items-center gap-1.5 transition-all focus:outline-none",
         active ? "scale-105" : "hover:scale-105"
       )}
-      title={target.desc}
+      title={tr(target.desc)}
     >
       <div
         className="relative h-12 w-12 rounded-2xl flex items-center justify-center text-white text-xs font-black"
@@ -153,7 +168,7 @@ function ColorSwatchNode({
           border: active ? "2px solid white" : "2px solid rgba(255,255,255,0.15)",
         }}
       >
-        {target.short}
+        {tr(target.short)}
         {active && (
           <div
             aria-hidden
@@ -170,7 +185,7 @@ function ColorSwatchNode({
           active ? "text-foreground" : "text-muted-foreground"
         )}
       >
-        {target.label}
+        {tr(target.label)}
       </span>
     </button>
   );
@@ -293,7 +308,7 @@ export default function ColorsTab({ prefs, onChange, defaultColor }: ColorsTabPr
         </div>
 
         <p className="text-[11px] text-muted-foreground mt-3 leading-relaxed">
-          {TARGETS.find((t) => t.key === activeKey)?.desc}
+          {tr(TARGETS.find((t) => t.key === activeKey)?.desc)}
         </p>
       </div>
 
@@ -312,7 +327,7 @@ export default function ColorsTab({ prefs, onChange, defaultColor }: ColorsTabPr
                 {tr("ColorsTab.editing")}
               </div>
               <div className="text-sm font-semibold text-foreground">
-                {TARGETS.find((t) => t.key === activeKey)?.label}
+                {tr(TARGETS.find((t) => t.key === activeKey)?.label)}
               </div>
               <div className="flex items-center gap-2 mt-1">
                 <Pipette size={11} className="text-muted-foreground" />
@@ -400,7 +415,10 @@ export default function ColorsTab({ prefs, onChange, defaultColor }: ColorsTabPr
                   ))}
                 </div>
                 <div className="text-[11px] font-semibold text-foreground capitalize">
-                  {rule === "mono" ? tr("ColorsTab.monochrome") : rule}
+                  {/* --- AI-MODIFIED (2026-11-03) --- rule names were shown raw ("analogous"); now translated */}
+                  {/* --- Original code (commented out for rollback) --- {rule === "mono" ? tr("ColorsTab.monochrome") : rule} --- End original code --- */}
+                  {tr(HARMONY_LABELS[rule])}
+                  {/* --- END AI-MODIFIED --- */}
                 </div>
               </button>
             );
@@ -439,7 +457,7 @@ export default function ColorsTab({ prefs, onChange, defaultColor }: ColorsTabPr
                   : "ring-2 ring-transparent hover:scale-110"
               )}
               style={{ background: p.hex }}
-              title={p.name}
+              title={tr(`ColorsTab.presetNames.${p.id}`, { defaultValue: p.name })}
             />
           ))}
         </div>

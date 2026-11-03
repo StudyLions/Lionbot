@@ -20,7 +20,73 @@
     "loading": "Loading…"
   },
   "JargonTip": {
-    "whatSA": "What's a {{title}}?"
+    "whatSA": "What's a {{title}}?",
+    "terms": {
+      "channel": {
+        "title": "Channel",
+        "body": "A room inside a Discord server where messages are sent. Either text or voice."
+      },
+      "category": {
+        "title": "Category",
+        "body": "A folder that groups several channels together in the sidebar."
+      },
+      "role": {
+        "title": "Role",
+        "body": "A label you give members. Used for permissions, colours and rank ladders."
+      },
+      "permission": {
+        "title": "Permission",
+        "body": "Something a member or the bot is allowed to do (like send messages)."
+      },
+      "dm": {
+        "title": "DM",
+        "body": "A private message sent to one person, outside any server."
+      },
+      "embed": {
+        "title": "Embed",
+        "body": "A formatted message box with a coloured stripe — what bots usually post."
+      },
+      "webhook": {
+        "title": "Webhook",
+        "body": "A way for the bot to post to a channel using a custom name and avatar."
+      },
+      "xp": {
+        "title": "XP",
+        "body": "Experience points. Earned from voice activity. Drives ranks."
+      },
+      "lioncoin": {
+        "title": "LionCoin",
+        "body": "The bot's currency. Spent in the server shop and on accountability bookings."
+      },
+      "pomodoro": {
+        "title": "Pomodoro",
+        "body": "A focus technique: work for 25 min, break for 5. The bot runs the timer."
+      },
+      "rank": {
+        "title": "Rank",
+        "body": "A level a member reaches as they earn XP. Each rank is a role you set up."
+      },
+      "untrackedChannel": {
+        "title": "Untracked channel",
+        "body": "A channel where time spent doesn't count toward XP."
+      },
+      "autorole": {
+        "title": "Autorole",
+        "body": "A role given automatically when someone joins or hits a level."
+      },
+      "voiceCategory": {
+        "title": "Voice category",
+        "body": "A category whose channels are voice channels."
+      },
+      "lobby": {
+        "title": "Lobby",
+        "body": "A waiting voice channel members join before being moved into a session."
+      },
+      "mention": {
+        "title": "Mention",
+        "body": "An @notification that pings a person or role."
+      }
+    }
   },
   "MobileSlider": {
     "recommended": "Recommended: {{recommended}}",
@@ -28,7 +94,45 @@
   },
   "PowerUserSection": {
     "powerUserSettings": "Power-user settings",
-    "lessCommonKnobsMostServers": "Less common knobs. Most servers don't need these."
+    "lessCommonKnobsMostServers": "Less common knobs. Most servers don't need these.",
+    "links": {
+      "untrackedChannels": {
+        "title": "Don't count these channels for XP",
+        "blurb": "Stops AFK / staff / announcement channels from rewarding members for sitting in them."
+      },
+      "autoroles": {
+        "title": "Auto-give roles to new members",
+        "blurb": "Automatically gives a role to anyone who joins your server."
+      },
+      "videoChannels": {
+        "title": "Camera / screen share enforcement",
+        "blurb": "Force members in specific voice channels to keep their camera on."
+      },
+      "roleMenus": {
+        "title": "Role menus",
+        "blurb": "Self-service role pickers your members can use in any channel."
+      },
+      "shop": {
+        "title": "Server shop editor",
+        "blurb": "Add roles, colours and perks members can buy with LionCoins."
+      },
+      "ranks": {
+        "title": "Ranks editor",
+        "blurb": "Customize the rank ladder — names, role rewards, thresholds."
+      },
+      "branding": {
+        "title": "Server branding",
+        "blurb": "Custom colours and logos on your members' profile cards."
+      },
+      "antiAfk": {
+        "title": "Anti-AFK",
+        "blurb": "Disconnect or move members who go idle in voice channels."
+      },
+      "stickyMessages": {
+        "title": "Sticky messages",
+        "blurb": "Pin a message to the bottom of any channel so it's always visible."
+      }
+    }
   },
   "RecommendedPill": {
     "using": "Using {{label}}",
@@ -70,7 +174,84 @@
     "optional": "Optional",
     "alreadyConfigured": "Already configured",
     "skip": "Skip",
-    "open": "Open {{title}}"
+    "open": "Open {{title}}",
+    "tasks": {
+      "essentials": {
+        "title": "Server essentials",
+        "summary": "Timezone + admin and moderator roles."
+      },
+      "ranks": {
+        "title": "How members rank up",
+        "summary": "Voice time, messages, or XP — mix and match."
+      },
+      "rewards": {
+        "title": "Member rewards",
+        "summary": "How many LionCoins members earn from voice activity."
+      },
+      "welcome": {
+        "title": "Welcome new members",
+        "summary": "Greet people when they join."
+      },
+      "notifications": {
+        "title": "Notification channels",
+        "summary": "Where the bot sends logs, mod alerts and rank-up posts."
+      },
+      "focus": {
+        "title": "Tasks and focus timer",
+        "summary": "Reward members for tasks and Pomodoro sessions."
+      },
+      "schedule": {
+        "title": "Accountability sessions",
+        "summary": "Optional. Members book a slot, show up, earn rewards."
+      },
+      "pet": {
+        "title": "Pet game",
+        "summary": "Optional. LionGotchi pets that members raise by being active."
+      },
+      "ambientSounds": {
+        "title": "Ambient sounds",
+        "summary": "Up to 10 ambient sound bots playing rain, ocean, LoFi and more."
+      },
+      "antiAfk": {
+        "title": "Anti-AFK in voice rooms",
+        "summary": "Kick or move members who go idle for too long."
+      },
+      "premiumPomodoro": {
+        "title": "Premium Pomodoro extras",
+        "summary": "Themes, animated timer, group goals, golden hour multiplier."
+      },
+      "leaderboardAutopost": {
+        "title": "Leaderboard auto-post",
+        "summary": "Schedule daily, weekly or monthly top-member posts."
+      },
+      "stickyMessages": {
+        "title": "Sticky messages",
+        "summary": "Auto-repost a pinned-style embed at the bottom of channels."
+      },
+      "branding": {
+        "title": "Card branding",
+        "summary": "Pick the colours and theme used on Leo's stat cards."
+      },
+      "listing": {
+        "title": "Feature your server",
+        "summary": "Build a public profile page and get a real backlink."
+      },
+      "premiumPreview": {
+        "title": "Premium features",
+        "summary": "Have a look at what's available with premium — no rush."
+      }
+    },
+    "announceDone": "{{title}} marked done.",
+    "announceSkipped": "{{title}} skipped.",
+    "announceReopened": "{{title}} reopened.",
+    "announceComplete": "Setup checklist complete.",
+    "announceTasksLeft_one": "{{count}} task left.",
+    "announceTasksLeft_other": "{{count}} tasks left.",
+    "markedRemainingTasksAsSetUp": "Marked {{count}} remaining tasks as set up.",
+    "niceKeepGoing": "Nice — keep going. {{done}} of {{total}} done.",
+    "statusPending": "pending",
+    "statusDone": "done",
+    "statusSkipped": "skipped"
   },
   "TaskDrawer": {
     "closeDrawer": "Close drawer"
@@ -116,7 +297,31 @@
     "whereTheBotSendsLogs": "Where the bot sends logs, alerts and timer status.",
     "eachOfTheseIsOptional": "Each of these is optional — leave any channel blank to silence that feature.",
     "theBotIsMissingSend": "The bot is missing Send Messages or Embed Links at the server level. Some channels below won't work.",
-    "noneSilent": "None — silent"
+    "noneSilent": "None — silent",
+    "fields": {
+      "eventLog": {
+        "label": "Activity log channel",
+        "help": "Joins, leaves, voice sessions and member updates."
+      },
+      "modLog": {
+        "label": "Moderation log channel",
+        "help": "Warns, mutes, ticket actions, and other mod events."
+      },
+      "alert": {
+        "label": "Mod alert channel",
+        "help": "Pings moderators when something needs attention."
+      },
+      "pomodoro": {
+        "label": "Pomodoro timer channel",
+        "help": "Where the bot posts the live focus-timer status."
+      }
+    },
+    "fix": {
+      "openServerSettingsRoles": "Open Server Settings → Roles in Discord.",
+      "findTheLionbotRole": "Find the LionBot role.",
+      "enableSendMessagesEmbedLinks": "Enable: Send Messages, Embed Links."
+    },
+    "lookupFailed": "Lookup failed ({{status}})"
   },
   "PetTask": {
     "saved": "Saved.",
@@ -224,7 +429,24 @@
     "setAnAfkChannelIn": "Set an AFK channel in Discord Server Settings to enable this.",
     "gracePeriodBeforeAction": "Grace period before action",
     "gracePeriod": "Grace period",
-    "moreOptionsWarningMessageAllow": "More options (warning message, allow-list, exempt roles)"
+    "moreOptionsWarningMessageAllow": "More options (warning message, allow-list, exempt roles)",
+    "actions": {
+      "kick": {
+        "title": "Disconnect them from voice",
+        "subtitle": "Frees up the slot for someone who'll actually use it."
+      },
+      "moveAfk": {
+        "title": "Move them to the AFK channel",
+        "subtitle": "Quietly relocates them. Requires an AFK channel in Discord."
+      },
+      "pause": {
+        "title": "Pause their voice tracking",
+        "subtitle": "Doesn't kick — just stops the clock until they engage."
+      }
+    },
+    "whenOffMembersCanStayIdle": "When off, members can stay idle in voice forever.",
+    "howManyMinutesSilent": "How many minutes a member can be silent before Leo steps in.",
+    "unitMinutes": "min"
   },
   "BrandingTask": {
     "themeSaved": "Theme saved.",
@@ -232,7 +454,37 @@
     "cardBranding": "Card branding",
     "pickTheColoursUsedOn": "Pick the colours used on Leo's profile, leaderboard, and stat cards.",
     "pickABaselineThemeThat": "Pick a baseline theme that matches your server's vibe. Each one recolours every Leo image (profile cards, leaderboards, stat graphs, rank-up notifications) consistently.",
-    "moreOptionsPerCardColours": "More options (per-card colours, fonts, advanced)"
+    "moreOptionsPerCardColours": "More options (per-card colours, fonts, advanced)",
+    "skins": {
+      "original": {
+        "label": "Original",
+        "subtitle": "Leo's classic gold + warm tones."
+      },
+      "obsidian": {
+        "label": "Obsidian",
+        "subtitle": "Pitch-black with muted highlights."
+      },
+      "platinum": {
+        "label": "Platinum",
+        "subtitle": "Cool greys, lots of light."
+      },
+      "bostonBlue": {
+        "label": "Boston Blue",
+        "subtitle": "Deep navy, formal."
+      },
+      "cottonCandy": {
+        "label": "Cotton Candy",
+        "subtitle": "Soft pink, friendly."
+      },
+      "blueBayoux": {
+        "label": "Blue Bayoux",
+        "subtitle": "Muted slate-blue, calm."
+      },
+      "bubblegum": {
+        "label": "Bubblegum",
+        "subtitle": "Bright pink, playful."
+      }
+    }
   },
   "LeaderboardAutopostTask": {
     "leaderboardAutoPost": "Leaderboard auto-post",
@@ -381,6 +633,32 @@
     "noActivityYetForThis": "No activity yet for this period",
     "unknown": "Unknown",
     "you": "(you)",
-    "unknownUser": "Unknown User"
+    "unknownUser": "Unknown User",
+    "justStarted": "just started",
+    "loading": "Loading...",
+    "dashboard": "Dashboard",
+    "servers": "Servers",
+    "overview": "Overview",
+    "activity": "Activity",
+    "activeUntil": "Active until {{date}}",
+    "thisWeekSub": "{{value}} this week",
+    "coinsPerHourSub": "{{rate}} coins/hr",
+    "ofTotalMembers": "of {{total}} members",
+    "study": "Study",
+    "tasks": "Tasks",
+    "season": "Season",
+    "noMembersMatching": "No members matching \"{{query}}\"",
+    "transactionTypes": {
+      "voiceSession": "Study reward",
+      "textSession": "Text reward",
+      "tasks": "Task reward",
+      "shopPurchase": "Shop purchase",
+      "transfer": "Transfer",
+      "admin": "Admin",
+      "refund": "Refund",
+      "scheduleBook": "Schedule booking",
+      "scheduleReward": "Schedule reward",
+      "other": "Other"
+    }
   }
 }

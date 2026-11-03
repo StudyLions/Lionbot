@@ -258,8 +258,10 @@ export default function GoalsPage() {
                 title={tr("GoalsPage.goals")}
                 description={tr("GoalsPage.setTargetsTrackProgressAnd")}
                 breadcrumbs={[
-                  { label: "Dashboard", href: "/dashboard" },
-                  { label: "Goals" },
+                  // --- AI-MODIFIED (2026-11-03) --- breadcrumb labels via t()
+                  { label: tr("dashboard:sidebar.sections.dashboard"), href: "/dashboard" },
+                  { label: tr("GoalsPage.goals") },
+                  // --- END AI-MODIFIED ---
                 ]}
               />
               {/* --- END AI-REPLACED --- */}
@@ -276,7 +278,7 @@ export default function GoalsPage() {
                     <div className="flex-1 min-w-0 space-y-1.5">
                       <p className="text-sm font-semibold text-foreground">
                         {summary.goalsSet > 0
-                          ? `${summary.goalsMet} of ${summary.goalsSet} goals met this week`
+                          ? tr("GoalsPage.goalsMetThisWeek", { met: summary.goalsMet, set: summary.goalsSet }) // AI-MODIFIED (2026-11-03)
                           : tr("GoalsPage.noGoalsSetThisWeek")}
                       </p>
                       <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
@@ -321,8 +323,8 @@ export default function GoalsPage() {
                     --- End original code --- */}
                 <TabBar
                   tabs={[
-                    { key: "weekly", label: "Weekly" },
-                    { key: "monthly", label: "Monthly" },
+                    { key: "weekly", label: tr("GoalsPage.weekly") }, // AI-MODIFIED (2026-11-03)
+                    { key: "monthly", label: tr("GoalsPage.monthly") }, // AI-MODIFIED (2026-11-03)
                   ]}
                   active={tab}
                   onChange={(k) => setTab(k as PeriodTab)}

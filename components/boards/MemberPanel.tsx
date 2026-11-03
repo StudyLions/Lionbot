@@ -34,11 +34,14 @@ function getDiscordAvatarUrl(userId: string, hash: string | null) {
   return `https://cdn.discordapp.com/embed/avatars/${index}.png`
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: role labels are translation keys (dashboard-boards-board.json, "MemberPanel"); shown through t(config.label)
 const ROLE_CONFIG: Record<string, { label: string; icon: React.ReactNode; cls: string }> = {
-  owner: { label: "Owner", icon: <Crown size={12} />, cls: "bg-amber-500/20 text-amber-400" },
-  editor: { label: "Editor", icon: <Pencil size={12} />, cls: "bg-blue-500/20 text-blue-400" },
-  viewer: { label: "Viewer", icon: <Eye size={12} />, cls: "bg-gray-500/20 text-gray-400" },
+  owner: { label: "MemberPanel.owner", icon: <Crown size={12} />, cls: "bg-amber-500/20 text-amber-400" },
+  editor: { label: "MemberPanel.editor", icon: <Pencil size={12} />, cls: "bg-blue-500/20 text-blue-400" },
+  viewer: { label: "MemberPanel.viewer", icon: <Eye size={12} />, cls: "bg-gray-500/20 text-gray-400" },
 }
+// --- END AI-MODIFIED ---
 
 export default function MemberPanel({ listId, members, myRole, onClose, onUpdate }: MemberPanelProps) {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
@@ -193,12 +196,12 @@ export default function MemberPanel({ listId, members, myRole, onClose, onUpdate
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-gray-200 truncate">
-                        {m.name || `User ${m.userId}`}
+                        {m.name || t("MemberPanel.userId", { id: m.userId }) /* AI-MODIFIED (2026-11-03) */}
                       </span>
                       {isMe && <span className="text-xs text-gray-500">{t("MemberPanel.you")}</span>}
                     </div>
                     <span className={cn("inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-full mt-0.5", config.cls)}>
-                      {config.icon} {config.label}
+                      {config.icon} {t(config.label) /* AI-MODIFIED (2026-11-03) */}
                     </span>
                   </div>
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">

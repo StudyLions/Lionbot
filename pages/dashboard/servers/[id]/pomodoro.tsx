@@ -106,23 +106,31 @@ interface PomodoroServerStats {
 
 // --- AI-MODIFIED (2026-03-19) ---
 // Purpose: Add "Premium" as a dedicated third tab so it's easy to find
+// AI-MODIFIED (2026-11-03): label is a translation key (English in server-pomodoro.json), translated where the tabs are shown
 const TABS = [
-  { id: "overview", label: "Overview", icon: <BarChart3 size={14} /> },
-  { id: "timers", label: "Timers", icon: <Timer size={14} /> },
-  { id: "premium", label: "Premium", icon: <Sparkles size={14} /> },
+  { id: "overview", label: "PomodoroPage.tabs.overview", icon: <BarChart3 size={14} /> },
+  { id: "timers", label: "PomodoroPage.tabs.timers", icon: <Timer size={14} /> },
+  { id: "premium", label: "PomodoroPage.tabs.premium", icon: <Sparkles size={14} /> },
 ] as const
 
 type TabId = typeof TABS[number]["id"]
 // --- END AI-MODIFIED ---
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: label / description / DAY_LABELS entries are translation keys now (English in
+//   server-pomodoro.json); they are translated with t() where they are shown
 const PRESETS = [
-  { label: "Classic", focus: 25, break: 5, description: "The original Pomodoro technique" },
-  { label: "Long Focus", focus: 50, break: 10, description: "Deep work sessions" },
-  { label: "Short Sprint", focus: 15, break: 3, description: "Quick study bursts" },
-  { label: "Lecture", focus: 45, break: 10, description: "University-style blocks" },
+  { label: "PomodoroPage.presets.classic.label", focus: 25, break: 5, description: "PomodoroPage.presets.classic.description" },
+  { label: "PomodoroPage.presets.longFocus.label", focus: 50, break: 10, description: "PomodoroPage.presets.longFocus.description" },
+  { label: "PomodoroPage.presets.shortSprint.label", focus: 15, break: 3, description: "PomodoroPage.presets.shortSprint.description" },
+  { label: "PomodoroPage.presets.lecture.label", focus: 45, break: 10, description: "PomodoroPage.presets.lecture.description" },
 ]
 
-const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+const DAY_LABELS = [
+  "UsageHeatmap.days.sun", "UsageHeatmap.days.mon", "UsageHeatmap.days.tue", "UsageHeatmap.days.wed",
+  "UsageHeatmap.days.thu", "UsageHeatmap.days.fri", "UsageHeatmap.days.sat",
+]
+// --- END AI-MODIFIED ---
 
 // ---- Helpers ----
 
@@ -185,7 +193,7 @@ function UsageHeatmap({ data }: { data: Array<{ dayOfWeek: number; hour: number;
         <div className="flex flex-col gap-1 pe-1 pt-6">
           {[1, 2, 3, 4, 5, 6, 0].map((d) => (
             <div key={d} className="h-5 flex items-center text-[10px] text-muted-foreground font-medium">
-              {DAY_LABELS[d]}
+              {t(DAY_LABELS[d])}
             </div>
           ))}
         </div>
@@ -211,7 +219,7 @@ function UsageHeatmap({ data }: { data: Array<{ dayOfWeek: number; hour: number;
       </div>
       {tooltip && (
         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-card border border-border rounded-lg px-3 py-1.5 text-xs text-foreground shadow-lg pointer-events-none whitespace-nowrap z-10">
-          <Trans t={t} i18nKey="UsageHeatmap.n00Sessions" components={{ c0: <span className="font-bold" /> }} values={{ value: DAY_LABELS[tooltip.day], hour: tooltip.hour, count: tooltip.count }} />
+          <Trans t={t} i18nKey="UsageHeatmap.n00Sessions" components={{ c0: <span className="font-bold" /> }} values={{ value: t(DAY_LABELS[tooltip.day]), hour: tooltip.hour, count: tooltip.count }} />
         </div>
       )}
       <div className="flex items-center gap-2 mt-3 justify-end">
@@ -255,7 +263,7 @@ export default function PomodoroPage() {
   const { data: serverData } = useDashboard<{ server?: { name?: string } }>(
     id && session ? `/api/dashboard/servers/${id}` : null
   )
-  const serverName = serverData?.server?.name || "Server"
+  const serverName = serverData?.server?.name || tr("PomodoroPage.server")
 
   const { data, isLoading: loading, mutate } = useDashboard<PomodoroData>(
     id && session ? `/api/dashboard/servers/${id}/pomodoro` : null
@@ -396,7 +404,7 @@ export default function PomodoroPage() {
         mutateTimerStatus()
       } else {
         const err = await res.json()
-        toast.error(err.reason || err.error || `Failed to ${action} timer`)
+        toast.error(err.reason || err.error || tr("PomodoroPage.failedToTimer", { action }))
       }
     } catch { toast.error(tr("PomodoroPage.failedToTimer", { action })) }
   }
@@ -585,7 +593,7 @@ export default function PomodoroPage() {
                   --- End original code --- */}
               <div className="mb-6">
                 <TabBar
-                  tabs={TABS.map((t) => ({ key: t.id, label: t.label, icon: t.icon }))}
+                  tabs={TABS.map((t) => ({ key: t.id, label: tr(t.label), icon: t.icon }))}
                   active={tab}
                   onChange={(k) => setTab(k as TabId)}
                   variant="pills"
@@ -628,21 +636,21 @@ export default function PomodoroPage() {
                         <StatCard
                           label={tr("PomodoroPage.totalHours")}
                           value={stats.summary.totalHours.toLocaleString()}
-                          sub={`${stats.summary.hoursThisWeek}h this week`}
+                          sub={tr("PomodoroPage.hoursThisWeekShort", { value: stats.summary.hoursThisWeek })}
                           icon={<Clock size={18} />}
                           color="text-amber-400"
                         />
                         <StatCard
                           label={tr("PomodoroPage.totalSessions")}
                           value={stats.summary.totalSessions.toLocaleString()}
-                          sub={`${stats.summary.sessionsThisWeek} this week`}
+                          sub={tr("PomodoroPage.countThisWeek", { value: stats.summary.sessionsThisWeek })}
                           icon={<Activity size={18} />}
                           color="text-blue-400"
                         />
                         <StatCard
                           label={tr("PomodoroPage.uniqueUsers")}
                           value={stats.summary.uniqueUsers.toLocaleString()}
-                          sub={`${stats.summary.activeThisWeek} active this week`}
+                          sub={tr("PomodoroPage.countActiveThisWeek", { value: stats.summary.activeThisWeek })}
                           icon={<Users size={18} />}
                           color="text-emerald-400"
                         />
@@ -655,7 +663,7 @@ export default function PomodoroPage() {
                         <StatCard
                           label={tr("PomodoroPage.activeThisWeek")}
                           value={stats.summary.activeThisWeek}
-                          sub={`${stats.summary.hoursThisWeek}h studied`}
+                          sub={tr("PomodoroPage.hoursStudiedShort", { value: stats.summary.hoursThisWeek })}
                           icon={<Zap size={18} />}
                           color="text-cyan-400"
                         />
@@ -677,8 +685,8 @@ export default function PomodoroPage() {
                                   labelFormatter={formatDateShort}
                                 />
                                 <Legend wrapperStyle={{ fontSize: "11px" }} />
-                                <Area yAxisId="left" dataKey="minutes" fill="#f59e0b" fillOpacity={0.15} stroke="#f59e0b" strokeWidth={2} name="Minutes Studied" />
-                                <Bar yAxisId="right" dataKey="sessions" fill="#6366f1" opacity={0.5} name="Sessions" radius={[2, 2, 0, 0]} />
+                                <Area yAxisId="left" dataKey="minutes" fill="#f59e0b" fillOpacity={0.15} stroke="#f59e0b" strokeWidth={2} name={tr("PomodoroPage.minutesStudied")} />
+                                <Bar yAxisId="right" dataKey="sessions" fill="#6366f1" opacity={0.5} name={tr("PomodoroPage.sessionsSeries")} radius={[2, 2, 0, 0]} />
                               </ComposedChart>
                             </ResponsiveContainer>
                           </div>
@@ -862,7 +870,7 @@ export default function PomodoroPage() {
                         return (
                           <SectionCard
                             key={timer.timerid}
-                            title={timer.pretty_name || timer.channel_name || `Timer #${timer.timerid.slice(-6)}`}
+                            title={timer.pretty_name || timer.channel_name || tr("PomodoroPage.timerNumber", { id: timer.timerid.slice(-6) })}
                             description={tr("PomodoroPage.focusMinBreakMin", { focus_length: timer.focus_length, break_length: timer.break_length })}
                             icon={<Timer size={18} />}
                             badge={hasChanges(timer) ? tr("PomodoroPage.unsaved") : undefined}
@@ -903,16 +911,16 @@ export default function PomodoroPage() {
                                 />
                               </SettingRow>
                               <SettingRow label={tr("PomodoroPage.focusLength")} description={tr("PomodoroPage.durationOfEachFocusPeriod")} tooltip={tr("PomodoroPage.commonValues25Classic45")}>
-                                <NumberInput value={(getTimerValue(timer, "focus_length") as number) ?? timer.focus_length} onChange={(v) => setTimerField(timer.timerid, "focus_length", v)} unit="min" min={1} max={120} />
+                                <NumberInput value={(getTimerValue(timer, "focus_length") as number) ?? timer.focus_length} onChange={(v) => setTimerField(timer.timerid, "focus_length", v)} unit={tr("PomodoroPage.units.min")} min={1} max={120} />
                               </SettingRow>
                               <SettingRow label={tr("PomodoroPage.breakLength")} description={tr("PomodoroPage.durationOfEachBreak")} tooltip={tr("PomodoroPage.typically5MinutesForClassic")}>
-                                <NumberInput value={(getTimerValue(timer, "break_length") as number) ?? timer.break_length} onChange={(v) => setTimerField(timer.timerid, "break_length", v)} unit="min" min={1} max={60} />
+                                <NumberInput value={(getTimerValue(timer, "break_length") as number) ?? timer.break_length} onChange={(v) => setTimerField(timer.timerid, "break_length", v)} unit={tr("PomodoroPage.units.min")} min={1} max={60} />
                               </SettingRow>
                               <SettingRow label={tr("PomodoroPage.autoRestart")} description={tr("PomodoroPage.automaticallyCycleWithoutManualStart")} tooltip={tr("PomodoroPage.whenEnabledTheTimerCycles")}>
                                 <Toggle checked={(getTimerValue(timer, "auto_restart") as boolean) ?? timer.auto_restart} onChange={(v) => setTimerField(timer.timerid, "auto_restart", v)} />
                               </SettingRow>
                               <SettingRow label={tr("PomodoroPage.inactivityCycles")} description={tr("PomodoroPage.cyclesBeforeRemovingInactiveMembers")} tooltip={tr("PomodoroPage.leaveEmptyForNoLimit")}>
-                                <NumberInput value={(getTimerValue(timer, "inactivity_threshold") as number | null) ?? timer.inactivity_threshold} onChange={(v) => setTimerField(timer.timerid, "inactivity_threshold", v)} unit="cycles" min={1} max={64} allowNull placeholder={tr("PomodoroPage.noLimit")} />
+                                <NumberInput value={(getTimerValue(timer, "inactivity_threshold") as number | null) ?? timer.inactivity_threshold} onChange={(v) => setTimerField(timer.timerid, "inactivity_threshold", v)} unit={tr("PomodoroPage.units.cycles")} min={1} max={64} allowNull placeholder={tr("PomodoroPage.noLimit")} />
                               </SettingRow>
                               <SettingRow label={tr("PomodoroPage.voiceAlerts")} description={tr("PomodoroPage.playSoundsWhenFocusBreak")} tooltip={tr("PomodoroPage.helpsMembersWhoAreTabbed")}>
                                 <Toggle checked={(getTimerValue(timer, "voice_alerts") as boolean) ?? timer.voice_alerts} onChange={(v) => setTimerField(timer.timerid, "voice_alerts", v)} />
@@ -967,7 +975,7 @@ export default function PomodoroPage() {
                                 : "border-border bg-card text-muted-foreground hover:text-foreground hover:border-border"
                             )}
                           >
-                            <span className="font-medium">{p.label}</span>
+                            <span className="font-medium">{tr(p.label)}</span>
                             <span className="text-xs ms-1.5 opacity-70">{p.focus}/{p.break}</span>
                           </button>
                         ))}
@@ -1096,7 +1104,7 @@ export default function PomodoroPage() {
                             <NumberInput
                               value={premConfig.group_goal_hours ?? 0}
                               onChange={(v) => setPremConfig((c: any) => ({ ...c, group_goal_hours: v }))}
-                              unit="hours/week"
+                              unit={tr("PomodoroPage.units.hoursPerWeek")}
                               min={0}
                               max={1000}
                             />

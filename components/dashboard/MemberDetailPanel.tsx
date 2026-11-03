@@ -29,6 +29,7 @@ import Link from "next/link"
 import { useRouter } from "next/router"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server.json
 import { Trans, useTranslation } from "next-i18next"
+import type { TFunction } from "i18next"
 // --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
@@ -133,43 +134,51 @@ interface BlacklistHistoryResponse {
 
 // --- AI-MODIFIED (2026-04-17) ---
 // Purpose: Add SCREEN_BAN label for the new Screen Blacklist support
+// --- AI-MODIFIED (2026-11-03) --- label values are translation keys (server.json "MemberDetailPanel"), translated where rendered
 const typeLabels: Record<string, { label: string; variant: "warning" | "info" | "error" | "default" }> = {
-  WARNING: { label: "Bot Warning", variant: "warning" },
-  NOTE: { label: "Admin Note", variant: "info" },
-  STUDY_BAN: { label: "Video Blacklist", variant: "error" },
-  SCREEN_BAN: { label: "Screen Blacklist", variant: "error" },
+  WARNING: { label: "MemberDetailPanel.recordTypes.warning", variant: "warning" },
+  NOTE: { label: "MemberDetailPanel.recordTypes.note", variant: "info" },
+  STUDY_BAN: { label: "MemberDetailPanel.recordTypes.studyBan", variant: "error" },
+  SCREEN_BAN: { label: "MemberDetailPanel.recordTypes.screenBan", variant: "error" },
 }
 // --- END AI-MODIFIED ---
+// --- END AI-MODIFIED ---
 
+// --- AI-MODIFIED (2026-11-03) --- label values are translation keys, translated where rendered
 const stateLabels: Record<string, { label: string; variant: "success" | "warning" | "error" | "default" }> = {
-  OPEN: { label: "Active", variant: "error" },
-  EXPIRING: { label: "Expiring", variant: "warning" },
-  EXPIRED: { label: "Expired", variant: "default" },
-  PARDONED: { label: "Resolved", variant: "success" },
+  OPEN: { label: "MemberDetailPanel.recordStates.open", variant: "error" },
+  EXPIRING: { label: "MemberDetailPanel.recordStates.expiring", variant: "warning" },
+  EXPIRED: { label: "MemberDetailPanel.recordStates.expired", variant: "default" },
+  PARDONED: { label: "MemberDetailPanel.recordStates.pardoned", variant: "success" },
 }
+// --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-04-17) ---
 // Purpose: Add SCREEN_BAN resolve label for the new Screen Blacklist support
+// --- AI-MODIFIED (2026-11-03) --- label/description values are translation keys, translated where rendered
 const resolveLabels: Record<string, { label: string; description: string }> = {
-  STUDY_BAN: { label: "End Video Blacklist Early", description: "Stops the blacklist -- member can earn coins/XP in voice again" },
-  SCREEN_BAN: { label: "End Screen Blacklist Early", description: "Stops the blacklist -- member can stream again" },
-  WARNING: { label: "Dismiss Warning", description: "Marks this warning as resolved in the member's history" },
-  NOTE: { label: "Archive Note", description: "Archives this note (it stays in the history)" },
+  STUDY_BAN: { label: "MemberDetailPanel.resolveActions.studyBan.label", description: "MemberDetailPanel.resolveActions.studyBan.description" },
+  SCREEN_BAN: { label: "MemberDetailPanel.resolveActions.screenBan.label", description: "MemberDetailPanel.resolveActions.screenBan.description" },
+  WARNING: { label: "MemberDetailPanel.resolveActions.warning.label", description: "MemberDetailPanel.resolveActions.warning.description" },
+  NOTE: { label: "MemberDetailPanel.resolveActions.note.label", description: "MemberDetailPanel.resolveActions.note.description" },
 }
 // --- END AI-MODIFIED ---
+// --- END AI-MODIFIED ---
 
+// --- AI-MODIFIED (2026-11-03) --- values are translation keys, translated where rendered
 const txTypeLabels: Record<string, string> = {
-  VOICE_SESSION: "Voice Session",
-  TEXT_SESSION: "Text Session",
-  SHOP_PURCHASE: "Shop Purchase",
-  ADMIN: "Admin Adjustment",
-  TASKS: "Task Reward",
-  SCHEDULE_BOOK: "Session Booking",
-  SCHEDULE_REWARD: "Session Reward",
-  TRANSFER: "Transfer",
-  REFUND: "Refund",
-  OTHER: "Other",
+  VOICE_SESSION: "MemberDetailPanel.transactionTypes.voiceSession",
+  TEXT_SESSION: "MemberDetailPanel.transactionTypes.textSession",
+  SHOP_PURCHASE: "MemberDetailPanel.transactionTypes.shopPurchase",
+  ADMIN: "MemberDetailPanel.transactionTypes.admin",
+  TASKS: "MemberDetailPanel.transactionTypes.tasks",
+  SCHEDULE_BOOK: "MemberDetailPanel.transactionTypes.scheduleBook",
+  SCHEDULE_REWARD: "MemberDetailPanel.transactionTypes.scheduleReward",
+  TRANSFER: "MemberDetailPanel.transactionTypes.transfer",
+  REFUND: "MemberDetailPanel.transactionTypes.refund",
+  OTHER: "MemberDetailPanel.transactionTypes.other",
 }
+// --- END AI-MODIFIED ---
 
 function Skeleton({ className = "" }: { className?: string }) {
   return <div className={`animate-pulse bg-muted/50 rounded-lg ${className}`} />
@@ -205,20 +214,38 @@ function SectionInfo({ text }: { text: string }) {
 // --- AI-MODIFIED (2026-04-17) ---
 // Purpose: Helpers + sub-components for the new Blacklist History tab.
 
-function formatExpiryRelative(expiry: string | null, isPermanent: boolean): string {
-  if (isPermanent) return "Permanent"
+// --- AI-MODIFIED (2026-11-03) --- takes t so the countdown text is translated
+// --- Original code (commented out for rollback) ---
+// function formatExpiryRelative(expiry: string | null, isPermanent: boolean): string {
+//   if (isPermanent) return "Permanent"
+//   if (!expiry) return "--"
+//   const target = new Date(expiry).getTime()
+//   const now = Date.now()
+//   const diff = target - now
+//   if (diff <= 0) return "Expired"
+//   const days = Math.floor(diff / 86_400_000)
+//   const hours = Math.floor((diff % 86_400_000) / 3_600_000)
+//   const mins = Math.floor((diff % 3_600_000) / 60_000)
+//   if (days >= 1) return `${days}d ${hours}h left`
+//   if (hours >= 1) return `${hours}h ${mins}m left`
+//   return `${mins}m left`
+// }
+// --- End original code ---
+function formatExpiryRelative(expiry: string | null, isPermanent: boolean, t: TFunction): string {
+  if (isPermanent) return t("MemberDetailPanel.expiry.permanent")
   if (!expiry) return "--"
   const target = new Date(expiry).getTime()
   const now = Date.now()
   const diff = target - now
-  if (diff <= 0) return "Expired"
+  if (diff <= 0) return t("MemberDetailPanel.expiry.expired")
   const days = Math.floor(diff / 86_400_000)
   const hours = Math.floor((diff % 86_400_000) / 3_600_000)
   const mins = Math.floor((diff % 3_600_000) / 60_000)
-  if (days >= 1) return `${days}d ${hours}h left`
-  if (hours >= 1) return `${hours}h ${mins}m left`
-  return `${mins}m left`
+  if (days >= 1) return t("MemberDetailPanel.expiry.daysHoursLeft", { days, hours })
+  if (hours >= 1) return t("MemberDetailPanel.expiry.hoursMinsLeft", { hours, mins })
+  return t("MemberDetailPanel.expiry.minsLeft", { mins })
 }
+// --- END AI-MODIFIED ---
 
 function MonthlySparkline({ monthly }: { monthly: BlacklistHistoryResponse["monthly"] }) {
   const totals = monthly.map((m) => m.studyBans + m.screenBans)
@@ -288,10 +315,10 @@ function TierLadder({ ladder, activeOffenseCount, atPermanentTier }: TierLadderP
               }`}
               title={
                 isCurrent
-                  ? `Tier ${tier.tier} (current): ${tier.label}`
+                  ? t("TierLadder.tierCurrentTitle", { tier: tier.tier, label: tier.label })
                   : isNext
-                  ? `Tier ${tier.tier} (next): ${tier.label}`
-                  : `Tier ${tier.tier}: ${tier.label}`
+                  ? t("TierLadder.tierNextTitle", { tier: tier.tier, label: tier.label })
+                  : t("TierLadder.tierTitle", { tier: tier.tier, label: tier.label })
               }
             >
               {t("TierLadder.t", { tier: tier.tier, label: tier.label })}
@@ -348,7 +375,7 @@ function BlacklistTypeCard({ kind, entry, onResolveActive }: BlacklistTypeCardPr
               <Ban size={11} />{" "}{t("BlacklistTypeCard.currentlyBlacklisted")}
             </p>
             <p className="text-[10px] text-muted-foreground mt-0.5">
-              {formatExpiryRelative(current.expiry, current.isPermanent)}
+              {formatExpiryRelative(current.expiry, current.isPermanent, t)}
               {!current.isPermanent && current.expiry && (
                 <span className="opacity-60">{" "}{t("BlacklistTypeCard.expires", { value: formatDateTime(current.expiry) })}</span>
               )}
@@ -459,7 +486,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
       )
       const body = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(body.error || `HTTP ${r.status}`)
-      setDmSuccess("DM delivered. A note was added to the audit trail.")
+      setDmSuccess(tr("MemberDetailPanel.dmDelivered"))
       setDmContent("")
       setBlacklistFetchKey((k) => k + 1)
       setTimeout(() => {
@@ -540,7 +567,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                   )}
                   <div className="min-w-0">
                     <SheetTitle className="text-lg truncate">
-                      {data.member.displayName || `User ...${data.member.userId.slice(-4)}`}
+                      {data.member.displayName || tr("MemberDetailPanel.userSuffix", { suffix: data.member.userId.slice(-4) })}
                     </SheetTitle>
                     <button onClick={handleCopyId} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors mt-0.5">
                       <span className="font-mono">{data.member.userId}</span>
@@ -657,7 +684,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
 
                 {/* ====== SESSIONS ====== */}
                 <TabsContent value="sessions" className="px-6 pb-6 space-y-3">
-                  <SectionInfo text="Recent voice and text sessions tracked by LionBot in this server." />
+                  <SectionInfo text={tr("MemberDetailPanel.recentVoiceAndTextSessions")} />
                   {data.recentSessions.length === 0 ? (
                     <div className="text-center py-10 text-muted-foreground"><Headphones size={32} className="mx-auto mb-2 opacity-40" /><p>{tr("MemberDetailPanel.noRecentSessions")}</p></div>
                   ) : (
@@ -678,7 +705,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
 
                 {/* ====== RECORDS ====== */}
                 <TabsContent value="records" className="px-6 pb-6 space-y-4">
-                  <SectionInfo text="LionBot moderation records for this member. These are bot records, not Discord server moderation." />
+                  <SectionInfo text={tr("MemberDetailPanel.lionbotModerationRecordsForThisMember")} />
 
                   {data.restrictionEscalation.priorRestrictions > 0 && (
                     <div className="flex items-start gap-3 p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-sm">
@@ -707,14 +734,14 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                       {data.records.map((r) => {
                         const tl = typeLabels[r.type] || { label: r.type, variant: "default" as const }
                         const sl = stateLabels[r.state] || { label: r.state, variant: "default" as const }
-                        const rl = resolveLabels[r.type] || { label: "Resolve", description: "Marks this record as resolved" }
+                        const rl = resolveLabels[r.type] || { label: "MemberDetailPanel.resolveActions.default.label", description: "MemberDetailPanel.resolveActions.default.description" }
                         const isActive = r.state === "OPEN" || r.state === "EXPIRING"
                         const isExpired = r.state === "EXPIRED"
                         return (
                           <div key={r.ticketId} className={`p-3 rounded-xl border ${isActive ? "border-red-500/20 bg-red-500/5" : "border-border bg-muted/20"}`}>
                             <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                              <Badge variant={tl.variant} size="sm">{tl.label}</Badge>
-                              <Badge variant={sl.variant} size="sm" dot>{sl.label}</Badge>
+                              <Badge variant={tl.variant} size="sm">{tr(tl.label, { defaultValue: tl.label })}</Badge>
+                              <Badge variant={sl.variant} size="sm" dot>{tr(sl.label, { defaultValue: sl.label })}</Badge>
                               <span className="text-[10px] text-muted-foreground ms-auto">{formatDateTime(r.createdAt)}</span>
                             </div>
                             {r.content && <p className="text-sm text-foreground/80 mb-1">{r.content}</p>}
@@ -743,9 +770,9 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                                       : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/15"
                                   }`}
                                 >
-                                  <CheckCircle2 size={12} /> {rl.label}
+                                  <CheckCircle2 size={12} /> {tr(rl.label)}
                                 </button>
-                                <p className="text-[9px] text-muted-foreground/50 mt-1">{rl.description}</p>
+                                <p className="text-[9px] text-muted-foreground/50 mt-1">{tr(rl.description)}</p>
                               </div>
                             )}
                             {isExpired && (
@@ -764,7 +791,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                               quick actions, per-type breakdowns, and an inline
                               DM-the-member composer. Lazy-loaded. */}
                 <TabsContent value="blacklist" className="px-6 pb-6 space-y-4">
-                  <SectionInfo text="Blacklist (auto-restriction) history for video and screen sharing. Auto-escalates each time a member ignores a warning." />
+                  <SectionInfo text={tr("MemberDetailPanel.blacklistAutoRestrictionHistory")} />
 
                   {dmComposer.open && (
                     <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-3 space-y-2">
@@ -867,9 +894,9 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                           <>
                             <div className="flex items-center gap-2 flex-wrap">
                               <Badge variant={activeAll > 0 ? "error" : "default"} size="md" dot={activeAll > 0}>
-                                {activeAll > 0 ? `${activeAll} active` : tr("MemberDetailPanel.noActiveBlacklist")}
+                                {activeAll > 0 ? tr("MemberDetailPanel.activeBlacklists", { activeAll }) : tr("MemberDetailPanel.noActiveBlacklist")}
                               </Badge>
-                              <Badge variant="default" size="md">{`${totalAll} total offenses`}</Badge>
+                              <Badge variant="default" size="md">{tr("MemberDetailPanel.totalOffenses", { totalAll })}</Badge>
                               {activeIds.length > 1 && (
                                 <button
                                   onClick={() => handleResolveAndRefresh(activeIds)}
@@ -943,8 +970,8 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                                             #{t.offenseNumber}/{t.totalTiers}
                                           </span>
                                         )}
-                                        <Badge variant={tl.variant} size="sm">{tl.label}</Badge>
-                                        <Badge variant={sl.variant} size="sm" dot>{sl.label}</Badge>
+                                        <Badge variant={tl.variant} size="sm">{tr(tl.label, { defaultValue: tl.label })}</Badge>
+                                        <Badge variant={sl.variant} size="sm" dot>{tr(sl.label, { defaultValue: sl.label })}</Badge>
                                         <span className="text-[10px] text-muted-foreground ms-auto">
                                           {formatDate(t.createdAt)}
                                         </span>
@@ -954,7 +981,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                                       )}
                                       {isActive && t.expiry && (
                                         <p className="text-[10px] text-muted-foreground mt-1">
-                                          {formatExpiryRelative(t.expiry, t.expiry === null)}
+                                          {formatExpiryRelative(t.expiry, t.expiry === null, tr)}
                                         </p>
                                       )}
                                       <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
@@ -1010,7 +1037,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
 
                 {/* ====== ECONOMY ====== */}
                 <TabsContent value="economy" className="px-6 pb-6 space-y-4">
-                  <SectionInfo text="LionCoins balance and transaction history. Admin adjustments are logged below." />
+                  <SectionInfo text={tr("MemberDetailPanel.lionCoinsBalanceAndTransactionHistory")} />
 
                   <div className="flex items-center justify-between">
                     <div>
@@ -1058,7 +1085,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                               <span className={`text-xs font-mono font-bold ${isIncoming ? "text-emerald-400" : "text-red-400"}`}>
                                 {isIncoming ? "+" : "-"}{t.amount}
                               </span>
-                              <span className="text-xs text-muted-foreground truncate">{txTypeLabels[t.type] || t.type}</span>
+                              <span className="text-xs text-muted-foreground truncate">{txTypeLabels[t.type] ? tr(txTypeLabels[t.type]) : t.type}</span>
                               {isRefundable && (
                                 <button
                                   onClick={() => onRefund!(t.id)}

@@ -75,6 +75,8 @@
     "deleteSession": "Delete session?",
     "thisRemovesThisManualSession": "This removes this manual session from your stats.",
     "delete": "Delete",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "unsavedEditsPressSaveToApply_one": "{{count}} unsaved edit — press Save to apply",
+    "unsavedEditsPressSaveToApply_other": "{{count}} unsaved edits — press Save to apply"
   }
 }

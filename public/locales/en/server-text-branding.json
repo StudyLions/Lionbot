@@ -101,6 +101,97 @@
     "customized2": "{{modified}} customized",
     "resetAllCustomizations": "Reset All Customizations",
     "thisWillDeleteAllCustom": "This will delete all {{overrideCount}} custom text overrides and restore every message to default. This cannot be undone.",
-    "resetEverything": "Reset Everything"
+    "resetEverything": "Reset Everything",
+    "server": "Server",
+    "importedStrings": "Imported {{imported}} strings",
+    "importedStringsSkipped": "Imported {{imported}} strings, {{skipped}} skipped",
+    "customizedFree": "{{overrideCount}} customized ({{overrideCount}}/{{maxOverrides}} free)"
+  },
+  "typeBadges": {
+    "gui": "Card Image",
+    "embed": "Embed",
+    "button": "Button",
+    "select": "Menu",
+    "modal": "Form",
+    "command": "Response",
+    "notification": "Log Entry",
+    "setting": "Setting",
+    "text": "Message"
+  },
+  "featureGroups": {
+    "ranks": "Rank Notifications",
+    "welcome": "Welcome & Goodbye",
+    "economy": "Economy & Shop",
+    "schedule": "Study Sessions",
+    "reminders": "Reminders",
+    "tasks": "Tasks & To-Do",
+    "pomodoro": "Pomodoro Timer",
+    "moderation": "Moderation",
+    "profile": "Profile & Statistics",
+    "leaderboard": "Leaderboard",
+    "rooms": "Private Rooms",
+    "rolemenus": "Role Menus",
+    "language": "Language Settings",
+    "liongotchi": "LionGotchi Pet",
+    "ui": "Buttons & UI",
+    "permissions": "Permissions",
+    "video": "Video Channels",
+    "meta": "Help & Commands",
+    "core": "Core Bot",
+    "goals": "Goals Cards",
+    "topgg": "Voting & Top.gg",
+    "sticky": "Sticky Messages",
+    "shared": "Shared Task Boards",
+    "userconf": "User Settings"
+  },
+  "startHereCards": {
+    "welcomeMessage": {
+      "title": "Welcome Message",
+      "desc": "What new members see when joining"
+    },
+    "returningMember": {
+      "title": "Returning Member",
+      "desc": "Message for returning members"
+    },
+    "rankNotification": {
+      "title": "Rank Notification",
+      "desc": "When someone earns a new rank"
+    },
+    "focusTimerStart": {
+      "title": "Focus Timer Start",
+      "desc": "Posted when focus stage begins"
+    },
+    "leaderboardTitle": {
+      "title": "Leaderboard Title",
+      "desc": "Header on the leaderboard card"
+    },
+    "balanceCheck": {
+      "title": "Balance Check",
+      "desc": "When checking someone's coins"
+    },
+    "profileHeader": {
+      "title": "Profile Header",
+      "desc": "Achievement section on profile card"
+    },
+    "statsStreak": {
+      "title": "Stats Streak",
+      "desc": "Study streak header on stats card"
+    },
+    "timerWarning": {
+      "title": "Timer Warning",
+      "desc": "Warning to inactive timer users"
+    },
+    "taskUpdated": {
+      "title": "Task Updated",
+      "desc": "Confirmation after editing a task"
+    },
+    "breakTimerStart": {
+      "title": "Break Timer Start",
+      "desc": "Posted when break stage begins"
+    },
+    "newReminder": {
+      "title": "New Reminder",
+      "desc": "Title of the reminder popup"
+    }
   }
 }

@@ -10,7 +10,11 @@
     "customAmount": "Custom amount",
     "deposit": "Deposit",
     "afterDepositDaysOfRent": "After deposit: ~{{previewDays}} days of rent",
-    "notEnoughCoinsNeedHave": "Not enough coins (need {{customNum}}, have {{walletBalance}})"
+    "notEnoughCoinsNeedHave": "Not enough coins (need {{customNum}}, have {{walletBalance}})",
+    "plusDays_one": "+{{count}} days",
+    "plusDays_other": "+{{count}} days",
+    "depositedCoinsBalanceDays": "Deposited {{deposited}} coins! Balance: {{balance}} ({{days}} days)",
+    "needCoins": "Need {{cost}} coins"
   },
   "LeaderboardPanel": {
     "studyLeaderboard": "Study Leaderboard"
@@ -117,7 +121,11 @@
     "lioncoins": "{{totalCost}} LionCoins",
     "soundBot": "Sound Bot",
     "rentASoundBot": "Rent a Sound Bot",
-    "addAmbientSoundsOrLofi": "Add ambient sounds or LoFi music to your room. {{hourlyRate}} coins/hour."
+    "addAmbientSoundsOrLofi": "Add ambient sounds or LoFi music to your room. {{hourlyRate}} coins/hour.",
+    "soundBotRentedBot": "Sound bot rented! Bot #{{number}} will join shortly. Cost: {{cost}} coins.",
+    "extendedNewExpiry": "Extended! New expiry: {{time}}. Cost: {{cost}} coins.",
+    "hoursMinutesRemaining": "{{hours}}h {{minutes}}m remaining",
+    "minutesRemaining": "{{minutes}}m remaining"
   },
   "TimerPanel": {
     "timerCreated": "Timer created!",
@@ -153,7 +161,12 @@
   "RoomsPage": {
     "myRoomsLionbotDashboard": "My Rooms - LionBot Dashboard",
     "manageYourPrivateRooms": "Manage your private rooms",
-    "myRooms": "My Rooms"
+    "myRooms": "My Rooms",
+    "activeRoomsAcrossServers": "{{rooms}} across {{servers}}",
+    "activeRoomCount_one": "{{count}} active room",
+    "activeRoomCount_other": "{{count}} active rooms",
+    "serverCount_one": "{{count}} server",
+    "serverCount_other": "{{count}} servers"
   },
   "LoadingSkeleton": {
     "loadingRooms": "Loading rooms"

@@ -84,7 +84,14 @@
     "reasonForRestriction": "Reason for restriction...",
     "cancel": "Cancel",
     "applying": "Applying...",
-    "applyRestriction": "Apply Restriction"
+    "applyRestriction": "Apply Restriction",
+    "impact": {
+      "cannotEarnCoins": "Member cannot earn coins in voice channels",
+      "cannotGainXp": "Member cannot gain XP in voice channels",
+      "recordAdded": "A record is added to their bot history",
+      "notRemoved": "Member is NOT removed from the server",
+      "textStillAllowed": "Member can still use text channels"
+    }
   },
   "CoinAdjustModal": {
     "adjustCoins": "Adjust Coins -- {{memberName}}",
@@ -105,7 +112,8 @@
     "amountToAddUseNegative": "Amount to add (use negative to subtract)...",
     "reasonForWarningRequired": "Reason for warning (required)...",
     "cancel": "Cancel",
-    "processing": "Processing..."
+    "processing": "Processing...",
+    "applyToMembers": "Apply to {{selectedCount}} members"
   },
   "ResolveModal": {
     "s": "s",
@@ -126,7 +134,10 @@
   "TierLadder": {
     "noEscalationLadderConfiguredNext": "No escalation ladder configured -- next offense applies the server default duration.",
     "t": "T{{tier}} {{label}}",
-    "nextOffensePermanent": "Next offense: Permanent"
+    "nextOffensePermanent": "Next offense: Permanent",
+    "tierCurrentTitle": "Tier {{tier}} (current): {{label}}",
+    "tierNextTitle": "Tier {{tier}} (next): {{label}}",
+    "tierTitle": "Tier {{tier}}: {{label}}"
   },
   "BlacklistTypeCard": {
     "total": "<c0>{{total}}</c0> total",
@@ -226,7 +237,68 @@
     "recentTransactions": "Recent Transactions",
     "noTransactions": "No transactions",
     "refund": "Refund",
-    "refundThisTransaction": "Refund this transaction"
+    "refundThisTransaction": "Refund this transaction",
+    "recordTypes": {
+      "warning": "Bot Warning",
+      "note": "Admin Note",
+      "studyBan": "Video Blacklist",
+      "screenBan": "Screen Blacklist"
+    },
+    "recordStates": {
+      "open": "Active",
+      "expiring": "Expiring",
+      "expired": "Expired",
+      "pardoned": "Resolved"
+    },
+    "resolveActions": {
+      "studyBan": {
+        "label": "End Video Blacklist Early",
+        "description": "Stops the blacklist -- member can earn coins/XP in voice again"
+      },
+      "screenBan": {
+        "label": "End Screen Blacklist Early",
+        "description": "Stops the blacklist -- member can stream again"
+      },
+      "warning": {
+        "label": "Dismiss Warning",
+        "description": "Marks this warning as resolved in the member's history"
+      },
+      "note": {
+        "label": "Archive Note",
+        "description": "Archives this note (it stays in the history)"
+      },
+      "default": {
+        "label": "Resolve",
+        "description": "Marks this record as resolved"
+      }
+    },
+    "transactionTypes": {
+      "voiceSession": "Voice Session",
+      "textSession": "Text Session",
+      "shopPurchase": "Shop Purchase",
+      "admin": "Admin Adjustment",
+      "tasks": "Task Reward",
+      "scheduleBook": "Session Booking",
+      "scheduleReward": "Session Reward",
+      "transfer": "Transfer",
+      "refund": "Refund",
+      "other": "Other"
+    },
+    "expiry": {
+      "permanent": "Permanent",
+      "expired": "Expired",
+      "daysHoursLeft": "{{days}}d {{hours}}h left",
+      "hoursMinsLeft": "{{hours}}h {{mins}}m left",
+      "minsLeft": "{{mins}}m left"
+    },
+    "recentVoiceAndTextSessions": "Recent voice and text sessions tracked by LionBot in this server.",
+    "lionbotModerationRecordsForThisMember": "LionBot moderation records for this member. These are bot records, not Discord server moderation.",
+    "blacklistAutoRestrictionHistory": "Blacklist (auto-restriction) history for video and screen sharing. Auto-escalates each time a member ignores a warning.",
+    "lionCoinsBalanceAndTransactionHistory": "LionCoins balance and transaction history. Admin adjustments are logged below.",
+    "dmDelivered": "DM delivered. A note was added to the audit trail.",
+    "userSuffix": "User ...{{suffix}}",
+    "activeBlacklists": "{{activeAll}} active",
+    "totalOffenses": "{{totalAll}} total offenses"
   },
   "PremiumGate": {
     "failedToStartCheckout": "Failed to start checkout",
@@ -238,7 +310,12 @@
     "euroEur": "&euro; EUR",
     "usd": "$ USD",
     "redirecting": "Redirecting...",
-    "subscriptionAutoRenewsCancelAnytime": "Subscription auto-renews. Cancel anytime from your server settings."
+    "subscriptionAutoRenewsCancelAnytime": "Subscription auto-renews. Cancel anytime from your server settings.",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "perMonth": "/mo",
+    "perYear": "/yr",
+    "save17": "Save 17%"
   },
   "NavContent": {
     "allServers": "All Servers",

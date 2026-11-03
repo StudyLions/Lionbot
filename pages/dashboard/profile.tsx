@@ -45,6 +45,7 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-profile.json
 import { Trans, useTranslation } from "next-i18next"
+import { LEO_LANGUAGE_OPTIONS } from "@/lib/i18n/leoLanguages" // AI-MODIFIED (2026-11-03): every Leo language
 // --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-14) ---
@@ -97,7 +98,7 @@ interface SkinItem {
 
 const NONE = "__none__"
 const TIMEZONE_OPTIONS = [
-  { value: NONE, label: "Not set" },
+  { value: NONE, label: "ProfilePage.notSet" }, // AI-MODIFIED (2026-11-03): a key, translated where the select is rendered
   ...[
     "US/Eastern",
     "US/Central",
@@ -121,13 +122,20 @@ const TIMEZONE_OPTIONS = [
   ].map((tz) => ({ value: tz, label: tz.replace(/_/g, " ") })),
 ]
 
-const LOCALE_OPTIONS = [
-  { value: NONE, label: "Default" },
-  { value: "en_GB", label: "English" },
-  { value: "pt_BR", label: "Portuguese (Brazil)" },
-  { value: "he_IL", label: "Hebrew" },
-  { value: "tr", label: "Turkish" },
-]
+// --- AI-REPLACED (2026-11-03) ---
+// Reason: offered only 4 of the 31 languages Leo speaks.
+// What the new code does better: every Leo language, each in its own name
+// (lib/i18n/leoLanguages.ts); the "Default" label is translated where used.
+// --- Original code (commented out for rollback) ---
+// const LOCALE_OPTIONS = [
+//   { value: NONE, label: "Default" },
+//   { value: "en_GB", label: "English" },
+//   { value: "pt_BR", label: "Portuguese (Brazil)" },
+//   { value: "he_IL", label: "Hebrew" },
+//   { value: "tr", label: "Turkish" },
+// ]
+// --- End original code ---
+// --- END AI-REPLACED ---
 
 function formatMinutes(m: number): string {
   if (m < 60) return `${m}m`
@@ -242,8 +250,10 @@ export default function ProfilePage() {
                 title={t("ProfilePage.profile")}
                 description={t("ProfilePage.yourProfileCardProductivityStats")}
                 breadcrumbs={[
-                  { label: "Dashboard", href: "/dashboard" },
-                  { label: "Profile" },
+                  // --- AI-MODIFIED (2026-11-03) --- breadcrumb labels via t()
+                  { label: t("dashboard:sidebar.sections.dashboard"), href: "/dashboard" },
+                  { label: t("ProfilePage.profile") },
+                  // --- END AI-MODIFIED ---
                 ]}
               />
 
@@ -516,7 +526,7 @@ export default function ProfilePage() {
                     >
                       <SearchSelect
                         id="profile-timezone"
-                        options={TIMEZONE_OPTIONS}
+                        options={TIMEZONE_OPTIONS.map((o) => (o.value === NONE ? { ...o, label: t(o.label) } : o)) /* AI-MODIFIED (2026-11-03) */}
                         value={profile.timezone ?? NONE}
                         onChange={(v) =>
                           setProfile((p) =>
@@ -538,7 +548,7 @@ export default function ProfilePage() {
                     >
                       <SearchSelect
                         id="profile-locale"
-                        options={LOCALE_OPTIONS}
+                        options={[{ value: NONE, label: t("ProfilePage.leoLanguageDefault") }, ...LEO_LANGUAGE_OPTIONS] /* AI-MODIFIED (2026-11-03) */}
                         value={profile.locale ?? NONE}
                         onChange={(v) =>
                           setProfile((p) =>

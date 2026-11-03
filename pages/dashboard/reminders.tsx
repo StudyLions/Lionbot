@@ -43,6 +43,7 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-reminders.json
 import { Trans, useTranslation } from "next-i18next"
+import type { TFunction } from "i18next"
 // --- END AI-MODIFIED ---
 
 interface Reminder {
@@ -66,18 +67,37 @@ const MAX_REMINDERS = 25
 const MAX_CONTENT = 2000
 const MIN_INTERVAL_SECONDS = 600
 
-function formatInterval(seconds: number): string {
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: interval text through t() (dashboard-reminders.json, "formatInterval.*"). The translate
+// function is passed in; `sentence` picks the "Will repeat every ..." wording used under the form
+// (it replaces the old "Will repeat " + lowercased "Every ..." gluing).
+// --- Original code (commented out for rollback) ---
+// function formatInterval(seconds: number): string {
+//   if (seconds >= 86400) {
+//     const d = Math.floor(seconds / 86400)
+//     return `Every ${d} ${d === 1 ? "day" : "days"}`
+//   }
+//   if (seconds >= 3600) {
+//     const h = Math.floor(seconds / 3600)
+//     return `Every ${h} ${h === 1 ? "hour" : "hours"}`
+//   }
+//   const m = Math.floor(seconds / 60)
+//   return `Every ${m} ${m === 1 ? "minute" : "minutes"}`
+// }
+// --- End original code ---
+function formatInterval(seconds: number, t: TFunction, sentence = false): string {
   if (seconds >= 86400) {
     const d = Math.floor(seconds / 86400)
-    return `Every ${d} ${d === 1 ? "day" : "days"}`
+    return sentence ? t("formatInterval.repeatDays", { count: d }) : t("formatInterval.everyDays", { count: d })
   }
   if (seconds >= 3600) {
     const h = Math.floor(seconds / 3600)
-    return `Every ${h} ${h === 1 ? "hour" : "hours"}`
+    return sentence ? t("formatInterval.repeatHours", { count: h }) : t("formatInterval.everyHours", { count: h })
   }
   const m = Math.floor(seconds / 60)
-  return `Every ${m} ${m === 1 ? "minute" : "minutes"}`
+  return sentence ? t("formatInterval.repeatMinutes", { count: m }) : t("formatInterval.everyMinutes", { count: m })
 }
+// --- END AI-MODIFIED ---
 
 function toLocalDatetimeStr(iso: string): string {
   const d = new Date(iso)
@@ -85,36 +105,74 @@ function toLocalDatetimeStr(iso: string): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-function relativeTime(date: Date, now: Date): string {
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: relative time ("in 5m", "2 days ago") through t() (dashboard-reminders.json,
+// "relativeTime.*"); one full sentence per case instead of gluing "in " / " ago" onto a label.
+// The translate function is passed in.
+// --- Original code (commented out for rollback) ---
+// function relativeTime(date: Date, now: Date): string {
+//   const diff = date.getTime() - now.getTime()
+//   const absDiff = Math.abs(diff)
+//   const future = diff > 0
+//
+//   if (absDiff < 60_000) return future ? "in less than a minute" : "just now"
+//
+//   const mins = Math.floor(absDiff / 60_000)
+//   if (mins < 60) {
+//     const label = `${mins}m`
+//     return future ? `in ${label}` : `${label} ago`
+//   }
+//
+//   const hours = Math.floor(absDiff / 3_600_000)
+//   const remMins = Math.floor((absDiff % 3_600_000) / 60_000)
+//   if (hours < 24) {
+//     const label = remMins > 0 ? `${hours}h ${remMins}m` : `${hours}h`
+//     return future ? `in ${label}` : `${label} ago`
+//   }
+//
+//   const days = Math.floor(absDiff / 86_400_000)
+//   if (days < 30) {
+//     const label = `${days} ${days === 1 ? "day" : "days"}`
+//     return future ? `in ${label}` : `${label} ago`
+//   }
+//
+//   const months = Math.floor(days / 30)
+//   const label = `${months} ${months === 1 ? "month" : "months"}`
+//   return future ? `in ${label}` : `${label} ago`
+// }
+// --- End original code ---
+function relativeTime(date: Date, now: Date, t: TFunction): string {
   const diff = date.getTime() - now.getTime()
   const absDiff = Math.abs(diff)
   const future = diff > 0
 
-  if (absDiff < 60_000) return future ? "in less than a minute" : "just now"
+  if (absDiff < 60_000) return future ? t("relativeTime.inLessThanAMinute") : t("relativeTime.justNow")
 
   const mins = Math.floor(absDiff / 60_000)
   if (mins < 60) {
-    const label = `${mins}m`
-    return future ? `in ${label}` : `${label} ago`
+    return future ? t("relativeTime.inMinutes", { count: mins }) : t("relativeTime.minutesAgo", { count: mins })
   }
 
   const hours = Math.floor(absDiff / 3_600_000)
   const remMins = Math.floor((absDiff % 3_600_000) / 60_000)
   if (hours < 24) {
-    const label = remMins > 0 ? `${hours}h ${remMins}m` : `${hours}h`
-    return future ? `in ${label}` : `${label} ago`
+    if (remMins > 0) {
+      return future
+        ? t("relativeTime.inHoursMinutes", { hours, minutes: remMins })
+        : t("relativeTime.hoursMinutesAgo", { hours, minutes: remMins })
+    }
+    return future ? t("relativeTime.inHours", { count: hours }) : t("relativeTime.hoursAgo", { count: hours })
   }
 
   const days = Math.floor(absDiff / 86_400_000)
   if (days < 30) {
-    const label = `${days} ${days === 1 ? "day" : "days"}`
-    return future ? `in ${label}` : `${label} ago`
+    return future ? t("relativeTime.inDays", { count: days }) : t("relativeTime.daysAgo", { count: days })
   }
 
   const months = Math.floor(days / 30)
-  const label = `${months} ${months === 1 ? "month" : "months"}`
-  return future ? `in ${label}` : `${label} ago`
+  return future ? t("relativeTime.inMonths", { count: months }) : t("relativeTime.monthsAgo", { count: months })
 }
+// --- END AI-MODIFIED ---
 
 function countdownStr(date: Date, now: Date): string {
   const diff = date.getTime() - now.getTime()
@@ -144,13 +202,16 @@ function getDateBucket(date: Date, now: Date): DateBucket {
   return "later"
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: values are translation keys (dashboard-reminders.json, "bucketLabels.*"); translated where shown.
 const bucketLabels: Record<DateBucket, string> = {
-  overdue: "Overdue",
-  today: "Today",
-  tomorrow: "Tomorrow",
-  this_week: "This Week",
-  later: "Later",
+  overdue: "bucketLabels.overdue",
+  today: "bucketLabels.today",
+  tomorrow: "bucketLabels.tomorrow",
+  this_week: "bucketLabels.thisWeek",
+  later: "bucketLabels.later",
 }
+// --- END AI-MODIFIED ---
 
 const bucketOrder: DateBucket[] = ["overdue", "today", "tomorrow", "this_week", "later"]
 
@@ -159,7 +220,13 @@ interface QuickPreset {
   getTime: () => Date
 }
 
-function getQuickPresets(): QuickPreset[] {
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: preset labels through t() (dashboard-reminders.json, "getQuickPresets.*"); the translate
+// function is passed in.
+// --- Original code (commented out for rollback) ---
+// function getQuickPresets(): QuickPreset[] {
+// --- End original code ---
+function getQuickPresets(t: TFunction): QuickPreset[] {
   const now = new Date()
   const tomorrow9 = new Date(now)
   tomorrow9.setDate(tomorrow9.getDate() + 1)
@@ -169,13 +236,14 @@ function getQuickPresets(): QuickPreset[] {
   tomorrow18.setHours(18, 0, 0, 0)
 
   return [
-    { label: "In 30 min", getTime: () => new Date(Date.now() + 30 * 60_000) },
-    { label: "In 1 hour", getTime: () => new Date(Date.now() + 60 * 60_000) },
-    { label: "In 3 hours", getTime: () => new Date(Date.now() + 180 * 60_000) },
-    { label: "Tomorrow 9 AM", getTime: () => tomorrow9 },
-    { label: "Tomorrow 6 PM", getTime: () => tomorrow18 },
+    { label: t("getQuickPresets.in30Min"), getTime: () => new Date(Date.now() + 30 * 60_000) },
+    { label: t("getQuickPresets.in1Hour"), getTime: () => new Date(Date.now() + 60 * 60_000) },
+    { label: t("getQuickPresets.in3Hours"), getTime: () => new Date(Date.now() + 180 * 60_000) },
+    { label: t("getQuickPresets.tomorrow9Am"), getTime: () => tomorrow9 },
+    { label: t("getQuickPresets.tomorrow6Pm"), getTime: () => tomorrow18 },
   ]
 }
+// --- END AI-MODIFIED ---
 
 function MiniCalendar({
   reminders,
@@ -186,6 +254,9 @@ function MiniCalendar({
   selectedDate: string | null
   onSelectDate: (dateStr: string | null) => void
 }) {
+  // --- AI-MODIFIED (2026-11-03) --- month/weekday names through t()
+  const { t } = useTranslation("dashboard-reminders")
+  // --- END AI-MODIFIED ---
   const [viewDate, setViewDate] = useState(() => new Date())
 
   const year = viewDate.getFullYear()
@@ -202,9 +273,25 @@ function MiniCalendar({
     return set
   }, [reminders])
 
-  const monthNames = ["January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"]
-  const dayNames = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+  // --- AI-MODIFIED (2026-11-03) ---
+  // Purpose: month and weekday names are translation keys (dashboard-reminders.json, "MiniCalendar.*").
+  // --- Original code (commented out for rollback) ---
+  // const monthNames = ["January", "February", "March", "April", "May", "June",
+  //   "July", "August", "September", "October", "November", "December"]
+  // const dayNames = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+  // --- End original code ---
+  const monthNames = [
+    "MiniCalendar.months.january", "MiniCalendar.months.february", "MiniCalendar.months.march",
+    "MiniCalendar.months.april", "MiniCalendar.months.may", "MiniCalendar.months.june",
+    "MiniCalendar.months.july", "MiniCalendar.months.august", "MiniCalendar.months.september",
+    "MiniCalendar.months.october", "MiniCalendar.months.november", "MiniCalendar.months.december",
+  ]
+  const dayNames = [
+    "MiniCalendar.weekdays.su", "MiniCalendar.weekdays.mo", "MiniCalendar.weekdays.tu",
+    "MiniCalendar.weekdays.we", "MiniCalendar.weekdays.th", "MiniCalendar.weekdays.fr",
+    "MiniCalendar.weekdays.sa",
+  ]
+  // --- END AI-MODIFIED ---
 
   const today = new Date()
   const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`
@@ -223,7 +310,7 @@ function MiniCalendar({
           <ChevronLeft size={16} className="text-muted-foreground rtl:-scale-x-100" />
         </button>
         <span className="text-sm font-medium text-foreground">
-          {monthNames[month]} {year}
+          {t("MiniCalendar.monthYear", { month: t(monthNames[month]), year })}
         </span>
         <button onClick={nextMonth} className="p-1 hover:bg-muted rounded-lg transition-colors">
           <ChevronRight size={16} className="text-muted-foreground rtl:-scale-x-100" />
@@ -231,7 +318,7 @@ function MiniCalendar({
       </div>
       <div className="grid grid-cols-7 gap-0.5 text-center">
         {dayNames.map((d) => (
-          <div key={d} className="text-[10px] text-muted-foreground font-medium py-1">{d}</div>
+          <div key={d} className="text-[10px] text-muted-foreground font-medium py-1">{t(d)}</div>
         ))}
         {cells.map((day, i) => {
           if (day === null) return <div key={`e-${i}`} />
@@ -423,18 +510,35 @@ export default function RemindersPage() {
     return v * multiplier
   }, [form.intervalValue, form.intervalUnit, showRepeat])
 
+  // --- AI-MODIFIED (2026-11-03) ---
+  // Purpose: validation messages through t() (t added to the memo deps)
+  // --- Original code (commented out for rollback) ---
+  // const intervalError = useMemo(() => {
+  //   const s = intervalInSeconds()
+  //   if (s !== null && s < MIN_INTERVAL_SECONDS) return "Minimum repeat interval is 10 minutes"
+  //   return null
+  // }, [intervalInSeconds])
+  //
+  // const futureError = useMemo(() => {
+  //   if (!form.remindAt) return null
+  //   const d = new Date(form.remindAt)
+  //   if (d.getTime() <= Date.now()) return "Time must be in the future"
+  //   return null
+  // }, [form.remindAt])
+  // --- End original code ---
   const intervalError = useMemo(() => {
     const s = intervalInSeconds()
-    if (s !== null && s < MIN_INTERVAL_SECONDS) return "Minimum repeat interval is 10 minutes"
+    if (s !== null && s < MIN_INTERVAL_SECONDS) return t("RemindersPage.minimumRepeatIntervalIs10Minutes")
     return null
-  }, [intervalInSeconds])
+  }, [intervalInSeconds, t])
 
   const futureError = useMemo(() => {
     if (!form.remindAt) return null
     const d = new Date(form.remindAt)
-    if (d.getTime() <= Date.now()) return "Time must be in the future"
+    if (d.getTime() <= Date.now()) return t("RemindersPage.timeMustBeInTheFuture")
     return null
-  }, [form.remindAt])
+  }, [form.remindAt, t])
+  // --- END AI-MODIFIED ---
 
   const saveReminder = async () => {
     if (!form.content.trim() || !form.remindAt) return
@@ -534,7 +638,9 @@ export default function RemindersPage() {
       })
       if (res.ok) {
         const data = await res.json()
-        toast.success(`Cleared ${data.deleted} past reminder${data.deleted === 1 ? "" : "s"}`)
+        // --- AI-MODIFIED (2026-11-03) --- plural toast through t() (clearedPast_one / clearedPast_other)
+        toast.success(t("RemindersPage.clearedPast", { count: data.deleted }))
+        // --- END AI-MODIFIED ---
         mutate()
       } else toast.error(t("RemindersPage.failedToClear"))
     } catch {
@@ -548,10 +654,12 @@ export default function RemindersPage() {
   const atLimit = totalCount >= MAX_REMINDERS
 
   const filters: { key: FilterType; label: string; count: number }[] = [
-    { key: "all", label: "All", count: reminders.length },
-    { key: "one-time", label: "One-time", count: reminders.filter((r) => !r.interval).length },
-    { key: "recurring", label: "Recurring", count: reminders.filter((r) => !!r.interval).length },
-    { key: "failed", label: "Failed", count: reminders.filter((r) => r.failed).length },
+    // --- AI-MODIFIED (2026-11-03) --- filter labels through t()
+    { key: "all", label: t("RemindersPage.filterAll"), count: reminders.length },
+    { key: "one-time", label: t("RemindersPage.filterOneTime"), count: reminders.filter((r) => !r.interval).length },
+    { key: "recurring", label: t("RemindersPage.filterRecurring"), count: reminders.filter((r) => !!r.interval).length },
+    { key: "failed", label: t("RemindersPage.filterFailed"), count: reminders.filter((r) => r.failed).length },
+    // --- END AI-MODIFIED ---
   ]
 
   const accentColor = (r: Reminder, isPast: boolean): string => {
@@ -615,7 +723,7 @@ export default function RemindersPage() {
                 })}
               >
                 <Clock size={12} />
-                {relativeTime(d, now)}
+                {relativeTime(d, now, t)}
               </span>
 
               {showCountdown && <LiveCountdown targetDate={d} />}
@@ -623,7 +731,7 @@ export default function RemindersPage() {
               {r.interval && (
                 <span className="text-xs flex items-center gap-1 text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-md">
                   <Repeat size={11} />
-                  {formatInterval(r.interval)}
+                  {formatInterval(r.interval, t)}
                 </span>
               )}
 
@@ -641,7 +749,7 @@ export default function RemindersPage() {
 
             {r.createdAt && (
               <p className="text-[10px] text-muted-foreground/60 mt-2">
-                {t("ReminderCard.created", { value: relativeTime(new Date(r.createdAt), now) })}
+                {t("ReminderCard.created", { value: relativeTime(new Date(r.createdAt), now, t) })}
               </p>
             )}
           </div>
@@ -699,7 +807,7 @@ export default function RemindersPage() {
     )
   }
 
-  const presets = getQuickPresets()
+  const presets = getQuickPresets(t)
 
   return (
     <Layout
@@ -717,14 +825,14 @@ export default function RemindersPage() {
                 title={t("RemindersPage.reminders")}
                 description={t("RemindersPage.lionbotWillDmYouWhen")}
                 breadcrumbs={[
-                  { label: "Dashboard", href: "/dashboard" },
-                  { label: "Reminders" },
+                  { label: t("RemindersPage.dashboard"), href: "/dashboard" },
+                  { label: t("RemindersPage.reminders") },
                 ]}
                 actions={
                   <button
                     onClick={() => {
                       if (atLimit) {
-                        toast.error(`You've reached the ${MAX_REMINDERS}-reminder limit`)
+                        toast.error(t("RemindersPage.youVeReachedTheMaxReminderLimit", { max: MAX_REMINDERS }))
                         return
                       }
                       resetForm()
@@ -735,7 +843,7 @@ export default function RemindersPage() {
                     className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-muted disabled:text-muted-foreground text-white rounded-xl text-sm font-medium transition-all active:scale-95"
                   >
                     <Plus size={18} />
-                    New Reminder
+                    {t("RemindersPage.newReminder")}
                   </button>
                 }
               />
@@ -873,7 +981,10 @@ export default function RemindersPage() {
                           {form.intervalValue && !intervalError && (
                             <p className="text-xs text-purple-400 mt-1.5 flex items-center gap-1">
                               <Repeat size={11} />
-                              {t("RemindersPage.willRepeat", { value: formatInterval(intervalInSeconds()!).toLowerCase() })}
+                              {/* --- AI-MODIFIED (2026-11-03) --- one sentence per unit; no lowercasing of translated text */}
+                              {/* --- Original code (commented out for rollback) --- {t("RemindersPage.willRepeat", { value: formatInterval(intervalInSeconds()!).toLowerCase() })} --- End original code --- */}
+                              {formatInterval(intervalInSeconds()!, t, true)}
+                              {/* --- END AI-MODIFIED --- */}
                             </p>
                           )}
                         </div>
@@ -961,7 +1072,7 @@ export default function RemindersPage() {
                         className="ms-auto flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-red-400 whitespace-nowrap transition-colors"
                       >
                         <Trash2 size={12} />
-                        {clearingPast ? t("RemindersPage.clearing") : `Clear ${pastOneTimeCount} past`}
+                        {clearingPast ? t("RemindersPage.clearing") : t("RemindersPage.clearPast", { count: pastOneTimeCount })}
                       </button>
                     )}
 
@@ -1021,7 +1132,7 @@ export default function RemindersPage() {
                       title={t("RemindersPage.noRemindersYet")}
                       description={t("RemindersPage.setYourFirstReminderTo")}
                       action={{
-                        label: "Create Reminder",
+                        label: t("RemindersPage.createReminder"),
                         onClick: () => {
                           resetForm()
                           setShowForm(true)
@@ -1049,7 +1160,7 @@ export default function RemindersPage() {
                                 <h3 className={`text-sm font-semibold ${
                                   bucket === "overdue" ? "text-red-400" : "text-foreground"
                                 }`}>
-                                  {bucketLabels[bucket]}
+                                  {t(bucketLabels[bucket])}
                                 </h3>
                                 <span className="text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
                                   {items.length}

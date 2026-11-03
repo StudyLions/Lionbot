@@ -24,7 +24,80 @@
     "typeToConfirm": "Type <c0>{{memberName}}</c0> to confirm",
     "cancel": "Cancel",
     "resetting": "Resetting...",
-    "resetStats": "Reset stats"
+    "resetStats": "Reset stats",
+    "timeFramePresets": {
+      "all": "All time",
+      "last24h": "Last 24h",
+      "last7d": "Last 7 days",
+      "last30d": "Last 30 days",
+      "custom": "Custom"
+    },
+    "categories": {
+      "voiceSessions": {
+        "label": "Voice sessions",
+        "description": "Deletes tracked voice sessions in the selected range."
+      },
+      "textSessions": {
+        "label": "Text sessions",
+        "description": "Deletes tracked text-channel sessions."
+      },
+      "voiceXp": {
+        "label": "Voice XP",
+        "description": "Removes XP earned from voice activity."
+      },
+      "textXp": {
+        "label": "Text XP",
+        "description": "Removes XP earned from text-channel messages."
+      },
+      "pomodoroMilestones": {
+        "label": "Pomodoro milestones",
+        "description": "Clears earned pomodoro milestone records."
+      },
+      "seasonStats": {
+        "label": "Season stats",
+        "description": "Resets the cached season leaderboard row (recreated on next session)."
+      },
+      "coins": {
+        "label": "Coins (LionCoins)",
+        "description": "Sets the member's coin balance to 0. Historical transactions are NOT deleted."
+      }
+    },
+    "previewLines": {
+      "noSessions": "0 sessions",
+      "sessions_one": "{{value}} session ({{hours}}h)",
+      "sessions_other": "{{value}} sessions ({{hours}}h)",
+      "noEntries": "0 entries",
+      "xpAcrossEntries": "{{xp}} XP across {{entries}} entries",
+      "noMilestones": "0 milestones",
+      "milestones_one": "{{value}} milestone",
+      "milestones_other": "{{value}} milestones",
+      "willResetSeasonTotals": "Will reset season totals",
+      "willResetSeasonTotalsWithSnapshot": "Will reset season totals (voice {{voice}}, xp {{xp}})",
+      "noSeasonRow": "No season row to reset",
+      "willClearCoins": "Will clear {{value}} coins",
+      "alreadyAtZero": "Already at 0"
+    },
+    "timeFrameDescriptions": {
+      "allTime": "all time",
+      "last24Hours": "the last 24 hours",
+      "last7Days": "the last 7 days",
+      "last30Days": "the last 30 days",
+      "lastHours": "the last {{hours}} hours",
+      "range": "{{start}} to {{end}}"
+    },
+    "relative": {
+      "justNow": "just now",
+      "minutesAgo": "{{value}}m ago",
+      "hoursAgo": "{{value}}h ago",
+      "daysAgo": "{{value}}d ago"
+    },
+    "activeSessionWillBeDeleted": "This member is currently in voice. Their active session (started {{when}}) will be deleted. The bot will start a fresh session if they stay in voice; ask them to leave and rejoin for a clean restart.",
+    "activeSessionOutsideTimeFrame": "Active session (started {{when}}) is OUTSIDE your time frame and will not be touched.",
+    "autoClear": {
+      "lastActivityBadge": "last activity badge",
+      "cachedVoiceRank": "cached voice rank",
+      "cachedXpRank": "cached XP rank"
+    }
   },
   "ActionMenu": {
     "viewProfile": "View Profile",
@@ -58,6 +131,18 @@
     "selected": "<c0>{{size}} selected</c0>",
     "adjustCoins": "Adjust Coins",
     "addWarning": "Add Warning",
-    "clear": "Clear"
+    "clear": "Clear",
+    "filters": {
+      "all": "All Members",
+      "hasRecords": "Has Active Records",
+      "studiedWeek": "Studied This Week",
+      "inactive30d": "Inactive 30+ Days"
+    },
+    "server": "Server",
+    "pageTitle": "Members - {{serverName}} - LionBot",
+    "memberCount": "{{value}} members",
+    "userSuffix": "User ...{{suffix}}",
+    "resetFailed": "Reset failed",
+    "statsResetSuccessfully": "Stats reset successfully"
   }
 }

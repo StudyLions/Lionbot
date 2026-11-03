@@ -78,6 +78,40 @@
     "song": "{{length}} song",
     "s": "s",
     "blockedSongsWillBeSkipped": "Blocked songs will be skipped when LoFi is playing. Unblock to allow them again.",
-    "unblockThisSong": "Unblock this song"
+    "unblockThisSong": "Unblock this song",
+    "sounds": {
+      "rain": "Rain",
+      "campfire": "Campfire",
+      "ocean": "Ocean Waves",
+      "brownNoise": "Brown Noise",
+      "whiteNoise": "White Noise",
+      "lofi": "LoFi"
+    },
+    "lofiMood": "LoFi {{name}}",
+    "volumeLevels": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "status": {
+      "botOffline": "Bot offline",
+      "playing": "Playing",
+      "waitingForUsers": "Waiting for users",
+      "error": "Error",
+      "notAdded": "Not added",
+      "pending": "Pending"
+    },
+    "server": "Server",
+    "soundBotNumber": "Sound Bot #{{number}}",
+    "days": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "everyDay": "Every day"
   }
 }

@@ -34,62 +34,64 @@ interface PowerLink {
   icon: LucideIcon
 }
 
+// --- AI-MODIFIED (2026-11-03) --- title/blurb are translation keys (server-overview.json "PowerUserSection.links"), translated where rendered
 const buildLinks = (guildId: string): PowerLink[] => [
   {
     href: `/dashboard/servers/${guildId}/settings#untracked`,
-    title: "Don't count these channels for XP",
-    blurb: "Stops AFK / staff / announcement channels from rewarding members for sitting in them.",
+    title: "PowerUserSection.links.untrackedChannels.title",
+    blurb: "PowerUserSection.links.untrackedChannels.blurb",
     icon: EyeOff,
   },
   {
     href: `/dashboard/servers/${guildId}/settings#autoroles`,
-    title: "Auto-give roles to new members",
-    blurb: "Automatically gives a role to anyone who joins your server.",
+    title: "PowerUserSection.links.autoroles.title",
+    blurb: "PowerUserSection.links.autoroles.blurb",
     icon: UserPlus,
   },
   {
     href: `/dashboard/servers/${guildId}/videochannels`,
-    title: "Camera / screen share enforcement",
-    blurb: "Force members in specific voice channels to keep their camera on.",
+    title: "PowerUserSection.links.videoChannels.title",
+    blurb: "PowerUserSection.links.videoChannels.blurb",
     icon: Video,
   },
   {
     href: `/dashboard/servers/${guildId}/role-menus`,
-    title: "Role menus",
-    blurb: "Self-service role pickers your members can use in any channel.",
+    title: "PowerUserSection.links.roleMenus.title",
+    blurb: "PowerUserSection.links.roleMenus.blurb",
     icon: ListTodo,
   },
   {
     href: `/dashboard/servers/${guildId}/shop`,
-    title: "Server shop editor",
-    blurb: "Add roles, colours and perks members can buy with LionCoins.",
+    title: "PowerUserSection.links.shop.title",
+    blurb: "PowerUserSection.links.shop.blurb",
     icon: ShoppingBag,
   },
   {
     href: `/dashboard/servers/${guildId}/ranks`,
-    title: "Ranks editor",
-    blurb: "Customize the rank ladder \u2014 names, role rewards, thresholds.",
+    title: "PowerUserSection.links.ranks.title",
+    blurb: "PowerUserSection.links.ranks.blurb",
     icon: Award,
   },
   {
     href: `/dashboard/servers/${guildId}/branding`,
-    title: "Server branding",
-    blurb: "Custom colours and logos on your members' profile cards.",
+    title: "PowerUserSection.links.branding.title",
+    blurb: "PowerUserSection.links.branding.blurb",
     icon: Brush,
   },
   {
     href: `/dashboard/servers/${guildId}/anti-afk`,
-    title: "Anti-AFK",
-    blurb: "Disconnect or move members who go idle in voice channels.",
+    title: "PowerUserSection.links.antiAfk.title",
+    blurb: "PowerUserSection.links.antiAfk.blurb",
     icon: Moon,
   },
   {
     href: `/dashboard/servers/${guildId}/sticky-messages`,
-    title: "Sticky messages",
-    blurb: "Pin a message to the bottom of any channel so it's always visible.",
+    title: "PowerUserSection.links.stickyMessages.title",
+    blurb: "PowerUserSection.links.stickyMessages.blurb",
     icon: Pin,
   },
 ]
+// --- END AI-MODIFIED ---
 
 interface Props {
   guildId: string
@@ -132,9 +134,9 @@ export default function PowerUserSection({ guildId }: Props) {
                 <link.icon size={16} className="text-muted-foreground shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium text-foreground/90 leading-tight">
-                    {link.title}
+                    {t(link.title)}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{link.blurb}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{t(link.blurb)}</p>
                 </div>
               </a>
             </li>

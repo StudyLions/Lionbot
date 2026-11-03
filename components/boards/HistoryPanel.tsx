@@ -7,6 +7,7 @@ import { useState, useEffect, useCallback } from "react"
 import { X, Loader2 } from "lucide-react"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-boards-board.json
 import { useTranslation } from "next-i18next"
+import type { TFunction } from "i18next" // AI-MODIFIED (2026-11-03): t is passed to formatDetail and timeAgo
 // --- END AI-MODIFIED ---
 
 interface HistoryEntry {
@@ -31,26 +32,37 @@ function getDiscordAvatarUrl(userId: string, hash: string | null) {
   return `https://cdn.discordapp.com/embed/avatars/${index}.png`
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: verbs are translation keys (dashboard-boards-board.json, "HistoryPanel.actions"); shown through t(action.verb)
 const ACTION_LABELS: Record<string, { verb: string; color: string }> = {
-  board_created: { verb: "created this board", color: "text-indigo-400" },
-  board_edited: { verb: "edited the board", color: "text-blue-400" },
-  task_created: { verb: "created a task", color: "text-emerald-400" },
-  task_completed: { verb: "completed a task", color: "text-green-400" },
-  task_uncompleted: { verb: "reopened a task", color: "text-yellow-400" },
-  task_edited: { verb: "edited a task", color: "text-blue-400" },
-  task_moved: { verb: "moved a task", color: "text-purple-400" },
-  task_deleted: { verb: "deleted a task", color: "text-red-400" },
-  task_assigned: { verb: "assigned a task", color: "text-cyan-400" },
-  column_created: { verb: "created a column", color: "text-indigo-400" },
-  column_renamed: { verb: "renamed a column", color: "text-blue-400" },
-  column_deleted: { verb: "deleted a column", color: "text-red-400" },
-  column_reordered: { verb: "reordered columns", color: "text-purple-400" },
-  member_added: { verb: "added a member", color: "text-emerald-400" },
-  member_removed: { verb: "removed a member", color: "text-red-400" },
-  member_role_changed: { verb: "changed a role", color: "text-amber-400" },
+  board_created: { verb: "HistoryPanel.actions.boardCreated", color: "text-indigo-400" },
+  board_edited: { verb: "HistoryPanel.actions.boardEdited", color: "text-blue-400" },
+  task_created: { verb: "HistoryPanel.actions.taskCreated", color: "text-emerald-400" },
+  task_completed: { verb: "HistoryPanel.actions.taskCompleted", color: "text-green-400" },
+  task_uncompleted: { verb: "HistoryPanel.actions.taskReopened", color: "text-yellow-400" },
+  task_edited: { verb: "HistoryPanel.actions.taskEdited", color: "text-blue-400" },
+  task_moved: { verb: "HistoryPanel.actions.taskMoved", color: "text-purple-400" },
+  task_deleted: { verb: "HistoryPanel.actions.taskDeleted", color: "text-red-400" },
+  task_assigned: { verb: "HistoryPanel.actions.taskAssigned", color: "text-cyan-400" },
+  column_created: { verb: "HistoryPanel.actions.columnCreated", color: "text-indigo-400" },
+  column_renamed: { verb: "HistoryPanel.actions.columnRenamed", color: "text-blue-400" },
+  column_deleted: { verb: "HistoryPanel.actions.columnDeleted", color: "text-red-400" },
+  column_reordered: { verb: "HistoryPanel.actions.columnsReordered", color: "text-purple-400" },
+  member_added: { verb: "HistoryPanel.actions.memberAdded", color: "text-emerald-400" },
+  member_removed: { verb: "HistoryPanel.actions.memberRemoved", color: "text-red-400" },
+  member_role_changed: { verb: "HistoryPanel.actions.roleChanged", color: "text-amber-400" },
 }
+// --- END AI-MODIFIED ---
 
-function formatDetail(entry: HistoryEntry): string {
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: formatDetail and timeAgo take the component's t so their text comes from dashboard-boards-board.json
+// --- Original code (commented out for rollback) ---
+// function formatDetail(entry: HistoryEntry): string {
+// timeAgo(dateStr: string | null): string  - had no t parameter
+//   ... returned "just now", `${mins}m ago`, `${hours}h ago`, "yesterday", `${days}d ago`
+// and formatDetail returned `column ${from} -> ${to}` and `User ${id}` as English
+// --- End original code ---
+function formatDetail(entry: HistoryEntry, t: TFunction): string {
   const d = entry.details || {}
   switch (entry.action) {
     case "task_created":
@@ -63,7 +75,7 @@ function formatDetail(entry: HistoryEntry): string {
       if (d.oldContent && d.newContent) return `"${d.oldContent}" → "${d.newContent}"`
       return ""
     case "task_moved":
-      return `column ${d.fromColumnId || "?"} → ${d.toColumnId || "?"}`
+      return t("HistoryPanel.detailMovedColumns", { from: d.fromColumnId || "?", to: d.toColumnId || "?" })
     case "column_created":
     case "column_deleted":
       return d.name ? `"${d.name}"` : ""
@@ -72,7 +84,7 @@ function formatDetail(entry: HistoryEntry): string {
       return ""
     case "member_added":
     case "member_removed":
-      return d.targetUserId ? `User ${d.targetUserId}` : ""
+      return d.targetUserId ? t("HistoryPanel.detailUser", { id: d.targetUserId }) : ""
     case "member_role_changed":
       return `${d.oldRole} → ${d.newRole}`
     default:
@@ -80,19 +92,20 @@ function formatDetail(entry: HistoryEntry): string {
   }
 }
 
-function timeAgo(dateStr: string | null): string {
+function timeAgo(dateStr: string | null, t: TFunction): string {
   if (!dateStr) return ""
   const diff = Date.now() - new Date(dateStr).getTime()
   const mins = Math.floor(diff / 60000)
-  if (mins < 1) return "just now"
-  if (mins < 60) return `${mins}m ago`
+  if (mins < 1) return t("timeAgo.justNow")
+  if (mins < 60) return t("timeAgo.minutesAgo", { count: mins })
   const hours = Math.floor(mins / 60)
-  if (hours < 24) return `${hours}h ago`
+  if (hours < 24) return t("timeAgo.hoursAgo", { count: hours })
   const days = Math.floor(hours / 24)
-  if (days === 1) return "yesterday"
-  if (days < 30) return `${days}d ago`
+  if (days === 1) return t("timeAgo.yesterday")
+  if (days < 30) return t("timeAgo.daysAgo", { count: days })
   return new Date(dateStr).toLocaleDateString()
 }
+// --- END AI-MODIFIED ---
 
 export default function HistoryPanel({ listId, onClose }: HistoryPanelProps) {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
@@ -153,7 +166,7 @@ export default function HistoryPanel({ listId, onClose }: HistoryPanelProps) {
             <div className="space-y-1">
               {entries.map((entry) => {
                 const action = ACTION_LABELS[entry.action] || { verb: entry.action, color: "text-gray-400" }
-                const detail = formatDetail(entry)
+                const detail = formatDetail(entry, t) // AI-MODIFIED (2026-11-03)
                 return (
                   <div key={entry.id} className="flex gap-3 px-2 py-2.5 rounded-lg hover:bg-gray-800/50">
                     <img
@@ -165,14 +178,14 @@ export default function HistoryPanel({ listId, onClose }: HistoryPanelProps) {
                       <p className="text-sm">
                         <span className="font-medium text-gray-200">{entry.userName}</span>
                         {" "}
-                        <span className={action.color}>{action.verb}</span>
+                        <span className={action.color}>{t(action.verb) /* AI-MODIFIED (2026-11-03) */}</span>
                       </p>
                       {detail && (
                         <p className="text-xs text-gray-500 truncate mt-0.5">{detail}</p>
                       )}
                     </div>
                     <span className="text-xs text-gray-600 shrink-0 mt-0.5">
-                      {timeAgo(entry.createdAt)}
+                      {timeAgo(entry.createdAt, t) /* AI-MODIFIED (2026-11-03) */}
                     </span>
                   </div>
                 )

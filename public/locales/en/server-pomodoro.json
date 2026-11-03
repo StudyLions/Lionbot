@@ -2,7 +2,16 @@
   "UsageHeatmap": {
     "n00Sessions": "{{value}} {{hour}}:00 — <c0>{{count}}</c0> sessions",
     "less": "<c0>Less</c0>",
-    "more": "<c0>More</c0>"
+    "more": "<c0>More</c0>",
+    "days": {
+      "sun": "Sun",
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat"
+    }
   },
   "PomodoroPage": {
     "couldNotLoadMemberDetails": "Could not load member details",
@@ -136,6 +145,42 @@
     "savePremiumSettings": "Save Premium Settings",
     "viewPremiumAnalytics": "View Premium Analytics",
     "deleteTimer": "Delete Timer",
-    "thisWillRemoveThePomodoro": "This will remove the Pomodoro timer from this voice channel. The timer will stop and members will need to re-create it via the bot."
+    "thisWillRemoveThePomodoro": "This will remove the Pomodoro timer from this voice channel. The timer will stop and members will need to re-create it via the bot.",
+    "tabs": {
+      "overview": "Overview",
+      "timers": "Timers",
+      "premium": "Premium"
+    },
+    "presets": {
+      "classic": {
+        "label": "Classic",
+        "description": "The original Pomodoro technique"
+      },
+      "longFocus": {
+        "label": "Long Focus",
+        "description": "Deep work sessions"
+      },
+      "shortSprint": {
+        "label": "Short Sprint",
+        "description": "Quick study bursts"
+      },
+      "lecture": {
+        "label": "Lecture",
+        "description": "University-style blocks"
+      }
+    },
+    "server": "Server",
+    "hoursThisWeekShort": "{{value}}h this week",
+    "countThisWeek": "{{value}} this week",
+    "countActiveThisWeek": "{{value}} active this week",
+    "hoursStudiedShort": "{{value}}h studied",
+    "minutesStudied": "Minutes Studied",
+    "sessionsSeries": "Sessions",
+    "timerNumber": "Timer #{{id}}",
+    "units": {
+      "min": "min",
+      "cycles": "cycles",
+      "hoursPerWeek": "hours/week"
+    }
   }
 }

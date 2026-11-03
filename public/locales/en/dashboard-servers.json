@@ -16,6 +16,18 @@
     "yourLionbotServers": "Your LionBot servers",
     "myServers": "My Servers",
     "noServersFound": "No servers found",
-    "makeSureLionbotIsIn": "Make sure LionBot is in your Discord server and you have some tracked activity."
+    "makeSureLionbotIsIn": "Make sure LionBot is in your Discord server and you have some tracked activity.",
+    "serverCount_one": "{{count}} servers",
+    "serverCount_other": "{{count}} servers"
+  },
+  "roleBadges": {
+    "admin": "Admin",
+    "moderator": "Mod",
+    "member": "Member"
+  },
+  "sections": {
+    "manage": "Servers You Manage",
+    "moderate": "Servers You Moderate",
+    "member": "Your Servers"
   }
 }

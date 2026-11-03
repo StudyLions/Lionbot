@@ -27,7 +27,6 @@
     "colorPalette": "<c0>Color palette</c0>",
     "free": "Free",
     "browseSkins": "Browse Skins",
-    "endAiModified": "/* --- END AI-MODIFIED --- */",
     "equipped": "EQUIPPED",
     "owned": "OWNED",
     "mySkins": "My Skins",
@@ -44,6 +43,20 @@
     "owned2": "Owned",
     "buyFor": "Buy for {{price}}",
     "needMore": "<c0>Need {{value}} more</c0>",
-    "getGems": "<c0>Get gems</c0>"
+    "getGems": "<c0>Get gems</c0>",
+    "skins": "Skins",
+    "acquiredDate": "Acquired {{date}}",
+    "thisWillSwitchToTheDefault": "This will switch to the default skin. You can re-equip \"{{skinName}}\" anytime.",
+    "equipAsYourProfileCard": "Equip \"{{skinName}}\" as your profile card skin?",
+    "priceGems": "{{price}} gems"
+  },
+  "cardTypes": {
+    "profile": "Profile",
+    "stats": "Stats",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "goals": "Goals",
+    "monthlyGoals": "Monthly Goals",
+    "leaderboard": "Leaderboard"
   }
 }

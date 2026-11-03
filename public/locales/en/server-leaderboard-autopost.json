@@ -153,7 +153,12 @@
     "coins": "Coins",
     "role": "Role",
     "runFullCycleNow": "Run Full Cycle Now",
-    "thisWillPostTheLeaderboard": "This will post the leaderboard, assign roles, and award LionCoins right now. This cannot be undone. Continue?"
+    "thisWillPostTheLeaderboard": "This will post the leaderboard, assign roles, and award LionCoins right now. This cannot be undone. Continue?",
+    "messageCount": "Message Count",
+    "messageXp": "Message XP",
+    "testPostQueued": "Test post queued!",
+    "sendingTestDm": "Sending test DM...",
+    "fullCycleQueued": "Full cycle queued!"
   },
   "LeaderboardAutopostPage": {
     "newLeaderboardConfig": "New Leaderboard Config",
@@ -180,6 +185,66 @@
     "edit": "Edit",
     "recentRuns": "Recent Runs",
     "rolesCoinsDms": "<c0>{{value}}</c0><c1>{{status}}</c1><c2>+{{roles_added}}/-{{roles_removed}} roles</c2><c3>{{value2}} coins</c3><c4>{{dms_sent}}/{{value3}} DMs</c4>",
-    "configureAutomaticLeaderboardPosting": "Configure automatic leaderboard posting"
+    "configureAutomaticLeaderboardPosting": "Configure automatic leaderboard posting",
+    "featureScheduledPosting": "Scheduled Posting",
+    "featureScheduledPostingDesc": "Daily, weekly, monthly, or seasonal — pick any schedule",
+    "featureRoleRewards": "Role Rewards",
+    "featureRoleRewardsDesc": "Auto-assign roles to your top performers each cycle",
+    "featureCoinPrizes": "Coin Prizes",
+    "featureCoinPrizesDesc": "Award LionCoins to winners with tiered prize pools",
+    "featureWinnerDms": "Winner DMs",
+    "featureWinnerDmsDesc": "Winners get a personal DM with their rank and rewards",
+    "featureUpTo10Configs": "Up to 10 Configs",
+    "featureUpTo10ConfigsDesc": "Run multiple leaderboards with different types and schedules",
+    "featureCustomEmbeds": "Custom Embeds",
+    "featureCustomEmbedsDesc": "Personalized messages, colors, and embed fields",
+    "server": "Server",
+    "editName": "Edit: {{name}}"
+  },
+  "presets": {
+    "weeklyStudyBuddies": {
+      "label": "Weekly Study Buddies",
+      "desc": "Post top 10 studiers every Sunday with tiered coin rewards"
+    },
+    "dailyGrind": {
+      "label": "Daily Grind",
+      "desc": "Post top 5 studiers every day at 10pm"
+    },
+    "monthlyChampions": {
+      "label": "Monthly Champions",
+      "desc": "Post top 10 studiers on the 1st of each month"
+    }
+  },
+  "days": {
+    "monday": "Monday",
+    "tuesday": "Tuesday",
+    "wednesday": "Wednesday",
+    "thursday": "Thursday",
+    "friday": "Friday",
+    "saturday": "Saturday",
+    "sunday": "Sunday"
+  },
+  "frequencyOptions": {
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "seasonal": "Seasonal"
+  },
+  "lbTypes": {
+    "study": "Study Time",
+    "messages": "Messages",
+    "coins": "LionCoins"
+  },
+  "dmScopes": {
+    "top1": "Top 1 only",
+    "top3": "Top 3",
+    "topN": "All Top N"
+  },
+  "weekStartOptions": {
+    "matchDashboard": "Match website leaderboard"
+  },
+  "seasonalModes": {
+    "guildSeason": "Guild season (from Settings)",
+    "calendarQuarter": "Calendar quarter (Q1-Q4)"
   }
 }

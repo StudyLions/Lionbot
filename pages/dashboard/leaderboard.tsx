@@ -26,6 +26,7 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-leaderboard.json
 import { Trans, useTranslation } from "next-i18next"
+import type { TFunction } from "i18next"
 // --- END AI-MODIFIED ---
 
 type LBType = "study" | "messages" | "coins"
@@ -57,38 +58,64 @@ interface ServerOption {
   memberCount: number
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: labels are translation keys (dashboard-leaderboard.json, "typeOptions.*" / "periodOptions.*");
+// translated where the options are handed to <TabBar>.
 const TYPE_OPTIONS: { value: LBType; label: string; icon: typeof Clock }[] = [
-  { value: "study", label: "Productive Time", icon: Clock },
-  { value: "messages", label: "Messages", icon: MessageSquare },
-  { value: "coins", label: "Coins", icon: Coins },
-]
-
-// --- AI-MODIFIED (2026-03-15) ---
-// Purpose: added Custom period option for date range picker
-const PERIOD_OPTIONS: { value: LBPeriod; label: string }[] = [
-  { value: "all", label: "All Time" },
-  { value: "season", label: "Season" },
-  { value: "month", label: "This Month" },
-  { value: "week", label: "This Week" },
-  { value: "today", label: "Today" },
-  { value: "custom", label: "Custom" },
+  { value: "study", label: "typeOptions.study", icon: Clock },
+  { value: "messages", label: "typeOptions.messages", icon: MessageSquare },
+  { value: "coins", label: "typeOptions.coins", icon: Coins },
 ]
 // --- END AI-MODIFIED ---
 
-function formatValue(value: number, type: LBType): string {
+// --- AI-MODIFIED (2026-03-15) ---
+// Purpose: added Custom period option for date range picker
+// --- AI-MODIFIED (2026-11-03) --- labels are translation keys ("periodOptions.*")
+const PERIOD_OPTIONS: { value: LBPeriod; label: string }[] = [
+  { value: "all", label: "periodOptions.all" },
+  { value: "season", label: "periodOptions.season" },
+  { value: "month", label: "periodOptions.month" },
+  { value: "week", label: "periodOptions.week" },
+  { value: "today", label: "periodOptions.today" },
+  { value: "custom", label: "periodOptions.custom" },
+]
+// --- END AI-MODIFIED ---
+// --- END AI-MODIFIED ---
+
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: formatValue / getTypeUnit take the translate function `t` and read dashboard-leaderboard.json
+// ("formatValue.*", "getTypeUnit.*").
+// --- Original code (commented out for rollback) ---
+// function formatValue(value: number, type: LBType): string {
+//   if (type === "study") {
+//     if (value < 1) return `${Math.round(value * 60)}m`
+//     return `${value.toFixed(1)}h`
+//   }
+//   if (type === "messages") return value.toLocaleString()
+//   return value.toLocaleString()
+// }
+//
+// function getTypeUnit(type: LBType): string {
+//   if (type === "study") return "hours"
+//   if (type === "messages") return "msgs"
+//   return "coins"
+// }
+// --- End original code ---
+function formatValue(value: number, type: LBType, t: TFunction): string {
   if (type === "study") {
-    if (value < 1) return `${Math.round(value * 60)}m`
-    return `${value.toFixed(1)}h`
+    if (value < 1) return t("formatValue.minutes", { value: Math.round(value * 60) })
+    return t("formatValue.hours", { value: value.toFixed(1) })
   }
   if (type === "messages") return value.toLocaleString()
   return value.toLocaleString()
 }
 
-function getTypeUnit(type: LBType): string {
-  if (type === "study") return "hours"
-  if (type === "messages") return "msgs"
-  return "coins"
+function getTypeUnit(type: LBType, t: TFunction): string {
+  if (type === "study") return t("getTypeUnit.study")
+  if (type === "messages") return t("getTypeUnit.messages")
+  return t("getTypeUnit.coins")
 }
+// --- END AI-MODIFIED ---
 
 function getMedalColor(rank: number): string {
   if (rank === 1) return "text-yellow-400"
@@ -142,7 +169,7 @@ function ServerPicker({
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={current ? `Server: ${current.name}` : t("ServerPicker.selectServer")}
+        aria-label={current ? t("ServerPicker.serverName", { name: current.name }) : t("ServerPicker.selectServer")}
         onClick={() => setOpen(!open)}
         className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-card border border-border hover:border-primary/40 transition-all w-full sm:w-auto sm:min-w-[240px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
@@ -159,7 +186,7 @@ function ServerPicker({
             {current?.name || t("ServerPicker.selectServer")}
           </p>
           <p className="text-xs text-muted-foreground">
-            {current ? `${current.memberCount.toLocaleString()} members` : ""}
+            {current ? t("ServerPicker.memberCount", { count: current.memberCount, value: current.memberCount.toLocaleString() }) : ""}
           </p>
         </div>
         <ChevronDown
@@ -281,7 +308,7 @@ function Podium({ entries, type }: { entries: LBEntry[]; type: LBType }) {
               {entry.isYou && " " + t("Podium.you") + ""}
             </p>
             <p className="text-xs text-muted-foreground">
-              {formatValue(entry.value, type)} {getTypeUnit(type)}
+              {formatValue(entry.value, type, t)} {getTypeUnit(type, t)}
             </p>
           </div>
           <div
@@ -378,10 +405,10 @@ function LeaderboardTable({
                 </p>
               </div>
               <span className="text-sm font-semibold text-foreground tabular-nums">
-                {formatValue(entry.value, type)}
+                {formatValue(entry.value, type, t)}
               </span>
               <span className="text-xs text-muted-foreground w-12 text-end">
-                {getTypeUnit(type)}
+                {getTypeUnit(type, t)}
               </span>
             </div>
           ))}
@@ -486,6 +513,25 @@ export default function LeaderboardPage() {
     setPage(yourPage)
   }, [lbData])
 
+  // --- AI-MODIFIED (2026-11-03) ---
+  // Purpose: "No <kind> activity in this server[ for this period]." as six full sentences
+  // (dashboard-leaderboard.json) instead of gluing the kind and the period words into one sentence.
+  // --- Original code (commented out for rollback) ---
+  // `No ${type === "study" ? "productivity" : type === "messages" ? "message" : "coin"} activity in this server${period !== "all" ? " for this period" : ""}.`
+  // --- End original code ---
+  const noActivityText: Record<LBType, string> = period !== "all"
+    ? {
+        study: tr("LeaderboardPage.noProductivityActivityForPeriod"),
+        messages: tr("LeaderboardPage.noMessageActivityForPeriod"),
+        coins: tr("LeaderboardPage.noCoinActivityForPeriod"),
+      }
+    : {
+        study: tr("LeaderboardPage.noProductivityActivity"),
+        messages: tr("LeaderboardPage.noMessageActivity"),
+        coins: tr("LeaderboardPage.noCoinActivity"),
+      }
+  // --- END AI-MODIFIED ---
+
   if (!session) return null
 
   return (
@@ -546,7 +592,7 @@ export default function LeaderboardPage() {
                         </div>
                         --- End original code --- */}
                     <TabBar
-                      tabs={TYPE_OPTIONS.map((opt) => ({ key: opt.value, label: opt.label }))}
+                      tabs={TYPE_OPTIONS.map((opt) => ({ key: opt.value, label: tr(opt.label) }))}
                       active={type}
                       onChange={(k) => setType(k as LBType)}
                       variant="pills"
@@ -572,7 +618,7 @@ export default function LeaderboardPage() {
                               ))}
                               --- End original code --- */}
                           <TabBar
-                            tabs={visiblePeriods.map((opt) => ({ key: opt.value, label: opt.label }))}
+                            tabs={visiblePeriods.map((opt) => ({ key: opt.value, label: tr(opt.label) }))}
                             active={period}
                             onChange={(k) => setPeriod(k as LBPeriod)}
                             variant="pills"
@@ -648,8 +694,8 @@ export default function LeaderboardPage() {
                         }
                         description={
                           debouncedSearch
-                            ? `No members matching "${debouncedSearch}"`
-                            : `No ${type === "study" ? "productivity" : type === "messages" ? "message" : "coin"} activity in this server${period !== "all" ? " for this period" : ""}.`
+                            ? tr("LeaderboardPage.noMembersMatching", { query: debouncedSearch })
+                            : noActivityText[type]
                         }
                       />
                     ) : (
@@ -693,10 +739,10 @@ export default function LeaderboardPage() {
                               <div className="flex items-center gap-3">
                                 <div className="text-end">
                                   <p className="text-sm font-bold text-foreground tabular-nums">
-                                    {formatValue(lbData.yourPosition.value, type)}
+                                    {formatValue(lbData.yourPosition.value, type, tr)}
                                   </p>
                                   <p className="text-xs text-muted-foreground">
-                                    {getTypeUnit(type)}
+                                    {getTypeUnit(type, tr)}
                                   </p>
                                 </div>
                                 {Math.ceil(lbData.yourPosition.rank / 25) !== page && (
@@ -762,10 +808,10 @@ export default function LeaderboardPage() {
                                     </p>
                                   </div>
                                   <span className="text-sm font-semibold text-foreground tabular-nums">
-                                    {formatValue(entry.value, type)}
+                                    {formatValue(entry.value, type, tr)}
                                   </span>
                                   <span className="text-xs text-muted-foreground w-12 text-end">
-                                    {getTypeUnit(type)}
+                                    {getTypeUnit(type, tr)}
                                   </span>
                                 </div>
                               ))}

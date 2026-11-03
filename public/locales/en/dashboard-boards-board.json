@@ -3,7 +3,27 @@
     "activity": "Activity",
     "noActivityYet": "No activity yet",
     "loading": "Loading...",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "actions": {
+      "boardCreated": "created this board",
+      "boardEdited": "edited the board",
+      "taskCreated": "created a task",
+      "taskCompleted": "completed a task",
+      "taskReopened": "reopened a task",
+      "taskEdited": "edited a task",
+      "taskMoved": "moved a task",
+      "taskDeleted": "deleted a task",
+      "taskAssigned": "assigned a task",
+      "columnCreated": "created a column",
+      "columnRenamed": "renamed a column",
+      "columnDeleted": "deleted a column",
+      "columnsReordered": "reordered columns",
+      "memberAdded": "added a member",
+      "memberRemoved": "removed a member",
+      "roleChanged": "changed a role"
+    },
+    "detailMovedColumns": "column {{from}} → {{to}}",
+    "detailUser": "User {{id}}"
   },
   "KanbanColumn": {
     "rename": "Rename",
@@ -32,7 +52,8 @@
     "add": "Add",
     "you": "(you)",
     "owner": "Owner",
-    "leaveBoard": "Leave board"
+    "leaveBoard": "Leave board",
+    "userId": "User {{id}}"
   },
   "TaskCard": {
     "descriptionOptional": "Description (optional)",
@@ -57,5 +78,15 @@
     "add": "Add",
     "cancel": "Cancel",
     "addColumn": "Add Column"
+  },
+  "timeAgo": {
+    "justNow": "just now",
+    "minutesAgo_one": "{{count}}m ago",
+    "minutesAgo_other": "{{count}}m ago",
+    "hoursAgo_one": "{{count}}h ago",
+    "hoursAgo_other": "{{count}}h ago",
+    "yesterday": "yesterday",
+    "daysAgo_one": "{{count}}d ago",
+    "daysAgo_other": "{{count}}d ago"
   }
 }

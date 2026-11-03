@@ -56,6 +56,7 @@ import {
 } from "recharts"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-overview.json
 import { Trans, useTranslation } from "next-i18next"
+import type { TFunction } from "i18next"
 // --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
@@ -186,15 +187,28 @@ function formatMinutes(minutes: number): string {
   return m > 0 ? `${h}h ${m}m` : `${h}h`
 }
 
-function formatDuration(startTime: string | null): string {
-  if (!startTime) return "just started"
+// --- AI-MODIFIED (2026-11-03) --- takes t so "just started" is translated
+// --- Original code (commented out for rollback) ---
+// function formatDuration(startTime: string | null): string {
+//   if (!startTime) return "just started"
+//   const diff = Math.floor((Date.now() - new Date(startTime).getTime()) / 60000)
+//   if (diff < 1) return "just started"
+//   if (diff < 60) return `${diff}m`
+//   const h = Math.floor(diff / 60)
+//   const m = diff % 60
+//   return m > 0 ? `${h}h ${m}m` : `${h}h`
+// }
+// --- End original code ---
+function formatDuration(startTime: string | null, t: TFunction): string {
+  if (!startTime) return t("ServerDetail.justStarted")
   const diff = Math.floor((Date.now() - new Date(startTime).getTime()) / 60000)
-  if (diff < 1) return "just started"
+  if (diff < 1) return t("ServerDetail.justStarted")
   if (diff < 60) return `${diff}m`
   const h = Math.floor(diff / 60)
   const m = diff % 60
   return m > 0 ? `${h}h ${m}m` : `${h}h`
 }
+// --- END AI-MODIFIED ---
 
 // --- AI-REPLACED (2026-03-24) ---
 // Reason: Replaced local timeAgo with shared relativeTime from @/utils/relativeTime
@@ -293,18 +307,20 @@ function ChartTooltip({ active, payload, label }: any) {
   )
 }
 
+// --- AI-MODIFIED (2026-11-03) --- values are translation keys (server-overview.json "ServerDetail.transactionTypes"), translated where rendered
 const txnLabels: Record<string, string> = {
-  VOICE_SESSION: "Study reward",
-  TEXT_SESSION: "Text reward",
-  TASKS: "Task reward",
-  SHOP_PURCHASE: "Shop purchase",
-  TRANSFER: "Transfer",
-  ADMIN: "Admin",
-  REFUND: "Refund",
-  SCHEDULE_BOOK: "Schedule booking",
-  SCHEDULE_REWARD: "Schedule reward",
-  OTHER: "Other",
+  VOICE_SESSION: "ServerDetail.transactionTypes.voiceSession",
+  TEXT_SESSION: "ServerDetail.transactionTypes.textSession",
+  TASKS: "ServerDetail.transactionTypes.tasks",
+  SHOP_PURCHASE: "ServerDetail.transactionTypes.shopPurchase",
+  TRANSFER: "ServerDetail.transactionTypes.transfer",
+  ADMIN: "ServerDetail.transactionTypes.admin",
+  REFUND: "ServerDetail.transactionTypes.refund",
+  SCHEDULE_BOOK: "ServerDetail.transactionTypes.scheduleBook",
+  SCHEDULE_REWARD: "ServerDetail.transactionTypes.scheduleReward",
+  OTHER: "ServerDetail.transactionTypes.other",
 }
+// --- END AI-MODIFIED ---
 
 export default function ServerDetail() {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
@@ -475,7 +491,7 @@ export default function ServerDetail() {
         <DashboardShell nav={
           <ServerNav
             serverId={id as string}
-            serverName={data?.server.name || (loading ? "Loading..." : "Server")}
+            serverName={data?.server.name || (loading ? tr("ServerDetail.loading") : tr("ServerDetail.server"))}
             isAdmin={perms.isAdmin}
             isMod={perms.isModerator}
           />
@@ -554,8 +570,8 @@ export default function ServerDetail() {
                           <PageHeader
                             title={data.server.name}
                             breadcrumbs={[
-                              { label: "Dashboard", href: "/dashboard" },
-                              { label: "Servers", href: "/dashboard/servers" },
+                              { label: tr("ServerDetail.dashboard"), href: "/dashboard" },
+                              { label: tr("ServerDetail.servers"), href: "/dashboard/servers" },
                               { label: data.server.name },
                             ]}
                           />
@@ -619,9 +635,9 @@ export default function ServerDetail() {
                   <div className="space-y-6">
                     <TabBar
                       tabs={[
-                        { key: "overview", label: "Overview" },
-                        { key: "activity", label: "Activity" },
-                        { key: "leaderboard", label: "Leaderboard" },
+                        { key: "overview", label: tr("ServerDetail.overview") },
+                        { key: "activity", label: tr("ServerDetail.activity") },
+                        { key: "leaderboard", label: tr("ServerDetail.leaderboard") },
                       ]}
                       active={activeTab}
                       onChange={setActiveTab}
@@ -670,7 +686,7 @@ export default function ServerDetail() {
                               <p className="font-semibold text-foreground">{tr("ServerDetail.premiumServer")}</p>
                               <p className="text-sm text-muted-foreground">
                                 {premiumData.premiumUntil
-                                  ? `Active until ${new Date(premiumData.premiumUntil).toLocaleDateString()}`
+                                  ? tr("ServerDetail.activeUntil", { date: new Date(premiumData.premiumUntil).toLocaleDateString() })
                                   : tr("ServerDetail.premiumFeaturesActive")}
                               </p>
                             </div>
@@ -817,17 +833,17 @@ export default function ServerDetail() {
                       {/* Purpose: Stagger entrance via index prop on each StatCard */}
                       {/* Stats Grid */}
                       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-                        <StatCard index={0} icon={<Clock size={14} />} label={tr("ServerDetail.studyTime")} value={`${data.you.trackedTimeHours}h`} color="text-emerald-400/70" sub={serverStats ? `${formatMinutes(serverStats.studyTime.thisWeekMinutes)} this week` : undefined} />
-                        <StatCard index={1} icon={<Coins size={14} />} label={tr("ServerDetail.coins")} value={memberData?.economy.coins ?? data.you.coins} color="text-warning/70" sub={memberData?.economy.rewardRate ? `${memberData.economy.rewardRate} coins/hr` : undefined} />
+                        <StatCard index={0} icon={<Clock size={14} />} label={tr("ServerDetail.studyTime")} value={`${data.you.trackedTimeHours}h`} color="text-emerald-400/70" sub={serverStats ? tr("ServerDetail.thisWeekSub", { value: formatMinutes(serverStats.studyTime.thisWeekMinutes) }) : undefined} />
+                        <StatCard index={1} icon={<Coins size={14} />} label={tr("ServerDetail.coins")} value={memberData?.economy.coins ?? data.you.coins} color="text-warning/70" sub={memberData?.economy.rewardRate ? tr("ServerDetail.coinsPerHourSub", { rate: memberData.economy.rewardRate }) : undefined} />
                         <StatCard
                           index={2}
                           icon={<Trophy size={14} />}
                           label={tr("ServerDetail.leaderboard")}
                           value={userRank ? `#${userRank.rank}` : "--"}
                           color={userRank && userRank.rank <= 3 ? "text-amber-400/70" : "text-cyan-400/70"}
-                          sub={userRank ? `of ${userRank.total} members` : undefined}
+                          sub={userRank ? tr("ServerDetail.ofTotalMembers", { total: userRank.total }) : undefined}
                         />
-                        <StatCard index={3} icon={<MessageSquare size={14} />} label={tr("ServerDetail.messages")} value={memberData?.messages.totalMessages ?? 0} color="text-blue-400/70" sub={memberData?.messages.thisWeekMessages ? `${memberData.messages.thisWeekMessages} this week` : undefined} />
+                        <StatCard index={3} icon={<MessageSquare size={14} />} label={tr("ServerDetail.messages")} value={memberData?.messages.totalMessages ?? 0} color="text-blue-400/70" sub={memberData?.messages.thisWeekMessages ? tr("ServerDetail.thisWeekSub", { value: memberData.messages.thisWeekMessages }) : undefined} />
                         <StatCard index={4} icon={<Dumbbell size={14} />} label={tr("ServerDetail.workouts")} value={data.you.workoutCount || 0} color="text-purple-400/70" />
                         {data.you.firstJoined && (
                           <StatCard
@@ -949,9 +965,9 @@ export default function ServerDetail() {
                               const g = memberData.goals.weekly || memberData.goals.monthly
                               if (!g) return null
                               const items = [
-                                { label: "Study", goal: g.studyGoal, progress: g.studyProgress, unit: "h", color: "text-emerald-500" },
-                                { label: "Tasks", goal: g.taskGoal, progress: g.taskProgress, unit: "", color: "text-blue-500" },
-                                { label: "Messages", goal: g.messageGoal, progress: g.messageProgress, unit: "", color: "text-purple-500" },
+                                { id: "study", label: tr("ServerDetail.study"), goal: g.studyGoal, progress: g.studyProgress, unit: "h", color: "text-emerald-500" },
+                                { id: "tasks", label: tr("ServerDetail.tasks"), goal: g.taskGoal, progress: g.taskProgress, unit: "", color: "text-blue-500" },
+                                { id: "messages", label: tr("ServerDetail.messages"), goal: g.messageGoal, progress: g.messageProgress, unit: "", color: "text-purple-500" },
                               ].filter((it) => it.goal && it.goal > 0)
                               if (items.length === 0) return (
                                 <div className="col-span-3 text-center py-4 text-sm text-muted-foreground">
@@ -959,7 +975,7 @@ export default function ServerDetail() {
                                 </div>
                               )
                               return items.map((it) => (
-                                <div key={it.label} className="text-center">
+                                <div key={it.id} className="text-center">
                                   <div className="relative inline-block">
                                     <RadialProgress value={it.progress} max={it.goal!} size={64} color={it.progress >= it.goal! ? "text-emerald-500" : it.color} />
                                     <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-foreground">
@@ -1054,7 +1070,7 @@ export default function ServerDetail() {
                                         {t.amount >= 0 ? "+" : ""}{t.amount}
                                       </span>
                                       {t.bonus > 0 && <span className="text-amber-400/70 font-mono">+{t.bonus}</span>}
-                                      <span className="text-muted-foreground truncate flex-1">{txnLabels[t.type] || t.type}</span>
+                                      <span className="text-muted-foreground truncate flex-1">{txnLabels[t.type] ? tr(txnLabels[t.type]) : t.type}</span>
                                       <span className="text-muted-foreground/50 whitespace-nowrap">{relativeTime(t.createdAt)}</span>
                                     </div>
                                   ))}
@@ -1243,7 +1259,7 @@ export default function ServerDetail() {
                                     <p className="text-sm font-medium text-foreground truncate">{user.displayName}</p>
                                   </div>
                                   <span className="ms-auto text-xs text-emerald-400 font-mono whitespace-nowrap">
-                                    {formatDuration(user.startTime)}
+                                    {formatDuration(user.startTime, tr)}
                                   </span>
                                 </div>
                               ))}
@@ -1327,7 +1343,7 @@ export default function ServerDetail() {
                         <div className="flex items-center gap-1 p-1 rounded-xl bg-muted/40 w-fit">
                           {(["study", "messages", "coins"] as SLBType[]).map((t) => {
                             const icons = { study: Clock, messages: MessageSquare, coins: Coins }
-                            const labels = { study: "Study Time", messages: "Messages", coins: "Coins" }
+                            const labels = { study: tr("ServerDetail.studyTime"), messages: tr("ServerDetail.messages"), coins: tr("ServerDetail.coins") }
                             const Icon = icons[t]
                             return (
                               <button key={t} onClick={() => setLbType(t)}
@@ -1344,11 +1360,11 @@ export default function ServerDetail() {
                           {lbType !== "coins" && (
                             <div className="flex items-center gap-1.5 flex-wrap">
                               {([
-                                { v: "all" as SLBPeriod, l: "All Time" },
-                                ...(lbHasSeason ? [{ v: "season" as SLBPeriod, l: "Season" }] : []),
-                                { v: "month" as SLBPeriod, l: "This Month" },
-                                { v: "week" as SLBPeriod, l: "This Week" },
-                                { v: "today" as SLBPeriod, l: "Today" },
+                                { v: "all" as SLBPeriod, l: tr("ServerDetail.allTime") },
+                                ...(lbHasSeason ? [{ v: "season" as SLBPeriod, l: tr("ServerDetail.season") }] : []),
+                                { v: "month" as SLBPeriod, l: tr("ServerDetail.thisMonth") },
+                                { v: "week" as SLBPeriod, l: tr("ServerDetail.thisWeek2") },
+                                { v: "today" as SLBPeriod, l: tr("ServerDetail.today") },
                               ]).map((p) => (
                                 <button key={p.v} onClick={() => setLbPeriod(p.v)}
                                   className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
@@ -1428,7 +1444,7 @@ export default function ServerDetail() {
                         ) : !lbData || lbData.totalEntries === 0 ? (
                           <div className="text-center py-12 text-muted-foreground">
                             <Trophy size={32} className="mx-auto mb-2 opacity-40" />
-                            <p>{lbDebouncedSearch ? `No members matching "${lbDebouncedSearch}"` : tr("ServerDetail.noActivityYetForThis")}</p>
+                            <p>{lbDebouncedSearch ? tr("ServerDetail.noMembersMatching", { query: lbDebouncedSearch }) : tr("ServerDetail.noActivityYetForThis")}</p>
                           </div>
                         ) : (
                           <>

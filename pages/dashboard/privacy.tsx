@@ -114,7 +114,7 @@ export default function PrivacyPage() {
       document.body.removeChild(a)
       URL.revokeObjectURL(url)
       toast.success(t("PrivacyPage.yourDataExportHasBeen"))
-      setExportCooldown("You can export again in 24 hours.")
+      setExportCooldown(t("PrivacyPage.youCanExportAgainIn24Hours")) // AI-MODIFIED (2026-11-03)
     } catch {
       toast.error(t("PrivacyPage.exportFailedPleaseTryAgain"))
     } finally {
@@ -177,8 +177,10 @@ export default function PrivacyPage() {
             title={t("PrivacyPage.privacyData")}
             description={t("PrivacyPage.viewExportOrRequestDeletion2")}
             breadcrumbs={[
-              { label: "Dashboard", href: "/dashboard" },
-              { label: "Privacy" },
+              // --- AI-MODIFIED (2026-11-03) --- breadcrumb labels via t()
+              { label: t("dashboard:sidebar.sections.dashboard"), href: "/dashboard" },
+              { label: t("PrivacyPage.privacy") },
+              // --- END AI-MODIFIED ---
             ]}
           />
 

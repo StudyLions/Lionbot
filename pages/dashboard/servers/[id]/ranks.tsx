@@ -32,6 +32,7 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-ranks.json
 import { Trans, useTranslation } from "next-i18next"
+import type { TFunction } from "i18next"
 // --- END AI-MODIFIED ---
 
 // ── Types ──────────────────────────────────────────────────
@@ -103,31 +104,54 @@ type TabKey = "XP" | "VOICE" | "MESSAGE"
 // Purpose: Ticket #0020 — "XP (combined activity)" was misleading. The bot's XP rank type
 // only counts text/message activity (TEXT_XP); no VOICE_XP is ever written. Updated label so
 // admins don't expect voice study time to count toward the XP rank.
+// AI-MODIFIED (2026-11-03): labels are translation keys (server-ranks: rankTypes.*); the SearchSelect gets them translated
 const RANK_TYPE_OPTIONS = [
-  { value: "XP", label: "Text XP (word-weighted)" },
-  { value: "VOICE", label: "Voice (study hours)" },
-  { value: "MESSAGE", label: "Messages (text count)" },
+  { value: "XP", label: "rankTypes.xp" },
+  { value: "VOICE", label: "rankTypes.voice" },
+  { value: "MESSAGE", label: "rankTypes.message" },
 ]
 // --- END AI-MODIFIED ---
 
-function unitForType(t: string | null) {
-  if (t === "VOICE") return "hours"
-  if (t === "MESSAGE") return "messages"
+// --- AI-MODIFIED (2026-11-03) --- the three helpers return English words (hours, messages, seconds); they now receive tr
+// --- Original code (commented out for rollback) ---
+// function unitForType(t: string | null) {
+//   if (t === "VOICE") return "hours"
+//   if (t === "MESSAGE") return "messages"
+//   return "XP"
+// }
+//
+// function formatStat(value: number, rankType: string | null) {
+//   if (rankType === "VOICE") return `${(value / 3600).toFixed(1)}h`
+//   return value.toLocaleString()
+// }
+//
+// function formatRequired(value: number, rankType: string | null) {
+//   if (rankType === "VOICE") {
+//     const hours = value / 3600
+//     return hours >= 1 ? `${Math.round(hours)} hours` : `${value} seconds`
+//   }
+//   return `${value.toLocaleString()} ${rankType === "MESSAGE" ? "messages" : "XP"}`
+// }
+// --- End original code ---
+function unitForType(t: string | null, tr: TFunction) {
+  if (t === "VOICE") return tr("RanksPage.units.hours")
+  if (t === "MESSAGE") return tr("RanksPage.units.messages")
   return "XP"
 }
 
-function formatStat(value: number, rankType: string | null) {
-  if (rankType === "VOICE") return `${(value / 3600).toFixed(1)}h`
+function formatStat(value: number, rankType: string | null, tr: TFunction) {
+  if (rankType === "VOICE") return tr("RanksPage.hoursShort", { value: (value / 3600).toFixed(1) })
   return value.toLocaleString()
 }
 
-function formatRequired(value: number, rankType: string | null) {
+function formatRequired(value: number, rankType: string | null, tr: TFunction) {
   if (rankType === "VOICE") {
     const hours = value / 3600
-    return hours >= 1 ? `${Math.round(hours)} hours` : `${value} seconds`
+    return hours >= 1 ? tr("RanksPage.requiredHours", { hours: Math.round(hours) }) : tr("RanksPage.requiredSeconds", { seconds: value })
   }
-  return `${value.toLocaleString()} ${rankType === "MESSAGE" ? "messages" : "XP"}`
+  return rankType === "MESSAGE" ? tr("RanksPage.requiredMessages", { value: value.toLocaleString() }) : `${value.toLocaleString()} XP`
 }
+// --- END AI-MODIFIED ---
 
 function inputRequiredValue(value: number, rankType: string | null): number {
   if (rankType === "VOICE") return Math.round(value / 3600)
@@ -139,13 +163,14 @@ function outputRequiredValue(value: number, rankType: string | null): number {
   return value
 }
 
+// AI-MODIFIED (2026-11-03): label values are translation keys (server-ranks: templateVars.*), shown through tr()
 const TEMPLATE_VARS = [
-  { key: "{user_mention}", label: "@User" },
-  { key: "{user_name}", label: "Username" },
-  { key: "{role_name}", label: "Role Name" },
-  { key: "{role_mention}", label: "@Role" },
-  { key: "{guild_name}", label: "Server Name" },
-  { key: "{requires}", label: "Requirement" },
+  { key: "{user_mention}", label: "templateVars.user" },
+  { key: "{user_name}", label: "templateVars.username" },
+  { key: "{role_name}", label: "templateVars.roleName" },
+  { key: "{role_mention}", label: "templateVars.role" },
+  { key: "{guild_name}", label: "templateVars.serverName" },
+  { key: "{requires}", label: "templateVars.requirement" },
 ]
 
 interface PresetTier { required: number; reward: number; name: string }
@@ -180,10 +205,11 @@ const PRESET_HARDCORE: PresetTier[] = (() => {
   }))
 })()
 
+// AI-MODIFIED (2026-11-03): name / description are translation keys (server-ranks: presets.*), shown through tr(). Tier names (PRESET_*) stay English: they are matched against existing role names.
 const PRESETS = [
-  { id: "starter", name: "Starter (5 tiers)", tiers: PRESET_STARTER, description: "For small communities" },
-  { id: "standard", name: "Standard (10 tiers)", tiers: PRESET_STANDARD, description: "For medium communities" },
-  { id: "hardcore", name: "Hardcore (20 tiers)", tiers: PRESET_HARDCORE, description: "For large study communities" },
+  { id: "starter", name: "presets.starter.name", tiers: PRESET_STARTER, description: "presets.starter.description" },
+  { id: "standard", name: "presets.standard.name", tiers: PRESET_STANDARD, description: "presets.standard.description" },
+  { id: "hardcore", name: "presets.hardcore.name", tiers: PRESET_HARDCORE, description: "presets.hardcore.description" },
 ] as const
 
 function scalePresetForTab(tiers: PresetTier[], tab: TabKey): PresetTier[] {
@@ -221,7 +247,7 @@ export default function RanksPage() {
     id && session ? `/api/dashboard/servers/${id}` : null
   )
   const { roleMap } = useRoles(guildId)
-  const serverName = serverData?.server?.name || "Server"
+  const serverName = serverData?.server?.name || tr("RanksPage.server")
 
   // --- AI-MODIFIED (2026-03-25) ---
   // Purpose: Set initial tab to guild's primary rank type when data first loads
@@ -412,7 +438,7 @@ export default function RanksPage() {
       clearRoleCache(guildId)
       mutate()
       mutateStats()
-      toast.success(tr("RanksPage.loadedPreset", { name: presetConfirm.name }))
+      toast.success(tr("RanksPage.loadedPreset", { name: tr(presetConfirm.name) }))
     } catch (e) {
       toast.error(e instanceof Error ? e.message : tr("RanksPage.failedToApplyPreset"))
     }
@@ -429,7 +455,7 @@ export default function RanksPage() {
 
     for (const rank of sorted) {
       if (!roleMap[rank.roleId]) {
-        items.push({ type: "red", message: `Role for rank at ${formatRequired(rank.required, currentTab)} was deleted from Discord or is inaccessible.` })
+        items.push({ type: "red", message: tr("RanksPage.healthRoleDeleted", { required: formatRequired(rank.required, currentTab, tr) }) })
       }
     }
 
@@ -437,28 +463,28 @@ export default function RanksPage() {
     const dupes = roleIds.filter((id, i) => roleIds.indexOf(id) !== i)
     if (dupes.length > 0) {
       const dupeName = roleMap[dupes[0]]?.name || dupes[0]
-      items.push({ type: "red", message: `Multiple ranks share the same role "${dupeName}". Each rank should use a unique role.` })
+      items.push({ type: "red", message: tr("RanksPage.healthDuplicateRole", { name: dupeName }) })
     }
 
     for (let i = 1; i < sorted.length; i++) {
       const gap = sorted[i].required - sorted[i - 1].required
       const prevGap = i > 1 ? sorted[i - 1].required - sorted[i - 2].required : gap
       if (gap > prevGap * 3 && gap > 10) {
-        const nameA = roleMap[sorted[i - 1].roleId]?.name || `Rank ${i}`
-        const nameB = roleMap[sorted[i].roleId]?.name || `Rank ${i + 1}`
-        items.push({ type: "amber", message: `Large gap between ${nameA} and ${nameB} (${formatRequired(gap, currentTab)}) -- members may get stuck here.` })
+        const nameA = roleMap[sorted[i - 1].roleId]?.name || tr("RanksPage.rankNumber", { number: i })
+        const nameB = roleMap[sorted[i].roleId]?.name || tr("RanksPage.rankNumber", { number: i + 1 })
+        items.push({ type: "amber", message: tr("RanksPage.healthLargeGap", { from: nameA, to: nameB, gap: formatRequired(gap, currentTab, tr) }) })
       }
     }
 
     if (stats && stats.distribution.length > 0) {
       const first = stats.distribution[0]
       if (stats.rankedMembers > 0 && first.memberCount / stats.rankedMembers > 0.7) {
-        items.push({ type: "amber", message: `${Math.round((first.memberCount / stats.rankedMembers) * 100)}% of ranked members are at the first rank -- consider adding lower tiers.` })
+        items.push({ type: "amber", message: tr("RanksPage.healthFirstRankCrowded", { percent: Math.round((first.memberCount / stats.rankedMembers) * 100) }) })
       }
       for (const d of stats.distribution) {
         if (d.memberCount === 0 && sorted.length > 2) {
-          const name = roleMap[d.roleId]?.name || `Rank at ${formatRequired(d.required, currentTab)}`
-          items.push({ type: "amber", message: `"${name}" has 0 members -- threshold may be too high.` })
+          const name = roleMap[d.roleId]?.name || tr("RanksPage.rankAt", { required: formatRequired(d.required, currentTab, tr) })
+          items.push({ type: "amber", message: tr("RanksPage.healthEmptyRank", { name }) })
         }
       }
     }
@@ -470,11 +496,11 @@ export default function RanksPage() {
         const prevGap = sorted[i - 1].required - sorted[i - 2].required
         if (gap < prevGap * 0.5) { gradual = false; break }
       }
-      if (gradual) items.push({ type: "green", message: "Good pacing -- gaps increase gradually between ranks." })
+      if (gradual) items.push({ type: "green", message: tr("RanksPage.healthGoodPacing") })
     }
 
     return items
-  }, [currentRanks, roleMap, stats, currentTab])
+  }, [currentRanks, roleMap, stats, currentTab, tr])
 
   // ── Simulator (useMemo) ──────────────────────────────────
 
@@ -484,10 +510,10 @@ export default function RanksPage() {
     const pacePerDay = currentTab === "VOICE" ? simPace * 3600 : simPace
     return sorted.map((rank) => {
       const days = Math.ceil(rank.required / pacePerDay)
-      const name = roleMap[rank.roleId]?.name || `Rank ${rank.rankId}`
+      const name = roleMap[rank.roleId]?.name || tr("RanksPage.rankNumber", { number: rank.rankId })
       return { name, days, required: rank.required }
     })
-  }, [showSimulator, currentRanks, simPace, currentTab, roleMap])
+  }, [showSimulator, currentRanks, simPace, currentTab, roleMap, tr])
 
   // ── Smart Suggestions (useMemo) ──────────────────────────
 
@@ -495,30 +521,30 @@ export default function RanksPage() {
     if (!stats?.activityStats || stats.activityStats.activeMembersCount < 10) return null
     const s = stats.activityStats
     const tiers = [
-      { label: "Entry Level", value: s.p25Stat, desc: "~25% of active members qualify" },
-      { label: "Intermediate", value: s.medianStat, desc: "~50% qualify" },
-      { label: "Advanced", value: s.p75Stat, desc: "~25% qualify" },
-      { label: "Expert", value: Math.round(s.p75Stat * 1.5), desc: "top ~10%" },
-      { label: "Master", value: Math.round(s.maxStat * 0.8), desc: "top ~2%" },
+      { label: tr("RanksPage.suggestionEntryLevel"), value: s.p25Stat, desc: tr("RanksPage.suggestionEntryLevelDesc") },
+      { label: tr("RanksPage.suggestionIntermediate"), value: s.medianStat, desc: tr("RanksPage.suggestionIntermediateDesc") },
+      { label: tr("RanksPage.suggestionAdvanced"), value: s.p75Stat, desc: tr("RanksPage.suggestionAdvancedDesc") },
+      { label: tr("RanksPage.suggestionExpert"), value: Math.round(s.p75Stat * 1.5), desc: tr("RanksPage.suggestionExpertDesc") },
+      { label: tr("RanksPage.suggestionMaster"), value: Math.round(s.maxStat * 0.8), desc: tr("RanksPage.suggestionMasterDesc") },
     ].filter((t) => t.value > 0)
     const deduped: typeof tiers = []
     for (const t of tiers) {
       if (deduped.length === 0 || t.value > deduped[deduped.length - 1].value * 1.2) deduped.push(t)
     }
     return { suggestions: deduped, avgStat: s.avgStatPerMember, activeCount: s.activeMembersCount }
-  }, [stats])
+  }, [stats, tr])
 
   // ── Chart data ───────────────────────────────────────────
 
   const chartData = useMemo(() => {
     if (!stats?.distribution.length) return []
     return stats.distribution.map((d) => ({
-      name: roleMap[d.roleId]?.name || `Rank ${d.rankId}`,
+      name: roleMap[d.roleId]?.name || tr("RanksPage.rankNumber", { number: d.rankId }),
       members: d.memberCount,
       color: roleMap[d.roleId]?.colorHex || "#6366f1",
       rankId: d.rankId,
     }))
-  }, [stats, roleMap])
+  }, [stats, roleMap, tr])
 
   // ── Render ───────────────────────────────────────────────
 
@@ -582,8 +608,8 @@ export default function RanksPage() {
                   <Zap size={14} className="text-muted-foreground" />
                   <span className="text-xs text-muted-foreground flex-1">
                     {isTypeEnabled(currentTab)
-                      ? `${currentTab} ranks are enabled as a secondary type. Members earn these roles alongside their primary ranks.`
-                      : `${currentTab} ranks are not active. Enable to track and assign roles for this type independently.`}
+                      ? tr("RanksPage.secondaryEnabled", { type: currentTab })
+                      : tr("RanksPage.secondaryDisabled", { type: currentTab })}
                   </span>
                   <Toggle checked={isTypeEnabled(currentTab)} onChange={() => toggleSecondaryType(currentTab)} />
                 </div>
@@ -596,7 +622,7 @@ export default function RanksPage() {
                     <div>
                       <label className="block text-xs font-medium text-muted-foreground mb-1.5">{tr("RanksPage.primaryRankType")}</label>
                       <SearchSelect
-                        options={RANK_TYPE_OPTIONS}
+                        options={RANK_TYPE_OPTIONS.map((o) => ({ ...o, label: tr(o.label) }))}
                         value={data.rankType || null}
                         onChange={(v) => patchConfig("rank_type", v)}
                         placeholder={tr("RanksPage.selectRankType")}
@@ -638,7 +664,7 @@ export default function RanksPage() {
                           <Trans t={tr} i18nKey="RanksPage.totalRanks" components={{ c0: <span className="text-xs font-medium" /> }} />
                         </div>
                         <p className="text-2xl font-bold text-foreground">{currentRanks.length}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{tr("RanksPage.based", { value: unitForType(currentTab) })}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{tr("RanksPage.based", { value: unitForType(currentTab, tr) })}</p>
                       </div>
                       <div className="bg-card/50 border border-border rounded-xl p-4">
                         <div className="flex items-center gap-2 text-muted-foreground mb-1">
@@ -703,7 +729,7 @@ export default function RanksPage() {
                           <RechartsTooltip
                             contentStyle={{ backgroundColor: "#1f2937", border: "1px solid #374151", borderRadius: "8px", fontSize: "12px" }}
                             labelStyle={{ color: "#e5e7eb" }}
-                            formatter={(value: number) => [`${value} members`, "Members"]}
+                            formatter={(value: number) => [tr("RanksPage.nMembers", { value }), tr("RanksPage.members")]}
                           />
                           <Bar dataKey="members" radius={[4, 4, 0, 0]}>
                             {chartData.map((d, i) => <Cell key={i} fill={d.color} fillOpacity={0.8} />)}
@@ -735,7 +761,7 @@ export default function RanksPage() {
                       <EmptyState
                         icon={<Trophy size={48} strokeWidth={1} />}
                         title={tr("RanksPage.noRanksConfigured", { currentTab: currentTab.toLowerCase() })}
-                        description={tr("RanksPage.addYourFirstRankTier", { value: unitForType(currentTab) })}
+                        description={tr("RanksPage.addYourFirstRankTier", { value: unitForType(currentTab, tr) })}
                       />
                     ) : (
                       <div className="relative ps-8">
@@ -759,7 +785,7 @@ export default function RanksPage() {
                               {idx > 0 && (
                                 <div className="flex items-center gap-2 ms-4 mb-1 -mt-1">
                                   <div className="text-[10px] text-muted-foreground/60 font-mono">
-                                    {tr("RanksPage.gap", { value: formatRequired(gap, currentTab) })}
+                                    {tr("RanksPage.gap", { value: formatRequired(gap, currentTab, tr) })}
                                   </div>
                                 </div>
                               )}
@@ -785,10 +811,10 @@ export default function RanksPage() {
                                       <div className="min-w-0">
                                         <div className="flex items-center gap-2">
                                           <span className="font-semibold text-sm text-foreground truncate">
-                                            {role?.name || `Role ${rank.roleId}`}
+                                            {role?.name || tr("RanksPage.roleId", { id: rank.roleId })}
                                           </span>
                                           <span className="text-xs text-muted-foreground font-mono">
-                                            {formatRequired(rank.required, currentTab)}
+                                            {formatRequired(rank.required, currentTab, tr)}
                                           </span>
                                         </div>
                                         <div className="flex items-center gap-3 mt-0.5">
@@ -840,10 +866,10 @@ export default function RanksPage() {
                                         {rank.message
                                           .replace(/\{user_mention\}/g, "@NewMember")
                                           .replace(/\{user_name\}/g, "NewMember")
-                                          .replace(/\{role_name\}/g, role?.name || "Role")
-                                          .replace(/\{role_mention\}/g, `@${role?.name || "Role"}`)
+                                          .replace(/\{role_name\}/g, role?.name || tr("RanksPage.role"))
+                                          .replace(/\{role_mention\}/g, `@${role?.name || tr("RanksPage.role")}`)
                                           .replace(/\{guild_name\}/g, serverName)
-                                          .replace(/\{requires\}/g, formatRequired(rank.required, currentTab))}
+                                          .replace(/\{requires\}/g, formatRequired(rank.required, currentTab, tr))}
                                       </div>
                                     </div>
                                   )}
@@ -889,7 +915,7 @@ export default function RanksPage() {
                                           <div><label>Coin Reward</label><input type="number" value={editForm.reward} ... /></div>
                                           --- End original code --- */}
                                       <NumberInput
-                                        label={tr("RanksPage.required", { value: unitForType(currentTab) })}
+                                        label={tr("RanksPage.required", { value: unitForType(currentTab, tr) })}
                                         value={editForm.required}
                                         onChange={(v) => setEditForm((f) => ({ ...f, required: v ?? 0 }))}
                                         min={0}
@@ -918,7 +944,7 @@ export default function RanksPage() {
                                             onClick={() => setEditForm((f) => ({ ...f, message: f.message + v.key }))}
                                             className="text-[10px] px-1.5 py-0.5 rounded bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors"
                                           >
-                                            {v.label}
+                                            {tr(v.label)}
                                           </button>
                                         ))}
                                       </div>
@@ -930,10 +956,10 @@ export default function RanksPage() {
                                           {editForm.message
                                             .replace(/\{user_mention\}/g, "@NewMember")
                                             .replace(/\{user_name\}/g, "NewMember")
-                                            .replace(/\{role_name\}/g, role?.name || "Role")
-                                            .replace(/\{role_mention\}/g, `@${role?.name || "Role"}`)
+                                            .replace(/\{role_name\}/g, role?.name || tr("RanksPage.role"))
+                                            .replace(/\{role_mention\}/g, `@${role?.name || tr("RanksPage.role")}`)
                                             .replace(/\{guild_name\}/g, serverName)
-                                            .replace(/\{requires\}/g, formatRequired(outputRequiredValue(editForm.required, currentTab), currentTab))}
+                                            .replace(/\{requires\}/g, formatRequired(outputRequiredValue(editForm.required, currentTab), currentTab, tr))}
                                         </div>
                                       </div>
                                     )}
@@ -973,7 +999,7 @@ export default function RanksPage() {
                           placeholder={tr("RanksPage.selectARole")}
                         />
                         <div>
-                          <label className="block text-sm font-medium text-foreground/80 mb-1">{tr("RanksPage.required", { value: unitForType(currentTab) })}</label>
+                          <label className="block text-sm font-medium text-foreground/80 mb-1">{tr("RanksPage.required", { value: unitForType(currentTab, tr) })}</label>
                           <input
                             type="number"
                             value={addForm.required}
@@ -1038,7 +1064,7 @@ export default function RanksPage() {
                             onChange={(e) => setSimPace(parseInt(e.target.value) || 0)}
                             className="w-24 bg-background border border-border text-foreground rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                           />
-                          <Trans t={tr} i18nKey="RanksPage.day" components={{ c0: <span className="text-xs text-muted-foreground" /> }} values={{ value: unitForType(currentTab) }} />
+                          <Trans t={tr} i18nKey="RanksPage.day" components={{ c0: <span className="text-xs text-muted-foreground" /> }} values={{ value: unitForType(currentTab, tr) }} />
                         </div>
                         {simulatorResults.length > 0 && (
                           <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -1048,7 +1074,7 @@ export default function RanksPage() {
                                 <p className="text-lg font-bold text-primary">
                                   {r.days === 1 ? tr("RanksPage.day1") : `Day ${r.days}`}
                                 </p>
-                                <p className="text-[10px] text-muted-foreground">{formatRequired(r.required, currentTab)}</p>
+                                <p className="text-[10px] text-muted-foreground">{formatRequired(r.required, currentTab, tr)}</p>
                               </div>
                             ))}
                           </div>
@@ -1073,7 +1099,7 @@ export default function RanksPage() {
                       {showSuggestions && (
                         <div className="px-5 pb-4 border-t border-border/50 pt-3">
                           <p className="text-xs text-muted-foreground mb-3">
-                            {tr("RanksPage.basedOnYourMembersActivity", { value: formatStat(suggestions.avgStat, currentTab) })}
+                            {tr("RanksPage.basedOnYourMembersActivity", { value: formatStat(suggestions.avgStat, currentTab, tr) })}
                           </p>
                           <div className="space-y-2 mb-4">
                             {suggestions.suggestions.map((s, i) => (
@@ -1082,7 +1108,7 @@ export default function RanksPage() {
                                   <span className="text-xs font-medium text-foreground">{s.label}</span>
                                   <span className="text-[10px] text-muted-foreground ms-2">{s.desc}</span>
                                 </div>
-                                <span className="text-sm font-mono text-primary">{formatStat(s.value, currentTab)}</span>
+                                <span className="text-sm font-mono text-primary">{formatStat(s.value, currentTab, tr)}</span>
                               </div>
                             ))}
                           </div>
@@ -1121,7 +1147,7 @@ export default function RanksPage() {
                                 />
                               </div>
                               <p className="text-[10px] text-muted-foreground mt-0.5">
-                                {formatStat(m.currentStat, currentTab)} / {formatStat(m.nextRequired, currentTab)}
+                                {formatStat(m.currentStat, currentTab, tr)} / {formatStat(m.nextRequired, currentTab, tr)}
                               </p>
                             </div>
                           </div>
@@ -1162,8 +1188,8 @@ export default function RanksPage() {
                   onClick={() => { setShowPresetDialog(false); setPresetConfirm(p) }}
                   className="w-full text-start px-4 py-3 rounded-lg border border-border bg-card hover:bg-accent/50 transition-colors"
                 >
-                  <div className="font-medium text-foreground">{p.name}</div>
-                  <div className="text-xs text-muted-foreground">{p.description}</div>
+                  <div className="font-medium text-foreground">{tr(p.name)}</div>
+                  <div className="text-xs text-muted-foreground">{tr(p.description)}</div>
                 </button>
               ))}
             </div>
@@ -1175,7 +1201,7 @@ export default function RanksPage() {
           onConfirm={applyPreset}
           onCancel={() => setPresetConfirm(null)}
           title={tr("RanksPage.confirmPreset")}
-          message={presetConfirm ? `This will replace all current ${currentTab.toLowerCase()} ranks with the ${presetConfirm.name} preset. Continue?` : ""}
+          message={presetConfirm ? tr("RanksPage.presetConfirmMessage", { type: currentTab.toLowerCase(), name: tr(presetConfirm.name) }) : ""}
           confirmLabel={tr("RanksPage.loadPreset")}
           loading={loadingPreset}
         />

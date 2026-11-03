@@ -152,14 +152,16 @@ interface FormState {
 
 type StatusBadgeVariant = "default" | "success" | "warning" | "error" | "info" | "purple"
 
+// --- AI-MODIFIED (2026-11-03) --- label / tooltip are translation keys (server-listing: statusBadges.*), shown through tr()
 const STATUS_BADGES: Record<ListingDTO["status"], { variant: StatusBadgeVariant; label: string; tooltip: string }> = {
-  DRAFT:    { variant: "default", label: "Draft",            tooltip: "Save when ready -- not yet submitted." },
-  PENDING:  { variant: "warning", label: "Pending review",   tooltip: "Waiting for our team to approve. Usually within 24h." },
-  APPROVED: { variant: "success", label: "Live",             tooltip: "Your page is live at /servers/your-slug." },
-  REJECTED: { variant: "error",   label: "Needs changes",    tooltip: "We sent feedback -- update and re-submit." },
-  EXPIRED:  { variant: "warning", label: "Premium expired",  tooltip: "Renew premium to keep your listing live." },
-  ARCHIVED: { variant: "default", label: "Archived",         tooltip: "Inactive listing. Slug has been freed." },
+  DRAFT:    { variant: "default", label: "statusBadges.draft.label", tooltip: "statusBadges.draft.tooltip" },
+  PENDING:  { variant: "warning", label: "statusBadges.pending.label", tooltip: "statusBadges.pending.tooltip" },
+  APPROVED: { variant: "success", label: "statusBadges.approved.label", tooltip: "statusBadges.approved.tooltip" },
+  REJECTED: { variant: "error", label: "statusBadges.rejected.label", tooltip: "statusBadges.rejected.tooltip" },
+  EXPIRED:  { variant: "warning", label: "statusBadges.expired.label", tooltip: "statusBadges.expired.tooltip" },
+  ARCHIVED: { variant: "default", label: "statusBadges.archived.label", tooltip: "statusBadges.archived.tooltip" },
 }
+// --- END AI-MODIFIED ---
 
 function emptyForm(suggestedSlug: string, guildName: string): FormState {
   // --- AI-MODIFIED (2026-04-30) ---
@@ -356,7 +358,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
     setRegenInvite(true)
     try {
       const res = await dashboardMutate("POST", `/api/dashboard/servers/${guildId}/listing/regenerate-invite`)
-      toast.success(`Invite created: discord.gg/${res.invite_code}`)
+      toast.success(tr("ListingEditorInner.inviteCreated", { code: res.invite_code }))
       mutate()
     } catch (err: any) {
       toast.error(err?.message || tr("ListingEditorInner.couldnTCreateTheInvite"))
@@ -413,13 +415,13 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
         title={tr("ListingEditorInner.featureYourServer")}
         description={tr("ListingEditorInner.buildAStunningPublicProfile")}
         breadcrumbs={[
-          { label: "Servers", href: "/dashboard/servers" },
-          { label: data.guild.name ?? "Server", href: `/dashboard/servers/${guildId}` },
-          { label: "Feature Your Server" },
+          { label: tr("ListingEditorInner.servers"), href: "/dashboard/servers" },
+          { label: data.guild.name ?? tr("ListingEditorInner.server"), href: `/dashboard/servers/${guildId}` },
+          { label: tr("ListingEditorInner.featureYourServer") },
         ]}
         actions={
-          <div className="flex items-center gap-2" title={statusBadge.tooltip}>
-            <Badge variant={statusBadge.variant} dot>{statusBadge.label}</Badge>
+          <div className="flex items-center gap-2" title={tr(statusBadge.tooltip)}>
+            <Badge variant={statusBadge.variant} dot>{tr(statusBadge.label)}</Badge>
             {data.listing?.status === "APPROVED" && (
               <a
                 href={`/servers/${data.listing.slug}`}
@@ -427,7 +429,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card border border-border text-xs font-medium text-foreground hover:bg-accent transition-colors"
               >
-                View public page <ExternalLink size={12} />
+                {tr("ListingEditorInner.viewPublicPage")}{" "}<ExternalLink size={12} />
               </a>
             )}
           </div>
@@ -1229,13 +1231,15 @@ function ListingEditorPage() {
 }
 
 function FeatureUpsell() {
+  // AI-MODIFIED (2026-11-03): visible text via tr()
+  const { t: tr } = useTranslation("server-listing")
   const features = [
-    { icon: Globe,      label: "Custom public profile page at lionbot.org/servers/your-slug" },
-    { icon: Palette,    label: "Themes, accent colours, fonts, cover image, and gallery" },
-    { icon: Link2,      label: "DoFollow backlink to your website (real SEO value)" },
-    { icon: Sparkles,   label: "Bot-managed Discord invite, regenerated on demand" },
-    { icon: BadgeCheck, label: "\"Verified by Leo\" live stats panel" },
-    { icon: Eye,        label: "Full directory listing with search and filters" },
+    { icon: Globe,      label: tr("FeatureUpsell.customPublicProfilePage") },
+    { icon: Palette,    label: tr("FeatureUpsell.themesAccentColours") },
+    { icon: Link2,      label: tr("FeatureUpsell.doFollowBacklink") },
+    { icon: Sparkles,   label: tr("FeatureUpsell.botManagedInvite") },
+    { icon: BadgeCheck, label: tr("FeatureUpsell.verifiedByLeo") },
+    { icon: Eye,        label: tr("FeatureUpsell.fullDirectoryListing") },
   ]
   return (
     <div className="grid sm:grid-cols-2 gap-3 text-start">

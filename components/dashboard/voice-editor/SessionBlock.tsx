@@ -17,11 +17,14 @@ import { Camera, Headphones, Radio } from "lucide-react"
 import { useTranslation } from "next-i18next"
 // --- END AI-MODIFIED ---
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: labels are translation keys (dashboard-voice-editor.json, "VoiceEditorPage"); shown through t(TS.label)
 const TYPE_STYLES = {
-  voice: { bg: "bg-blue-500/70", border: "border-blue-400/50", label: "Voice", icon: Headphones },
-  camera: { bg: "bg-emerald-500/70", border: "border-emerald-400/50", label: "Camera", icon: Camera },
-  stream: { bg: "bg-purple-500/70", border: "border-purple-400/50", label: "Stream", icon: Radio },
+  voice: { bg: "bg-blue-500/70", border: "border-blue-400/50", label: "VoiceEditorPage.voice", icon: Headphones },
+  camera: { bg: "bg-emerald-500/70", border: "border-emerald-400/50", label: "VoiceEditorPage.camera", icon: Camera },
+  stream: { bg: "bg-purple-500/70", border: "border-purple-400/50", label: "VoiceEditorPage.stream", icon: Radio },
 }
+// --- END AI-MODIFIED ---
 
 interface SessionBlockProps {
   session: VoiceEditorSession
@@ -122,7 +125,7 @@ export default function SessionBlock({
         <div className="bg-popover border border-border rounded-md px-2.5 py-1.5 text-[11px] whitespace-nowrap shadow-lg">
           <div className="font-medium text-foreground">{startLabel} – {endLabel}</div>
           <div className="text-muted-foreground">
-            {durLabel} · {TS.label}
+            {durLabel} · {t(TS.label) /* AI-MODIFIED (2026-11-03) */}
             {session.isManual ? " " + t("SessionBlock.manual") + "" : ""}
             {isPending ? " " + t("SessionBlock.unsaved") + "" : ""}
           </div>

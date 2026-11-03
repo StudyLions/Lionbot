@@ -74,13 +74,16 @@ interface StatsData {
   monthlyTrend: Array<{ month: string; booked: number; attended: number }>
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: tab labels and weekday names are translation keys (dashboard-scheduled-sessions.json, "tabs" / "weekdays"); shown through t()
 const TABS = [
-  { key: "calendar", label: "Calendar" },
-  { key: "upcoming", label: "Upcoming" },
-  { key: "stats", label: "Stats" },
+  { key: "calendar", label: "tabs.calendar" },
+  { key: "upcoming", label: "tabs.upcoming" },
+  { key: "stats", label: "tabs.stats" },
 ]
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+const WEEKDAYS = ["weekdays.sun", "weekdays.mon", "weekdays.tue", "weekdays.wed", "weekdays.thu", "weekdays.fri", "weekdays.sat"]
+// --- END AI-MODIFIED ---
 
 function getMonthDays(year: number, month: number) {
   const firstDay = new Date(year, month, 1)
@@ -224,8 +227,10 @@ export default function ScheduledSessionsPage() {
             title={t("ScheduledSessionsPage.scheduledSessions")}
             description={t("ScheduledSessionsPage.trackYourBookedSessionsAcross")}
             breadcrumbs={[
-              { label: "Dashboard", href: "/dashboard" },
-              { label: "Scheduled Sessions" },
+              // --- AI-MODIFIED (2026-11-03) --- breadcrumb labels via t()
+              { label: t("dashboard:sidebar.sections.dashboard"), href: "/dashboard" },
+              { label: t("ScheduledSessionsPage.scheduledSessions") },
+              // --- END AI-MODIFIED ---
             ]}
             actions={
               icalData?.icalUrl ? (
@@ -240,13 +245,13 @@ export default function ScheduledSessionsPage() {
                   )}
                 >
                   {icalCopied ? <Check size={13} /> : <CalendarPlus size={13} />}
-                  {icalCopied ? "Copied!" : "Sync to Calendar"}
+                  {icalCopied ? t("ScheduledSessionsPage.copied") : t("ScheduledSessionsPage.syncToCalendar") /* AI-MODIFIED (2026-11-03) */}
                 </button>
               ) : undefined
             }
           />
 
-          <TabBar tabs={TABS} active={tab} onChange={setTab} />
+          <TabBar tabs={TABS.map((tb) => ({ ...tb, label: t(tb.label) })) /* AI-MODIFIED (2026-11-03) */} active={tab} onChange={setTab} />
 
           {/* --- Calendar Tab --- */}
           {tab === "calendar" && (
@@ -276,7 +281,7 @@ export default function ScheduledSessionsPage() {
                     <div className="grid grid-cols-7">
                       {WEEKDAYS.map((d) => (
                         <div key={d} className="py-2 text-center text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">
-                          {d}
+                          {t(d) /* AI-MODIFIED (2026-11-03) */}
                         </div>
                       ))}
                     </div>
@@ -442,12 +447,12 @@ export default function ScheduledSessionsPage() {
                           const diffH = Math.floor(diffMs / 3600000)
                           const diffM = Math.floor((diffMs % 3600000) / 60000)
                           const untilStr = diffMs < 0
-                            ? "Live now"
+                            ? t("ScheduledSessionsPage.liveNow") // AI-MODIFIED (2026-11-03)
                             : diffH > 0
-                              ? `in ${diffH}h ${diffM}m`
+                              ? t("ScheduledSessionsPage.inHoursMinutes", { hours: diffH, minutes: diffM })
                               : diffM > 0
-                                ? `in ${diffM}m`
-                                : "Starting now"
+                                ? t("ScheduledSessionsPage.inMinutes", { minutes: diffM })
+                                : t("ScheduledSessionsPage.startingNow")
 
                           return (
                             <div key={`${s.guildId}-${s.slotid}`} className="bg-card rounded-xl border border-border p-3 flex items-center gap-3">
@@ -522,7 +527,7 @@ export default function ScheduledSessionsPage() {
                       label={t("ScheduledSessionsPage.currentStreak")}
                       value={String(statsData.summary.currentStreak)}
                       icon={<Flame size={12} />}
-                      sub={`Best: ${statsData.summary.bestStreak}`}
+                      sub={t("ScheduledSessionsPage.bestStreak", { value: statsData.summary.bestStreak }) /* AI-MODIFIED (2026-11-03) */}
                     />
                     <StatCard
                       label={t("ScheduledSessionsPage.totalProductiveTime")}

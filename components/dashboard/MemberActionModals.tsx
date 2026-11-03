@@ -294,11 +294,11 @@ export function RestrictModal({ open, onClose, loading, memberName, priorRestric
       />
 
       <ImpactList items={[
-        { text: "Member cannot earn coins in voice channels", positive: true },
-        { text: "Member cannot gain XP in voice channels", positive: true },
-        { text: "A record is added to their bot history", positive: true },
-        { text: "Member is NOT removed from the server", positive: false },
-        { text: "Member can still use text channels", positive: false },
+        { text: t("RestrictModal.impact.cannotEarnCoins"), positive: true },
+        { text: t("RestrictModal.impact.cannotGainXp"), positive: true },
+        { text: t("RestrictModal.impact.recordAdded"), positive: true },
+        { text: t("RestrictModal.impact.notRemoved"), positive: false },
+        { text: t("RestrictModal.impact.textStillAllowed"), positive: false },
       ]} />
 
       <div className="flex justify-end gap-3">
@@ -452,7 +452,7 @@ export function BulkActionModal({ open, onClose, loading, selectedCount, operati
             operation === "coins" ? "bg-amber-600 hover:bg-amber-700" : "bg-red-600 hover:bg-red-700"
           }`}
         >
-          {loading ? t("BulkActionModal.processing") : `Apply to ${selectedCount} members`}
+          {loading ? t("BulkActionModal.processing") : t("BulkActionModal.applyToMembers", { selectedCount })}
         </button>
       </div>
     </ModalShell>

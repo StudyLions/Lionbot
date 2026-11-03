@@ -77,50 +77,55 @@ interface TicketsResponse {
 // --- AI-MODIFIED (2026-04-17) ---
 // Purpose: Add SCREEN_BAN type so the new screen-share blacklist ticket type
 //   gets a proper label/variant in the moderation list (was missing).
+// AI-MODIFIED (2026-11-03): label values are translation keys (server-moderation: ticketTypes.*), shown through tr()
 const typeLabels: Record<string, { label: string; variant: "warning" | "info" | "error" | "purple" | "default" }> = {
-  WARNING: { label: "Bot Warning", variant: "warning" },
-  NOTE: { label: "Admin Note", variant: "info" },
-  STUDY_BAN: { label: "Study Restriction", variant: "error" },
-  SCREEN_BAN: { label: "Screen Restriction", variant: "error" },
-  MESSAGE_CENSOR: { label: "Message Censor", variant: "purple" },
-  INVITE_CENSOR: { label: "Invite Censor", variant: "purple" },
+  WARNING: { label: "ticketTypes.warning", variant: "warning" },
+  NOTE: { label: "ticketTypes.note", variant: "info" },
+  STUDY_BAN: { label: "ticketTypes.studyBan", variant: "error" },
+  SCREEN_BAN: { label: "ticketTypes.screenBan", variant: "error" },
+  MESSAGE_CENSOR: { label: "ticketTypes.messageCensor", variant: "purple" },
+  INVITE_CENSOR: { label: "ticketTypes.inviteCensor", variant: "purple" },
 }
 // --- END AI-MODIFIED ---
 
+// AI-MODIFIED (2026-11-03): label values are translation keys (server-moderation: ticketStates.*), shown through tr()
 const stateLabels: Record<string, { label: string; variant: "success" | "warning" | "error" | "default" }> = {
-  OPEN: { label: "Active", variant: "error" },
-  EXPIRING: { label: "Expiring", variant: "warning" },
-  EXPIRED: { label: "Expired", variant: "default" },
-  PARDONED: { label: "Resolved", variant: "success" },
+  OPEN: { label: "ticketStates.open", variant: "error" },
+  EXPIRING: { label: "ticketStates.expiring", variant: "warning" },
+  EXPIRED: { label: "ticketStates.expired", variant: "default" },
+  PARDONED: { label: "ticketStates.pardoned", variant: "success" },
 }
 
 // --- AI-MODIFIED (2026-04-17) ---
 // Purpose: Add SCREEN_BAN to the resolve button + filter options for parity
 //   with STUDY_BAN.
+// AI-MODIFIED (2026-11-03): values are translation keys (server-moderation: resolveButtons.*), shown through tr()
 const resolveButtonLabels: Record<string, string> = {
-  STUDY_BAN: "End Early",
-  SCREEN_BAN: "End Early",
-  WARNING: "Dismiss",
-  NOTE: "Archive",
+  STUDY_BAN: "resolveButtons.endEarly",
+  SCREEN_BAN: "resolveButtons.endEarly",
+  WARNING: "resolveButtons.dismiss",
+  NOTE: "resolveButtons.archive",
 }
 
+// AI-MODIFIED (2026-11-03): labels are translation keys (server-moderation: typeFilter.*), shown through tr()
 const TYPE_OPTIONS = [
-  { value: "", label: "All Types" },
-  { value: "WARNING", label: "Bot Warnings" },
-  { value: "NOTE", label: "Admin Notes" },
-  { value: "STUDY_BAN", label: "Study Restrictions" },
-  { value: "SCREEN_BAN", label: "Screen Restrictions" },
-  { value: "MESSAGE_CENSOR", label: "Message Censors" },
-  { value: "INVITE_CENSOR", label: "Invite Censors" },
+  { value: "", label: "typeFilter.all" },
+  { value: "WARNING", label: "typeFilter.warnings" },
+  { value: "NOTE", label: "typeFilter.notes" },
+  { value: "STUDY_BAN", label: "typeFilter.studyBans" },
+  { value: "SCREEN_BAN", label: "typeFilter.screenBans" },
+  { value: "MESSAGE_CENSOR", label: "typeFilter.messageCensors" },
+  { value: "INVITE_CENSOR", label: "typeFilter.inviteCensors" },
 ]
 // --- END AI-MODIFIED ---
 
+// AI-MODIFIED (2026-11-03): labels are translation keys (server-moderation: stateFilter.*), shown through tr()
 const STATE_OPTIONS = [
-  { value: "", label: "All States" },
-  { value: "OPEN", label: "Active" },
-  { value: "EXPIRING", label: "Expiring" },
-  { value: "EXPIRED", label: "Expired" },
-  { value: "PARDONED", label: "Resolved" },
+  { value: "", label: "stateFilter.all" },
+  { value: "OPEN", label: "stateFilter.open" },
+  { value: "EXPIRING", label: "stateFilter.expiring" },
+  { value: "EXPIRED", label: "stateFilter.expired" },
+  { value: "PARDONED", label: "stateFilter.pardoned" },
 ]
 
 function Skeleton({ className = "" }: { className?: string }) {
@@ -219,7 +224,7 @@ export default function ModerationPage() {
 
   const tickets = ticketsData?.tickets ?? []
   const pagination = ticketsData?.pagination ?? null
-  const serverName = (serverData as any)?.server?.name ?? "Server"
+  const serverName = (serverData as any)?.server?.name ?? tr("ModerationPage.server")
   const isAdmin = (permsData as any)?.isAdmin ?? false
 
   const refreshData = useCallback(() => {
@@ -276,7 +281,7 @@ export default function ModerationPage() {
   }
 
   return (
-    <Layout SEO={{ title: `Moderation - ${serverName} - LionBot`, description: tr("ModerationPage.moderationCommandCenter") }}>
+    <Layout SEO={{ title: tr("ModerationPage.moderationLionbot", { serverName }), description: tr("ModerationPage.moderationCommandCenter") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="moderator">
         {/* --- AI-REPLACED (2026-03-24) ---
@@ -344,10 +349,10 @@ export default function ModerationPage() {
               {/* Filters + Search */}
               <div className="flex items-center gap-3 flex-wrap">
                 <select value={filterType} onChange={(e) => { setFilterType(e.target.value); setCurrentPage(1) }} className="appearance-none px-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer">
-                  {TYPE_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+                  {TYPE_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{tr(opt.label)}</option>)}
                 </select>
                 <select value={filterState} onChange={(e) => { setFilterState(e.target.value); setCurrentPage(1) }} className="appearance-none px-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer">
-                  {STATE_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+                  {STATE_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{tr(opt.label)}</option>)}
                 </select>
                 {/* --- AI-REPLACED (2026-03-24) ---
                     Reason: Replaced custom search input with shared SearchInput component
@@ -421,8 +426,8 @@ export default function ModerationPage() {
 
                           {/* Type + State badges */}
                           <div className="flex items-center gap-1.5 flex-shrink-0">
-                            <Badge variant={tl.variant} size="sm">{tl.label}</Badge>
-                            <Badge variant={sl.variant} size="sm" dot>{sl.label}</Badge>
+                            <Badge variant={tl.variant} size="sm">{typeLabels[t.type] ? tr(tl.label) : tl.label}</Badge>
+                            <Badge variant={sl.variant} size="sm" dot>{stateLabels[t.state] ? tr(sl.label) : sl.label}</Badge>
                             {t.auto && <Badge variant="default" size="sm">{tr("ModerationPage.auto")}</Badge>}
                             {/* --- AI-MODIFIED (2026-04-17) --- */}
                             {/* Purpose: Show "Offense #N/M" badge so mods see the
@@ -430,8 +435,8 @@ export default function ModerationPage() {
                             {t.offenseNumber !== null && (
                               <Badge variant="warning" size="sm">
                                 {t.totalTiers
-                                  ? `Offense #${t.offenseNumber}/${t.totalTiers}`
-                                  : `Offense #${t.offenseNumber}`}
+                                  ? tr("ModerationPage.offenseOf", { number: t.offenseNumber, total: t.totalTiers })
+                                  : tr("ModerationPage.offense", { number: t.offenseNumber })}
                               </Badge>
                             )}
                             {/* --- END AI-MODIFIED --- */}
@@ -492,7 +497,7 @@ export default function ModerationPage() {
                                   onClick={() => setResolveTarget([t.id])}
                                   className="ms-auto text-xs px-2.5 py-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg hover:bg-emerald-500/15 transition-colors flex items-center gap-1.5"
                                 >
-                                  <CheckCircle2 size={12} /> {resolveButtonLabels[t.type] || tr("ModerationPage.resolve")}
+                                  <CheckCircle2 size={12} /> {resolveButtonLabels[t.type] ? tr(resolveButtonLabels[t.type]) : tr("ModerationPage.resolve")}
                                 </button>
                               )}
                               {t.state === "EXPIRED" && (

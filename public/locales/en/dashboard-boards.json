@@ -19,6 +19,14 @@
     "newBoard": "New Board",
     "noBoardsYet": "No boards yet",
     "createYourFirstSharedBoard": "Create your first shared board to collaborate with others on tasks and projects.",
-    "member": "Member"
+    "member": "Member",
+    "boardCount_one": "{{count}} board",
+    "boardCount_other": "{{count}} boards",
+    "createYourFirstBoard": "Create Your First Board"
+  },
+  "roleBadges": {
+    "owner": "Owner",
+    "editor": "Editor",
+    "viewer": "Viewer"
   }
 }

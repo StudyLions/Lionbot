@@ -47,11 +47,14 @@ function getDiscordAvatarUrl(userId: string, hash: string | null) {
   return `https://cdn.discordapp.com/embed/avatars/${index}.png`
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: role labels are translation keys (dashboard-boards.json, "roleBadges"); shown through t(roleBadge.label)
 const ROLE_BADGE: Record<string, { label: string; icon: React.ReactNode; cls: string }> = {
-  owner: { label: "Owner", icon: <Crown size={12} />, cls: "bg-amber-500/20 text-amber-400" },
-  editor: { label: "Editor", icon: <Pencil size={12} />, cls: "bg-blue-500/20 text-blue-400" },
-  viewer: { label: "Viewer", icon: <Eye size={12} />, cls: "bg-gray-500/20 text-gray-400" },
+  owner: { label: "roleBadges.owner", icon: <Crown size={12} />, cls: "bg-amber-500/20 text-amber-400" },
+  editor: { label: "roleBadges.editor", icon: <Pencil size={12} />, cls: "bg-blue-500/20 text-blue-400" },
+  viewer: { label: "roleBadges.viewer", icon: <Eye size={12} />, cls: "bg-gray-500/20 text-gray-400" },
 }
+// --- END AI-MODIFIED ---
 
 export default function BoardsListPage() {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
@@ -72,14 +75,16 @@ export default function BoardsListPage() {
             title={t("BoardsListPage.boards")}
             description={t("BoardsListPage.sharedKanbanBoardsForCollaborative2")}
             breadcrumbs={[
-              { label: "Dashboard", href: "/dashboard" },
-              { label: "Boards" },
+              // --- AI-MODIFIED (2026-11-03) --- breadcrumb labels via t()
+              { label: t("dashboard:sidebar.sections.dashboard"), href: "/dashboard" },
+              { label: t("BoardsListPage.boards") },
+              // --- END AI-MODIFIED ---
             ]}
           />
 
           <div className="flex items-center justify-between">
             <p className="text-sm text-muted-foreground">
-              {boards.length > 0 ? `${boards.length} board${boards.length !== 1 ? "s" : ""}` : ""}
+              {boards.length > 0 ? t("BoardsListPage.boardCount", { count: boards.length }) : "" /* AI-MODIFIED (2026-11-03) */}
             </p>
             <button
               onClick={() => setShowCreate(true)}
@@ -101,7 +106,7 @@ export default function BoardsListPage() {
               icon={<KanbanSquare size={48} className="text-gray-500" />}
               title={t("BoardsListPage.noBoardsYet")}
               description={t("BoardsListPage.createYourFirstSharedBoard")}
-              action={{ label: "Create Your First Board", onClick: () => setShowCreate(true) }}
+              action={{ label: t("BoardsListPage.createYourFirstBoard"), onClick: () => setShowCreate(true) } /* AI-MODIFIED (2026-11-03) */}
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -126,7 +131,7 @@ export default function BoardsListPage() {
                         </h3>
                         <span className={cn("flex items-center gap-1 text-xs px-2 py-0.5 rounded-full shrink-0", roleBadge.cls)}>
                           {roleBadge.icon}
-                          {roleBadge.label}
+                          {t(roleBadge.label)}
                         </span>
                       </div>
                       {board.description && (

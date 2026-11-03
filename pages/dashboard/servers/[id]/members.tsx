@@ -158,12 +158,14 @@ function ActionMenu({ isOpen, onToggle, onClose, onView, onWarn, onCoins, onRese
 }
 // --- END AI-MODIFIED ---
 
+// --- AI-MODIFIED (2026-11-03) --- labels are translation keys (server-members.json), translated where rendered
 const filterOptions = [
-  { value: "", label: "All Members" },
-  { value: "has_records", label: "Has Active Records" },
-  { value: "studied_week", label: "Studied This Week" },
-  { value: "inactive_30d", label: "Inactive 30+ Days" },
+  { value: "", label: "MembersPage.filters.all" },
+  { value: "has_records", label: "MembersPage.filters.hasRecords" },
+  { value: "studied_week", label: "MembersPage.filters.studiedWeek" },
+  { value: "inactive_30d", label: "MembersPage.filters.inactive30d" },
 ]
+// --- END AI-MODIFIED ---
 
 export default function MembersPage() {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
@@ -221,7 +223,7 @@ export default function MembersPage() {
 
   const members = membersData?.members ?? []
   const pagination = membersData?.pagination ?? null
-  const serverName = (serverData as any)?.server?.name ?? "Server"
+  const serverName = (serverData as any)?.server?.name ?? tr("MembersPage.server")
   const isAdmin = (permsData as any)?.isAdmin ?? false
 
   const activeUserMap = new Map<string, ActiveUser>()
@@ -268,7 +270,7 @@ export default function MembersPage() {
         body: body ? JSON.stringify(body) : undefined,
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || "Action failed")
+      if (!res.ok) throw new Error(data.error || tr("MembersPage.actionFailed"))
       toast.success(data.message || tr("MembersPage.done"))
       refreshData()
     } catch (err: any) {
@@ -299,7 +301,7 @@ export default function MembersPage() {
   }
 
   return (
-    <Layout SEO={{ title: `Members - ${serverName} - LionBot`, description: tr("MembersPage.serverMembers") }}>
+    <Layout SEO={{ title: tr("MembersPage.pageTitle", { serverName }), description: tr("MembersPage.serverMembers") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="moderator">
         {/* --- AI-REPLACED (2026-03-24) ---
@@ -314,7 +316,7 @@ export default function MembersPage() {
               <PageHeader
                 title={tr("MembersPage.members")}
                 description={tr("MembersPage.viewSearchAndManageServer")}
-                actions={<Badge variant="info" size="md">{`${((serverData as any)?.server?.memberCount || pagination?.total || 0).toLocaleString()} members`}</Badge>}
+                actions={<Badge variant="info" size="md">{tr("MembersPage.memberCount", { value: ((serverData as any)?.server?.memberCount || pagination?.total || 0).toLocaleString() })}</Badge>}
               />
 
               {/* Search + Filter + Actions Bar */}
@@ -338,7 +340,7 @@ export default function MembersPage() {
                     className="appearance-none ps-8 pe-8 py-2 bg-card border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer"
                   >
                     {filterOptions.map((opt) => (
-                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                      <option key={opt.value} value={opt.value}>{tr(opt.label)}</option>
                     ))}
                   </select>
                   <Filter size={14} className="absolute start-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
@@ -412,7 +414,7 @@ export default function MembersPage() {
                                   </div>
                                   <div className="min-w-0">
                                     <div className="flex items-center gap-1.5">
-                                      <span className="text-foreground font-medium truncate">{m.displayName || `User ...${m.userId.slice(-4)}`}</span>
+                                      <span className="text-foreground font-medium truncate">{m.displayName || tr("MembersPage.userSuffix", { suffix: m.userId.slice(-4) })}</span>
                                       {hasRestriction && <span title={tr("MembersPage.studyRestricted")}><Ban size={13} className="text-red-400 flex-shrink-0" /></span>}
                                       {hasWarning && <span title={tr("MembersPage.activeWarningS", { warnings: m.activeRecords.warnings })}><AlertTriangle size={13} className="text-amber-400 flex-shrink-0" /></span>}
                                       {hasNote && !hasWarning && !hasRestriction && <span title={tr("MembersPage.hasAdminNotes")}><FileText size={12} className="text-blue-400/60 flex-shrink-0" /></span>}
@@ -560,12 +562,12 @@ export default function MembersPage() {
                 },
               )
               const data = await res.json()
-              if (!res.ok) throw new Error(data?.error || "Reset failed")
-              toast.success(data.message || "Stats reset successfully")
+              if (!res.ok) throw new Error(data?.error || tr("MembersPage.resetFailed"))
+              toast.success(data.message || tr("MembersPage.statsResetSuccessfully"))
               setResetTarget(null)
               refreshData()
             } catch (err: any) {
-              toast.error(err?.message || "Reset failed")
+              toast.error(err?.message || tr("MembersPage.resetFailed"))
             } finally {
               setResetLoading(false)
             }

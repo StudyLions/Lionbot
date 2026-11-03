@@ -46,7 +46,7 @@ export default function SoundPanel({
         { sound_type: selectedSound, hours }
       )
       toast.success(
-        `Sound bot rented! Bot #${result.bot_number} will join shortly. Cost: ${result.total_cost} coins.`
+        t("SoundPanel.soundBotRentedBot", { number: result.bot_number, cost: result.total_cost }) // AI-MODIFIED (2026-11-03)
       )
       setRenting(false)
       mutateSoundRental()
@@ -68,7 +68,7 @@ export default function SoundPanel({
           { hours: extendHours }
         )
         toast.success(
-          `Extended! New expiry: ${new Date(result.new_expires_at).toLocaleTimeString()}. Cost: ${result.extend_cost} coins.`
+          t("SoundPanel.extendedNewExpiry", { time: new Date(result.new_expires_at).toLocaleTimeString(), cost: result.extend_cost }) // AI-MODIFIED (2026-11-03)
         )
         mutateSoundRental()
         onMutate()
@@ -137,7 +137,7 @@ export default function SoundPanel({
 
           <div>
             <div className="flex justify-between text-xs mb-1">
-              <Trans t={t} i18nKey="SoundPanel.expires" components={{ c0: <span className={textColor} />, c1: <span className="text-muted-foreground" /> }} values={{ value: hoursLeft > 0 ? `${hoursLeft}h ${minsLeft}m remaining` : `${minsLeft}m remaining`, value2: new Date(rental.expires_at).toLocaleTimeString(undefined, {
+              <Trans t={t} i18nKey="SoundPanel.expires" components={{ c0: <span className={textColor} />, c1: <span className="text-muted-foreground" /> }} values={{ value: hoursLeft > 0 ? t("SoundPanel.hoursMinutesRemaining", { hours: hoursLeft, minutes: minsLeft }) : t("SoundPanel.minutesRemaining", { minutes: minsLeft }) /* AI-MODIFIED (2026-11-03) */, value2: new Date(rental.expires_at).toLocaleTimeString(undefined, {
                   hour: "2-digit",
                   minute: "2-digit",
                 }) }} />

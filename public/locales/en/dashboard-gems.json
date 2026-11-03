@@ -19,6 +19,23 @@
     "recentGemActivity": "Recent gem activity",
     "noTransactionsYet": "No transactions yet",
     "yourGemPurchasesAndActivity": "Your gem purchases and activity will appear here.",
-    "noTransactionsFound": "No transactions found"
+    "noTransactionsFound": "No transactions found",
+    "type": "Type",
+    "description": "Description",
+    "amount": "Amount",
+    "date": "Date",
+    "dashboard": "Dashboard",
+    "getGems": "Get Gems"
+  },
+  "QuickBuyPacks": {
+    "gems300": "300 gems",
+    "gems1550": "1,550 gems",
+    "gems5100": "5,100 gems"
+  },
+  "txTypes": {
+    "purchase": "Purchase",
+    "automatic": "Stripe",
+    "gift": "Gift",
+    "admin": "Admin"
   }
 }

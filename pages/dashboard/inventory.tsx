@@ -67,15 +67,18 @@ interface GemsData {
   gemBalance: number
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: labels are translation keys (dashboard-inventory.json, "cardTypes"); shown through t(ct.label)
 const CARD_TYPES = [
-  { id: "profile", label: "Profile", icon: User },
-  { id: "stats", label: "Stats", icon: BarChart3 },
-  { id: "weekly_stats", label: "Weekly", icon: CalendarDays },
-  { id: "monthly_stats", label: "Monthly", icon: CalendarRange },
-  { id: "weekly_goals", label: "Goals", icon: Target },
-  { id: "monthly_goals", label: "Monthly Goals", icon: Target },
-  { id: "leaderboard", label: "Leaderboard", icon: Trophy },
+  { id: "profile", label: "cardTypes.profile", icon: User },
+  { id: "stats", label: "cardTypes.stats", icon: BarChart3 },
+  { id: "weekly_stats", label: "cardTypes.weekly", icon: CalendarDays },
+  { id: "monthly_stats", label: "cardTypes.monthly", icon: CalendarRange },
+  { id: "weekly_goals", label: "cardTypes.goals", icon: Target },
+  { id: "monthly_goals", label: "cardTypes.monthlyGoals", icon: Target },
+  { id: "leaderboard", label: "cardTypes.leaderboard", icon: Trophy },
 ] as const
+// --- END AI-MODIFIED ---
 
 type CardType = typeof CARD_TYPES[number]["id"]
 
@@ -326,8 +329,10 @@ export default function InventoryPage() {
                 title={t("InventoryPage.skinShop")}
                 description={t("InventoryPage.previewRealBotRenderedCard")}
                 breadcrumbs={[
-                  { label: "Dashboard", href: "/dashboard" },
-                  { label: "Skins" },
+                  // --- AI-MODIFIED (2026-11-03) --- breadcrumb labels via t()
+                  { label: t("dashboard:sidebar.sections.dashboard"), href: "/dashboard" },
+                  { label: t("InventoryPage.skins") },
+                  // --- END AI-MODIFIED ---
                 ]}
               />
 
@@ -396,7 +401,7 @@ export default function InventoryPage() {
                       --- End original code --- */}
                   <div className="px-5 pt-4">
                     <TabBar
-                      tabs={CARD_TYPES.map((ct) => ({ key: ct.id, label: ct.label }))}
+                      tabs={CARD_TYPES.map((ct) => ({ key: ct.id, label: t(ct.label) })) /* AI-MODIFIED (2026-11-03): label is a key */}
                       active={activeCard}
                       onChange={(k) => setActiveCard(k as CardType)}
                       variant="pills"
@@ -500,7 +505,7 @@ export default function InventoryPage() {
                       <div className="flex-1" />
                       <div className="flex items-center gap-3">
                         <span className="text-sm font-semibold text-foreground">
-                          {selectedSkin.price === 0 ? t("InventoryPage.free") : `${selectedSkin.price.toLocaleString()} gems`}
+                          {selectedSkin.price === 0 ? t("InventoryPage.free") : t("InventoryPage.priceGems", { price: selectedSkin.price.toLocaleString() }) /* AI-MODIFIED (2026-11-03) */}
                         </span>
                         {renderActionButton(selectedSkin)}
                       </div>
@@ -534,7 +539,7 @@ export default function InventoryPage() {
                             : "border-border hover:border-primary/40 hover:shadow-md"
                         )}
                       >
-                      {t("InventoryPage.endAiModified")}
+                      {/* AI-MODIFIED (2026-11-03): the original had the END marker as plain JSX text here, which printed it inside every skin card; now only a comment */}
                         {/* Live preview thumbnail */}
                         <div className="relative bg-gray-950/30 overflow-hidden">
                           <SkinPreviewImage
@@ -566,7 +571,7 @@ export default function InventoryPage() {
                           <div className="flex items-center justify-between gap-2">
                             <h3 className="text-foreground font-semibold text-sm">{shopSkin.name}</h3>
                             <span className="text-xs text-muted-foreground font-medium">
-                              {shopSkin.price === 0 ? t("InventoryPage.free") : `${shopSkin.price.toLocaleString()} gems`}
+                              {shopSkin.price === 0 ? t("InventoryPage.free") : t("InventoryPage.priceGems", { price: shopSkin.price.toLocaleString() }) /* AI-MODIFIED (2026-11-03) */}
                             </span>
                           </div>
                         </div>
@@ -632,7 +637,7 @@ export default function InventoryPage() {
                           title={t("InventoryPage.noPremiumSkinsYet")}
                           description={t("InventoryPage.browseTheShopAboveAnd")}
                           action={{
-                            label: "Browse Skins",
+                            label: t("InventoryPage.browseSkins"), // AI-MODIFIED (2026-11-03)
                             onClick: () => window.scrollTo({ top: 0, behavior: "smooth" }),
                           }}
                         />
@@ -666,7 +671,7 @@ export default function InventoryPage() {
                                 </div>
                                 <p className="text-xs text-muted-foreground">
                                   {item.acquiredAt
-                                    ? `Acquired ${new Date(item.acquiredAt).toLocaleDateString()}`
+                                    ? t("InventoryPage.acquiredDate", { date: new Date(item.acquiredAt).toLocaleDateString() }) /* AI-MODIFIED (2026-11-03) */
                                     : t("InventoryPage.premiumSkin")}
                                 </p>
                               </div>
@@ -715,8 +720,8 @@ export default function InventoryPage() {
           title={confirmAction === "deactivate" ? t("InventoryPage.deactivateSkin") : t("InventoryPage.equipSkin")}
           message={
             confirmAction === "deactivate"
-              ? `This will switch to the default skin. You can re-equip "${confirmItem?.skinName}" anytime.`
-              : `Equip "${confirmItem?.skinName}" as your profile card skin?`
+              ? t("InventoryPage.thisWillSwitchToTheDefault", { skinName: confirmItem?.skinName }) // AI-MODIFIED (2026-11-03)
+              : t("InventoryPage.equipAsYourProfileCard", { skinName: confirmItem?.skinName })
           }
           confirmLabel={confirmAction === "deactivate" ? t("InventoryPage.deactivate") : t("InventoryPage.equip")}
           variant={confirmAction === "deactivate" ? "warning" : "info"}
@@ -752,7 +757,7 @@ export default function InventoryPage() {
                       )}
                     >
                       <Icon size={13} />
-                      {ct.label}
+                      {t(ct.label) /* AI-MODIFIED (2026-11-03) */}
                     </button>
                   )
                 })}

@@ -27,6 +27,18 @@
     "recentAchievements": "Recent Achievements",
     "latestMilestonesReachedByServer": "Latest milestones reached by server members",
     "noMilestonesAchievedYet": "No milestones achieved yet",
-    "milestonesWillAppearHereAs": "Milestones will appear here as members complete pomodoro goals."
+    "milestonesWillAppearHereAs": "Milestones will appear here as members complete pomodoro goals.",
+    "milestones": {
+      "cycles": "Completed {{value}} cycles",
+      "streak": "Reached a {{value}}-day streak",
+      "focusHours": "Studied {{value}} focus hours",
+      "focusPower": "Achieved Focus Power level {{value}}"
+    },
+    "server": "Server",
+    "breadcrumbs": {
+      "pomodoro": "Pomodoro",
+      "analytics": "Analytics"
+    },
+    "userFallback": "User ...{{id}}"
   }
 }

@@ -261,7 +261,7 @@ function StickyEditor({
               onChange={(v) => update("interval_seconds", v ?? 60)}
               min={30}
               max={300}
-              unit="seconds"
+              unit={t("StickyEditor.seconds")}
             />
           </SettingRow>
 
@@ -329,7 +329,7 @@ export default function StickyMessagesPage() {
   const { data: serverData } = useDashboard<{ server?: { name?: string } }>(
     serverId ? `/api/dashboard/servers/${serverId}` : null
   )
-  const serverName = serverData?.server?.name || "Server"
+  const serverName = serverData?.server?.name || t("StickyMessagesPage.server")
   // --- END AI-MODIFIED ---
 
   const [editing, setEditing] = useState<{ form: StickyForm; stickyid: number | null; isNew: boolean } | null>(null)
@@ -427,7 +427,7 @@ export default function StickyMessagesPage() {
             onClick={cancelEdit}
             className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
-            <X size={14} /> Cancel
+            <X size={14} />{" "}{t("StickyMessagesPage.cancel")}
           </button>
         }
       />
@@ -461,12 +461,12 @@ export default function StickyMessagesPage() {
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-8">
             {[
-              { icon: <Pin size={18} />, label: "Always Visible", desc: "Your message stays as the last message in the channel, always" },
-              { icon: <MessageSquare size={18} />, label: "Auto-Repost", desc: "Bot detects new messages and reposts the sticky with a smart cooldown" },
-              { icon: <Clock size={18} />, label: "Configurable Interval", desc: "Set how often the sticky reposts — from 30 seconds to 5 minutes" },
-              { icon: <Megaphone size={18} />, label: "Rich Embeds", desc: "Custom title, color, images, and footer text — not just plain text" },
-              { icon: <BookOpen size={18} />, label: "Up to 5 Per Server", desc: "Rules, announcements, links, events, and more — each in its own channel" },
-              { icon: <Eye size={18} />, label: "Live Preview", desc: "See exactly how your sticky will look in Discord before saving" },
+              { icon: <Pin size={18} />, label: t("StickyMessagesPage.features.alwaysVisible.label"), desc: t("StickyMessagesPage.features.alwaysVisible.desc") },
+              { icon: <MessageSquare size={18} />, label: t("StickyMessagesPage.features.autoRepost.label"), desc: t("StickyMessagesPage.features.autoRepost.desc") },
+              { icon: <Clock size={18} />, label: t("StickyMessagesPage.features.configurableInterval.label"), desc: t("StickyMessagesPage.features.configurableInterval.desc") },
+              { icon: <Megaphone size={18} />, label: t("StickyMessagesPage.features.richEmbeds.label"), desc: t("StickyMessagesPage.features.richEmbeds.desc") },
+              { icon: <BookOpen size={18} />, label: t("StickyMessagesPage.features.upToFivePerServer.label"), desc: t("StickyMessagesPage.features.upToFivePerServer.desc") },
+              { icon: <Eye size={18} />, label: t("StickyMessagesPage.features.livePreview.label"), desc: t("StickyMessagesPage.features.livePreview.desc") },
             ].map((f) => (
               <div
                 key={f.label}
@@ -512,7 +512,7 @@ export default function StickyMessagesPage() {
           icon={<Pin size={32} />}
           title={t("StickyMessagesPage.noStickyMessagesYet")}
           description={t("StickyMessagesPage.createYourFirstStickyMessage")}
-          action={{ label: "Create Sticky", onClick: startNew }}
+          action={{ label: t("StickyMessagesPage.createSticky"), onClick: startNew }}
         />
       ) : (
         <div className="space-y-4">

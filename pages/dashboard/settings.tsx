@@ -42,38 +42,41 @@ interface ThemeOption {
   colors: { bg: string; card: string; primary: string }
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: theme labels are translation keys (dashboard-settings.json, "themes"); shown through tr(t.label)
 const themes: ThemeOption[] = [
   {
     id: "midnight",
-    label: "Midnight",
+    label: "themes.midnight",
     colors: { bg: "hsl(222, 47%, 11%)", card: "hsl(224, 40%, 14%)", primary: "hsl(217, 91%, 60%)" },
   },
   {
     id: "light",
-    label: "Light",
+    label: "themes.light",
     colors: { bg: "hsl(210, 20%, 98%)", card: "hsl(0, 0%, 100%)", primary: "hsl(217, 91%, 50%)" },
   },
   {
     id: "ocean",
-    label: "Ocean",
+    label: "themes.ocean",
     colors: { bg: "hsl(200, 50%, 8%)", card: "hsl(200, 45%, 12%)", primary: "hsl(187, 80%, 50%)" },
   },
   {
     id: "forest",
-    label: "Forest",
+    label: "themes.forest",
     colors: { bg: "hsl(150, 30%, 8%)", card: "hsl(150, 25%, 12%)", primary: "hsl(142, 70%, 50%)" },
   },
   {
     id: "pink",
-    label: "Pink",
+    label: "themes.pink",
     colors: { bg: "hsl(320, 25%, 8%)", card: "hsl(320, 20%, 12%)", primary: "hsl(330, 80%, 60%)" },
   },
   {
     id: "sunset",
-    label: "Sunset",
+    label: "themes.sunset",
     colors: { bg: "hsl(20, 30%, 8%)", card: "hsl(20, 25%, 12%)", primary: "hsl(28, 90%, 55%)" },
   },
 ]
+// --- END AI-MODIFIED ---
 
 function SettingCard({
   icon,
@@ -195,7 +198,7 @@ function ThemeCard() {
                   style={{ background: t.colors.primary }}
                 />
               </div>
-              <span className="flex-1 text-start">{t.label}</span>
+              <span className="flex-1 text-start">{tr(t.label) /* AI-MODIFIED (2026-11-03) */}</span>
               {isActive && <Check size={14} className="text-primary flex-shrink-0" />}
             </button>
           )
@@ -267,7 +270,7 @@ function EmailNotificationsCard() {
         body: JSON.stringify(body),
       })
       const updated = await res.json()
-      if (!res.ok) throw new Error(updated.error || "Could not save your preferences")
+      if (!res.ok) throw new Error(updated.error || t("EmailNotificationsCard.couldNotSaveYourPreferences")) // AI-MODIFIED (2026-11-03)
       setData((prev) =>
         prev
           ? {
@@ -472,8 +475,10 @@ export default function SettingsPage() {
             title={t("SettingsPage.settings")}
             description={t("SettingsPage.personalizeTheDashboardUiPreferences")}
             breadcrumbs={[
-              { label: "Dashboard", href: "/dashboard" },
-              { label: "Settings" },
+              // --- AI-MODIFIED (2026-11-03) --- breadcrumb labels via t()
+              { label: t("dashboard:sidebar.sections.dashboard"), href: "/dashboard" },
+              { label: t("SettingsPage.settings") },
+              // --- END AI-MODIFIED ---
             ]}
           />
 

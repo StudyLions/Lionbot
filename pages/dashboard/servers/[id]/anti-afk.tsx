@@ -83,26 +83,30 @@ const DEFAULT_CONFIG: AntiAfkConfig = {
   max_actions_per_hour: 100,
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: label and description are translation keys now (English in server-anti-afk.json);
+//   they are translated with t() where the options are shown
 const ACTION_OPTIONS = [
   {
     id: "kick",
-    label: "Disconnect",
-    description: "Remove from voice channel",
+    label: "AntiAfkPage.actions.kick.label",
+    description: "AntiAfkPage.actions.kick.description",
     Icon: UserX,
   },
   {
     id: "pause",
-    label: "Pause Session",
-    description: "Stop earning coins",
+    label: "AntiAfkPage.actions.pause.label",
+    description: "AntiAfkPage.actions.pause.description",
     Icon: Pause,
   },
   {
     id: "move_afk",
-    label: "Move to AFK",
-    description: "Move to server's AFK channel",
+    label: "AntiAfkPage.actions.moveAfk.label",
+    description: "AntiAfkPage.actions.moveAfk.description",
     Icon: ArrowRightLeft,
   },
 ] as const
+// --- END AI-MODIFIED ---
 
 // ── Component ────────────────────────────────────────────
 
@@ -118,7 +122,7 @@ export default function AntiAfkPage() {
   const { data: serverData } = useDashboard<any>(
     id ? `/api/dashboard/servers/${id}` : null,
   )
-  const serverName = serverData?.server?.name || "Server"
+  const serverName = serverData?.server?.name || t("AntiAfkPage.server")
   const isPremium = apiData?.isPremium ?? false
   // --- AI-MODIFIED (2026-04-08) ---
   // Purpose: Track AFK channel and timeout for move_afk gating + conflict warning
@@ -215,8 +219,8 @@ export default function AntiAfkPage() {
                       className="flex flex-col items-center gap-2 p-4 rounded-lg bg-white/5 border border-white/10"
                     >
                       <Icon size={24} className="text-amber-400/70" />
-                      <span className="text-sm font-medium text-gray-200">{label}</span>
-                      <span className="text-xs text-gray-400 text-center">{description}</span>
+                      <span className="text-sm font-medium text-gray-200">{t(label)}</span>
+                      <span className="text-xs text-gray-400 text-center">{t(description)}</span>
                     </div>
                   ))}
                 </div>
@@ -327,9 +331,9 @@ export default function AntiAfkPage() {
                               )}
                             >
                               <Icon size={20} />
-                              <span className="text-sm font-medium">{label}</span>
+                              <span className="text-sm font-medium">{t(label)}</span>
                               <span className="text-[11px] text-center opacity-70">
-                                {disabled ? t("AntiAfkPage.noAfkChannelInThis") : description}
+                                {disabled ? t("AntiAfkPage.noAfkChannelInThis") : t(description)}
                               </span>
                             </button>
                           )

@@ -86,6 +86,66 @@
     "deleteRank": "Delete Rank",
     "loadRankPreset": "Load Rank Preset",
     "chooseAPresetToReplace": "Choose a preset to replace all current {{currentTab}} ranks. Make sure matching roles exist in your Discord server first.",
-    "confirmPreset": "Confirm Preset"
+    "confirmPreset": "Confirm Preset",
+    "units": {
+      "hours": "hours",
+      "messages": "messages"
+    },
+    "hoursShort": "{{value}}h",
+    "requiredHours": "{{hours}} hours",
+    "requiredSeconds": "{{seconds}} seconds",
+    "requiredMessages": "{{value}} messages",
+    "presetConfirmMessage": "This will replace all current {{type}} ranks with the {{name}} preset. Continue?",
+    "server": "Server",
+    "rankNumber": "Rank {{number}}",
+    "healthRoleDeleted": "Role for rank at {{required}} was deleted from Discord or is inaccessible.",
+    "healthDuplicateRole": "Multiple ranks share the same role \"{{name}}\". Each rank should use a unique role.",
+    "healthLargeGap": "Large gap between {{from}} and {{to}} ({{gap}}) -- members may get stuck here.",
+    "healthFirstRankCrowded": "{{percent}}% of ranked members are at the first rank -- consider adding lower tiers.",
+    "rankAt": "Rank at {{required}}",
+    "healthEmptyRank": "\"{{name}}\" has 0 members -- threshold may be too high.",
+    "healthGoodPacing": "Good pacing -- gaps increase gradually between ranks.",
+    "suggestionEntryLevel": "Entry Level",
+    "suggestionEntryLevelDesc": "~25% of active members qualify",
+    "suggestionIntermediate": "Intermediate",
+    "suggestionIntermediateDesc": "~50% qualify",
+    "suggestionAdvanced": "Advanced",
+    "suggestionAdvancedDesc": "~25% qualify",
+    "suggestionExpert": "Expert",
+    "suggestionExpertDesc": "top ~10%",
+    "suggestionMaster": "Master",
+    "suggestionMasterDesc": "top ~2%",
+    "secondaryEnabled": "{{type}} ranks are enabled as a secondary type. Members earn these roles alongside their primary ranks.",
+    "secondaryDisabled": "{{type}} ranks are not active. Enable to track and assign roles for this type independently.",
+    "nMembers": "{{value}} members",
+    "members": "Members",
+    "roleId": "Role {{id}}"
+  },
+  "rankTypes": {
+    "xp": "Text XP (word-weighted)",
+    "voice": "Voice (study hours)",
+    "message": "Messages (text count)"
+  },
+  "templateVars": {
+    "user": "@User",
+    "username": "Username",
+    "roleName": "Role Name",
+    "role": "@Role",
+    "serverName": "Server Name",
+    "requirement": "Requirement"
+  },
+  "presets": {
+    "starter": {
+      "name": "Starter (5 tiers)",
+      "description": "For small communities"
+    },
+    "standard": {
+      "name": "Standard (10 tiers)",
+      "description": "For medium communities"
+    },
+    "hardcore": {
+      "name": "Hardcore (20 tiers)",
+      "description": "For large study communities"
+    }
   }
 }

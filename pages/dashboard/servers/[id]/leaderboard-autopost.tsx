@@ -34,6 +34,7 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-leaderboard-autopost.json
 import { Trans, useTranslation } from "next-i18next"
+import type { TFunction } from "i18next"
 // --- END AI-MODIFIED ---
 
 // ── Types ──────────────────────────────────────────────────
@@ -120,10 +121,12 @@ interface HistoryEntry {
 
 // ── Presets ─────────────────────────────────────────────────
 
+// --- AI-MODIFIED (2026-11-03) --- _label / _desc are translation keys (presets.*), shown through t().
+// config_name, embed_* and announce_content stay English on purpose: they are saved to the bot and posted in Discord.
 const PRESETS: Record<string, Partial<AutopostConfig> & { _label: string; _desc: string; _color: string }> = {
   weekly_study_buddies: {
-    _label: "Weekly Study Buddies",
-    _desc: "Post top 10 studiers every Sunday with tiered coin rewards",
+    _label: "presets.weeklyStudyBuddies.label",
+    _desc: "presets.weeklyStudyBuddies.desc",
     _color: "text-yellow-400",
     config_name: "Weekly Study Buddies",
     lb_type: "study",
@@ -148,8 +151,8 @@ const PRESETS: Record<string, Partial<AutopostConfig> & { _label: string; _desc:
     ],
   },
   daily_grind: {
-    _label: "Daily Grind",
-    _desc: "Post top 5 studiers every day at 10pm",
+    _label: "presets.dailyGrind.label",
+    _desc: "presets.dailyGrind.desc",
     _color: "text-blue-400",
     config_name: "Daily Grind",
     lb_type: "study",
@@ -168,8 +171,8 @@ const PRESETS: Record<string, Partial<AutopostConfig> & { _label: string; _desc:
     ],
   },
   monthly_champions: {
-    _label: "Monthly Champions",
-    _desc: "Post top 10 studiers on the 1st of each month",
+    _label: "presets.monthlyChampions.label",
+    _desc: "presets.monthlyChampions.desc",
     _color: "text-purple-400",
     config_name: "Monthly Champions",
     lb_type: "study",
@@ -190,35 +193,45 @@ const PRESETS: Record<string, Partial<AutopostConfig> & { _label: string; _desc:
     ],
   },
 }
+// --- END AI-MODIFIED ---
 
 // ── Helpers ─────────────────────────────────────────────────
 
-const DAYS_OF_WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+// --- AI-MODIFIED (2026-11-03) --- labels are translation keys (days.*, frequencyOptions.*, lbTypes.*, dmScopes.*,
+// weekStartOptions.*, seasonalModes.*); every place that shows one wraps it in t(). value fields are unchanged (sent to the API).
+const DAYS_OF_WEEK = ["days.monday", "days.tuesday", "days.wednesday", "days.thursday", "days.friday", "days.saturday", "days.sunday"]
 const FREQUENCY_OPTIONS = [
-  { value: "daily", label: "Daily" },
-  { value: "weekly", label: "Weekly" },
-  { value: "monthly", label: "Monthly" },
-  { value: "seasonal", label: "Seasonal" },
+  { value: "daily", label: "frequencyOptions.daily" },
+  { value: "weekly", label: "frequencyOptions.weekly" },
+  { value: "monthly", label: "frequencyOptions.monthly" },
+  { value: "seasonal", label: "frequencyOptions.seasonal" },
 ]
 const LB_TYPE_OPTIONS = [
-  { value: "study", label: "Study Time", icon: <Clock size={14} /> },
-  { value: "messages", label: "Messages", icon: <Hash size={14} /> },
-  { value: "coins", label: "LionCoins", icon: <BarChart3 size={14} /> },
+  { value: "study", label: "lbTypes.study", icon: <Clock size={14} /> },
+  { value: "messages", label: "lbTypes.messages", icon: <Hash size={14} /> },
+  { value: "coins", label: "lbTypes.coins", icon: <BarChart3 size={14} /> },
 ]
 const DM_SCOPE_OPTIONS = [
-  { value: "top_1", label: "Top 1 only" },
-  { value: "top_3", label: "Top 3" },
-  { value: "top_n", label: "All Top N" },
+  { value: "top_1", label: "dmScopes.top1" },
+  { value: "top_3", label: "dmScopes.top3" },
+  { value: "top_n", label: "dmScopes.topN" },
 ]
 const WEEK_START_OPTIONS = [
-  { value: "monday", label: "Monday" },
-  { value: "sunday", label: "Sunday" },
-  { value: "match_dashboard", label: "Match website leaderboard" },
+  { value: "monday", label: "days.monday" },
+  { value: "sunday", label: "days.sunday" },
+  { value: "match_dashboard", label: "weekStartOptions.matchDashboard" },
 ]
 const SEASONAL_MODE_OPTIONS = [
-  { value: "guild_season", label: "Guild season (from Settings)" },
-  { value: "calendar_quarter", label: "Calendar quarter (Q1-Q4)" },
+  { value: "guild_season", label: "seasonalModes.guildSeason" },
+  { value: "calendar_quarter", label: "seasonalModes.calendarQuarter" },
 ]
+
+// Label of the option whose value matches, translated; undefined when the value is not in the list.
+function optionLabel(options: Array<{ value: string; label: string }>, value: string, t: TFunction): string | undefined {
+  const o = options.find((x) => x.value === value)
+  return o ? t(o.label) : undefined
+}
+// --- END AI-MODIFIED ---
 
 function colorIntToHex(n: number | null): string {
   if (!n) return "#FFD700"
@@ -657,7 +670,7 @@ function ConfigEditor({
       } else {
         // --- AI-MODIFIED (2026-04-15) ---
         // Purpose: Differentiated toast messages for test_dm action
-        const queueMsg = action === "test" ? "Test post queued!" : action === "test_dm" ? "Sending test DM..." : "Full cycle queued!"
+        const queueMsg = action === "test" ? tr("ConfigEditor.testPostQueued") : action === "test_dm" ? tr("ConfigEditor.sendingTestDm") : tr("ConfigEditor.fullCycleQueued")
         toast.success(queueMsg)
         // --- END AI-MODIFIED ---
         let tries = 0
@@ -730,7 +743,7 @@ function ConfigEditor({
                     : "bg-gray-800 text-muted-foreground border border-gray-700 hover:border-gray-600"
                 }`}
               >
-                {opt.icon} {opt.label}
+                {opt.icon} {tr(opt.label)}
               </button>
             ))}
           </div>
@@ -738,7 +751,7 @@ function ConfigEditor({
         {form.lb_type === "messages" && (
           <SettingRow label={tr("ConfigEditor.messagesMetric")} description={tr("ConfigEditor.countRawMessagesOrUse")}>
             <div className="flex gap-2">
-              {[{ value: "count", label: "Message Count" }, { value: "xp", label: "Message XP" }].map((opt) => (
+              {[{ value: "count", label: tr("ConfigEditor.messageCount") }, { value: "xp", label: tr("ConfigEditor.messageXp") }].map((opt) => (
                 <button
                   key={opt.value}
                   onClick={() => update("messages_metric", opt.value)}
@@ -748,7 +761,7 @@ function ConfigEditor({
                       : "bg-gray-800 text-muted-foreground border border-gray-700"
                   }`}
                 >
-                  {opt.label}
+                  {tr(opt.label)}
                 </button>
               ))}
             </div>
@@ -766,7 +779,7 @@ function ConfigEditor({
                     : "bg-gray-800 text-muted-foreground border border-gray-700"
                 }`}
               >
-                {opt.label}
+                {tr(opt.label)}
               </button>
             ))}
           </div>
@@ -784,7 +797,7 @@ function ConfigEditor({
                       : "bg-gray-800 text-muted-foreground border border-gray-700"
                   }`}
                 >
-                  {opt.label}
+                  {tr(opt.label)}
                 </button>
               ))}
             </div>
@@ -823,7 +836,7 @@ function ConfigEditor({
                         : "bg-gray-800 text-muted-foreground border border-gray-700"
                     }`}
                   >
-                    {opt.label}
+                    {tr(opt.label)}
                   </button>
                 ))}
               </div>
@@ -835,7 +848,7 @@ function ConfigEditor({
                 className="px-3 py-1.5 bg-gray-800 border border-gray-700 rounded-md text-sm"
               >
                 {DAYS_OF_WEEK.map((day, i) => (
-                  <option key={i} value={i}>{day}</option>
+                  <option key={i} value={i}>{tr(day)}</option>
                 ))}
               </select>
             </SettingRow>
@@ -943,7 +956,7 @@ function ConfigEditor({
                         : "bg-gray-800 text-muted-foreground border border-gray-700"
                     }`}
                   >
-                    {opt.label}
+                    {tr(opt.label)}
                   </button>
                 ))}
               </div>
@@ -1354,7 +1367,7 @@ export default function LeaderboardAutopostPage() {
   const { data: serverData } = useDashboard<{ server?: { name?: string } }>(
     serverId ? `/api/dashboard/servers/${serverId}` : null
   )
-  const serverName = serverData?.server?.name || "Server"
+  const serverName = serverData?.server?.name || t("LeaderboardAutopostPage.server")
   // --- END AI-MODIFIED ---
   const [editing, setEditing] = useState<{ config: Partial<AutopostConfig>; isNew: boolean } | null>(null)
   const [historyConfigId, setHistoryConfigId] = useState<number | null>(null)
@@ -1378,7 +1391,7 @@ export default function LeaderboardAutopostPage() {
   const pageContent = editing ? (
     <>
       <PageHeader
-        title={editing.isNew ? t("LeaderboardAutopostPage.newLeaderboardConfig") : `Edit: ${editing.config.config_name}`}
+        title={editing.isNew ? t("LeaderboardAutopostPage.newLeaderboardConfig") : t("LeaderboardAutopostPage.editName", { name: editing.config.config_name })}
         description={t("LeaderboardAutopostPage.configureAutomatedLeaderboardPosting")}
       />
       <ConfigEditor
@@ -1410,12 +1423,12 @@ export default function LeaderboardAutopostPage() {
           {/* Feature cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-8">
             {[
-              { icon: <Clock size={18} />, label: "Scheduled Posting", desc: "Daily, weekly, monthly, or seasonal — pick any schedule" },
-              { icon: <Shield size={18} />, label: "Role Rewards", desc: "Auto-assign roles to your top performers each cycle" },
-              { icon: <Coins size={18} />, label: "Coin Prizes", desc: "Award LionCoins to winners with tiered prize pools" },
-              { icon: <Bell size={18} />, label: "Winner DMs", desc: "Winners get a personal DM with their rank and rewards" },
-              { icon: <Settings2 size={18} />, label: "Up to 10 Configs", desc: "Run multiple leaderboards with different types and schedules" },
-              { icon: <Zap size={18} />, label: "Custom Embeds", desc: "Personalized messages, colors, and embed fields" },
+              { icon: <Clock size={18} />, label: t("LeaderboardAutopostPage.featureScheduledPosting"), desc: t("LeaderboardAutopostPage.featureScheduledPostingDesc") },
+              { icon: <Shield size={18} />, label: t("LeaderboardAutopostPage.featureRoleRewards"), desc: t("LeaderboardAutopostPage.featureRoleRewardsDesc") },
+              { icon: <Coins size={18} />, label: t("LeaderboardAutopostPage.featureCoinPrizes"), desc: t("LeaderboardAutopostPage.featureCoinPrizesDesc") },
+              { icon: <Bell size={18} />, label: t("LeaderboardAutopostPage.featureWinnerDms"), desc: t("LeaderboardAutopostPage.featureWinnerDmsDesc") },
+              { icon: <Settings2 size={18} />, label: t("LeaderboardAutopostPage.featureUpTo10Configs"), desc: t("LeaderboardAutopostPage.featureUpTo10ConfigsDesc") },
+              { icon: <Zap size={18} />, label: t("LeaderboardAutopostPage.featureCustomEmbeds"), desc: t("LeaderboardAutopostPage.featureCustomEmbedsDesc") },
             ].map((f) => (
               <div
                 key={f.label}
@@ -1489,8 +1502,8 @@ export default function LeaderboardAutopostPage() {
                 onClick={() => startNew(preset)}
                 className="p-4 bg-gray-800/50 border border-gray-700 rounded-lg text-start hover:border-primary/30 hover:bg-gray-800 transition-colors"
               >
-                <div className={`text-sm font-semibold ${preset._color}`}>{preset._label}</div>
-                <div className="text-xs text-muted-foreground mt-1">{preset._desc}</div>
+                <div className={`text-sm font-semibold ${preset._color}`}>{t(preset._label)}</div>
+                <div className="text-xs text-muted-foreground mt-1">{t(preset._desc)}</div>
               </button>
             ))}
           </div>
@@ -1527,7 +1540,11 @@ export default function LeaderboardAutopostPage() {
                     </Badge>
                   </div>
                   <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground flex-wrap">
-                    <Trans t={t} i18nKey="LeaderboardAutopostPage.top" components={{ c0: <span />, c1: <span />, c2: <span />, c3: <span />, c4: <span />, c5: <span /> }} values={{ value: cfg.frequency.charAt(0).toUpperCase() + cfg.frequency.slice(1), value2: (LB_TYPE_OPTIONS.find(o => o.value === cfg.lb_type) || {}).label || cfg.lb_type, top_count: cfg.top_count }} />
+                    {/* --- AI-MODIFIED (2026-11-03) --- frequency and type labels now come from the option lists through t()
+                        --- Original code (commented out for rollback) ---
+                        <Trans t={t} i18nKey="LeaderboardAutopostPage.top" components={{ c0: <span />, c1: <span />, c2: <span />, c3: <span />, c4: <span />, c5: <span /> }} values={{ value: cfg.frequency.charAt(0).toUpperCase() + cfg.frequency.slice(1), value2: (LB_TYPE_OPTIONS.find(o => o.value === cfg.lb_type) || {}).label || cfg.lb_type, top_count: cfg.top_count }} />
+                        --- End original code --- */}
+                    <Trans t={t} i18nKey="LeaderboardAutopostPage.top" components={{ c0: <span />, c1: <span />, c2: <span />, c3: <span />, c4: <span />, c5: <span /> }} values={{ value: optionLabel(FREQUENCY_OPTIONS, cfg.frequency, t) ?? (cfg.frequency.charAt(0).toUpperCase() + cfg.frequency.slice(1)), value2: optionLabel(LB_TYPE_OPTIONS, cfg.lb_type, t) ?? cfg.lb_type, top_count: cfg.top_count }} />
                     {/* --- AI-REPLACED (2026-03-24) --- */}
 {/* Reason: Use shared relativeTime, handle null for "Never" */}
 {/* --- Original code: <span>Last: {formatRelativeTime(cfg.last_posted_at)}</span> --- */}

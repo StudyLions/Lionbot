@@ -22,6 +22,27 @@
     "coinsSpentBookings": "Coins Spent (Bookings)",
     "coinsEarnedRewards": "Coins Earned (Rewards)",
     "monthlyTrend": "Monthly Trend",
-    "perServer": "Per Server"
+    "perServer": "Per Server",
+    "copied": "Copied!",
+    "syncToCalendar": "Sync to Calendar",
+    "liveNow": "Live now",
+    "inHoursMinutes": "in {{hours}}h {{minutes}}m",
+    "inMinutes": "in {{minutes}}m",
+    "startingNow": "Starting now",
+    "bestStreak": "Best: {{value}}"
+  },
+  "tabs": {
+    "calendar": "Calendar",
+    "upcoming": "Upcoming",
+    "stats": "Stats"
+  },
+  "weekdays": {
+    "sun": "Sun",
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat"
   }
 }

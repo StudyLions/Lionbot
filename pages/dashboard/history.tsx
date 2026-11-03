@@ -28,6 +28,7 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-history.json
 import { Trans, useTranslation } from "next-i18next"
+import type { TFunction } from "i18next"
 // --- END AI-MODIFIED ---
 
 // --- Types ---
@@ -95,14 +96,28 @@ type SessionType = "all" | "voice" | "camera" | "stream"
 
 // --- Helpers ---
 
-function formatDuration(minutes: number): string {
-  if (minutes < 1) return "<1m"
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: formatDuration takes the translate function `t` and reads dashboard-history.json
+// ("formatDuration.*"); formatDateHeader does the same for "Today" / "Yesterday".
+// --- Original code (commented out for rollback) ---
+// function formatDuration(minutes: number): string {
+//   if (minutes < 1) return "<1m"
+//   const h = Math.floor(minutes / 60)
+//   const m = minutes % 60
+//   if (h === 0) return `${m}m`
+//   if (m === 0) return `${h}h`
+//   return `${h}h ${m}m`
+// }
+// --- End original code ---
+function formatDuration(minutes: number, t: TFunction): string {
+  if (minutes < 1) return t("formatDuration.lessThanOneMinute")
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
-  if (h === 0) return `${m}m`
-  if (m === 0) return `${h}h`
-  return `${h}h ${m}m`
+  if (h === 0) return t("formatDuration.minutes", { value: m })
+  if (m === 0) return t("formatDuration.hours", { value: h })
+  return t("formatDuration.hoursMinutes", { hours: h, minutes: m })
 }
+// --- END AI-MODIFIED ---
 
 function getDatePresetRange(preset: DatePreset): { from?: string; to?: string } {
   if (preset === "all") return {}
@@ -134,7 +149,13 @@ function groupByDate(sessions: Session[]): Map<string, Session[]> {
   return map
 }
 
-function formatDateHeader(dateStr: string): string {
+// --- AI-MODIFIED (2026-11-03) ---
+// --- Original code (commented out for rollback) ---
+// function formatDateHeader(dateStr: string): string {
+// ...  if (dateStr === todayStr) return "Today"
+// ...  if (dateStr === yesterdayStr) return "Yesterday"
+// --- End original code ---
+function formatDateHeader(dateStr: string, t: TFunction): string {
   const d = new Date(dateStr + "T12:00:00Z")
   const now = new Date()
   const todayStr = now.toISOString().slice(0, 10)
@@ -142,10 +163,11 @@ function formatDateHeader(dateStr: string): string {
   yesterday.setUTCDate(yesterday.getUTCDate() - 1)
   const yesterdayStr = yesterday.toISOString().slice(0, 10)
 
-  if (dateStr === todayStr) return "Today"
-  if (dateStr === yesterdayStr) return "Yesterday"
+  if (dateStr === todayStr) return t("formatDateHeader.today")
+  if (dateStr === yesterdayStr) return t("formatDateHeader.yesterday")
   return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" })
 }
+// --- END AI-MODIFIED ---
 
 function timeStr(dateStr: string): string {
   return new Date(dateStr).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
@@ -160,9 +182,14 @@ function ChartTooltip({ active, payload, label }: any) {
   return (
     <div className="bg-card border border-border rounded-lg px-3 py-2 shadow-lg text-xs">
       <p className="text-muted-foreground mb-0.5">{label}</p>
-      <p className="font-semibold text-foreground">{formatDuration(payload[0].value)}</p>
+      <p className="font-semibold text-foreground">{formatDuration(payload[0].value, t)}</p>
       {payload[0].payload.sessions > 0 && (
-        <p className="text-muted-foreground">{payload[0].payload.sessions}{" "}{t("ChartTooltip.session", { value: payload[0].payload.sessions !== 1 ? t("ChartTooltip.s") : "" })}</p>
+        // --- AI-MODIFIED (2026-11-03) --- one plural key (sessionCount_one / sessionCount_other) instead of gluing "s" onto "session"
+        // --- Original code (commented out for rollback) ---
+        // <p className="text-muted-foreground">{payload[0].payload.sessions}{" "}{t("ChartTooltip.session", { value: payload[0].payload.sessions !== 1 ? t("ChartTooltip.s") : "" })}</p>
+        // --- End original code ---
+        <p className="text-muted-foreground">{t("ChartTooltip.sessionCount", { count: payload[0].payload.sessions })}</p>
+        // --- END AI-MODIFIED ---
       )}
     </div>
   )
@@ -278,7 +305,12 @@ export default function HistoryPage() {
     if (typeFilter !== "all") params.set("type", typeFilter)
     window.open(`/api/dashboard/sessions?${params.toString()}`, "_blank")
     toast.success(t("HistoryPage.downloadingCsv"))
-  }, [guildFilter, dateRange, typeFilter])
+  // --- AI-MODIFIED (2026-11-03) --- t added to the deps (the toast text is translated)
+  // --- Original code (commented out for rollback) ---
+  // }, [guildFilter, dateRange, typeFilter])
+  // --- End original code ---
+  }, [guildFilter, dateRange, typeFilter, t])
+  // --- END AI-MODIFIED ---
 
   // Chart X-axis formatter
   const formatChartDate = (dateStr: string) => {
@@ -310,8 +342,8 @@ export default function HistoryPage() {
                 title={t("HistoryPage.activityHistory")}
                 description={t("HistoryPage.viewYourActivitySessionsTrack")}
                 breadcrumbs={[
-                  { label: "Dashboard", href: "/dashboard" },
-                  { label: "Activity History" },
+                  { label: t("HistoryPage.dashboard"), href: "/dashboard" },
+                  { label: t("HistoryPage.activityHistory") },
                 ]}
               />
               {/* --- END AI-REPLACED --- */}
@@ -328,7 +360,7 @@ export default function HistoryPage() {
                       <p className="text-sm font-semibold text-foreground">{t("HistoryPage.currentlyInVoice")}</p>
                       <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                         <span className="text-xs text-muted-foreground">{ongoingSession.guildName}</span>
-                        <span className="text-xs font-mono text-emerald-400">{formatDuration(liveMinutes)}</span>
+                        <span className="text-xs font-mono text-emerald-400">{formatDuration(liveMinutes, t)}</span>
                         {ongoingSession.isCamera && (
                           <span className="flex items-center gap-0.5 text-[10px] text-emerald-400"><Camera size={10} />{" "}{t("HistoryPage.camera")}</span>
                         )}
@@ -345,9 +377,9 @@ export default function HistoryPage() {
               {stats && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
                   <StatCard label={t("HistoryPage.sessions")} value={String(stats.totalSessions)} icon={<History size={14} />} />
-                  <StatCard label={t("HistoryPage.totalTime")} value={formatDuration(stats.totalMinutes)} icon={<Clock size={14} />} />
-                  <StatCard label={t("HistoryPage.avgSession")} value={formatDuration(stats.avgSessionMinutes)} icon={<TrendingUp size={14} />} />
-                  <StatCard label={t("HistoryPage.longest")} value={formatDuration(stats.longestSessionMinutes)} icon={<Star size={14} />} />
+                  <StatCard label={t("HistoryPage.totalTime")} value={formatDuration(stats.totalMinutes, t)} icon={<Clock size={14} />} />
+                  <StatCard label={t("HistoryPage.avgSession")} value={formatDuration(stats.avgSessionMinutes, t)} icon={<TrendingUp size={14} />} />
+                  <StatCard label={t("HistoryPage.longest")} value={formatDuration(stats.longestSessionMinutes, t)} icon={<Star size={14} />} />
                   <StatCard label={t("HistoryPage.bestDay")} value={stats.mostActiveDay || "—"} icon={<Calendar size={14} />} />
                   <StatCard label={t("HistoryPage.servers")} value={String(stats.uniqueServers)} icon={<Server size={14} />} />
                 </div>
@@ -369,9 +401,11 @@ export default function HistoryPage() {
                         --- End original code --- */}
                     <TabBar
                       tabs={[
-                        { key: "30d", label: "30d" },
-                        { key: "90d", label: "90d" },
-                        { key: "year", label: "Year" },
+                        // --- AI-MODIFIED (2026-11-03) --- tab labels through t()
+                        { key: "30d", label: t("HistoryPage.chart30d") },
+                        { key: "90d", label: t("HistoryPage.chart90d") },
+                        { key: "year", label: t("HistoryPage.chartYear") },
+                        // --- END AI-MODIFIED ---
                       ]}
                       active={chartPeriod}
                       onChange={(k) => setChartPeriod(k as "30d" | "90d" | "year")}
@@ -397,7 +431,7 @@ export default function HistoryPage() {
                         interval={chartPeriod === "year" ? 29 : chartPeriod === "90d" ? 13 : 4}
                       />
                       <YAxis
-                        tickFormatter={v => formatDuration(v)}
+                        tickFormatter={v => formatDuration(v, t)}
                         tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
                         tickLine={false}
                         axisLine={false}
@@ -430,10 +464,12 @@ export default function HistoryPage() {
                   {/* Date presets */}
                   <TabBar
                     tabs={[
-                      { key: "week", label: "Week" },
-                      { key: "month", label: "Month" },
-                      { key: "3months", label: "3 Mo" },
-                      { key: "all", label: "All" },
+                      // --- AI-MODIFIED (2026-11-03) --- tab labels through t()
+                      { key: "week", label: t("HistoryPage.datePresetWeek") },
+                      { key: "month", label: t("HistoryPage.datePresetMonth") },
+                      { key: "3months", label: t("HistoryPage.datePreset3Months") },
+                      { key: "all", label: t("HistoryPage.datePresetAll") },
+                      // --- END AI-MODIFIED ---
                     ]}
                     active={datePreset}
                     onChange={(k) => setDatePreset(k as DatePreset)}
@@ -443,10 +479,12 @@ export default function HistoryPage() {
                   {/* Type filter */}
                   <TabBar
                     tabs={[
-                      { key: "all", label: "All" },
-                      { key: "voice", label: "Voice" },
-                      { key: "camera", label: "Camera" },
-                      { key: "stream", label: "Stream" },
+                      // --- AI-MODIFIED (2026-11-03) --- tab labels through t()
+                      { key: "all", label: t("HistoryPage.typeFilterAll") },
+                      { key: "voice", label: t("HistoryPage.typeFilterVoice") },
+                      { key: "camera", label: t("HistoryPage.typeFilterCamera") },
+                      { key: "stream", label: t("HistoryPage.typeFilterStream") },
+                      // --- END AI-MODIFIED ---
                     ]}
                     active={typeFilter}
                     onChange={(k) => setTypeFilter(k as SessionType)}
@@ -577,7 +615,7 @@ export default function HistoryPage() {
                       <div key={dateKey}>
                         {/* Date Header */}
                         <div className="sticky top-0 z-10 flex items-center justify-between px-3 py-2 bg-background/95 backdrop-blur-sm border-s-2 border-primary/30 mb-0.5">
-                          <Trans t={t} i18nKey="HistoryPage.session" components={{ c0: <span className="text-xs font-semibold text-foreground" />, c1: <span className="text-[10px] text-muted-foreground" /> }} values={{ value: formatDateHeader(dateKey), length: daySessions.length, value2: daySessions.length !== 1 ? t("HistoryPage.s") : "", value3: formatDuration(dayTotal) }} />
+                          <Trans t={t} i18nKey="HistoryPage.session" count={daySessions.length} components={{ c0: <span className="text-xs font-semibold text-foreground" />, c1: <span className="text-[10px] text-muted-foreground" /> }} values={{ value: formatDateHeader(dateKey, t), value3: formatDuration(dayTotal, t) }} />
                         </div>
 
                         {/* Sessions for this day */}
@@ -627,7 +665,7 @@ export default function HistoryPage() {
 
                                     {/* Duration + Rating */}
                                     <div className="text-end flex-shrink-0">
-                                      <p className="text-sm font-semibold text-foreground tabular-nums">{formatDuration(s.durationMinutes)}</p>
+                                      <p className="text-sm font-semibold text-foreground tabular-nums">{formatDuration(s.durationMinutes, t)}</p>
                                       {s.rating && s.rating > 0 && (
                                         <div className="flex items-center gap-0.5 justify-end mt-0.5">
                                           {Array.from({ length: 5 }, (_, i) => (
@@ -677,16 +715,16 @@ export default function HistoryPage() {
                                     {/* Duration details */}
                                     <div className="flex gap-4 flex-wrap text-xs">
                                       <span className="flex items-center gap-1 text-primary">
-                                        <Headphones size={10} />{" "}{t("HistoryPage.voice", { value: formatDuration(Math.max(0, s.durationMinutes - s.cameraDurationMinutes - s.streamDurationMinutes)) })}
+                                        <Headphones size={10} />{" "}{t("HistoryPage.voice", { value: formatDuration(Math.max(0, s.durationMinutes - s.cameraDurationMinutes - s.streamDurationMinutes), t) })}
                                       </span>
                                       {s.cameraDurationMinutes > 0 && (
                                         <span className="flex items-center gap-1 text-emerald-400">
-                                          <Camera size={10} />{" "}{t("HistoryPage.camera2", { value: formatDuration(s.cameraDurationMinutes) })}
+                                          <Camera size={10} />{" "}{t("HistoryPage.camera2", { value: formatDuration(s.cameraDurationMinutes, t) })}
                                         </span>
                                       )}
                                       {s.streamDurationMinutes > 0 && (
                                         <span className="flex items-center gap-1 text-purple-400">
-                                          <Radio size={10} />{" "}{t("HistoryPage.stream2", { value: formatDuration(s.streamDurationMinutes) })}
+                                          <Radio size={10} />{" "}{t("HistoryPage.stream2", { value: formatDuration(s.streamDurationMinutes, t) })}
                                         </span>
                                       )}
                                     </div>

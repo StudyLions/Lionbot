@@ -1,6 +1,8 @@
 {
   "ServerPicker": {
-    "selectServer": "Select server"
+    "selectServer": "Select server",
+    "serverName": "Server: {{name}}",
+    "memberCount": "{{value}} members"
   },
   "Podium": {
     "unknown": "Unknown",
@@ -24,6 +26,35 @@
     "yourPosition": "Your Position",
     "ofMembers": "#{{rank}} of {{totalEntries}} members",
     "jump": "Jump",
-    "unknownUser": "Unknown User"
+    "unknownUser": "Unknown User",
+    "noMembersMatching": "No members matching \"{{query}}\"",
+    "noProductivityActivity": "No productivity activity in this server.",
+    "noProductivityActivityForPeriod": "No productivity activity in this server for this period.",
+    "noMessageActivity": "No message activity in this server.",
+    "noMessageActivityForPeriod": "No message activity in this server for this period.",
+    "noCoinActivity": "No coin activity in this server.",
+    "noCoinActivityForPeriod": "No coin activity in this server for this period."
+  },
+  "typeOptions": {
+    "study": "Productive Time",
+    "messages": "Messages",
+    "coins": "Coins"
+  },
+  "periodOptions": {
+    "all": "All Time",
+    "season": "Season",
+    "month": "This Month",
+    "week": "This Week",
+    "today": "Today",
+    "custom": "Custom"
+  },
+  "formatValue": {
+    "minutes": "{{value}}m",
+    "hours": "{{value}}h"
+  },
+  "getTypeUnit": {
+    "study": "hours",
+    "messages": "msgs",
+    "coins": "coins"
   }
 }

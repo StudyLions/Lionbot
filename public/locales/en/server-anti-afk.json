@@ -61,6 +61,21 @@
     "notifyOnAction": "Notify on Action",
     "postALogMessageWhen": "Post a log message when a user is disconnected, paused, or moved",
     "notificationChannel": "Notification Channel",
-    "whereToPostActionLog": "Where to post action log messages."
+    "whereToPostActionLog": "Where to post action log messages.",
+    "actions": {
+      "kick": {
+        "label": "Disconnect",
+        "description": "Remove from voice channel"
+      },
+      "pause": {
+        "label": "Pause Session",
+        "description": "Stop earning coins"
+      },
+      "moveAfk": {
+        "label": "Move to AFK",
+        "description": "Move to server's AFK channel"
+      }
+    },
+    "server": "Server"
   }
 }

@@ -18,6 +18,33 @@
     "manualSessionsOnlyAffectStats": "Manual sessions only affect <c0>stats, leaderboards, and streaks</c0>.",
     "theyDoNotEarnCoins": "They do <c0>not</c0> earn coins, XP, or affect LionGotchi. Every edit is logged in an audit trail.",
     "usageThisMonth": "Usage This Month",
-    "totalEditsAcrossAllMembers": "total edits across all members"
+    "totalEditsAcrossAllMembers": "total edits across all members",
+    "server": "Server"
+  },
+  "featureCards": {
+    "addMissedSessions": {
+      "label": "Add Missed Sessions",
+      "desc": "Users can log study time that wasn't tracked"
+    },
+    "editDuration": {
+      "label": "Edit Duration",
+      "desc": "Adjust session length for inaccurate tracking"
+    },
+    "recoverStreaks": {
+      "label": "Recover Streaks",
+      "desc": "Fill gaps caused by bot downtime or absences"
+    },
+    "auditTrail": {
+      "label": "Audit Trail",
+      "desc": "Every edit is logged for transparency"
+    },
+    "adminControls": {
+      "label": "Admin Controls",
+      "desc": "Toggle on/off and set monthly limits"
+    },
+    "monthlyLimits": {
+      "label": "Monthly Limits",
+      "desc": "Cap how many edits each user can make"
+    }
   }
 }

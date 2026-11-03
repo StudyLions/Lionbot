@@ -36,6 +36,8 @@
     "showGlobalStats": "Show Global Stats",
     "displayYourStatsOnGlobal": "Display your stats on global leaderboards",
     "muteScheduleReminders": "Mute Schedule Reminders",
-    "stopDmNotificationsForUpcoming": "Stop DM notifications for upcoming scheduled sessions"
+    "stopDmNotificationsForUpcoming": "Stop DM notifications for upcoming scheduled sessions",
+    "leoLanguageDefault": "Default",
+    "notSet": "Not set"
   }
 }

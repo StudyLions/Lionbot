@@ -117,12 +117,25 @@ function IdList({ ids, names, prefix = "" }: { ids: string[]; names: Map<string,
   )
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: the feature names shown next to each permission are translated through FEATURE_KEYS.
+//   PERM_FLAGS keeps the English names on purpose: the copied report (generateCopyText) stays in English.
+const FEATURE_KEYS: Record<string, string> = {
+  "Core": "PermRow.features.core", "Event Log": "PermRow.features.eventLog", "Pomodoro": "PermRow.features.pomodoro",
+  "Schedule": "PermRow.features.schedule", "Ranks": "PermRow.features.ranks", "Private Rooms": "PermRow.features.privateRooms",
+  "Role Menus": "PermRow.features.roleMenus", "Moderation": "PermRow.features.moderation",
+  "Video Channels": "PermRow.features.videoChannels", "All": "PermRow.features.all",
+}
+// --- END AI-MODIFIED ---
+
 function PermRow({ name, has, features }: { name: string; has: boolean; features: string[] }) {
+  // AI-MODIFIED (2026-11-03): feature names are translated with t()
+  const { t } = useTranslation("server-debug-info")
   return (
     <div className="flex items-center gap-2 py-1">
       {has ? <CheckCircle2 size={14} className="text-green-400 shrink-0" /> : <XCircle size={14} className="text-red-400 shrink-0" />}
       <span className={`text-sm ${has ? "text-gray-200" : "text-red-300"}`}>{name}</span>
-      <span className="text-xs text-gray-500 ms-auto">{features.join(", ")}</span>
+      <span className="text-xs text-gray-500 ms-auto">{features.map((f) => (FEATURE_KEYS[f] ? t(FEATURE_KEYS[f]) : f)).join(", ")}</span>
     </div>
   )
 }
@@ -173,6 +186,8 @@ export default function DebugInfoPage() {
     return (permBits & bit) === bit
   }, [permBits])
 
+  // AI-NOTE (2026-11-03): the copied report below stays in English on purpose. It is pasted into
+  //   support tickets and read by English-speaking staff; only the on-screen page is translated.
   const generateCopyText = useCallback(() => {
     if (!data) return ""
     const d = data
@@ -367,7 +382,7 @@ export default function DebugInfoPage() {
   const d = data
 
   return (
-    <Layout SEO={{ title: `Debug Info - ${d?.server?.name || "Server"} - LionBot`, description: tr("DebugInfoPage.serverDebugInformation") }}>
+    <Layout SEO={{ title: tr("DebugInfoPage.pageTitle", { serverName: d?.server?.name || tr("DebugInfoPage.server") }), description: tr("DebugInfoPage.serverDebugInformation") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="moderator">
           <DashboardShell nav={<ServerNav serverId={guildId} serverName={d?.server?.name || "..."} isAdmin isMod />}>
@@ -413,10 +428,10 @@ export default function DebugInfoPage() {
                   <Row label={tr("DebugInfoPage.firstJoined")} value={d.server.first_joined_at ? new Date(d.server.first_joined_at).toLocaleString() : null} />
                   {d.server.left_at && <Row label={tr("DebugInfoPage.botLeftAt")} value={new Date(d.server.left_at).toLocaleString()} warn />}
                   <Row label={tr("DebugInfoPage.timezone")} value={d.server.timezone} />
-                  <Row label={tr("DebugInfoPage.locale")} value={d.server.locale ? `${d.server.locale}${d.server.force_locale ? " (forced)" : ""}` : null} />
+                  <Row label={tr("DebugInfoPage.locale")} value={d.server.locale ? (d.server.force_locale ? tr("DebugInfoPage.localeForced", { locale: d.server.locale }) : d.server.locale) : null} />
                   <Row label={tr("DebugInfoPage.seasonStart")} value={d.server.season_start ? new Date(d.server.season_start).toLocaleDateString() : null} />
                   <div className="border-t border-gray-700/30 mt-2 pt-2">
-                    <Row label={tr("DebugInfoPage.shard")} value={`${d.shard.shard_number} of ${d.shard.shard_count}`} />
+                    <Row label={tr("DebugInfoPage.shard")} value={tr("DebugInfoPage.shardOf", { number: d.shard.shard_number, total: d.shard.shard_count })} />
                     <Row label={tr("DebugInfoPage.shardLastLogin")} value={d.shard.last_login ? new Date(d.shard.last_login).toLocaleString() : null} />
                     <Row label={tr("DebugInfoPage.guildsOnShard")} value={d.shard.guild_count?.toLocaleString()} />
                   </div>
@@ -437,24 +452,24 @@ export default function DebugInfoPage() {
                 <Section title={tr("DebugInfoPage.premiumStatus")} icon={<Crown size={16} />} badge={d.premium.is_active ? tr("DebugInfoPage.active") : d.premium.premium_until ? tr("DebugInfoPage.expired") : tr("DebugInfoPage.none")}>
                   <Row label={tr("DebugInfoPage.status")} value={
                     d.premium.is_active
-                      ? <span className="text-green-400">Active</span>
+                      ? <span className="text-green-400">{tr("DebugInfoPage.active")}</span>
                       : d.premium.premium_until
-                        ? <span className="text-red-400">Expired</span>
-                        : <span className="text-gray-500">Never activated</span>
+                        ? <span className="text-red-400">{tr("DebugInfoPage.expired")}</span>
+                        : <span className="text-gray-500">{tr("DebugInfoPage.neverActivated")}</span>
                   } />
                   {d.premium.premium_since && <Row label={tr("DebugInfoPage.since2")} value={new Date(d.premium.premium_since).toLocaleString()} />}
                   {d.premium.premium_until && <Row label={tr("DebugInfoPage.until")} value={new Date(d.premium.premium_until).toLocaleString()} />}
                   {d.premium.custom_skin_id && <Row label={tr("DebugInfoPage.customSkinId")} value={d.premium.custom_skin_id} mono />}
                   {d.premium.subscriptions?.map((sub: any) => (
-                    <Row key={sub.id} label={`Subscription (${sub.plan})`} value={`${sub.status} — by user ${sub.userid}`} />
+                    <Row key={sub.id} label={tr("DebugInfoPage.subscriptionPlan", { plan: sub.plan })} value={tr("DebugInfoPage.subscriptionStatusByUser", { status: sub.status, userid: sub.userid })} />
                   ))}
                   {d.premium.lionheart?.map((lh: any, i: number) => (
-                    <Row key={i} label={tr("DebugInfoPage.lionheartContributor")} value={`User ${lh.userid}`} />
+                    <Row key={i} label={tr("DebugInfoPage.lionheartContributor")} value={tr("DebugInfoPage.userWithId", { userid: lh.userid })} />
                   ))}
                 </Section>
 
                 {/* 3. Bot Permissions */}
-                <Section title={tr("DebugInfoPage.botPermissions")} icon={<Shield size={16} />} badge={permBits !== null ? Object.entries(PERM_FLAGS).filter(([, { bit }]) => !hasPerm(bit)).length === 0 ? tr("DebugInfoPage.allOk") : `${Object.entries(PERM_FLAGS).filter(([, { bit }]) => !hasPerm(bit)).length} missing` : "?"}>
+                <Section title={tr("DebugInfoPage.botPermissions")} icon={<Shield size={16} />} badge={permBits !== null ? Object.entries(PERM_FLAGS).filter(([, { bit }]) => !hasPerm(bit)).length === 0 ? tr("DebugInfoPage.allOk") : tr("DebugInfoPage.missingCount", { count: Object.entries(PERM_FLAGS).filter(([, { bit }]) => !hasPerm(bit)).length }) : "?"}>
                   {permBits !== null ? (
                     <div className="space-y-0.5 pt-2">
                       {Object.entries(PERM_FLAGS).map(([name, { bit, features }]) => (
@@ -470,14 +485,14 @@ export default function DebugInfoPage() {
                 <Section title={tr("DebugInfoPage.quickStats")} icon={<Zap size={16} />}>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
                     {[
-                      { label: "Members", value: d.stats.members },
-                      { label: "Timers", value: d.stats.timers },
-                      { label: "Ongoing Sessions", value: d.stats.ongoing_sessions },
-                      { label: "Active Rooms", value: d.stats.active_rooms },
-                      { label: "Open Tickets", value: d.stats.open_tickets },
-                      { label: "Active Stickies", value: d.stats.active_stickies },
-                      { label: "Role Menus", value: d.stats.role_menus },
-                      { label: "Tracked Channels", value: d.stats.tracked_channels },
+                      { label: tr("DebugInfoPage.stats.members"), value: d.stats.members },
+                      { label: tr("DebugInfoPage.stats.timers"), value: d.stats.timers },
+                      { label: tr("DebugInfoPage.stats.ongoingSessions"), value: d.stats.ongoing_sessions },
+                      { label: tr("DebugInfoPage.stats.activeRooms"), value: d.stats.active_rooms },
+                      { label: tr("DebugInfoPage.stats.openTickets"), value: d.stats.open_tickets },
+                      { label: tr("DebugInfoPage.stats.activeStickies"), value: d.stats.active_stickies },
+                      { label: tr("DebugInfoPage.stats.roleMenus"), value: d.stats.role_menus },
+                      { label: tr("DebugInfoPage.stats.trackedChannels"), value: d.stats.tracked_channels },
                     ].map(s => (
                       <div key={s.label} className="bg-gray-700/30 rounded px-3 py-2 text-center">
                         <div className="text-lg font-semibold text-gray-100">{s.value?.toLocaleString()}</div>
@@ -491,41 +506,41 @@ export default function DebugInfoPage() {
                 <Section title={tr("DebugInfoPage.configuredChannels")} icon={<Eye size={16} />}>
                   <div className="pt-2 space-y-1">
                     {([
-                      ["Event Log", d.channels.event_log_channel],
-                      ["Mod Log", d.channels.mod_log_channel],
-                      ["Alert", d.channels.alert_channel],
-                      ["Greeting", d.channels.greeting_channel],
-                      ["Pomodoro", d.channels.pomodoro_channel],
-                      ["Rank Announcements", d.channels.rank_channel],
-                      ["Private Rooms Category", d.channels.renting_category],
-                      ["LionGotchi Drops", d.channels.lg_drop_channel],
-                      ["Accountability Category", d.channels.accountability_category],
-                      ["Accountability Lobby", d.channels.accountability_lobby],
-                      ["Schedule Lobby", d.channels.schedule_lobby],
-                      ["Schedule Room", d.channels.schedule_room],
+                      [tr("DebugInfoPage.channelLabels.eventLog"), d.channels.event_log_channel],
+                      [tr("DebugInfoPage.channelLabels.modLog"), d.channels.mod_log_channel],
+                      [tr("DebugInfoPage.channelLabels.alert"), d.channels.alert_channel],
+                      [tr("DebugInfoPage.channelLabels.greeting"), d.channels.greeting_channel],
+                      [tr("DebugInfoPage.channelLabels.pomodoro"), d.channels.pomodoro_channel],
+                      [tr("DebugInfoPage.channelLabels.rankAnnouncements"), d.channels.rank_channel],
+                      [tr("DebugInfoPage.channelLabels.privateRoomsCategory"), d.channels.renting_category],
+                      [tr("DebugInfoPage.channelLabels.liongotchiDrops"), d.channels.lg_drop_channel],
+                      [tr("DebugInfoPage.channelLabels.accountabilityCategory"), d.channels.accountability_category],
+                      [tr("DebugInfoPage.channelLabels.accountabilityLobby"), d.channels.accountability_lobby],
+                      [tr("DebugInfoPage.channelLabels.scheduleLobby"), d.channels.schedule_lobby],
+                      [tr("DebugInfoPage.channelLabels.scheduleRoom"), d.channels.schedule_room],
                     ] as [string, string | null][]).map(([label, id]) => (
                       <Row key={label} label={label} value={<IdVal id={id} name={chName(id)} prefix="#" />} />
                     ))}
                     {d.channels.tracked?.length > 0 && (
-                      <Row label={`Tracked Voice (${d.channels.tracked.length})`} value={<IdList ids={d.channels.tracked.map((c: any) => c.channelid)} names={channelMap} prefix="#" />} />
+                      <Row label={tr("DebugInfoPage.trackedVoiceCount", { count: d.channels.tracked.length })} value={<IdList ids={d.channels.tracked.map((c: any) => c.channelid)} names={channelMap} prefix="#" />} />
                     )}
                     {d.channels.untracked_text?.length > 0 && (
-                      <Row label={`Untracked Text (${d.channels.untracked_text.length})`} value={<IdList ids={d.channels.untracked_text} names={channelMap} prefix="#" />} />
+                      <Row label={tr("DebugInfoPage.untrackedTextCount", { count: d.channels.untracked_text.length })} value={<IdList ids={d.channels.untracked_text} names={channelMap} prefix="#" />} />
                     )}
                     {d.channels.untracked_voice?.length > 0 && (
-                      <Row label={`Untracked Voice (${d.channels.untracked_voice.length})`} value={<IdList ids={d.channels.untracked_voice} names={channelMap} prefix="#" />} />
+                      <Row label={tr("DebugInfoPage.untrackedVoiceCount", { count: d.channels.untracked_voice.length })} value={<IdList ids={d.channels.untracked_voice} names={channelMap} prefix="#" />} />
                     )}
                     {d.channels.video?.length > 0 && (
-                      <Row label={`Video Channels (${d.channels.video.length})`} value={<IdList ids={d.channels.video} names={channelMap} prefix="#" />} />
+                      <Row label={tr("DebugInfoPage.videoChannelsCount", { count: d.channels.video.length })} value={<IdList ids={d.channels.video} names={channelMap} prefix="#" />} />
                     )}
                     {d.channels.tasklist?.length > 0 && (
-                      <Row label={`Tasklist Channels (${d.channels.tasklist.length})`} value={<IdList ids={d.channels.tasklist} names={channelMap} prefix="#" />} />
+                      <Row label={tr("DebugInfoPage.tasklistChannelsCount", { count: d.channels.tasklist.length })} value={<IdList ids={d.channels.tasklist} names={channelMap} prefix="#" />} />
                     )}
                     {d.channels.workout?.length > 0 && (
-                      <Row label={`Workout Channels (${d.channels.workout.length})`} value={<IdList ids={d.channels.workout} names={channelMap} prefix="#" />} />
+                      <Row label={tr("DebugInfoPage.workoutChannelsCount", { count: d.channels.workout.length })} value={<IdList ids={d.channels.workout} names={channelMap} prefix="#" />} />
                     )}
                     {d.channels.schedule_extra?.length > 0 && (
-                      <Row label={`Schedule Extra (${d.channels.schedule_extra.length})`} value={<IdList ids={d.channels.schedule_extra} names={channelMap} prefix="#" />} />
+                      <Row label={tr("DebugInfoPage.scheduleExtraCount", { count: d.channels.schedule_extra.length })} value={<IdList ids={d.channels.schedule_extra} names={channelMap} prefix="#" />} />
                     )}
                   </div>
                 </Section>
@@ -534,22 +549,22 @@ export default function DebugInfoPage() {
                 <Section title={tr("DebugInfoPage.configuredRoles")} icon={<Shield size={16} />}>
                   <div className="pt-2 space-y-1">
                     {([
-                      ["Admin Role", d.roles.admin_role],
-                      ["Mod Role", d.roles.mod_role],
-                      ["Study Ban Role", d.roles.studyban_role],
-                      ["Renting Role", d.roles.renting_role],
-                      ["LionGotchi Activity", d.roles.lg_activity_role],
-                      ["Focus Role", d.roles.focus_role],
-                      ["Schedule Blacklist", d.roles.schedule_blacklist_role],
+                      [tr("DebugInfoPage.roleLabels.adminRole"), d.roles.admin_role],
+                      [tr("DebugInfoPage.roleLabels.modRole"), d.roles.mod_role],
+                      [tr("DebugInfoPage.roleLabels.studyBanRole"), d.roles.studyban_role],
+                      [tr("DebugInfoPage.roleLabels.rentingRole"), d.roles.renting_role],
+                      [tr("DebugInfoPage.roleLabels.liongotchiActivity"), d.roles.lg_activity_role],
+                      [tr("DebugInfoPage.roleLabels.focusRole"), d.roles.focus_role],
+                      [tr("DebugInfoPage.roleLabels.scheduleBlacklist"), d.roles.schedule_blacklist_role],
                     ] as [string, string | null][]).map(([label, id]) => (
                       <Row key={label} label={label} value={<IdVal id={id} name={rlName(id)} prefix="@" />} />
                     ))}
-                    {d.roles.autoroles?.length > 0 && <Row label={`Auto-Roles (${d.roles.autoroles.length})`} value={<IdList ids={d.roles.autoroles} names={roleMap} prefix="@" />} />}
-                    {d.roles.bot_autoroles?.length > 0 && <Row label={`Bot Auto-Roles (${d.roles.bot_autoroles.length})`} value={<IdList ids={d.roles.bot_autoroles} names={roleMap} prefix="@" />} />}
-                    {d.roles.video_exempt?.length > 0 && <Row label={`Video Exempt (${d.roles.video_exempt.length})`} value={<IdList ids={d.roles.video_exempt} names={roleMap} prefix="@" />} />}
-                    {d.roles.leaderboard_filter?.length > 0 && <Row label={`LB Filter (${d.roles.leaderboard_filter.length})`} value={<IdList ids={d.roles.leaderboard_filter} names={roleMap} prefix="@" />} />}
-                    {d.roles.donator_roles?.length > 0 && <Row label={`Donator (${d.roles.donator_roles.length})`} value={<IdList ids={d.roles.donator_roles} names={roleMap} prefix="@" />} />}
-                    {d.roles.unranked_roles?.length > 0 && <Row label={`Unranked (${d.roles.unranked_roles.length})`} value={<IdList ids={d.roles.unranked_roles} names={roleMap} prefix="@" />} />}
+                    {d.roles.autoroles?.length > 0 && <Row label={tr("DebugInfoPage.autoRolesCount", { count: d.roles.autoroles.length })} value={<IdList ids={d.roles.autoroles} names={roleMap} prefix="@" />} />}
+                    {d.roles.bot_autoroles?.length > 0 && <Row label={tr("DebugInfoPage.botAutoRolesCount", { count: d.roles.bot_autoroles.length })} value={<IdList ids={d.roles.bot_autoroles} names={roleMap} prefix="@" />} />}
+                    {d.roles.video_exempt?.length > 0 && <Row label={tr("DebugInfoPage.videoExemptCount", { count: d.roles.video_exempt.length })} value={<IdList ids={d.roles.video_exempt} names={roleMap} prefix="@" />} />}
+                    {d.roles.leaderboard_filter?.length > 0 && <Row label={tr("DebugInfoPage.lbFilterCount", { count: d.roles.leaderboard_filter.length })} value={<IdList ids={d.roles.leaderboard_filter} names={roleMap} prefix="@" />} />}
+                    {d.roles.donator_roles?.length > 0 && <Row label={tr("DebugInfoPage.donatorCount", { count: d.roles.donator_roles.length })} value={<IdList ids={d.roles.donator_roles} names={roleMap} prefix="@" />} />}
+                    {d.roles.unranked_roles?.length > 0 && <Row label={tr("DebugInfoPage.unrankedCount", { count: d.roles.unranked_roles.length })} value={<IdList ids={d.roles.unranked_roles} names={roleMap} prefix="@" />} />}
                   </div>
                 </Section>
 
@@ -577,7 +592,7 @@ export default function DebugInfoPage() {
 
                 {/* 9. Ranks */}
                 {(d.ranks.voice?.length > 0 || d.ranks.msg?.length > 0 || d.ranks.xp?.length > 0) && (
-                  <Section title={tr("DebugInfoPage.rankConfiguration")} icon={<Trophy size={16} />} badge={`${d.ranks.voice.length + d.ranks.msg.length + d.ranks.xp.length} tiers`}>
+                  <Section title={tr("DebugInfoPage.rankConfiguration")} icon={<Trophy size={16} />} badge={tr("DebugInfoPage.tiersCount", { count: d.ranks.voice.length + d.ranks.msg.length + d.ranks.xp.length })}>
                     {["voice", "msg", "xp"].map(type => {
                       const ranks = d.ranks[type]
                       if (!ranks || ranks.length === 0) return null
@@ -608,8 +623,8 @@ export default function DebugInfoPage() {
                         <Row label={tr("DebugInfoPage.focusBreak")} value={`${t.focus_length}m / ${t.break_length}m`} />
                         {t.notification_channelid && <Row label={tr("DebugInfoPage.notificationChannel")} value={<IdVal id={t.notification_channelid} name={chName(t.notification_channelid)} prefix="#" />} />}
                         {t.manager_roleid && <Row label={tr("DebugInfoPage.managerRole")} value={<IdVal id={t.manager_roleid} name={rlName(t.manager_roleid)} prefix="@" />} />}
-                        <Row label={tr("DebugInfoPage.voiceAlerts")} value={t.voice_alerts ? "Yes" : "No"} />
-                        <Row label={tr("DebugInfoPage.autoRestart")} value={t.auto_restart ? "Yes" : "No"} />
+                        <Row label={tr("DebugInfoPage.voiceAlerts")} value={t.voice_alerts ? tr("DebugInfoPage.yes") : tr("DebugInfoPage.no")} />
+                        <Row label={tr("DebugInfoPage.autoRestart")} value={t.auto_restart ? tr("DebugInfoPage.yes") : tr("DebugInfoPage.no")} />
                       </div>
                     ))}
                   </Section>
@@ -624,10 +639,10 @@ export default function DebugInfoPage() {
                       <Row label={tr("DebugInfoPage.cost")} value={d.schedule.schedule_cost} />
                       <Row label={tr("DebugInfoPage.reward2")} value={d.schedule.reward} />
                       <Row label={tr("DebugInfoPage.bonusReward")} value={d.schedule.bonus_reward} />
-                      <Row label={tr("DebugInfoPage.minAttendance")} value={d.schedule.min_attendance ? `${d.schedule.min_attendance} min` : null} />
+                      <Row label={tr("DebugInfoPage.minAttendance")} value={d.schedule.min_attendance ? tr("DebugInfoPage.minutesShort", { value: d.schedule.min_attendance }) : null} />
                       <Row label={tr("DebugInfoPage.blacklistRole")} value={<IdVal id={d.schedule.blacklist_role} name={rlName(d.schedule.blacklist_role)} prefix="@" />} />
                       {d.schedule.extra_channels?.length > 0 && (
-                        <Row label={`Extra Channels (${d.schedule.extra_channels.length})`} value={<IdList ids={d.schedule.extra_channels} names={channelMap} prefix="#" />} />
+                        <Row label={tr("DebugInfoPage.extraChannelsCount", { count: d.schedule.extra_channels.length })} value={<IdList ids={d.schedule.extra_channels} names={channelMap} prefix="#" />} />
                       )}
                     </div>
                   </Section>
@@ -643,8 +658,8 @@ export default function DebugInfoPage() {
                         {m.messageid && <Row label={tr("DebugInfoPage.messageId")} value={m.messageid} mono />}
                         <Row label={tr("DebugInfoPage.type")} value={m.menutype} />
                         <Row label={tr("DebugInfoPage.roles")} value={m.role_count} />
-                        <Row label={tr("DebugInfoPage.enabled")} value={m.enabled ? "Yes" : "No"} />
-                        {m.event_log && <Row label={tr("DebugInfoPage.eventLog")} value="Enabled" />}
+                        <Row label={tr("DebugInfoPage.enabled")} value={m.enabled ? tr("DebugInfoPage.yes") : tr("DebugInfoPage.no")} />
+                        {m.event_log && <Row label={tr("DebugInfoPage.eventLog")} value={tr("DebugInfoPage.enabled")} />}
                       </div>
                     ))}
                   </Section>
@@ -658,7 +673,7 @@ export default function DebugInfoPage() {
                         <Row label={tr("DebugInfoPage.config")} value={`${c.config_name} (#${c.configid})`} />
                         <Row label={tr("DebugInfoPage.typeFreq")} value={`${c.lb_type} / ${c.frequency}`} />
                         <Row label={tr("DebugInfoPage.postChannel")} value={<IdVal id={c.post_channel} name={chName(c.post_channel)} prefix="#" />} />
-                        <Row label={tr("DebugInfoPage.enabled")} value={c.enabled ? "Yes" : "No"} />
+                        <Row label={tr("DebugInfoPage.enabled")} value={c.enabled ? tr("DebugInfoPage.yes") : tr("DebugInfoPage.no")} />
                         {c.last_posted_at && <Row label={tr("DebugInfoPage.lastPosted")} value={new Date(c.last_posted_at).toLocaleString()} />}
                       </div>
                     ))}
@@ -694,13 +709,13 @@ export default function DebugInfoPage() {
                         {d.ambient_sounds.configs.map((c: any) => (
                           <Row
                             key={c.bot_number}
-                            label={`Bot ${c.bot_number}`}
-                            value={`${c.sound_type || "none"} in ${chName(c.channelid) ? `#${chName(c.channelid)}` : c.channelid || "—"} (vol: ${c.volume}, ${c.status})`}
+                            label={tr("DebugInfoPage.botNumber", { number: c.bot_number })}
+                            value={tr("DebugInfoPage.soundConfigValue", { sound: c.sound_type || tr("DebugInfoPage.soundNone"), channel: chName(c.channelid) ? `#${chName(c.channelid)}` : c.channelid || "—", volume: c.volume, status: c.status })}
                             error={!!c.error_msg}
                           />
                         ))}
                         {d.ambient_sounds.configs.filter((c: any) => c.error_msg).map((c: any) => (
-                          <Row key={`err-${c.bot_number}`} label={`Bot ${c.bot_number} Error`} value={c.error_msg} error />
+                          <Row key={`err-${c.bot_number}`} label={tr("DebugInfoPage.botNumberError", { number: c.bot_number })} value={c.error_msg} error />
                         ))}
                       </div>
                     )}
@@ -712,8 +727,8 @@ export default function DebugInfoPage() {
                           return (
                             <Row
                               key={h.bot_number}
-                              label={`Bot ${h.bot_number}${h.bot_username ? ` (${h.bot_username})` : ""}`}
-                              value={ago !== null ? `${ago < 60 ? `${ago}s` : `${Math.round(ago / 60)}m`} ago (${h.guild_count} guilds)` : "Never seen"}
+                              label={h.bot_username ? tr("DebugInfoPage.botNumberWithName", { number: h.bot_number, name: h.bot_username }) : tr("DebugInfoPage.botNumber", { number: h.bot_number })}
+                              value={ago !== null ? tr("DebugInfoPage.heartbeatAgo", { time: ago < 60 ? `${ago}s` : `${Math.round(ago / 60)}m`, guilds: h.guild_count }) : tr("DebugInfoPage.neverSeen")}
                               warn={ago !== null && ago > 30}
                             />
                           )
@@ -724,7 +739,7 @@ export default function DebugInfoPage() {
                       <div className="pt-2 border-t border-gray-700/30">
                         <div className="text-xs font-medium text-gray-400 uppercase mb-1">{tr("DebugInfoPage.stickyMessages")}{d.sticky_messages.length})</div>
                         {d.sticky_messages.map((sm: any) => (
-                          <Row key={sm.stickyid} label={<IdVal id={sm.channelid} name={chName(sm.channelid)} prefix="#" /> as any} value={`${sm.enabled ? "Enabled" : "Disabled"} — every ${sm.interval_seconds}s`} />
+                          <Row key={sm.stickyid} label={<IdVal id={sm.channelid} name={chName(sm.channelid)} prefix="#" /> as any} value={tr("DebugInfoPage.stickyEveryValue", { state: sm.enabled ? tr("DebugInfoPage.enabled") : tr("DebugInfoPage.disabled"), seconds: sm.interval_seconds })} />
                         ))}
                       </div>
                     )}
@@ -735,7 +750,7 @@ export default function DebugInfoPage() {
                 {d.webhook_status?.length > 0 && (
                   <Section title={tr("DebugInfoPage.webhookStatus")} icon={<Zap size={16} />} badge={d.webhook_status.length} defaultOpen={false}>
                     {d.webhook_status.map((w: any) => (
-                      <Row key={w.channelid} label={<IdVal id={w.channelid} name={chName(w.channelid)} prefix="#" /> as any} value={`Webhook ID: ${w.webhookid}`} mono />
+                      <Row key={w.channelid} label={<IdVal id={w.channelid} name={chName(w.channelid)} prefix="#" /> as any} value={tr("DebugInfoPage.webhookId", { id: w.webhookid })} mono />
                     ))}
                   </Section>
                 )}
@@ -747,11 +762,12 @@ export default function DebugInfoPage() {
                       {d.ongoing_sessions.map((s: any, i: number) => {
                         const hours = s.start_time ? Math.round((Date.now() - new Date(s.start_time).getTime()) / 3600000 * 10) / 10 : 0
                         const stuck = hours > 24
+                        const sessionVars = { channel: chName(s.channelid) ? `#${chName(s.channelid)}` : s.channelid || "?", hours, coins: s.coins_earned }
                         return (
                           <Row
                             key={i}
-                            label={`User ${s.userid}`}
-                            value={`${chName(s.channelid) ? `#${chName(s.channelid)}` : s.channelid || "?"} — ${hours}h — ${s.coins_earned} coins${stuck ? " [STUCK?]" : ""}`}
+                            label={tr("DebugInfoPage.userWithId", { userid: s.userid })}
+                            value={stuck ? tr("DebugInfoPage.sessionValueStuck", sessionVars) : tr("DebugInfoPage.sessionValue", sessionVars)}
                             warn={stuck}
                           />
                         )

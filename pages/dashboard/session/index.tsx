@@ -37,6 +37,7 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-session.json
 import { Trans, useTranslation } from "next-i18next"
+import type { TFunction } from "i18next" // AI-MODIFIED (2026-11-03): t is passed to formatCapHours
 // --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-22) ---
@@ -191,8 +192,8 @@ export default function SessionPage() {
         body: JSON.stringify({ days }),
       })
       const result = await res.json()
-      if (!res.ok) throw new Error(result.error || "Deposit failed")
-      toast.success(`Deposited ${result.deposited} coins! (${result.newDaysRemaining} days remaining)`)
+      if (!res.ok) throw new Error(result.error || tr("SessionPage.depositFailed") /* AI-MODIFIED (2026-11-03) */)
+      toast.success(tr("SessionPage.depositedCoinsDaysRemaining", { deposited: result.deposited, days: result.newDaysRemaining })) // AI-MODIFIED (2026-11-03)
       mutate()
       setShowRoomDeposit(false)
     } catch (err: any) {
@@ -214,8 +215,8 @@ export default function SessionPage() {
         body: JSON.stringify({ amount: Math.floor(amt) }),
       })
       const result = await res.json()
-      if (!res.ok) throw new Error(result.error || "Deposit failed")
-      toast.success(`Deposited ${result.deposited} coins! (${result.newDaysRemaining} days remaining)`)
+      if (!res.ok) throw new Error(result.error || tr("SessionPage.depositFailed") /* AI-MODIFIED (2026-11-03) */)
+      toast.success(tr("SessionPage.depositedCoinsDaysRemaining", { deposited: result.deposited, days: result.newDaysRemaining })) // AI-MODIFIED (2026-11-03)
       mutate()
       setShowRoomDeposit(false)
       setDepositAmount("")
@@ -248,7 +249,7 @@ export default function SessionPage() {
         body: JSON.stringify({ name: roomNameInput.trim() }),
       })
       const d = await res.json()
-      if (!res.ok) throw new Error(d.error || "Rename failed")
+      if (!res.ok) throw new Error(d.error || tr("SessionPage.renameFailed") /* AI-MODIFIED (2026-11-03) */)
       toast.success(tr("SessionPage.roomRenamedBotWillSync"))
       setEditingRoomName(false)
       mutateRoom(); mutate()
@@ -277,7 +278,7 @@ export default function SessionPage() {
         body: JSON.stringify({ focusMinutes: timerFocus, breakMinutes: timerBreak, autoRestart: timerAutoRestart }),
       })
       const d = await res.json()
-      if (!res.ok) throw new Error(d.error || "Failed to create timer")
+      if (!res.ok) throw new Error(d.error || tr("SessionPage.failedToCreateTimer") /* AI-MODIFIED (2026-11-03) */)
       toast.success(tr("SessionPage.timerCreated"))
       setTimerCreating(false)
       mutate()
@@ -294,7 +295,7 @@ export default function SessionPage() {
         body: JSON.stringify({ focusMinutes: timerFocus, breakMinutes: timerBreak, autoRestart: timerAutoRestart }),
       })
       const d = await res.json()
-      if (!res.ok) throw new Error(d.error || "Failed to update timer")
+      if (!res.ok) throw new Error(d.error || tr("SessionPage.failedToUpdateTimer") /* AI-MODIFIED (2026-11-03) */)
       toast.success(tr("SessionPage.timerUpdated"))
       setTimerEditing(false)
       mutate()
@@ -311,7 +312,7 @@ export default function SessionPage() {
         body: JSON.stringify({ action }),
       })
       const d = await res.json()
-      if (!res.ok) throw new Error(d.error || `Failed to ${action} timer`)
+      if (!res.ok) throw new Error(d.error || (action === "start" ? tr("SessionPage.failedToStartTimer") : tr("SessionPage.failedToStopTimer")) /* AI-MODIFIED (2026-11-03) */)
       toast.success(action === "start" ? tr("SessionPage.timerStarted") : tr("SessionPage.timerStopped"))
       mutate()
     } catch (err: any) { toast.error(err.message) }
@@ -324,7 +325,7 @@ export default function SessionPage() {
     try {
       const res = await fetch(`/api/dashboard/rooms/${roomChannelId}/timer`, { method: "DELETE" })
       const d = await res.json()
-      if (!res.ok) throw new Error(d.error || "Failed to delete timer")
+      if (!res.ok) throw new Error(d.error || tr("SessionPage.failedToDeleteTimer") /* AI-MODIFIED (2026-11-03) */)
       toast.success(tr("SessionPage.timerDeleted"))
       mutate()
     } catch (err: any) { toast.error(err.message) }
@@ -408,13 +409,13 @@ export default function SessionPage() {
     if (data.pomodoro && pomRemaining >= 0) {
       const mins = Math.floor(pomRemaining / 60)
       const secs = pomRemaining % 60
-      const stage = data.pomodoro.stage === "focus" ? "Focus" : "Break"
+      const stage = data.pomodoro.stage === "focus" ? tr("SessionPage.focus") : tr("SessionPage.break") // AI-MODIFIED (2026-11-03)
       document.title = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")} ${stage} - LionBot`
     } else if (elapsed) {
-      document.title = `${elapsed} - Live Session - LionBot`
+      document.title = `${elapsed} - ${tr("SessionPage.liveSessionLionbot")}` // AI-MODIFIED (2026-11-03)
     }
-    return () => { document.title = "Live Session - LionBot" }
-  }, [data?.active, data?.pomodoro?.stage, pomRemaining, elapsed])
+    return () => { document.title = tr("SessionPage.liveSessionLionbot") } // AI-MODIFIED (2026-11-03)
+  }, [data?.active, data?.pomodoro?.stage, pomRemaining, elapsed, tr]) // AI-MODIFIED (2026-11-03): + tr (document.title text)
   // --- END AI-MODIFIED ---
 
   const setActivity = useCallback(async (tag: string | null) => {
@@ -605,8 +606,10 @@ export default function SessionPage() {
                   <PageHeader
                     title={tr("SessionPage.liveSession")}
                     breadcrumbs={[
-                      { label: "Dashboard", href: "/dashboard" },
-                      { label: "Live Session" },
+                      // --- AI-MODIFIED (2026-11-03) --- breadcrumb labels via t()
+                      { label: tr("dashboard:sidebar.sections.dashboard"), href: "/dashboard" },
+                      { label: tr("SessionPage.liveSession") },
+                      // --- END AI-MODIFIED ---
                     ]}
                     actions={
                       <div className="flex items-center gap-3">
@@ -629,14 +632,14 @@ export default function SessionPage() {
                               onClick={() => setShowRoomDeposit(!showRoomDeposit)}
                               className="px-2 py-1 rounded-lg text-xs font-medium bg-amber-600/80 text-white hover:bg-amber-500 transition-colors"
                             >
-                              Deposit
+                              {tr("SessionPage.deposit") /* AI-MODIFIED (2026-11-03) */}
                             </button>
                           </div>
                         )}
                         <Link href="/dashboard">
                           <a className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-colors"
                             onClick={() => sessionStorage.setItem("dismissed-session-redirect", "true")}>
-                            <ArrowLeft className="rtl:-scale-x-100" size={14} /> Overview
+                            <ArrowLeft className="rtl:-scale-x-100" size={14} /> {tr("SessionPage.overview") /* AI-MODIFIED (2026-11-03) */}
                           </a>
                         </Link>
                       </div>
@@ -728,7 +731,7 @@ export default function SessionPage() {
                       <Clock size={12} />
                       {data.privateRoom.daysRemaining <= 0
                         ? tr("SessionPage.yourRoomWillExpireOn")
-                        : `Your room expires in ${data.privateRoom.daysRemaining} day${data.privateRoom.daysRemaining !== 1 ? "s" : ""}. Consider depositing more coins.`
+                        : tr("SessionPage.yourRoomExpiresInDays", { count: data.privateRoom.daysRemaining }) // AI-MODIFIED (2026-11-03)
                       }
                     </div>
                   )}
@@ -1339,11 +1342,21 @@ interface CapInfo {
   resumesAt: string
 }
 
-function formatCapHours(seconds: number): string {
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: formatCapHours takes the component's t so "8 hours" comes from dashboard-session.json ("NoSession.capHours")
+// --- Original code (commented out for rollback) ---
+// function formatCapHours(seconds: number): string {
+//   const hours = seconds / 3600
+//   const rounded = Math.round(hours * 10) / 10
+//   return `${rounded % 1 === 0 ? rounded.toFixed(0) : rounded} hour${rounded === 1 ? "" : "s"}`
+// }
+// --- End original code ---
+function formatCapHours(seconds: number, t: TFunction): string {
   const hours = seconds / 3600
   const rounded = Math.round(hours * 10) / 10
-  return `${rounded % 1 === 0 ? rounded.toFixed(0) : rounded} hour${rounded === 1 ? "" : "s"}`
+  return t("NoSession.capHours", { count: rounded, value: rounded % 1 === 0 ? rounded.toFixed(0) : rounded })
 }
+// --- END AI-MODIFIED ---
 
 function NoSession({ capInfo }: { capInfo?: CapInfo[] }) {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
@@ -1369,7 +1382,7 @@ function NoSession({ capInfo }: { capInfo?: CapInfo[] }) {
             >
               <Hourglass size={18} className="text-amber-400 flex-shrink-0 mt-0.5" />
               <p className="text-sm text-amber-200/90">
-                <Trans t={t} i18nKey="NoSession.youHaveReachedSDaily" components={{ c0: <strong />, c1: <strong /> }} values={{ value: c.guildName || t("NoSession.aServer"), value2: formatCapHours(c.capSeconds), value3: new Date(c.resumesAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), value4: new Date(c.resumesAt).toLocaleDateString([], { month: "short", day: "numeric" }) }} />
+                <Trans t={t} i18nKey="NoSession.youHaveReachedSDaily" components={{ c0: <strong />, c1: <strong /> }} values={{ value: c.guildName || t("NoSession.aServer"), value2: formatCapHours(c.capSeconds, t), value3: new Date(c.resumesAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), value4: new Date(c.resumesAt).toLocaleDateString([], { month: "short", day: "numeric" }) }} />
               </p>
             </div>
           ))}

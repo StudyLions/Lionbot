@@ -61,22 +61,24 @@ interface LiveSessionData {
   }>
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: tips and sound names are translation keys (dashboard-session-focus.json, "breakTips" / "soundOptions"); shown through t()
 const BREAK_TIPS = [
-  "Stand up and stretch your shoulders",
-  "Drink a glass of water",
-  "Look at something 20 feet away for 20 seconds",
-  "Roll your neck gently side to side",
-  "Take 3 deep breaths",
-  "Wiggle your fingers and toes",
-  "Close your eyes and relax your jaw",
-  "Walk around the room for a moment",
-  "Splash cold water on your face",
-  "Do a quick shoulder roll",
-  "Stretch your wrists and forearms",
-  "Take a moment to appreciate your progress",
-  "Straighten your posture",
-  "Give your eyes a break from the screen",
-  "Hydrate -- your brain needs water to focus",
+  "breakTips.standUp",
+  "breakTips.drinkWater",
+  "breakTips.lookAway",
+  "breakTips.rollNeck",
+  "breakTips.deepBreaths",
+  "breakTips.wiggle",
+  "breakTips.relaxJaw",
+  "breakTips.walkAround",
+  "breakTips.splashWater",
+  "breakTips.shoulderRoll",
+  "breakTips.stretchWrists",
+  "breakTips.appreciateProgress",
+  "breakTips.posture",
+  "breakTips.eyeBreak",
+  "breakTips.hydrate",
 ]
 
 function useWakeLock() {
@@ -111,11 +113,12 @@ function useWakeLock() {
 }
 
 const SOUND_OPTIONS: { type: SoundType; label: string; Icon: typeof Volume2 }[] = [
-  { type: "off", label: "Off", Icon: VolumeX },
-  { type: "white", label: "White Noise", Icon: Waves },
-  { type: "brown", label: "Brown Noise", Icon: Volume2 },
-  { type: "rain", label: "Rain", Icon: CloudRain },
+  { type: "off", label: "soundOptions.off", Icon: VolumeX },
+  { type: "white", label: "soundOptions.white", Icon: Waves },
+  { type: "brown", label: "soundOptions.brown", Icon: Volume2 },
+  { type: "rain", label: "soundOptions.rain", Icon: CloudRain },
 ]
+// --- END AI-MODIFIED ---
 
 export default function FocusModePage() {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
@@ -238,12 +241,12 @@ export default function FocusModePage() {
     if (stage && remaining >= 0) {
       const mins = Math.floor(remaining / 60)
       const secs = remaining % 60
-      document.title = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")} - ${stage === "focus" ? "Focus" : "Break"}`
+      document.title = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")} - ${stage === "focus" ? t("FocusModePage.focus") : t("FocusModePage.break")}`
     } else if (elapsed && data?.active && !data?.pomodoro) {
-      document.title = `${elapsed} - Study Session`
+      document.title = `${elapsed} - ${t("FocusModePage.studySession")}`
     }
     return () => { document.title = "LionBot" }
-  }, [remaining, stage, elapsed, data?.active, data?.pomodoro])
+  }, [remaining, stage, elapsed, data?.active, data?.pomodoro, t]) // AI-MODIFIED (2026-11-03): + t (document.title text)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -456,12 +459,21 @@ export default function FocusModePage() {
     : theme.session
   // --- END AI-MODIFIED ---
 
-  pipDataRef.current = { formatted, stage: c.label, stageColor: c.stroke }
+  // --- AI-MODIFIED (2026-11-03) ---
+  // Purpose: the stage word ("FOCUS" / "BREAK" / "SESSION") comes in English from constants/TimerThemes.ts; shown through t()
+  const stageLabels: Record<string, string> = {
+    FOCUS: t("FocusModePage.stageFocus"),
+    BREAK: t("FocusModePage.stageBreak"),
+    SESSION: t("FocusModePage.stageSession"),
+  }
+  const stageLabel = stageLabels[c.label] ?? c.label
+  // --- END AI-MODIFIED ---
+  pipDataRef.current = { formatted, stage: stageLabel, stageColor: c.stroke }
 
   return (
     <>
       <Head>
-        <title>{t("FocusModePage.lionbot", { formatted, label: c.label })}</title>
+        <title>{t("FocusModePage.lionbot", { formatted, label: stageLabel })}</title>
         {/* --- AI-MODIFIED (2026-03-22) --- */}
         {/* Purpose: Add OG image meta tags for social sharing */}
         <meta property="og:image" content="https://dj03j4ltfyd6tjzw.public.blob.vercel-storage.com/og-images/dashboard-focus.png" />
@@ -733,7 +745,7 @@ export default function FocusModePage() {
           {/* Stage label */}
           <div className="text-center space-y-2">
             <p className={cn("text-sm font-bold uppercase tracking-[0.3em]", c.text)}>
-              {c.label}
+              {stageLabel}
             </p>
             {isPomodoro && data.pomodoro && (
               <>
@@ -762,7 +774,7 @@ export default function FocusModePage() {
             {/* Break wellness tip */}
             {breakTip && (
               <p className="text-xs text-cyan-400/60 italic mt-2 max-w-xs mx-auto">
-                {breakTip}
+                {t(breakTip) /* AI-MODIFIED (2026-11-03) */}
               </p>
             )}
           </div>
@@ -836,7 +848,7 @@ export default function FocusModePage() {
               >
                 {ambient.playing ? <Volume2 size={13} /> : <VolumeX size={13} />}
                 {ambient.playing
-                  ? SOUND_OPTIONS.find(s => s.type === ambient.soundType)?.label ?? t("FocusModePage.sound")
+                  ? t(SOUND_OPTIONS.find(s => s.type === ambient.soundType)?.label ?? "FocusModePage.sound") // AI-MODIFIED (2026-11-03)
                   : t("FocusModePage.ambientSound")
                 }
               </button>
@@ -864,7 +876,7 @@ export default function FocusModePage() {
                         )}
                       >
                         <Icon size={12} />
-                        {label}
+                        {t(label) /* AI-MODIFIED (2026-11-03) */}
                       </button>
                     ))}
                   </div>

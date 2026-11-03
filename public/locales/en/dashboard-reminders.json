@@ -30,7 +30,6 @@
     "minutes": "minutes",
     "hours": "hours",
     "days": "days",
-    "willRepeat": "Will repeat {{value}}",
     "saving": "Saving...",
     "updateReminder": "Update Reminder",
     "createReminder": "Create Reminder",
@@ -44,7 +43,18 @@
     "tryAdjustingYourSearchOr": "Try adjusting your search or filters.",
     "deleteReminder": "Delete reminder?",
     "thisReminderWillBePermanently": "This reminder will be permanently removed. This cannot be undone.",
-    "delete": "Delete"
+    "delete": "Delete",
+    "minimumRepeatIntervalIs10Minutes": "Minimum repeat interval is 10 minutes",
+    "timeMustBeInTheFuture": "Time must be in the future",
+    "clearedPast_one": "Cleared {{count}} past reminder",
+    "clearedPast_other": "Cleared {{count}} past reminders",
+    "filterAll": "All",
+    "filterOneTime": "One-time",
+    "filterRecurring": "Recurring",
+    "filterFailed": "Failed",
+    "dashboard": "Dashboard",
+    "youVeReachedTheMaxReminderLimit": "You've reached the {{max}}-reminder limit",
+    "clearPast": "Clear {{count}} past"
   },
   "ReminderCard": {
     "deliveryFailedDmsMayBe": "<c0>Delivery failed -- DMs may be closed</c0>",
@@ -53,5 +63,77 @@
     "created": "Created {{value}}",
     "edit": "Edit",
     "delete": "Delete"
+  },
+  "formatInterval": {
+    "everyDays_one": "Every {{count}} day",
+    "everyDays_other": "Every {{count}} days",
+    "everyHours_one": "Every {{count}} hour",
+    "everyHours_other": "Every {{count}} hours",
+    "everyMinutes_one": "Every {{count}} minute",
+    "everyMinutes_other": "Every {{count}} minutes",
+    "repeatDays_one": "Will repeat every {{count}} day",
+    "repeatDays_other": "Will repeat every {{count}} days",
+    "repeatHours_one": "Will repeat every {{count}} hour",
+    "repeatHours_other": "Will repeat every {{count}} hours",
+    "repeatMinutes_one": "Will repeat every {{count}} minute",
+    "repeatMinutes_other": "Will repeat every {{count}} minutes"
+  },
+  "relativeTime": {
+    "inLessThanAMinute": "in less than a minute",
+    "justNow": "just now",
+    "inMinutes": "in {{count}}m",
+    "minutesAgo": "{{count}}m ago",
+    "inHoursMinutes": "in {{hours}}h {{minutes}}m",
+    "hoursMinutesAgo": "{{hours}}h {{minutes}}m ago",
+    "inHours": "in {{count}}h",
+    "hoursAgo": "{{count}}h ago",
+    "inDays_one": "in {{count}} day",
+    "inDays_other": "in {{count}} days",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "inMonths_one": "in {{count}} month",
+    "inMonths_other": "in {{count}} months",
+    "monthsAgo_one": "{{count}} month ago",
+    "monthsAgo_other": "{{count}} months ago"
+  },
+  "bucketLabels": {
+    "overdue": "Overdue",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "thisWeek": "This Week",
+    "later": "Later"
+  },
+  "getQuickPresets": {
+    "in30Min": "In 30 min",
+    "in1Hour": "In 1 hour",
+    "in3Hours": "In 3 hours",
+    "tomorrow9Am": "Tomorrow 9 AM",
+    "tomorrow6Pm": "Tomorrow 6 PM"
+  },
+  "MiniCalendar": {
+    "monthYear": "{{month}} {{year}}",
+    "months": {
+      "january": "January",
+      "february": "February",
+      "march": "March",
+      "april": "April",
+      "may": "May",
+      "june": "June",
+      "july": "July",
+      "august": "August",
+      "september": "September",
+      "october": "October",
+      "november": "November",
+      "december": "December"
+    },
+    "weekdays": {
+      "su": "Su",
+      "mo": "Mo",
+      "tu": "Tu",
+      "we": "We",
+      "th": "Th",
+      "fr": "Fr",
+      "sa": "Sa"
+    }
   }
 }

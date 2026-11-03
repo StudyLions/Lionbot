@@ -25,6 +25,7 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-tasks.json
 import { Trans, useTranslation } from "next-i18next"
+import type { TFunction } from "i18next" // AI-MODIFIED (2026-11-03): t is passed to timeAgo
 // --- END AI-MODIFIED ---
 
 // --- Types ---
@@ -54,19 +55,37 @@ const MILESTONES = [10, 25, 50, 100, 250, 500, 1000]
 
 // --- Helpers ---
 
-function timeAgo(dateStr: string | null): string {
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: timeAgo takes the component's t so "just now", "5m ago" ... come from dashboard-tasks.json ("timeAgo")
+// --- Original code (commented out for rollback) ---
+// function timeAgo(dateStr: string | null): string {
+//   if (!dateStr) return ""
+//   const diff = Date.now() - new Date(dateStr).getTime()
+//   const mins = Math.floor(diff / 60000)
+//   if (mins < 1) return "just now"
+//   if (mins < 60) return `${mins}m ago`
+//   const hours = Math.floor(mins / 60)
+//   if (hours < 24) return `${hours}h ago`
+//   const days = Math.floor(hours / 24)
+//   if (days === 1) return "yesterday"
+//   if (days < 30) return `${days}d ago`
+//   return `${Math.floor(days / 30)}mo ago`
+// }
+// --- End original code ---
+function timeAgo(dateStr: string | null, t: TFunction): string {
   if (!dateStr) return ""
   const diff = Date.now() - new Date(dateStr).getTime()
   const mins = Math.floor(diff / 60000)
-  if (mins < 1) return "just now"
-  if (mins < 60) return `${mins}m ago`
+  if (mins < 1) return t("timeAgo.justNow")
+  if (mins < 60) return t("timeAgo.minutesAgo", { count: mins })
   const hours = Math.floor(mins / 60)
-  if (hours < 24) return `${hours}h ago`
+  if (hours < 24) return t("timeAgo.hoursAgo", { count: hours })
   const days = Math.floor(hours / 24)
-  if (days === 1) return "yesterday"
-  if (days < 30) return `${days}d ago`
-  return `${Math.floor(days / 30)}mo ago`
+  if (days === 1) return t("timeAgo.yesterday")
+  if (days < 30) return t("timeAgo.daysAgo", { count: days })
+  return t("timeAgo.monthsAgo", { count: Math.floor(days / 30) })
 }
+// --- END AI-MODIFIED ---
 
 // --- Main Component ---
 
@@ -179,7 +198,7 @@ export default function TasksPage() {
         const data = await res.json()
         mutate()
         if (data.cascadedCount > 0) {
-          toast.success(`${completed ? "Completed" : "Uncompleted"} task + ${data.cascadedCount} subtask${data.cascadedCount > 1 ? "s" : ""}`)
+          toast.success(completed ? tr("TasksPage.completedTaskSubtasks", { count: data.cascadedCount }) : tr("TasksPage.uncompletedTaskSubtasks", { count: data.cascadedCount })) // AI-MODIFIED (2026-11-03)
         }
       } else {
         toast.error(tr("TasksPage.failedToUpdateTask"))
@@ -242,7 +261,7 @@ export default function TasksPage() {
       if (res.ok) {
         const data = await res.json()
         mutate()
-        toast.success(`Cleared ${data.deletedCount} completed task${data.deletedCount !== 1 ? "s" : ""}`)
+        toast.success(tr("TasksPage.clearedCompletedTasks", { count: data.deletedCount })) // AI-MODIFIED (2026-11-03)
       } else {
         toast.error(tr("TasksPage.failedToClearTasks"))
       }
@@ -263,7 +282,7 @@ export default function TasksPage() {
       if (res.ok) {
         const data = await res.json()
         mutate()
-        toast.success(`Deleted ${data.deletedCount} task${data.deletedCount !== 1 ? "s" : ""}`)
+        toast.success(tr("TasksPage.deletedTasks", { count: data.deletedCount })) // AI-MODIFIED (2026-11-03)
         setSelected(new Set())
         setSelectMode(false)
       } else {
@@ -355,8 +374,10 @@ export default function TasksPage() {
                 title={tr("TasksPage.tasks")}
                 description={tr("TasksPage.trackYourTasksAndMark")}
                 breadcrumbs={[
-                  { label: "Dashboard", href: "/dashboard" },
-                  { label: "Tasks" },
+                  // --- AI-MODIFIED (2026-11-03) --- breadcrumb labels via t()
+                  { label: tr("dashboard:sidebar.sections.dashboard"), href: "/dashboard" },
+                  { label: tr("TasksPage.tasks") },
+                  // --- END AI-MODIFIED ---
                 ]}
               />
               {/* --- END AI-REPLACED --- */}
@@ -434,9 +455,11 @@ export default function TasksPage() {
                     --- End original code --- */}
                 <TabBar
                   tabs={[
-                    { key: "all", label: "All", count: tasks.length },
-                    { key: "active", label: "Active", count: activeTasks.length },
-                    { key: "completed", label: "Done", count: completedTasks.length },
+                    // --- AI-MODIFIED (2026-11-03) --- tab labels via t()
+                    { key: "all", label: tr("TasksPage.all"), count: tasks.length },
+                    { key: "active", label: tr("TasksPage.active"), count: activeTasks.length },
+                    { key: "completed", label: tr("TasksPage.done"), count: completedTasks.length },
+                    // --- END AI-MODIFIED ---
                   ]}
                   active={filter}
                   onChange={(k) => setFilter(k as FilterTab)}
@@ -729,7 +752,7 @@ export default function TasksPage() {
           onConfirm={confirmDelete}
           onCancel={() => setDeleteTarget(null)}
           title={tr("TasksPage.deleteTask")}
-          message={deleteTarget ? `Are you sure you want to delete "${deleteTarget.content}"?` : ""}
+          message={deleteTarget ? tr("TasksPage.areYouSureYouWantTo", { content: deleteTarget.content }) : "" /* AI-MODIFIED (2026-11-03) */}
           confirmLabel={tr("TasksPage.delete")}
           variant="danger"
           loading={deleting}
@@ -878,7 +901,7 @@ function TaskRow({
         )}
         {task.createdAt && (
           <span className="text-[10px] text-muted-foreground/40 hidden sm:inline">
-            {timeAgo(task.completedAt || task.createdAt)}
+            {timeAgo(task.completedAt || task.createdAt, t) /* AI-MODIFIED (2026-11-03) */}
           </span>
         )}
       </div>

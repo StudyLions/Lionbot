@@ -30,6 +30,7 @@ import {
 } from "lucide-react"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-anki.json
 import { useTranslation } from "next-i18next"
+import type { TFunction } from "i18next" // AI-MODIFIED (2026-11-03): t is passed to formatRelative
 // --- END AI-MODIFIED ---
 
 interface DeviceRow {
@@ -44,20 +45,39 @@ interface DeviceRow {
   revoked_reason: string | null
 }
 
-function formatRelative(iso: string): string {
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: formatRelative takes the component's t so "just now", "5 min ago" ... come from dashboard-anki.json ("relativeTime")
+// --- Original code (commented out for rollback) ---
+// function formatRelative(iso: string): string {
+//   const ms = Date.now() - new Date(iso).getTime()
+//   if (ms < 60_000) return "just now"
+//   const min = Math.floor(ms / 60_000)
+//   if (min < 60) return `${min} min ago`
+//   const hr = Math.floor(min / 60)
+//   if (hr < 24) return `${hr} hour${hr === 1 ? "" : "s"} ago`
+//   const day = Math.floor(hr / 24)
+//   if (day < 30) return `${day} day${day === 1 ? "" : "s"} ago`
+//   const mo = Math.floor(day / 30)
+//   if (mo < 12) return `${mo} month${mo === 1 ? "" : "s"} ago`
+//   const yr = Math.floor(mo / 12)
+//   return `${yr} year${yr === 1 ? "" : "s"} ago`
+// }
+// --- End original code ---
+function formatRelative(iso: string, t: TFunction): string {
   const ms = Date.now() - new Date(iso).getTime()
-  if (ms < 60_000) return "just now"
+  if (ms < 60_000) return t("relativeTime.justNow")
   const min = Math.floor(ms / 60_000)
-  if (min < 60) return `${min} min ago`
+  if (min < 60) return t("relativeTime.minutesAgo", { count: min })
   const hr = Math.floor(min / 60)
-  if (hr < 24) return `${hr} hour${hr === 1 ? "" : "s"} ago`
+  if (hr < 24) return t("relativeTime.hoursAgo", { count: hr })
   const day = Math.floor(hr / 24)
-  if (day < 30) return `${day} day${day === 1 ? "" : "s"} ago`
+  if (day < 30) return t("relativeTime.daysAgo", { count: day })
   const mo = Math.floor(day / 30)
-  if (mo < 12) return `${mo} month${mo === 1 ? "" : "s"} ago`
+  if (mo < 12) return t("relativeTime.monthsAgo", { count: mo })
   const yr = Math.floor(mo / 12)
-  return `${yr} year${yr === 1 ? "" : "s"} ago`
+  return t("relativeTime.yearsAgo", { count: yr })
 }
+// --- END AI-MODIFIED ---
 
 interface AnkiSummary {
   stats: {
@@ -147,11 +167,11 @@ function PageInner() {
     setLoadError(null)
     try {
       const dRes = await fetch("/api/anki/devices")
-      if (!dRes.ok) throw new Error("Failed to load devices")
+      if (!dRes.ok) throw new Error(t("PageInner.failedToLoadDevices")) // AI-MODIFIED (2026-11-03)
       const dData = await dRes.json()
       setDevices(dData.devices)
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to load"
+      const msg = err instanceof Error ? err.message : t("PageInner.failedToLoad") /* AI-MODIFIED (2026-11-03) */
       setLoadError(msg)
     }
     // Summary (review stats + LionGotchi) is best-effort — it must never block
@@ -210,7 +230,7 @@ function PageInner() {
   }
 
   async function onRename(deviceId: string, currentName: string) {
-    const next = prompt("Rename this device", currentName)
+    const next = prompt(t("PageInner.renameThisDevice"), currentName) /* AI-MODIFIED (2026-11-03) */
     if (!next || next === currentName) return
     setBusy(deviceId)
     try {
@@ -352,17 +372,17 @@ function PageInner() {
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {t("PageInner.paired", { value: formatRelative(d.created_at) })}
+                    {t("PageInner.paired", { value: formatRelative(d.created_at, t) })}
                     {d.revoked_at ? (
                       <>
-                        {" "}{t("PageInner.revoked2", { value: formatRelative(d.revoked_at) })}
+                        {" "}{t("PageInner.revoked2", { value: formatRelative(d.revoked_at, t) })}
                         {d.revoked_reason && (
                           <span className="italic"> ({d.revoked_reason})</span>
                         )}
                       </>
                     ) : (
                       <>
-                        {" "}{t("PageInner.lastSeen", { value: formatRelative(d.last_seen_at) })}
+                        {" "}{t("PageInner.lastSeen", { value: formatRelative(d.last_seen_at, t) })}
                       </>
                     )}
                   </p>

@@ -32,72 +32,26 @@ export type JargonTerm =
   | "lobby"
   | "mention"
 
+// --- AI-MODIFIED (2026-11-03) --- title/body are translation keys (server-overview.json "JargonTip.terms"), translated where rendered
 const DEFINITIONS: Record<JargonTerm, { title: string; body: string }> = {
-  channel: {
-    title: "Channel",
-    body: "A room inside a Discord server where messages are sent. Either text or voice.",
-  },
-  category: {
-    title: "Category",
-    body: "A folder that groups several channels together in the sidebar.",
-  },
-  role: {
-    title: "Role",
-    body: "A label you give members. Used for permissions, colours and rank ladders.",
-  },
-  permission: {
-    title: "Permission",
-    body: "Something a member or the bot is allowed to do (like send messages).",
-  },
-  dm: {
-    title: "DM",
-    body: "A private message sent to one person, outside any server.",
-  },
-  embed: {
-    title: "Embed",
-    body: "A formatted message box with a coloured stripe \u2014 what bots usually post.",
-  },
-  webhook: {
-    title: "Webhook",
-    body: "A way for the bot to post to a channel using a custom name and avatar.",
-  },
-  xp: {
-    title: "XP",
-    body: "Experience points. Earned from voice activity. Drives ranks.",
-  },
-  lioncoin: {
-    title: "LionCoin",
-    body: "The bot's currency. Spent in the server shop and on accountability bookings.",
-  },
-  pomodoro: {
-    title: "Pomodoro",
-    body: "A focus technique: work for 25 min, break for 5. The bot runs the timer.",
-  },
-  rank: {
-    title: "Rank",
-    body: "A level a member reaches as they earn XP. Each rank is a role you set up.",
-  },
-  untracked_channel: {
-    title: "Untracked channel",
-    body: "A channel where time spent doesn't count toward XP.",
-  },
-  autorole: {
-    title: "Autorole",
-    body: "A role given automatically when someone joins or hits a level.",
-  },
-  voice_category: {
-    title: "Voice category",
-    body: "A category whose channels are voice channels.",
-  },
-  lobby: {
-    title: "Lobby",
-    body: "A waiting voice channel members join before being moved into a session.",
-  },
-  mention: {
-    title: "Mention",
-    body: "An @notification that pings a person or role.",
-  },
+  channel: { title: "JargonTip.terms.channel.title", body: "JargonTip.terms.channel.body" },
+  category: { title: "JargonTip.terms.category.title", body: "JargonTip.terms.category.body" },
+  role: { title: "JargonTip.terms.role.title", body: "JargonTip.terms.role.body" },
+  permission: { title: "JargonTip.terms.permission.title", body: "JargonTip.terms.permission.body" },
+  dm: { title: "JargonTip.terms.dm.title", body: "JargonTip.terms.dm.body" },
+  embed: { title: "JargonTip.terms.embed.title", body: "JargonTip.terms.embed.body" },
+  webhook: { title: "JargonTip.terms.webhook.title", body: "JargonTip.terms.webhook.body" },
+  xp: { title: "JargonTip.terms.xp.title", body: "JargonTip.terms.xp.body" },
+  lioncoin: { title: "JargonTip.terms.lioncoin.title", body: "JargonTip.terms.lioncoin.body" },
+  pomodoro: { title: "JargonTip.terms.pomodoro.title", body: "JargonTip.terms.pomodoro.body" },
+  rank: { title: "JargonTip.terms.rank.title", body: "JargonTip.terms.rank.body" },
+  untracked_channel: { title: "JargonTip.terms.untrackedChannel.title", body: "JargonTip.terms.untrackedChannel.body" },
+  autorole: { title: "JargonTip.terms.autorole.title", body: "JargonTip.terms.autorole.body" },
+  voice_category: { title: "JargonTip.terms.voiceCategory.title", body: "JargonTip.terms.voiceCategory.body" },
+  lobby: { title: "JargonTip.terms.lobby.title", body: "JargonTip.terms.lobby.body" },
+  mention: { title: "JargonTip.terms.mention.title", body: "JargonTip.terms.mention.body" },
 }
+// --- END AI-MODIFIED ---
 
 interface Props {
   term: JargonTerm
@@ -107,7 +61,7 @@ interface Props {
 
 export default function JargonTip({ term, size = 14, className = "" }: Props) {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
-  const { t } = useTranslation("server-overview")
+  const { t, i18n } = useTranslation("server-overview")
   const [hoverOpen, setHoverOpen] = useState(false)
   const [clickOpen, setClickOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -150,7 +104,7 @@ export default function JargonTip({ term, size = 14, className = "" }: Props) {
         onBlur={() => setHoverOpen(false)}
         // 24px tap area satisfies "small inline" while keeping the icon visually 14px.
         className="inline-flex items-center justify-center w-6 h-6 -m-1 rounded-full text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label={t("JargonTip.whatSA", { title: def.title.toLowerCase() })}
+        aria-label={t("JargonTip.whatSA", { title: t(def.title).toLocaleLowerCase(i18n.language) })}
         aria-expanded={open}
         aria-describedby={open ? tipId : undefined}
       >
@@ -162,8 +116,8 @@ export default function JargonTip({ term, size = 14, className = "" }: Props) {
           role="tooltip"
           className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-60 max-w-[calc(100vw-2rem)] px-3 py-2 text-xs text-foreground/90 bg-card border border-border rounded-lg shadow-xl motion-safe:animate-fade-in"
         >
-          <div className="font-semibold text-sm mb-0.5">{def.title}</div>
-          <div className="text-foreground/80 leading-relaxed">{def.body}</div>
+          <div className="font-semibold text-sm mb-0.5">{t(def.title)}</div>
+          <div className="text-foreground/80 leading-relaxed">{t(def.body)}</div>
           <div
             aria-hidden="true"
             className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-border"

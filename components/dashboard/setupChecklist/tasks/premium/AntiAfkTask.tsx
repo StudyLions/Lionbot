@@ -44,20 +44,22 @@ const RECOMMENDED = { grace: 5 }
 // don't expose "warn" / "max_warnings" / "warning_message" here -- if
 // admins want that depth they jump to the full editor.
 type Action = "kick" | "pause" | "move_afk"
+// --- AI-MODIFIED (2026-11-03) --- title/subtitle are translation keys (server-overview.json "AntiAfkTask.actions"), translated where rendered
 const ACTION_LABELS: Record<Action, { title: string; subtitle: string }> = {
   kick: {
-    title: "Disconnect them from voice",
-    subtitle: "Frees up the slot for someone who'll actually use it.",
+    title: "AntiAfkTask.actions.kick.title",
+    subtitle: "AntiAfkTask.actions.kick.subtitle",
   },
   move_afk: {
-    title: "Move them to the AFK channel",
-    subtitle: "Quietly relocates them. Requires an AFK channel in Discord.",
+    title: "AntiAfkTask.actions.moveAfk.title",
+    subtitle: "AntiAfkTask.actions.moveAfk.subtitle",
   },
   pause: {
-    title: "Pause their voice tracking",
-    subtitle: "Doesn't kick — just stops the clock until they engage.",
+    title: "AntiAfkTask.actions.pause.title",
+    subtitle: "AntiAfkTask.actions.pause.subtitle",
   },
 }
+// --- END AI-MODIFIED ---
 
 export default function AntiAfkTask({ guildId, open, onClose, onComplete, onSkip }: TaskComponentProps) {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
@@ -157,7 +159,7 @@ export default function AntiAfkTask({ guildId, open, onClose, onComplete, onSkip
 
       <SettingRow
         label={t("AntiAfkTask.turnOnAntiAfk")}
-        help="When off, members can stay idle in voice forever."
+        help={t("AntiAfkTask.whenOffMembersCanStayIdle")}
       >
         <Toggle checked={draft.enabled} onChange={(v) => update("enabled", v)} disabled={saving} />
       </SettingRow>
@@ -194,9 +196,9 @@ export default function AntiAfkTask({ guildId, open, onClose, onComplete, onSkip
                         )}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-medium text-foreground">{ACTION_LABELS[opt].title}</div>
+                        <div className="text-sm font-medium text-foreground">{t(ACTION_LABELS[opt].title)}</div>
                         <div className="text-[12px] text-muted-foreground leading-relaxed">
-                          {ACTION_LABELS[opt].subtitle}
+                          {t(ACTION_LABELS[opt].subtitle)}
                           {isDisabled && (
                             <span className="block mt-0.5 text-amber-400">
                               {t("AntiAfkTask.setAnAfkChannelIn")}
@@ -213,7 +215,7 @@ export default function AntiAfkTask({ guildId, open, onClose, onComplete, onSkip
 
           <SettingRow
             label={t("AntiAfkTask.gracePeriodBeforeAction")}
-            help="How many minutes a member can be silent before Leo steps in."
+            help={t("AntiAfkTask.howManyMinutesSilent")}
             recommended={
               <RecommendedPill
                 value={RECOMMENDED.grace}
@@ -228,7 +230,7 @@ export default function AntiAfkTask({ guildId, open, onClose, onComplete, onSkip
               min={2}
               max={14}
               step={1}
-              unit="min"
+              unit={t("AntiAfkTask.unitMinutes")}
               recommended={RECOMMENDED.grace}
               label={t("AntiAfkTask.gracePeriod")}
             />

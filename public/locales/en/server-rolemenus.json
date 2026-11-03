@@ -51,6 +51,25 @@
     "deleteMenu2": "Delete Menu",
     "removeRoleFromMenu": "Remove Role from Menu",
     "thisWillRemoveFromThe": "This will remove \"{{label}}\" from the menu. Members who already have this role will keep it.",
-    "removeRole": "Remove Role"
+    "removeRole": "Remove Role",
+    "menuTypes": {
+      "reaction": {
+        "label": "Reaction",
+        "description": "Members click a reaction emoji to get the role"
+      },
+      "button": {
+        "label": "Button",
+        "description": "Members click a button to get the role"
+      },
+      "dropdown": {
+        "label": "Dropdown",
+        "description": "Members pick from a dropdown list"
+      }
+    },
+    "server": "Server",
+    "failedToCreateMenu": "Failed to create menu",
+    "failedToAddRole": "Failed to add role",
+    "maxValue": "Max: {{value}}",
+    "priceValue": "Price: {{value}}"
   }
 }

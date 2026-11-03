@@ -29,7 +29,8 @@
     "enabled": "Enabled",
     "toggleThisStickyOnOr": "Toggle this sticky on or off",
     "createSticky": "Create Sticky",
-    "saveChanges": "Save Changes"
+    "saveChanges": "Save Changes",
+    "seconds": "seconds"
   },
   "StickyMessagesPage": {
     "contentIsRequired": "Content is required",
@@ -70,6 +71,35 @@
     "areYouSureYouWant": "Are you sure you want to delete the sticky message{{value}}? The bot will stop reposting it immediately.",
     "howItWorks": "How it works",
     "whenSomeoneSendsAMessage": "When someone sends a message in a channel with a sticky, the bot deletes the old sticky and reposts it — keeping it as the last message. The interval setting controls how often it can repost (to avoid rate limits). Changes made here take effect within 5 minutes.",
-    "configurePersistentStickyMessagesFor": "Configure persistent sticky messages for your channels"
+    "configurePersistentStickyMessagesFor": "Configure persistent sticky messages for your channels",
+    "server": "Server",
+    "cancel": "Cancel",
+    "createSticky": "Create Sticky",
+    "features": {
+      "alwaysVisible": {
+        "label": "Always Visible",
+        "desc": "Your message stays as the last message in the channel, always"
+      },
+      "autoRepost": {
+        "label": "Auto-Repost",
+        "desc": "Bot detects new messages and reposts the sticky with a smart cooldown"
+      },
+      "configurableInterval": {
+        "label": "Configurable Interval",
+        "desc": "Set how often the sticky reposts — from 30 seconds to 5 minutes"
+      },
+      "richEmbeds": {
+        "label": "Rich Embeds",
+        "desc": "Custom title, color, images, and footer text — not just plain text"
+      },
+      "upToFivePerServer": {
+        "label": "Up to 5 Per Server",
+        "desc": "Rules, announcements, links, events, and more — each in its own channel"
+      },
+      "livePreview": {
+        "label": "Live Preview",
+        "desc": "See exactly how your sticky will look in Discord before saving"
+      }
+    }
   }
 }

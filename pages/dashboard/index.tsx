@@ -75,6 +75,7 @@ import { useMemo, useEffect } from "react"
 import { useRouter } from "next/router"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard-overview.json
 import { Trans, useTranslation } from "next-i18next"
+import type { TFunction } from "i18next"
 // --- END AI-MODIFIED ---
 
 // --- Types ---
@@ -175,25 +176,51 @@ const ACHIEVEMENT_ICONS: Record<string, React.ElementType> = {
   Voting: ThumbsUp,
 }
 
-function formatMinutes(minutes: number): string {
-  if (minutes < 60) return `${minutes}m`
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: helpers that returned English now take the translate function `t` and read
+// dashboard-overview.json ("formatMinutes.*", "getGreeting.*", "timeAgo.*"). getGreeting returns the
+// whole sentence including the name ("Good morning, {{name}}!") instead of gluing pieces together.
+// --- Original code (commented out for rollback) ---
+// function formatMinutes(minutes: number): string {
+//   if (minutes < 60) return `${minutes}m`
+//   const h = Math.floor(minutes / 60)
+//   const m = minutes % 60
+//   return m > 0 ? `${h}h ${m}m` : `${h}h`
+// }
+//
+// function formatHours(hours: number): string {
+//   if (hours < 1) return `${Math.round(hours * 60)}m`
+//   return `${Math.round(hours * 10) / 10}h`
+// }
+//
+// function getGreeting(): string {
+//   const h = new Date().getHours()
+//   if (h < 5) return "Good night"
+//   if (h < 12) return "Good morning"
+//   if (h < 17) return "Good afternoon"
+//   return "Good evening"
+// }
+// --- End original code ---
+function formatMinutes(minutes: number, t: TFunction): string {
+  if (minutes < 60) return t("formatMinutes.minutes", { value: minutes })
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
-  return m > 0 ? `${h}h ${m}m` : `${h}h`
+  return m > 0 ? t("formatMinutes.hoursMinutes", { hours: h, minutes: m }) : t("formatMinutes.hours", { value: h })
 }
 
-function formatHours(hours: number): string {
-  if (hours < 1) return `${Math.round(hours * 60)}m`
-  return `${Math.round(hours * 10) / 10}h`
+function formatHours(hours: number, t: TFunction): string {
+  if (hours < 1) return t("formatMinutes.minutes", { value: Math.round(hours * 60) })
+  return t("formatMinutes.hours", { value: Math.round(hours * 10) / 10 })
 }
 
-function getGreeting(): string {
+function getGreeting(t: TFunction, name: string): string {
   const h = new Date().getHours()
-  if (h < 5) return "Good night"
-  if (h < 12) return "Good morning"
-  if (h < 17) return "Good afternoon"
-  return "Good evening"
+  if (h < 5) return t("getGreeting.night", { name })
+  if (h < 12) return t("getGreeting.morning", { name })
+  if (h < 17) return t("getGreeting.afternoon", { name })
+  return t("getGreeting.evening", { name })
 }
+// --- END AI-MODIFIED ---
 
 function getTrend(current: number, previous: number): { pct: number; direction: "up" | "down" | "flat" } {
   if (previous === 0 && current === 0) return { pct: 0, direction: "flat" }
@@ -204,31 +231,62 @@ function getTrend(current: number, previous: number): { pct: number; direction: 
   return { pct: 0, direction: "flat" }
 }
 
-function timeAgo(dateStr: string): string {
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: timeAgo / formatRankValue take the translate function `t`; quickLinks labels are
+// translation keys (dashboard-overview.json, "quickLinks.*") translated where shown.
+// --- Original code (commented out for rollback) ---
+// function timeAgo(dateStr: string): string {
+//   const diff = Date.now() - new Date(dateStr).getTime()
+//   const mins = Math.floor(diff / 60000)
+//   if (mins < 1) return "just now"
+//   if (mins < 60) return `${mins}m ago`
+//   const hours = Math.floor(mins / 60)
+//   if (hours < 24) return `${hours}h ago`
+//   const days = Math.floor(hours / 24)
+//   if (days === 1) return "yesterday"
+//   return `${days}d ago`
+// }
+//
+// function formatRankValue(value: number, rankType: string): string {
+//   if (rankType === "VOICE") return formatMinutes(Math.round(value / 60))
+//   return value.toLocaleString()
+// }
+//
+// const quickLinks = [
+//   { href: "/dashboard/servers", label: "Servers", icon: Server },
+//   { href: "/dashboard/tasks", label: "Tasks", icon: CheckSquare },
+//   { href: "/dashboard/history", label: "History", icon: History },
+//   { href: "/dashboard/inventory", label: "Skins", icon: Palette },
+//   { href: "/dashboard/reminders", label: "Reminders", icon: Bell },
+//   { href: "/dashboard/profile", label: "Profile", icon: User },
+// ]
+// --- End original code ---
+function timeAgo(dateStr: string, t: TFunction): string {
   const diff = Date.now() - new Date(dateStr).getTime()
   const mins = Math.floor(diff / 60000)
-  if (mins < 1) return "just now"
-  if (mins < 60) return `${mins}m ago`
+  if (mins < 1) return t("timeAgo.justNow")
+  if (mins < 60) return t("timeAgo.minutesAgo", { count: mins })
   const hours = Math.floor(mins / 60)
-  if (hours < 24) return `${hours}h ago`
+  if (hours < 24) return t("timeAgo.hoursAgo", { count: hours })
   const days = Math.floor(hours / 24)
-  if (days === 1) return "yesterday"
-  return `${days}d ago`
+  if (days === 1) return t("timeAgo.yesterday")
+  return t("timeAgo.daysAgo", { count: days })
 }
 
-function formatRankValue(value: number, rankType: string): string {
-  if (rankType === "VOICE") return formatMinutes(Math.round(value / 60))
+function formatRankValue(value: number, rankType: string, t: TFunction): string {
+  if (rankType === "VOICE") return formatMinutes(Math.round(value / 60), t)
   return value.toLocaleString()
 }
 
 const quickLinks = [
-  { href: "/dashboard/servers", label: "Servers", icon: Server },
-  { href: "/dashboard/tasks", label: "Tasks", icon: CheckSquare },
-  { href: "/dashboard/history", label: "History", icon: History },
-  { href: "/dashboard/inventory", label: "Skins", icon: Palette },
-  { href: "/dashboard/reminders", label: "Reminders", icon: Bell },
-  { href: "/dashboard/profile", label: "Profile", icon: User },
+  { href: "/dashboard/servers", label: "quickLinks.servers", icon: Server },
+  { href: "/dashboard/tasks", label: "quickLinks.tasks", icon: CheckSquare },
+  { href: "/dashboard/history", label: "quickLinks.history", icon: History },
+  { href: "/dashboard/inventory", label: "quickLinks.skins", icon: Palette },
+  { href: "/dashboard/reminders", label: "quickLinks.reminders", icon: Bell },
+  { href: "/dashboard/profile", label: "quickLinks.profile", icon: User },
 ]
+// --- END AI-MODIFIED ---
 
 // --- Stat Card ---
 
@@ -292,6 +350,9 @@ function StatCard({
 // --- Streak Calendar ---
 
 function StreakCalendar({ activeDays }: { activeDays: string[] }) {
+  // --- AI-MODIFIED (2026-11-03) --- weekday names through t()
+  const { t } = useTranslation("dashboard-overview")
+  // --- END AI-MODIFIED ---
   const now = new Date()
   const year = now.getFullYear()
   const month = now.getMonth()
@@ -307,13 +368,23 @@ function StreakCalendar({ activeDays }: { activeDays: string[] }) {
   while (days.length < totalCells) days.push(null)
 
   const activeSet = new Set(activeDays)
-  const weekDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+  // --- AI-MODIFIED (2026-11-03) ---
+  // Purpose: weekday names are translation keys (dashboard-overview.json, "StreakCalendar.weekdays.*")
+  // --- Original code (commented out for rollback) ---
+  // const weekDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+  // --- End original code ---
+  const weekDays = [
+    "StreakCalendar.weekdays.mon", "StreakCalendar.weekdays.tue", "StreakCalendar.weekdays.wed",
+    "StreakCalendar.weekdays.thu", "StreakCalendar.weekdays.fri", "StreakCalendar.weekdays.sat",
+    "StreakCalendar.weekdays.sun",
+  ]
+  // --- END AI-MODIFIED ---
 
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-7 gap-1 text-[10px] text-muted-foreground font-medium">
         {weekDays.map((d) => (
-          <div key={d} className="text-center">{d}</div>
+          <div key={d} className="text-center">{t(d)}</div>
         ))}
       </div>
       <div className="grid grid-cols-7 gap-1">
@@ -345,47 +416,65 @@ function StreakCalendar({ activeDays }: { activeDays: string[] }) {
 // --- Weekly Insight ---
 
 function WeeklyInsight({ stats, pomStats }: { stats: StatsData; pomStats: PomodoroStats | null }) {
+  // --- AI-MODIFIED (2026-11-03) ---
+  // Purpose: insight sentences through t() (dashboard-overview.json, "WeeklyInsight.*"), one full
+  // sentence per case with {{values}}; t added to the memo deps.
+  const { t } = useTranslation("dashboard-overview")
+  // --- Original code (commented out for rollback) ---
+  // text: `You studied ${formatMinutes(weekDiff)} more this week than last week!`,
+  // text: `You studied ${formatMinutes(Math.abs(weekDiff))} less this week than last week. You got this!`,
+  // text: `You're on a ${stats.streaks.currentStreak}-day streak -- keep it going!`,
+  // text: `${pomStats.totalSessions} pomodoro sessions completed. ${pomStats.currentStreak > 1 ? `${pomStats.currentStreak}-day focus streak!` : ""}`,
+  // text: `Almost there! "${nearComplete.label}" is ${Math.round((nearComplete.current / nearComplete.target) * 100)}% complete.`,
+  // text: "Join voice to see your weekly insights here!",
+  // --- End original code ---
   const insights = useMemo(() => {
     const list: { text: string; icon: React.ElementType }[] = []
     const weekDiff = stats.studyTime.thisWeekMinutes - stats.studyTime.lastWeekMinutes
     if (weekDiff > 0) {
       list.push({
-        text: `You studied ${formatMinutes(weekDiff)} more this week than last week!`,
+        text: t("WeeklyInsight.studiedMore", { time: formatMinutes(weekDiff, t) }),
         icon: TrendingUp,
       })
     } else if (weekDiff < 0) {
       list.push({
-        text: `You studied ${formatMinutes(Math.abs(weekDiff))} less this week than last week. You got this!`,
+        text: t("WeeklyInsight.studiedLess", { time: formatMinutes(Math.abs(weekDiff), t) }),
         icon: Lightbulb,
       })
     }
     if (stats.streaks.currentStreak >= 2) {
       list.push({
-        text: `You're on a ${stats.streaks.currentStreak}-day streak -- keep it going!`,
+        text: t("WeeklyInsight.dayStreak", { count: stats.streaks.currentStreak }),
         icon: Flame,
       })
     }
     if (pomStats && pomStats.totalSessions > 0) {
       list.push({
-        text: `${pomStats.totalSessions} pomodoro sessions completed. ${pomStats.currentStreak > 1 ? `${pomStats.currentStreak}-day focus streak!` : ""}`,
+        text: pomStats.currentStreak > 1
+          ? t("WeeklyInsight.pomodoroSessionsWithStreak", { count: pomStats.totalSessions, streak: pomStats.currentStreak })
+          : t("WeeklyInsight.pomodoroSessions", { count: pomStats.totalSessions }),
         icon: Timer,
       })
     }
     const nearComplete = stats.achievements.find(a => !a.unlocked && a.current / a.target >= 0.8)
     if (nearComplete) {
       list.push({
-        text: `Almost there! "${nearComplete.label}" is ${Math.round((nearComplete.current / nearComplete.target) * 100)}% complete.`,
+        text: t("WeeklyInsight.almostThere", {
+          label: nearComplete.label,
+          percent: Math.round((nearComplete.current / nearComplete.target) * 100),
+        }),
         icon: Trophy,
       })
     }
     if (list.length === 0) {
       list.push({
-        text: "Join voice to see your weekly insights here!",
+        text: t("WeeklyInsight.joinVoiceToSeeYourWeeklyInsights"),
         icon: Lightbulb,
       })
     }
     return list
-  }, [stats, pomStats])
+  }, [stats, pomStats, t])
+  // --- END AI-MODIFIED ---
 
   const insight = insights[0]
   const InsightIcon = insight.icon
@@ -412,13 +501,16 @@ function WeeklyInsight({ stats, pomStats }: { stats: StatsData; pomStats: Pomodo
 // --- Custom chart tooltip ---
 
 function ChartTooltip({ active, payload, label }: any) {
+  // --- AI-MODIFIED (2026-11-03) --- formatMinutes needs the translate function
+  const { t } = useTranslation("dashboard-overview")
+  // --- END AI-MODIFIED ---
   if (!active || !payload?.length) return null
   return (
     <div className="bg-card border border-border rounded-lg px-3 py-2 shadow-lg">
       <p className="text-xs text-muted-foreground mb-0.5">
         {new Date(label).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}
       </p>
-      <p className="text-sm font-semibold text-foreground">{formatMinutes(payload[0].value)}</p>
+      <p className="text-sm font-semibold text-foreground">{formatMinutes(payload[0].value, t)}</p>
     </div>
   )
 }
@@ -465,7 +557,12 @@ export default function Dashboard() {
 
   const loading = meLoading || statsLoading
   const error = meError?.message ?? statsError?.message
-  const displayName = meData?.user.name || session?.user?.name || "Studier"
+  // --- AI-MODIFIED (2026-11-03) --- fallback name through t()
+  // --- Original code (commented out for rollback) ---
+  // const displayName = meData?.user.name || session?.user?.name || "Studier"
+  // --- End original code ---
+  const displayName = meData?.user.name || session?.user?.name || t("Dashboard.studier")
+  // --- END AI-MODIFIED ---
   const servers = serversData?.servers ?? []
   const ranks = rankData?.ranks ?? []
 
@@ -517,10 +614,10 @@ export default function Dashboard() {
                   </div> */}
                   {/* --- End original code --- */}
                   <PageHeader
-                    title={`${getGreeting()}, ${displayName}!`}
+                    title={getGreeting(t, displayName)}
                     description={
                       stats && stats.studyTime.todayMinutes > 0
-                        ? `You've been productive for ${formatMinutes(stats.studyTime.todayMinutes)} today`
+                        ? t("Dashboard.productiveToday", { time: formatMinutes(stats.studyTime.todayMinutes, t) })
                         : t("Dashboard.readyToBeProductive")
                     }
                     actions={
@@ -528,12 +625,12 @@ export default function Dashboard() {
                         {stats && stats.streaks.currentStreak > 0 && (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-400 text-xs font-medium">
                             <Flame size={12} />
-                            {stats.streaks.currentStreak}-day streak
+                            {t("Dashboard.streakBadge", { count: stats.streaks.currentStreak })}
                           </span>
                         )}
                         {meData?.user.firstSeen && (
                           <span className="text-xs text-muted-foreground/60">
-                            Member since {new Date(meData.user.firstSeen).toLocaleDateString(undefined, { month: "short", year: "numeric" })}
+                            {t("Dashboard.memberSince", { date: new Date(meData.user.firstSeen).toLocaleDateString(undefined, { month: "short", year: "numeric" }) })}
                           </span>
                         )}
                       </div>
@@ -550,28 +647,28 @@ export default function Dashboard() {
                     <StatCard
                       index={0}
                       label={t("Dashboard.today")}
-                      value={formatMinutes(stats?.studyTime.todayMinutes ?? 0)}
+                      value={formatMinutes(stats?.studyTime.todayMinutes ?? 0, t)}
                       icon={Sun}
                       trend={todayTrend}
                     />
                     <StatCard
                       index={1}
                       label={t("Dashboard.thisWeek")}
-                      value={formatMinutes(stats?.studyTime.thisWeekMinutes ?? 0)}
+                      value={formatMinutes(stats?.studyTime.thisWeekMinutes ?? 0, t)}
                       icon={CalendarRange}
                       trend={weekTrend}
                     />
                     <StatCard
                       index={2}
                       label={t("Dashboard.thisMonth")}
-                      value={formatMinutes(stats?.studyTime.thisMonthMinutes ?? 0)}
+                      value={formatMinutes(stats?.studyTime.thisMonthMinutes ?? 0, t)}
                       icon={Calendar}
                       trend={monthTrend}
                     />
                     <StatCard
                       index={3}
                       label={t("Dashboard.allTime")}
-                      value={formatMinutes(stats?.studyTime.allTimeMinutes ?? 0)}
+                      value={formatMinutes(stats?.studyTime.allTimeMinutes ?? 0, t)}
                       icon={InfinityIcon}
                     />
                   </div>
@@ -612,7 +709,7 @@ export default function Dashboard() {
                             />
                             <YAxis
                               tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
-                              tickFormatter={(v) => `${v}m`}
+                              tickFormatter={(v) => t("formatMinutes.minutes", { value: v })}
                               width={40}
                             />
                             <Tooltip content={<ChartTooltip />} cursor={{ fill: "hsl(var(--muted))", opacity: 0.3 }} />
@@ -759,7 +856,7 @@ export default function Dashboard() {
                                       {s.guildName || serverMatch?.guildName || t("Dashboard.unknownServer")}
                                     </p>
                                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                      <span>{formatMinutes(s.durationMinutes)}</span>
+                                      <span>{formatMinutes(s.durationMinutes, t)}</span>
                                       {hasVideo && (
                                         <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 text-[10px] font-medium">{t("Dashboard.video")}</span>
                                       )}
@@ -769,7 +866,7 @@ export default function Dashboard() {
                                     </div>
                                   </div>
                                   <span className="text-xs text-muted-foreground/60 flex-shrink-0">
-                                    {timeAgo(s.startTime)}
+                                    {timeAgo(s.startTime, t)}
                                   </span>
                                 </div>
                               )
@@ -820,7 +917,7 @@ export default function Dashboard() {
                                     )}
                                     <div className="flex-1 min-w-0">
                                       <p className="text-sm font-medium text-foreground truncate">{sv.guildName}</p>
-                                      <p className="text-xs text-muted-foreground">{t("Dashboard.studied", { value: formatHours(sv.trackedTimeHours) })}</p>
+                                      <p className="text-xs text-muted-foreground">{t("Dashboard.studied", { value: formatHours(sv.trackedTimeHours, t) })}</p>
                                     </div>
                                     <div className="flex items-center gap-1.5 flex-shrink-0">
                                       {sv.role === "admin" && (
@@ -870,7 +967,7 @@ export default function Dashboard() {
                                 </span>
                               </div>
                               <span className="text-xs text-muted-foreground">
-                                {formatRankValue(r.currentValue, r.rankType)}
+                                {formatRankValue(r.currentValue, r.rankType, t)}
                               </span>
                             </div>
                             <div className="h-2 rounded-full bg-muted overflow-hidden">
@@ -882,7 +979,7 @@ export default function Dashboard() {
                             <div className="flex justify-between text-xs text-muted-foreground">
                               <Trans t={t} i18nKey="Dashboard.toNextRank" components={{ c0: <span /> }} values={{ progress: r.progress }} />
                               {r.nextRankRequired != null && (
-                                <span>{t("Dashboard.remaining", { value: formatRankValue(r.nextRankRequired - r.currentValue, r.rankType) })}</span>
+                                <span>{t("Dashboard.remaining", { value: formatRankValue(r.nextRankRequired - r.currentValue, r.rankType, t) })}</span>
                               )}
                             </div>
                           </div>
@@ -928,7 +1025,7 @@ export default function Dashboard() {
                           <div className="p-2 rounded-lg bg-muted/50 group-hover:bg-primary/10 group-hover:text-primary transition-colors">
                             <Icon size={16} className="text-foreground/70 group-hover:text-primary transition-colors" />
                           </div>
-                          <span className="font-medium text-sm text-foreground">{label}</span>
+                          <span className="font-medium text-sm text-foreground">{t(label)}</span>
                         </div>
                       </Link>
                     ))}

@@ -38,6 +38,7 @@ import {
 } from "recharts"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-economy.json
 import { Trans, useTranslation } from "next-i18next"
+import type { TFunction } from "i18next"
 // --- END AI-MODIFIED ---
 
 // ---- Types ----
@@ -90,41 +91,43 @@ interface ServerConfig {
 
 // ---- Constants ----
 
+// --- AI-MODIFIED (2026-11-03) --- labels are translation keys (server-economy: txTypes.*, sortOptions.*); shown through t()
 const TX_TYPE_CONFIG: Record<string, { label: string; color: string; variant: "default" | "success" | "warning" | "error" | "info" | "purple" }> = {
-  VOICE_SESSION: { label: "Voice Study", color: "#22c55e", variant: "success" },
-  TEXT_SESSION: { label: "Text Activity", color: "#3b82f6", variant: "info" },
-  TASKS: { label: "Task Reward", color: "#8b5cf6", variant: "purple" },
-  SCHEDULE_BOOK: { label: "Session Booking", color: "#f59e0b", variant: "warning" },
-  SCHEDULE_REWARD: { label: "Attendance Reward", color: "#06b6d4", variant: "info" },
-  SHOP_PURCHASE: { label: "Shop Purchase", color: "#ef4444", variant: "error" },
-  TRANSFER: { label: "Member Transfer", color: "#a855f7", variant: "purple" },
-  ADMIN: { label: "Admin Action", color: "#f97316", variant: "warning" },
-  REFUND: { label: "Refund", color: "#6b7280", variant: "default" },
-  OTHER: { label: "Other", color: "#9ca3af", variant: "default" },
+  VOICE_SESSION: { label: "txTypes.voiceStudy", color: "#22c55e", variant: "success" },
+  TEXT_SESSION: { label: "txTypes.textActivity", color: "#3b82f6", variant: "info" },
+  TASKS: { label: "txTypes.taskReward", color: "#8b5cf6", variant: "purple" },
+  SCHEDULE_BOOK: { label: "txTypes.sessionBooking", color: "#f59e0b", variant: "warning" },
+  SCHEDULE_REWARD: { label: "txTypes.attendanceReward", color: "#06b6d4", variant: "info" },
+  SHOP_PURCHASE: { label: "txTypes.shopPurchase", color: "#ef4444", variant: "error" },
+  TRANSFER: { label: "txTypes.memberTransfer", color: "#a855f7", variant: "purple" },
+  ADMIN: { label: "txTypes.adminAction", color: "#f97316", variant: "warning" },
+  REFUND: { label: "txTypes.refund", color: "#6b7280", variant: "default" },
+  OTHER: { label: "txTypes.other", color: "#9ca3af", variant: "default" },
 }
 
 const CHART_COLORS = ["#22c55e", "#3b82f6", "#8b5cf6", "#f59e0b", "#ef4444", "#06b6d4", "#f97316", "#a855f7", "#6b7280"]
 
 const TX_TYPE_OPTIONS = [
-  { value: "all", label: "All Types" },
-  { value: "VOICE_SESSION", label: "Voice Study" },
-  { value: "TEXT_SESSION", label: "Text Activity" },
-  { value: "TASKS", label: "Task Reward" },
-  { value: "SHOP_PURCHASE", label: "Shop Purchase" },
-  { value: "TRANSFER", label: "Member Transfer" },
-  { value: "ADMIN", label: "Admin Action" },
-  { value: "REFUND", label: "Refund" },
-  { value: "SCHEDULE_BOOK", label: "Session Booking" },
-  { value: "SCHEDULE_REWARD", label: "Attendance Reward" },
-  { value: "OTHER", label: "Other" },
+  { value: "all", label: "txTypes.all" },
+  { value: "VOICE_SESSION", label: "txTypes.voiceStudy" },
+  { value: "TEXT_SESSION", label: "txTypes.textActivity" },
+  { value: "TASKS", label: "txTypes.taskReward" },
+  { value: "SHOP_PURCHASE", label: "txTypes.shopPurchase" },
+  { value: "TRANSFER", label: "txTypes.memberTransfer" },
+  { value: "ADMIN", label: "txTypes.adminAction" },
+  { value: "REFUND", label: "txTypes.refund" },
+  { value: "SCHEDULE_BOOK", label: "txTypes.sessionBooking" },
+  { value: "SCHEDULE_REWARD", label: "txTypes.attendanceReward" },
+  { value: "OTHER", label: "txTypes.other" },
 ]
 
 const SORT_OPTIONS = [
-  { value: "newest", label: "Newest First" },
-  { value: "oldest", label: "Oldest First" },
-  { value: "largest", label: "Largest Amount" },
-  { value: "smallest", label: "Smallest Amount" },
+  { value: "newest", label: "sortOptions.newest" },
+  { value: "oldest", label: "sortOptions.oldest" },
+  { value: "largest", label: "sortOptions.largest" },
+  { value: "smallest", label: "sortOptions.smallest" },
 ]
+// --- END AI-MODIFIED ---
 
 // ---- Helpers ----
 
@@ -132,13 +135,24 @@ function Skeleton({ className = "" }: { className?: string }) {
   return <div className={`animate-pulse bg-muted/50 rounded-lg ${className}`} />
 }
 
-function deltaPercent(current: number, previous: number): { text: string; positive: boolean } | null {
+// --- AI-MODIFIED (2026-11-03) --- "New" goes through t (the helper now receives t)
+// --- Original code (commented out for rollback) ---
+// function deltaPercent(current: number, previous: number): { text: string; positive: boolean } | null {
+//   if (previous === 0 && current === 0) return null
+//   if (previous === 0) return { text: "New", positive: current > 0 }
+//   const pct = Math.round(((current - previous) / previous) * 100)
+//   if (pct === 0) return null
+//   return { text: `${pct > 0 ? "+" : ""}${pct}%`, positive: pct > 0 }
+// }
+// --- End original code ---
+function deltaPercent(current: number, previous: number, t: TFunction): { text: string; positive: boolean } | null {
   if (previous === 0 && current === 0) return null
-  if (previous === 0) return { text: "New", positive: current > 0 }
+  if (previous === 0) return { text: t("EconomyPage.new"), positive: current > 0 }
   const pct = Math.round(((current - previous) / previous) * 100)
   if (pct === 0) return null
   return { text: `${pct > 0 ? "+" : ""}${pct}%`, positive: pct > 0 }
 }
+// --- END AI-MODIFIED ---
 
 function formatNum(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`
@@ -205,12 +219,73 @@ function ChartTooltip({ active, payload, label }: any) {
 
 // --- AI-MODIFIED (2026-03-30) ---
 // Purpose: Health tips generated client-side from combined summary + flow data
+// --- AI-MODIFIED (2026-11-03) --- tips go through t(); each tip carries a `healthy` flag so the page no longer
+// searches the English text for the words "healthy" / "balanced"
+// --- Original code (commented out for rollback) ---
+// function generateHealthTips(
+//   summary: EconomySummary | undefined,
+//   flow: EconomyFlow | undefined
+// ): string[] {
+//   if (!summary) return []
+//   const tips: string[] = []
+//   const { totalCoins, top5HolderCoins } = summary.summary
+//   const { distribution, shopAnalytics } = summary
+//   const earnedWeek = flow?.summary.coinsEarnedWeek ?? 0
+//   const spentWeek = flow?.summary.coinsSpentWeek ?? 0
+//
+//   if (totalCoins > 0 && earnedWeek > 0 && spentWeek > 0) {
+//     const ratio = earnedWeek / Math.max(spentWeek, 1)
+//     if (ratio > 3) {
+//       tips.push(`Your economy generated ${ratio.toFixed(1)}x more coins than were spent this week. Consider adding more coin sinks like shop items or increasing prices.`)
+//     } else if (ratio < 0.5 && earnedWeek > 0) {
+//       tips.push(`Members are spending more than they earn (${(1 / ratio).toFixed(1)}x). If this continues, balances will drain. Consider increasing study rewards.`)
+//     }
+//   }
+//
+//   if (totalCoins > 0 && top5HolderCoins > 0) {
+//     const top5Pct = Math.round((top5HolderCoins / totalCoins) * 100)
+//     if (top5Pct > 70) {
+//       tips.push(`The top 5 members hold ${top5Pct}% of all coins. Consider ways for newer members to earn faster, like task rewards or starting funds.`)
+//     }
+//   }
+//
+//   if (shopAnalytics.totalItems > 0 && shopAnalytics.neverPurchased > 0) {
+//     if (shopAnalytics.neverPurchased === shopAnalytics.totalItems) {
+//       tips.push(`None of your ${shopAnalytics.totalItems} shop items have been purchased. Prices may be too high, or members may not know about the shop.`)
+//     } else if (shopAnalytics.neverPurchased > shopAnalytics.totalItems / 2) {
+//       tips.push(`${shopAnalytics.neverPurchased} of ${shopAnalytics.totalItems} shop items have never been purchased. Consider lowering their prices.`)
+//     }
+//   }
+//
+//   const { activeRooms, coinsInRoomBanks } = summary.summary
+//   if (activeRooms > 0 && coinsInRoomBanks > 0 && totalCoins > 0) {
+//     const roomPct = Math.round((coinsInRoomBanks / totalCoins) * 100)
+//     if (roomPct > 20) {
+//       tips.push(`${coinsInRoomBanks.toLocaleString()} coins (${roomPct}% of circulation) are locked in room banks and not actively circulating.`)
+//     }
+//   }
+//
+//   if (distribution.zero > 0 && summary.summary.memberCount > 0) {
+//     const zeroPct = Math.round((distribution.zero / summary.summary.memberCount) * 100)
+//     if (zeroPct > 60) {
+//       tips.push(`${zeroPct}% of tracked members have zero coins. Consider increasing study rewards or adding starting funds for new members.`)
+//     }
+//   }
+//
+//   if (tips.length === 0) {
+//     tips.push("Your economy looks healthy! Coin flow is balanced and members are actively earning and spending.")
+//   }
+//
+//   return tips
+// }
+// --- End original code ---
 function generateHealthTips(
   summary: EconomySummary | undefined,
-  flow: EconomyFlow | undefined
-): string[] {
+  flow: EconomyFlow | undefined,
+  t: TFunction
+): Array<{ text: string; healthy: boolean }> {
   if (!summary) return []
-  const tips: string[] = []
+  const tips: Array<{ text: string; healthy: boolean }> = []
   const { totalCoins, top5HolderCoins } = summary.summary
   const { distribution, shopAnalytics } = summary
   const earnedWeek = flow?.summary.coinsEarnedWeek ?? 0
@@ -219,24 +294,24 @@ function generateHealthTips(
   if (totalCoins > 0 && earnedWeek > 0 && spentWeek > 0) {
     const ratio = earnedWeek / Math.max(spentWeek, 1)
     if (ratio > 3) {
-      tips.push(`Your economy generated ${ratio.toFixed(1)}x more coins than were spent this week. Consider adding more coin sinks like shop items or increasing prices.`)
+      tips.push({ text: t("EconomyPage.tipMoreEarnedThanSpent", { ratio: ratio.toFixed(1) }), healthy: false })
     } else if (ratio < 0.5 && earnedWeek > 0) {
-      tips.push(`Members are spending more than they earn (${(1 / ratio).toFixed(1)}x). If this continues, balances will drain. Consider increasing study rewards.`)
+      tips.push({ text: t("EconomyPage.tipSpendingMoreThanEarning", { ratio: (1 / ratio).toFixed(1) }), healthy: false })
     }
   }
 
   if (totalCoins > 0 && top5HolderCoins > 0) {
     const top5Pct = Math.round((top5HolderCoins / totalCoins) * 100)
     if (top5Pct > 70) {
-      tips.push(`The top 5 members hold ${top5Pct}% of all coins. Consider ways for newer members to earn faster, like task rewards or starting funds.`)
+      tips.push({ text: t("EconomyPage.tipTop5Hold", { percent: top5Pct }), healthy: false })
     }
   }
 
   if (shopAnalytics.totalItems > 0 && shopAnalytics.neverPurchased > 0) {
     if (shopAnalytics.neverPurchased === shopAnalytics.totalItems) {
-      tips.push(`None of your ${shopAnalytics.totalItems} shop items have been purchased. Prices may be too high, or members may not know about the shop.`)
+      tips.push({ text: t("EconomyPage.tipNoShopPurchases", { total: shopAnalytics.totalItems }), healthy: false })
     } else if (shopAnalytics.neverPurchased > shopAnalytics.totalItems / 2) {
-      tips.push(`${shopAnalytics.neverPurchased} of ${shopAnalytics.totalItems} shop items have never been purchased. Consider lowering their prices.`)
+      tips.push({ text: t("EconomyPage.tipShopItemsNeverPurchased", { unsold: shopAnalytics.neverPurchased, total: shopAnalytics.totalItems }), healthy: false })
     }
   }
 
@@ -244,23 +319,24 @@ function generateHealthTips(
   if (activeRooms > 0 && coinsInRoomBanks > 0 && totalCoins > 0) {
     const roomPct = Math.round((coinsInRoomBanks / totalCoins) * 100)
     if (roomPct > 20) {
-      tips.push(`${coinsInRoomBanks.toLocaleString()} coins (${roomPct}% of circulation) are locked in room banks and not actively circulating.`)
+      tips.push({ text: t("EconomyPage.tipCoinsLockedInRoomBanks", { coins: coinsInRoomBanks.toLocaleString(), percent: roomPct }), healthy: false })
     }
   }
 
   if (distribution.zero > 0 && summary.summary.memberCount > 0) {
     const zeroPct = Math.round((distribution.zero / summary.summary.memberCount) * 100)
     if (zeroPct > 60) {
-      tips.push(`${zeroPct}% of tracked members have zero coins. Consider increasing study rewards or adding starting funds for new members.`)
+      tips.push({ text: t("EconomyPage.tipZeroCoins", { percent: zeroPct }), healthy: false })
     }
   }
 
   if (tips.length === 0) {
-    tips.push("Your economy looks healthy! Coin flow is balanced and members are actively earning and spending.")
+    tips.push({ text: t("EconomyPage.tipHealthy"), healthy: true })
   }
 
   return tips
 }
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 // ---- Main Component ----
@@ -333,14 +409,14 @@ export default function EconomyPage() {
   const econKey = id && session ? `/api/dashboard/servers/${id}/economy` : null
   const { data: econData } = useDashboard(tab === "leaderboard" ? econKey : null)
 
-  const serverName = (serverData as any)?.server?.name ?? "Server"
+  const serverName = (serverData as any)?.server?.name ?? t("EconomyPage.server")
   const isAdmin = (permsData as any)?.isAdmin ?? false
 
   // --- AI-MODIFIED (2026-03-30) ---
   // Purpose: Derive combined values from the two split endpoints
   const ss = summaryData?.summary
   const fs = flowData?.summary
-  const healthTips = generateHealthTips(summaryData, flowData)
+  const healthTips = generateHealthTips(summaryData, flowData, t)
   // --- END AI-MODIFIED ---
 
   const handleTxSearch = () => { setTxSearch(txSearchInput); setTxPage(1) }
@@ -373,7 +449,7 @@ export default function EconomyPage() {
       const body: any = { operation: bulkOp, target: bulkTarget, reason: bulkReason }
       if (bulkOp !== "reset") body.amount = parseInt(bulkAmount)
       const result = await dashboardMutate("POST", `/api/dashboard/servers/${id}/economy-bulk`, body)
-      toast.success(result.message || `Operation completed for ${result.affected} members`)
+      toast.success(result.message || t("EconomyPage.operationCompletedForMembers", { affected: result.affected }))
       setBulkConfirmOpen(false)
       setBulkAmount("")
       setBulkReason("")
@@ -390,14 +466,26 @@ export default function EconomyPage() {
   }
 
   const tabs = [
-    { key: "overview" as const, label: "Overview" },
-    { key: "leaderboard" as const, label: "Leaderboard" },
-    { key: "transactions" as const, label: "Transactions" },
-    ...(isAdmin ? [{ key: "admin" as const, label: "Admin Tools" }] : []),
+    { key: "overview" as const, label: t("EconomyPage.tabOverview") },
+    { key: "leaderboard" as const, label: t("EconomyPage.tabLeaderboard") },
+    { key: "transactions" as const, label: t("EconomyPage.tabTransactions") },
+    ...(isAdmin ? [{ key: "admin" as const, label: t("EconomyPage.tabAdminTools") }] : []),
   ]
 
+  // --- AI-MODIFIED (2026-11-03) --- confirm message uses whole-sentence keys (was a template literal)
+  const bulkMembers = bulkCountData?.count?.toLocaleString() || t("EconomyPage.targetWordAll")
+  const bulkTargetWord = bulkTarget === "all" ? t("EconomyPage.targetWordAll") : bulkTarget === "active" ? t("EconomyPage.targetWordActive") : t("EconomyPage.targetWordInactive")
+  const bulkConfirmMessage =
+    bulkOp === "reset"
+      ? t("EconomyPage.confirmResetMessage", { members: bulkMembers, target: bulkTargetWord })
+      : bulkOp === "give"
+        ? t("EconomyPage.confirmGiveMessage", { amount: bulkAmount, members: bulkMembers, target: bulkTargetWord })
+        : bulkOp === "take"
+          ? t("EconomyPage.confirmTakeMessage", { amount: bulkAmount, members: bulkMembers, target: bulkTargetWord })
+          : t("EconomyPage.confirmSetMessage", { amount: bulkAmount, members: bulkMembers, target: bulkTargetWord })
+  // --- END AI-MODIFIED ---
   return (
-    <Layout SEO={{ title: `Economy - ${serverName} - LionBot`, description: t("EconomyPage.economyCommandCenter") }}>
+    <Layout SEO={{ title: t("EconomyPage.economyLionbot", { serverName }), description: t("EconomyPage.economyCommandCenter") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="moderator">
         {/* --- AI-REPLACED (2026-03-24) ---
@@ -470,14 +558,14 @@ export default function EconomyPage() {
                           icon={<TrendingUp size={18} className="text-emerald-400" />}
                           label={t("EconomyPage.earnedThisWeek")}
                           value={fs ? formatNum(fs.coinsEarnedWeek) : "..."}
-                          delta={fs ? deltaPercent(fs.coinsEarnedWeek, fs.coinsEarnedLastWeek) : undefined}
+                          delta={fs ? deltaPercent(fs.coinsEarnedWeek, fs.coinsEarnedLastWeek, t) : undefined}
                           color="text-emerald-400"
                         />
                         <StatCard
                           icon={<TrendingDown size={18} className="text-red-400" />}
                           label={t("EconomyPage.spentThisWeek")}
                           value={fs ? formatNum(fs.coinsSpentWeek) : "..."}
-                          delta={fs ? deltaPercent(fs.coinsSpentWeek, fs.coinsSpentLastWeek) : undefined}
+                          delta={fs ? deltaPercent(fs.coinsSpentWeek, fs.coinsSpentLastWeek, t) : undefined}
                           color="text-red-400"
                         />
                         <StatCard
@@ -530,7 +618,7 @@ export default function EconomyPage() {
                               <XAxis dataKey="range" stroke="#666" tick={{ fontSize: 12 }} />
                               <YAxis stroke="#666" tick={{ fontSize: 11 }} />
                               <RechartsTooltip content={<ChartTooltip />} />
-                              <Bar dataKey="count" name="Members" radius={[4, 4, 0, 0]}>
+                              <Bar dataKey="count" name={t("EconomyPage.members")} radius={[4, 4, 0, 0]}>
                                 {[
                                   { range: "0", fill: "#6b7280" },
                                   { range: "1-100", fill: "#3b82f6" },
@@ -611,12 +699,12 @@ export default function EconomyPage() {
                             </button>
                           </div>
                           <div className="grid grid-cols-2 gap-3">
-                            <SettingPreviewItem label={t("EconomyPage.hourlyReward")} value={configData?.study_hourly_reward ?? 100} unit="coins/hr" />
-                            <SettingPreviewItem label={t("EconomyPage.cameraBonus")} value={configData?.study_hourly_live_bonus ?? 25} unit="coins/hr" />
-                            <SettingPreviewItem label={t("EconomyPage.coinsPer100Xp")} value={configData?.coins_per_centixp ?? 50} unit="coins" />
-                            <SettingPreviewItem label={t("EconomyPage.startingFunds")} value={configData?.starting_funds ?? 0} unit="coins" />
-                            <SettingPreviewItem label={t("EconomyPage.taskReward")} value={configData?.task_reward ?? 50} unit="coins" />
-                            <SettingPreviewItem label={t("EconomyPage.taskLimit")} value={configData?.task_reward_limit ?? 10} unit="/day" />
+                            <SettingPreviewItem label={t("EconomyPage.hourlyReward")} value={configData?.study_hourly_reward ?? 100} unit={t("EconomyPage.coinsPerHour")} />
+                            <SettingPreviewItem label={t("EconomyPage.cameraBonus")} value={configData?.study_hourly_live_bonus ?? 25} unit={t("EconomyPage.coinsPerHour")} />
+                            <SettingPreviewItem label={t("EconomyPage.coinsPer100Xp")} value={configData?.coins_per_centixp ?? 50} unit={t("EconomyPage.coins")} />
+                            <SettingPreviewItem label={t("EconomyPage.startingFunds")} value={configData?.starting_funds ?? 0} unit={t("EconomyPage.coins")} />
+                            <SettingPreviewItem label={t("EconomyPage.taskReward")} value={configData?.task_reward ?? 50} unit={t("EconomyPage.coins")} />
+                            <SettingPreviewItem label={t("EconomyPage.taskLimit")} value={configData?.task_reward_limit ?? 10} unit={t("EconomyPage.perDay")} />
                             <div className="col-span-2 flex items-center justify-between py-2 px-3 bg-background/50 rounded-lg">
                               <Trans t={t} i18nKey="EconomyPage.transfers" components={{ c0: <span className="text-xs text-muted-foreground" /> }} />
                               <Badge variant={configData?.allow_transfers !== false ? "success" : "error"}>
@@ -643,19 +731,19 @@ export default function EconomyPage() {
                       {/* Health Tips -- computed client-side from both datasets */}
                       {healthTips.length > 0 && (
                         <div className={`border rounded-xl p-4 space-y-2 ${
-                          healthTips[0].includes("healthy")
+                          healthTips[0].healthy
                             ? "border-emerald-500/30 bg-emerald-500/5"
                             : "border-amber-500/30 bg-amber-500/5"
                         }`}>
                           <div className="flex items-center gap-2 text-sm font-medium">
-                            {healthTips[0].includes("healthy")
+                            {healthTips[0].healthy
                               ? <><CheckCircle size={16} className="text-emerald-400" /><Trans t={t} i18nKey="EconomyPage.economyHealth" components={{ c0: <span className="text-emerald-400" /> }} /></>
                               : <><Lightbulb size={16} className="text-amber-400" /><Trans t={t} i18nKey="EconomyPage.economyInsights" components={{ c0: <span className="text-amber-400" /> }} /></>
                             }
                           </div>
                           {healthTips.map((tip, i) => (
                             <p key={i} className="text-sm text-muted-foreground leading-relaxed">
-                              {tip}
+                              {tip.text}
                             </p>
                           ))}
                         </div>
@@ -682,8 +770,8 @@ export default function EconomyPage() {
                               <XAxis dataKey="date" tickFormatter={(d) => d.slice(5)} stroke="#666" tick={{ fontSize: 11 }} />
                               <YAxis stroke="#666" tick={{ fontSize: 11 }} tickFormatter={formatNum} />
                               <RechartsTooltip content={<ChartTooltip />} />
-                              <Area type="monotone" dataKey="earned" name="Earned" stroke="#22c55e" fill="url(#earnedGrad)" strokeWidth={2} />
-                              <Area type="monotone" dataKey="spent" name="Spent" stroke="#ef4444" fill="url(#spentGrad)" strokeWidth={2} />
+                              <Area type="monotone" dataKey="earned" name={t("EconomyPage.earned")} stroke="#22c55e" fill="url(#earnedGrad)" strokeWidth={2} />
+                              <Area type="monotone" dataKey="spent" name={t("EconomyPage.spent")} stroke="#ef4444" fill="url(#spentGrad)" strokeWidth={2} />
                             </AreaChart>
                           </ResponsiveContainer>
                         </div>
@@ -768,7 +856,7 @@ export default function EconomyPage() {
                             </span>
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-medium text-foreground truncate">
-                                {holder.displayName || `User ...${holder.userId.slice(-4)}`}
+                                {holder.displayName || t("EconomyPage.userSuffix", { suffix: holder.userId.slice(-4) })}
                               </p>
                             </div>
                             <span className="text-amber-400 font-mono font-medium">
@@ -832,7 +920,7 @@ export default function EconomyPage() {
                         onChange={(e) => { setTxType(e.target.value); setTxPage(1) }}
                         className="bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground"
                       >
-                        {TX_TYPE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                        {TX_TYPE_OPTIONS.map(o => <option key={o.value} value={o.value}>{t(o.label)}</option>)}
                       </select>
                     </div>
                     <div>
@@ -842,7 +930,7 @@ export default function EconomyPage() {
                         onChange={(e) => { setTxSort(e.target.value); setTxPage(1) }}
                         className="bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground"
                       >
-                        {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                        {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{t(o.label)}</option>)}
                       </select>
                     </div>
                     <div className="flex-1 min-w-[200px]">
@@ -898,7 +986,7 @@ export default function EconomyPage() {
                                 </button>
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center gap-2">
-                                    <Badge variant={cfg.variant}>{cfg.label}</Badge>
+                                    <Badge variant={cfg.variant}>{t(cfg.label)}</Badge>
                                     <button
                                       onClick={() => setPanelUserId(tx.actorId)}
                                       className="text-sm text-foreground hover:text-primary truncate transition-colors"
@@ -908,9 +996,9 @@ export default function EconomyPage() {
                                   </div>
                                   {(tx.fromName || tx.toName) && (
                                     <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                                      {tx.fromName && `From: ${tx.fromName}`}
+                                      {tx.fromName && t("EconomyPage.fromName", { name: tx.fromName })}
                                       {tx.fromName && tx.toName && " → "}
-                                      {tx.toName && `To: ${tx.toName}`}
+                                      {tx.toName && t("EconomyPage.toName", { name: tx.toName })}
                                     </p>
                                   )}
                                 </div>
@@ -1034,9 +1122,9 @@ export default function EconomyPage() {
                       className="bg-amber-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                     {/* --- END AI-MODIFIED --- */}
-                      {bulkOp === "give" && `Give ${bulkAmount || "..."} Coins`}
-                      {bulkOp === "take" && `Take ${bulkAmount || "..."} Coins`}
-                      {bulkOp === "set" && `Set Balance to ${bulkAmount || "..."}`}
+                      {bulkOp === "give" && t("EconomyPage.giveAmountCoins", { amount: bulkAmount || "..." })}
+                      {bulkOp === "take" && t("EconomyPage.takeAmountCoins", { amount: bulkAmount || "..." })}
+                      {bulkOp === "set" && t("EconomyPage.setBalanceToAmount", { amount: bulkAmount || "..." })}
                       {bulkOp === "reset" && t("EconomyPage.resetAllBalancesToZero")}
                     </button>
                   </div>
@@ -1054,11 +1142,11 @@ export default function EconomyPage() {
                         {healthTips.map((tip, i) => (
                           <div key={i} className="flex gap-3 p-3 bg-background/50 rounded-lg">
                             <div className={`w-1.5 rounded-full flex-shrink-0 ${
-                              tip.includes("healthy") || tip.includes("balanced")
+                              tip.healthy
                                 ? "bg-emerald-400"
                                 : "bg-amber-400"
                             }`} />
-                            <p className="text-sm text-muted-foreground leading-relaxed">{tip}</p>
+                            <p className="text-sm text-muted-foreground leading-relaxed">{tip.text}</p>
                           </div>
                         ))}
                       </div>
@@ -1116,11 +1204,16 @@ export default function EconomyPage() {
           onConfirm={handleBulkSubmit}
           loading={bulkLoading}
           title={t("EconomyPage.confirmCoins", { value: bulkOp === "give" ? t("EconomyPage.give") : bulkOp === "take" ? t("EconomyPage.take") : bulkOp === "set" ? t("EconomyPage.set") : t("EconomyPage.reset") })}
-          message={
-            bulkOp === "reset"
-              ? `This will set the balance to 0 for ${bulkCountData?.count?.toLocaleString() || "all"} ${bulkTarget} members. This cannot be undone.`
-              : `This will ${bulkOp} ${bulkAmount} coins ${bulkOp === "give" ? "to" : "from"} ${bulkCountData?.count?.toLocaleString() || "all"} ${bulkTarget} members. Each change is logged as an Admin Action in the transaction history.`
-          }
+          // --- AI-MODIFIED (2026-11-03) --- message built above (bulkConfirmMessage) from whole-sentence keys
+          // --- Original code (commented out for rollback) ---
+          // message={
+          //   bulkOp === "reset"
+          //     ? `This will set the balance to 0 for ${bulkCountData?.count?.toLocaleString() || "all"} ${bulkTarget} members. This cannot be undone.`
+          //     : `This will ${bulkOp} ${bulkAmount} coins ${bulkOp === "give" ? "to" : "from"} ${bulkCountData?.count?.toLocaleString() || "all"} ${bulkTarget} members. Each change is logged as an Admin Action in the transaction history.`
+          // }
+          // --- End original code ---
+          message={bulkConfirmMessage}
+          // --- END AI-MODIFIED ---
           confirmLabel={bulkOp === "reset" ? t("EconomyPage.resetAllBalances") : t("EconomyPage.confirm")}
           variant={bulkOp === "reset" || bulkOp === "take" ? "danger" : "warning"}
         />
@@ -1140,7 +1233,7 @@ function PieSection({ title, subtitle, data }: {
   const { t } = useTranslation("server-economy")
   const total = data.reduce((sum, d) => sum + d.total, 0)
   const chartData = data.map((d, i) => ({
-    name: TX_TYPE_CONFIG[d.type]?.label || d.type,
+    name: TX_TYPE_CONFIG[d.type] ? t(TX_TYPE_CONFIG[d.type].label) : d.type,
     value: d.total,
     color: CHART_COLORS[i % CHART_COLORS.length],
   }))

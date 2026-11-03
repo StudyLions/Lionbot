@@ -178,7 +178,7 @@ export default function SubscriptionsPage() {
   }, [session, fetchData])
 
   const getServerName = (guildId: string) =>
-    servers.find((s) => s.guildId === guildId)?.guildName || `Server ${guildId}`
+    servers.find((s) => s.guildId === guildId)?.guildName || t("SubscriptionsPage.serverId", { id: guildId }) // AI-MODIFIED (2026-11-03)
 
   const activePaidSubs = paidSubs.filter(
     (s) => s.status === "ACTIVE" || s.status === "CANCELLING" || s.status === "PAST_DUE"
@@ -318,8 +318,10 @@ export default function SubscriptionsPage() {
                 title={t("SubscriptionsPage.subscriptions")}
                 description={t("SubscriptionsPage.manageYourLionheartMembershipAnd")}
                 breadcrumbs={[
-                  { label: "Dashboard", href: "/dashboard" },
-                  { label: "Subscriptions" },
+                  // --- AI-MODIFIED (2026-11-03) --- breadcrumb labels via t()
+                  { label: t("dashboard:sidebar.sections.dashboard"), href: "/dashboard" },
+                  { label: t("SubscriptionsPage.subscriptions") },
+                  // --- END AI-MODIFIED ---
                 ]}
               />
 
@@ -373,9 +375,9 @@ export default function SubscriptionsPage() {
                             </div>
                             <div className="text-sm text-muted-foreground mt-0.5">
                               {userSub.status === "ACTIVE"
-                                ? `Renews ${formatDate(userSub.currentPeriodEnd)}`
+                                ? t("SubscriptionsPage.renewsDate", { date: formatDate(userSub.currentPeriodEnd) }) // AI-MODIFIED (2026-11-03)
                                 : userSub.status === "CANCELLING"
-                                ? `Active until ${formatDate(userSub.currentPeriodEnd)}`
+                                ? t("SubscriptionsPage.activeUntilDate", { date: formatDate(userSub.currentPeriodEnd) })
                                 : userSub.status}
                             </div>
                           </div>
@@ -452,11 +454,11 @@ export default function SubscriptionsPage() {
                                       {getServerName(sub.guildId)}
                                     </div>
                                     <div className="text-xs text-muted-foreground mt-0.5">
-                                      {sub.plan === "YEARLY" ? t("SubscriptionsPage.yearly") : t("SubscriptionsPage.monthly")} &middot;{" "}
+                                      {sub.plan === "YEARLY" ? t("SubscriptionsPage.yearly") : t("SubscriptionsPage.monthly")} {"·" /* AI-MODIFIED (2026-11-03): was &middot; */}{" "}
                                       {sub.status === "ACTIVE"
-                                        ? `Renews ${formatDate(sub.currentPeriodEnd)}`
+                                        ? t("SubscriptionsPage.renewsDate", { date: formatDate(sub.currentPeriodEnd) }) // AI-MODIFIED (2026-11-03)
                                         : sub.status === "CANCELLING"
-                                        ? `Active until ${formatDate(sub.currentPeriodEnd)}`
+                                        ? t("SubscriptionsPage.activeUntilDate", { date: formatDate(sub.currentPeriodEnd) })
                                         : t("SubscriptionsPage.pastDue")}
                                     </div>
                                   </div>
@@ -487,7 +489,7 @@ export default function SubscriptionsPage() {
                                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm text-foreground hover:text-white hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                     title={
                                       cooldownActive
-                                        ? `Cooldown until ${formatDate(sub.transferCooldownEnds)}`
+                                        ? t("SubscriptionsPage.cooldownUntilDate", { date: formatDate(sub.transferCooldownEnds) }) // AI-MODIFIED (2026-11-03)
                                         : t("SubscriptionsPage.transferToAnotherServer")
                                     }
                                   >
@@ -561,7 +563,7 @@ export default function SubscriptionsPage() {
                                   <div className="text-xs text-blue-400 font-medium mt-0.5">
                                     {t("SubscriptionsPage.includedWithLionheart")}
                                     {lhPremium.premiumUntil &&
-                                      ` · Until ${formatDate(lhPremium.premiumUntil)}`}
+                                      ` · ${t("SubscriptionsPage.untilDate", { date: formatDate(lhPremium.premiumUntil) })}` /* AI-MODIFIED (2026-11-03) */}
                                   </div>
                                 </>
                               ) : (

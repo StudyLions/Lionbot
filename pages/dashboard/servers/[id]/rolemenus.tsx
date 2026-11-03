@@ -55,11 +55,15 @@ interface Menu {
   roles: RoleEntry[]
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: label and description are translation keys now (English in server-rolemenus.json);
+//   they are translated with t() where the menu type is shown
 const MENU_TYPE_CONFIG: Record<string, { label: string; variant: "warning" | "info" | "success"; description: string }> = {
-  REACTION: { label: "Reaction", variant: "warning", description: "Members click a reaction emoji to get the role" },
-  BUTTON: { label: "Button", variant: "info", description: "Members click a button to get the role" },
-  DROPDOWN: { label: "Dropdown", variant: "success", description: "Members pick from a dropdown list" },
+  REACTION: { label: "RoleMenusPage.menuTypes.reaction.label", variant: "warning", description: "RoleMenusPage.menuTypes.reaction.description" },
+  BUTTON: { label: "RoleMenusPage.menuTypes.button.label", variant: "info", description: "RoleMenusPage.menuTypes.button.description" },
+  DROPDOWN: { label: "RoleMenusPage.menuTypes.dropdown.label", variant: "success", description: "RoleMenusPage.menuTypes.dropdown.description" },
 }
+// --- END AI-MODIFIED ---
 
 export default function RoleMenusPage() {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
@@ -77,7 +81,7 @@ export default function RoleMenusPage() {
     id && session ? `/api/dashboard/servers/${id}` : null
   )
   const menus = menusData?.menus || []
-  const serverName = serverData?.server?.name || "Server"
+  const serverName = serverData?.server?.name || t("RoleMenusPage.server")
   // --- END AI-MODIFIED ---
   const [expandedId, setExpandedId] = useState<number | null>(null)
   const [saving, setSaving] = useState(false)
@@ -108,7 +112,7 @@ export default function RoleMenusPage() {
     const res = await api("POST", { action: "createMenu", ...newMenu })
     if (res.ok) { toast.success(t("RoleMenusPage.menuCreated")); setNewMenu({ name: "", menuType: "BUTTON" }); mutate() }
     /* --- AI-MODIFIED (2026-06-10) --- show real error (ticket #0113) --- */
-    else await apiError(res, "Failed to create menu")
+    else await apiError(res, t("RoleMenusPage.failedToCreateMenu"))
     /* --- END AI-MODIFIED --- */
     setSaving(false)
   }
@@ -151,7 +155,7 @@ export default function RoleMenusPage() {
     })
     if (res.ok) { toast.success(t("RoleMenusPage.roleAddedToMenu")); setAddRole({ menuId: 0, roleId: "", label: "", emoji: "", price: "", duration: "" }); mutate() }
     /* --- AI-MODIFIED (2026-06-10) --- show real error (ticket #0113) --- */
-    else await apiError(res, "Failed to add role")
+    else await apiError(res, t("RoleMenusPage.failedToAddRole"))
     /* --- END AI-MODIFIED --- */
     setSaving(false)
   }
@@ -209,7 +213,7 @@ export default function RoleMenusPage() {
                             <div className="flex items-center gap-3 min-w-0">
                               {isExpanded ? <ChevronDown size={16} className="text-muted-foreground flex-shrink-0" /> : <ChevronRight size={16} className="text-muted-foreground flex-shrink-0 rtl:-scale-x-100" />}
                               <h3 className="text-foreground font-medium truncate">{menu.name}</h3>
-                              <Badge variant={typeConfig.variant}>{typeConfig.label}</Badge>
+                              <Badge variant={typeConfig.variant}>{t(typeConfig.label)}</Badge>
                               {/* --- AI-MODIFIED (2026-06-10) ---
                                   Purpose: Ticket #0113 — menus created here are not posted in Discord
                                   yet, which silently made them look broken. Make that state visible. */}
@@ -233,12 +237,12 @@ export default function RoleMenusPage() {
                           {isExpanded && (
                             <div className="border-t border-border">
                               <div className="px-4 py-2 bg-card/30 flex flex-wrap gap-2 text-xs">
-                                <span className="text-muted-foreground">{typeConfig.description}</span>
+                                <span className="text-muted-foreground">{t(typeConfig.description)}</span>
                                 {menu.sticky && <Badge variant="purple">{t("RoleMenusPage.sticky")}</Badge>}
                                 {menu.refunds && <Badge variant="info">{t("RoleMenusPage.refunds")}</Badge>}
                                 {menu.eventLog && <Badge variant="default">{t("RoleMenusPage.eventLog")}</Badge>}
-                                {menu.obtainable !== null && <Badge variant="default">{`Max: ${menu.obtainable}`}</Badge>}
-                                {menu.defaultPrice !== null && <Badge variant="warning">{`Price: ${menu.defaultPrice}`}</Badge>}
+                                {menu.obtainable !== null && <Badge variant="default">{t("RoleMenusPage.maxValue", { value: menu.obtainable })}</Badge>}
+                                {menu.defaultPrice !== null && <Badge variant="warning">{t("RoleMenusPage.priceValue", { value: menu.defaultPrice })}</Badge>}
                               </div>
 
                               {menu.roles.length > 0 && (
@@ -341,9 +345,9 @@ export default function RoleMenusPage() {
                       className="bg-card border border-border text-foreground rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring flex-1 min-w-0" />
                     <SearchSelect
                       options={[
-                        { value: "BUTTON", label: "Button" },
-                        { value: "DROPDOWN", label: "Dropdown" },
-                        { value: "REACTION", label: "Reaction" },
+                        { value: "BUTTON", label: t("RoleMenusPage.menuTypes.button.label") },
+                        { value: "DROPDOWN", label: t("RoleMenusPage.menuTypes.dropdown.label") },
+                        { value: "REACTION", label: t("RoleMenusPage.menuTypes.reaction.label") },
                       ]}
                       value={newMenu.menuType}
                       onChange={(v) => setNewMenu((f) => ({ ...f, menuType: (v as string) || "BUTTON" }))}

@@ -75,294 +75,299 @@ interface PropertyDef {
   compound?: string[]
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: every label below (card types, groups, properties) is a translation key from
+// public/locales/en/server-branding.json (cardTypes.*, groups.*, properties.*); the English text lives there.
+// id / key / compound are API fields and stay unchanged. Wherever a label is shown it goes through t().
+// --- END AI-MODIFIED ---
 const CARD_TYPES: CardTypeDef[] = [
   {
     id: "profile",
-    label: "Profile",
+    label: "cardTypes.profile",
     icon: <User size={14} />,
     groups: [
       {
         id: "profile-titles",
-        label: "Title Colours",
+        label: "groups.titleColours",
         properties: [
-          { key: "header_colour_1", label: "Username" },
-          { key: "header_colour_2", label: "Discriminator" },
-          { key: "subheader_colour", label: "Column Header" },
+          { key: "header_colour_1", label: "properties.username" },
+          { key: "header_colour_2", label: "properties.discriminator" },
+          { key: "subheader_colour", label: "properties.columnHeader" },
         ],
       },
       {
         id: "profile-badges",
-        label: "Badge Colours",
+        label: "groups.badgeColours",
         properties: [
-          { key: "badge_text_colour", label: "Badge Text" },
-          { key: "badge_blob_colour", label: "Badge Background" },
+          { key: "badge_text_colour", label: "properties.badgeText" },
+          { key: "badge_blob_colour", label: "properties.badgeBackground" },
         ],
       },
       {
         id: "profile-progress",
-        label: "Progress Bar",
+        label: "groups.progressBar",
         properties: [
-          { key: "rank_name_colour", label: "Current Rank" },
-          { key: "rank_hours_colour", label: "Required Hours" },
-          { key: "next_rank_colour", label: "Next Rank" },
-          { key: "bar_full_colour", label: "Bar Full" },
-          { key: "bar_empty_colour", label: "Bar Empty" },
+          { key: "rank_name_colour", label: "properties.currentRank" },
+          { key: "rank_hours_colour", label: "properties.requiredHours" },
+          { key: "next_rank_colour", label: "properties.nextRank" },
+          { key: "bar_full_colour", label: "properties.barFull" },
+          { key: "bar_empty_colour", label: "properties.barEmpty" },
         ],
       },
       {
         id: "profile-counters",
-        label: "Counter Colours",
+        label: "groups.counterColours",
         properties: [
-          { key: "counter_colour", label: "Text" },
-          { key: "counter_bg_colour", label: "Background" },
+          { key: "counter_colour", label: "properties.text" },
+          { key: "counter_bg_colour", label: "properties.background" },
         ],
       },
     ],
   },
   {
     id: "stats",
-    label: "Stats",
+    label: "cardTypes.stats",
     icon: <BarChart3 size={14} />,
     groups: [
       {
         id: "stats-text",
-        label: "Text Colours",
+        label: "groups.textColours",
         properties: [
-          { key: "header_colour", label: "Titles" },
-          { key: "stats_subheader_colour", label: "Sections" },
-          { key: "stats_text_colour", label: "Statistics" },
-          { key: "col2_date_colour", label: "Date" },
-          { key: "col2_hours_colour", label: "Hours" },
+          { key: "header_colour", label: "properties.titles" },
+          { key: "stats_subheader_colour", label: "properties.sections" },
+          { key: "stats_text_colour", label: "properties.statistics" },
+          { key: "col2_date_colour", label: "properties.date" },
+          { key: "col2_hours_colour", label: "properties.hours" },
         ],
       },
       {
         id: "stats-cal",
-        label: "Calendar Colours",
+        label: "groups.calendarColours",
         properties: [
-          { key: "cal_weekday_colour", label: "Weekdays" },
-          { key: "cal_number_colour", label: "Numbers" },
-          { key: "cal_number_end_colour", label: "Streak Ends" },
-          { key: "cal_streak_middle_colour", label: "Streak Background" },
-          { key: "cal_streak_end_colour", label: "Streak End BG" },
+          { key: "cal_weekday_colour", label: "properties.weekdays" },
+          { key: "cal_number_colour", label: "properties.numbers" },
+          { key: "cal_number_end_colour", label: "properties.streakEnds" },
+          { key: "cal_streak_middle_colour", label: "properties.streakBackground" },
+          { key: "cal_streak_end_colour", label: "properties.streakEndBg" },
         ],
       },
     ],
   },
   {
     id: "weekly_stats",
-    label: "Weekly Stats",
+    label: "cardTypes.weeklyStats",
     icon: <CalendarDays size={14} />,
     groups: [
       {
         id: "weekly-top",
-        label: "Top Graph",
+        label: "groups.topGraph",
         properties: [
-          { key: "top_hours_colour", label: "Hours" },
-          { key: "top_weekday_colour", label: "Weekdays" },
-          { key: "top_date_colour", label: "Dates" },
-          { key: "top_this_colour", label: "This Week" },
-          { key: "top_last_colour", label: "Last Week" },
+          { key: "top_hours_colour", label: "properties.hours" },
+          { key: "top_weekday_colour", label: "properties.weekdays" },
+          { key: "top_date_colour", label: "properties.dates" },
+          { key: "top_this_colour", label: "properties.thisWeek" },
+          { key: "top_last_colour", label: "properties.lastWeek" },
         ],
       },
       {
         id: "weekly-bottom",
-        label: "Bottom Graph",
+        label: "groups.bottomGraph",
         properties: [
-          { key: "btm_weekday_colour", label: "Weekdays" },
-          { key: "btm_day_colour", label: "Hours" },
-          { key: "btm_this_colour", label: "This Week" },
-          { key: "btm_last_colour", label: "Last Week" },
-          { key: "btm_bar_horiz_colour", label: "Horizontal Bars" },
+          { key: "btm_weekday_colour", label: "properties.weekdays" },
+          { key: "btm_day_colour", label: "properties.hours" },
+          { key: "btm_this_colour", label: "properties.thisWeek" },
+          { key: "btm_last_colour", label: "properties.lastWeek" },
+          { key: "btm_bar_horiz_colour", label: "properties.horizontalBars" },
         ],
       },
       {
         id: "weekly-misc",
-        label: "Miscellaneous",
+        label: "groups.miscellaneous",
         properties: [
-          { key: "title_colour", label: "Title" },
-          { key: "this_week_colour", label: "This Week Legend", compound: ["last_week_colour"] },
-          { key: "footer_colour", label: "Footer" },
+          { key: "title_colour", label: "properties.title" },
+          { key: "this_week_colour", label: "properties.thisWeekLegend", compound: ["last_week_colour"] },
+          { key: "footer_colour", label: "properties.footer" },
         ],
       },
     ],
   },
   {
     id: "monthly_stats",
-    label: "Monthly Stats",
+    label: "cardTypes.monthlyStats",
     icon: <CalendarRange size={14} />,
     groups: [
       {
         id: "monthly-top",
-        label: "Top Graph",
+        label: "groups.topGraph",
         properties: [
-          { key: "top_hours_colour", label: "Hours" },
-          { key: "top_hours_bg_colour", label: "Hours BG" },
-          { key: "top_date_colour", label: "Days" },
-          { key: "top_line_colour", label: "Lines" },
+          { key: "top_hours_colour", label: "properties.hours" },
+          { key: "top_hours_bg_colour", label: "properties.hoursBg" },
+          { key: "top_date_colour", label: "properties.days" },
+          { key: "top_line_colour", label: "properties.lines" },
         ],
       },
       {
         id: "monthly-hours",
-        label: "Hours",
+        label: "groups.hours",
         properties: [
-          { key: "top_this_colour", label: "This Month Bar" },
-          { key: "top_this_hours_colour", label: "This Month Hours" },
-          { key: "top_last_colour", label: "Last Month Bar" },
-          { key: "top_last_hours_colour", label: "Last Month Hours" },
+          { key: "top_this_colour", label: "properties.thisMonthBar" },
+          { key: "top_this_hours_colour", label: "properties.thisMonthHours" },
+          { key: "top_last_colour", label: "properties.lastMonthBar" },
+          { key: "top_last_hours_colour", label: "properties.lastMonthHours" },
         ],
       },
       {
         id: "monthly-heatmap",
-        label: "Heatmap",
+        label: "groups.heatmap",
         properties: [
-          { key: "weekday_background_colour", label: "Weekday BG" },
-          { key: "weekday_colour", label: "Weekdays" },
-          { key: "month_background_colour", label: "Month BG" },
-          { key: "month_colour", label: "Months" },
+          { key: "weekday_background_colour", label: "properties.weekdayBg" },
+          { key: "weekday_colour", label: "properties.weekdays" },
+          { key: "month_background_colour", label: "properties.monthBg" },
+          { key: "month_colour", label: "properties.months" },
         ],
       },
       {
         id: "monthly-misc",
-        label: "Miscellaneous",
+        label: "groups.miscellaneous",
         properties: [
-          { key: "title_colour", label: "Title" },
-          { key: "this_month_colour", label: "This Month Legend", compound: ["last_month_colour"] },
-          { key: "stats_key_colour", label: "Statistics Key", compound: ["stats_value_colour"] },
-          { key: "footer_colour", label: "Footer" },
+          { key: "title_colour", label: "properties.title" },
+          { key: "this_month_colour", label: "properties.thisMonthLegend", compound: ["last_month_colour"] },
+          { key: "stats_key_colour", label: "properties.statisticsKey", compound: ["stats_value_colour"] },
+          { key: "footer_colour", label: "properties.footer" },
         ],
       },
     ],
   },
   {
     id: "weekly_goals",
-    label: "Weekly Goals",
+    label: "cardTypes.weeklyGoals",
     icon: <Target size={14} />,
     groups: [
       {
         id: "weeklygoal-profile",
-        label: "Mini Profile",
+        label: "groups.miniProfile",
         properties: [
-          { key: "mini_profile_name_colour", label: "Username" },
-          { key: "mini_profile_discrim_colour", label: "Discriminator" },
-          { key: "mini_profile_badge_colour", label: "Badge BG" },
-          { key: "mini_profile_badge_text_colour", label: "Badge Text" },
+          { key: "mini_profile_name_colour", label: "properties.username" },
+          { key: "mini_profile_discrim_colour", label: "properties.discriminator" },
+          { key: "mini_profile_badge_colour", label: "properties.badgeBg" },
+          { key: "mini_profile_badge_text_colour", label: "properties.badgeText" },
         ],
       },
       {
         id: "weeklygoal-progress",
-        label: "Progress",
+        label: "groups.progress",
         properties: [
-          { key: "progress_bg_colour", label: "Bar Background" },
-          { key: "progress_colour", label: "Bar Fill" },
-          { key: "attendance_colour", label: "Text", compound: ["task_done_colour", "studied_text_colour", "task_goal_colour"] },
-          { key: "attendance_rate_colour", label: "Highlight Text", compound: ["task_count_colour", "studied_hour_colour"] },
-          { key: "task_goal_number_colour", label: "Task Goal" },
+          { key: "progress_bg_colour", label: "properties.barBackground" },
+          { key: "progress_colour", label: "properties.barFill" },
+          { key: "attendance_colour", label: "properties.text", compound: ["task_done_colour", "studied_text_colour", "task_goal_colour"] },
+          { key: "attendance_rate_colour", label: "properties.highlightText", compound: ["task_count_colour", "studied_hour_colour"] },
+          { key: "task_goal_number_colour", label: "properties.taskGoal" },
         ],
       },
       {
         id: "weeklygoal-tasks",
-        label: "Tasks",
+        label: "groups.tasks",
         properties: [
-          { key: "task_done_number_colour", label: "Checked Number" },
-          { key: "task_undone_number_colour", label: "Unchecked Number" },
-          { key: "task_done_text_colour", label: "Checked Text" },
-          { key: "task_undone_text_colour", label: "Unchecked Text" },
+          { key: "task_done_number_colour", label: "properties.checkedNumber" },
+          { key: "task_undone_number_colour", label: "properties.uncheckedNumber" },
+          { key: "task_done_text_colour", label: "properties.checkedText" },
+          { key: "task_undone_text_colour", label: "properties.uncheckedText" },
         ],
       },
       {
         id: "weeklygoal-misc",
-        label: "Miscellaneous",
+        label: "groups.miscellaneous",
         properties: [
-          { key: "title_colour", label: "Title" },
-          { key: "footer_colour", label: "Footer" },
+          { key: "title_colour", label: "properties.title" },
+          { key: "footer_colour", label: "properties.footer" },
         ],
       },
     ],
   },
   {
     id: "monthly_goals",
-    label: "Monthly Goals",
+    label: "cardTypes.monthlyGoals",
     icon: <Target size={14} />,
     groups: [
       {
         id: "monthlygoal-profile",
-        label: "Mini Profile",
+        label: "groups.miniProfile",
         properties: [
-          { key: "mini_profile_name_colour", label: "Username" },
-          { key: "mini_profile_discrim_colour", label: "Discriminator" },
-          { key: "mini_profile_badge_colour", label: "Badge BG" },
-          { key: "mini_profile_badge_text_colour", label: "Badge Text" },
+          { key: "mini_profile_name_colour", label: "properties.username" },
+          { key: "mini_profile_discrim_colour", label: "properties.discriminator" },
+          { key: "mini_profile_badge_colour", label: "properties.badgeBg" },
+          { key: "mini_profile_badge_text_colour", label: "properties.badgeText" },
         ],
       },
       {
         id: "monthlygoal-progress",
-        label: "Progress",
+        label: "groups.progress",
         properties: [
-          { key: "progress_bg_colour", label: "Bar Background" },
-          { key: "progress_colour", label: "Bar Fill" },
-          { key: "attendance_colour", label: "Text", compound: ["task_done_colour", "studied_text_colour", "task_goal_colour"] },
-          { key: "attendance_rate_colour", label: "Highlight Text", compound: ["task_count_colour", "studied_hour_colour"] },
-          { key: "task_goal_number_colour", label: "Task Goal" },
+          { key: "progress_bg_colour", label: "properties.barBackground" },
+          { key: "progress_colour", label: "properties.barFill" },
+          { key: "attendance_colour", label: "properties.text", compound: ["task_done_colour", "studied_text_colour", "task_goal_colour"] },
+          { key: "attendance_rate_colour", label: "properties.highlightText", compound: ["task_count_colour", "studied_hour_colour"] },
+          { key: "task_goal_number_colour", label: "properties.taskGoal" },
         ],
       },
       {
         id: "monthlygoal-tasks",
-        label: "Tasks",
+        label: "groups.tasks",
         properties: [
-          { key: "task_done_number_colour", label: "Checked Number" },
-          { key: "task_undone_number_colour", label: "Unchecked Number" },
-          { key: "task_done_text_colour", label: "Checked Text" },
-          { key: "task_undone_text_colour", label: "Unchecked Text" },
+          { key: "task_done_number_colour", label: "properties.checkedNumber" },
+          { key: "task_undone_number_colour", label: "properties.uncheckedNumber" },
+          { key: "task_done_text_colour", label: "properties.checkedText" },
+          { key: "task_undone_text_colour", label: "properties.uncheckedText" },
         ],
       },
       {
         id: "monthlygoal-misc",
-        label: "Miscellaneous",
+        label: "groups.miscellaneous",
         properties: [
-          { key: "title_colour", label: "Title" },
-          { key: "footer_colour", label: "Footer" },
+          { key: "title_colour", label: "properties.title" },
+          { key: "footer_colour", label: "properties.footer" },
         ],
       },
     ],
   },
   {
     id: "leaderboard",
-    label: "Leaderboard",
+    label: "cardTypes.leaderboard",
     icon: <Trophy size={14} />,
     groups: [
       {
         id: "leaderboard-top",
-        label: "Top 3",
+        label: "groups.top3",
         properties: [
-          { key: "top_position_colour", label: "Position" },
-          { key: "top_name_colour", label: "Name" },
-          { key: "top_hours_colour", label: "Hours" },
+          { key: "top_position_colour", label: "properties.position" },
+          { key: "top_name_colour", label: "properties.name" },
+          { key: "top_hours_colour", label: "properties.hours" },
         ],
       },
       {
         id: "leaderboard-text",
-        label: "Entry Text",
+        label: "groups.entryText",
         properties: [
-          { key: "entry_position_colour", label: "Position" },
-          { key: "entry_position_highlight_colour", label: "Position (Highlight)" },
-          { key: "entry_name_colour", label: "Name" },
-          { key: "entry_hours_colour", label: "Hours" },
+          { key: "entry_position_colour", label: "properties.position" },
+          { key: "entry_position_highlight_colour", label: "properties.positionHighlight" },
+          { key: "entry_name_colour", label: "properties.name" },
+          { key: "entry_hours_colour", label: "properties.hours" },
         ],
       },
       {
         id: "leaderboard-bg",
-        label: "Entry Background",
+        label: "groups.entryBackground",
         properties: [
-          { key: "entry_bg_colour", label: "Regular" },
-          { key: "entry_bg_highlight_colour", label: "Highlighted" },
+          { key: "entry_bg_colour", label: "properties.regular" },
+          { key: "entry_bg_highlight_colour", label: "properties.highlighted" },
         ],
       },
       {
         id: "leaderboard-misc",
-        label: "Miscellaneous",
+        label: "groups.miscellaneous",
         properties: [
-          { key: "header_text_colour", label: "Header" },
-          { key: "subheader_name_colour", label: "Sub-Header Name", compound: ["subheader_value_colour"] },
+          { key: "header_text_colour", label: "properties.header" },
+          { key: "subheader_name_colour", label: "properties.subHeaderName", compound: ["subheader_value_colour"] },
         ],
       },
     ],
@@ -406,10 +411,13 @@ interface HistoryEntry {
 //   { id: "YEARLY", name: "Yearly", price: "€99.99", period: "/yr", save: "17%" },
 // ]
 // --- End original code ---
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: name / period are translation keys (plans.*) shown through t(); id stays the API plan value
 const PREMIUM_PLAN_IDS = [
-  { id: "MONTHLY" as const, name: "Monthly", period: "/mo" },
-  { id: "YEARLY" as const, name: "Yearly", period: "/yr", save: "17%" },
+  { id: "MONTHLY" as const, name: "plans.monthly", period: "plans.perMonth" },
+  { id: "YEARLY" as const, name: "plans.yearly", period: "plans.perYear", save: "17%" },
 ]
+// --- END AI-MODIFIED ---
 // --- END AI-REPLACED ---
 
 function generatePalette(accent: string): Record<string, string> {
@@ -462,7 +470,7 @@ export default function BrandingPage() {
     id && session ? `/api/dashboard/servers/${id}/permissions` : null
   )
 
-  const serverName = serverData?.server?.name || "Server"
+  const serverName = serverData?.server?.name || t("BrandingPage.server") // AI-MODIFIED (2026-11-03): visible fallback via t()
   const isAdmin = permData?.isAdmin ?? false
 
   const [activeCardType, setActiveCardType] = useState("profile")
@@ -647,6 +655,9 @@ export default function BrandingPage() {
   }, [properties, pushHistory])
 
   const activeCard = CARD_TYPES.find((c) => c.id === activeCardType)!
+  // --- AI-MODIFIED (2026-11-03) --- card labels are translation keys; translate the active card's label once
+  const activeCardLabel = t(activeCard.label)
+  // --- END AI-MODIFIED ---
   const cardProperties = properties[activeCardType] || {}
 
   const hasChanges = original && (
@@ -774,7 +785,13 @@ export default function BrandingPage() {
     }))
     pushHistory({ baseSkinName, properties: { ...properties, [activeCardType]: { ...sourceProps } } })
     setCopyFrom("")
-    toast.success(t("BrandingPage.copiedColorsFrom", { label: CARD_TYPES.find((c) => c.id === sourceCardId)?.label }))
+    // --- AI-MODIFIED (2026-11-03) --- the card label is a translation key
+    // --- Original code (commented out for rollback) ---
+    // toast.success(t("BrandingPage.copiedColorsFrom", { label: CARD_TYPES.find((c) => c.id === sourceCardId)?.label }))
+    // --- End original code ---
+    const sourceLabelKey = CARD_TYPES.find((c) => c.id === sourceCardId)?.label
+    toast.success(t("BrandingPage.copiedColorsFrom", { label: sourceLabelKey ? t(sourceLabelKey) : sourceLabelKey }))
+    // --- END AI-MODIFIED ---
   }
 
   const handleApplyPalette = (palette: Record<string, string>) => {
@@ -810,7 +827,9 @@ export default function BrandingPage() {
         body: JSON.stringify({ guildId: id, plan, currency }),
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || "Failed to start checkout")
+      // --- AI-MODIFIED (2026-11-03) --- this fallback is shown by the toast in catch below, so it goes through t() (data.error is the API's own message)
+      if (!res.ok) throw new Error(data.error || t("BrandingPage.failedToStartCheckout"))
+      // --- END AI-MODIFIED ---
       if (data.url) {
         window.location.href = data.url
       }
@@ -966,7 +985,7 @@ export default function BrandingPage() {
                   --- End original code --- */}
               <div className="mb-6">
                 <TabBar
-                  tabs={CARD_TYPES.map((ct) => ({ key: ct.id, label: ct.label, icon: ct.icon }))}
+                  tabs={CARD_TYPES.map((ct) => ({ key: ct.id, label: t(ct.label), icon: ct.icon }))}
                   active={activeCardType}
                   onChange={setActiveCardType}
                   variant="pills"
@@ -1034,7 +1053,7 @@ export default function BrandingPage() {
                                 onClick={() => handleCopyFrom(ct.id)}
                                 className="w-full text-start px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-accent flex items-center gap-2"
                               >
-                                {ct.icon} {ct.label}
+                                {ct.icon} {t(ct.label)}
                               </button>
                             ))}
                           </div>
@@ -1070,7 +1089,7 @@ export default function BrandingPage() {
                           size="sm"
                           onClick={() => handleApplyPalette(generatePalette(paletteAccent || "#6366f1"))}
                         >
-                          {t("BrandingPage.applyTo", { label: activeCard.label })}
+                          {t("BrandingPage.applyTo", { label: activeCardLabel })}
                         </Button>
                         <Button variant="ghost" size="sm" onClick={() => setPaletteOpen(false)}>
                           {t("BrandingPage.cancel")}
@@ -1081,7 +1100,7 @@ export default function BrandingPage() {
                           {Object.entries(generatePalette(paletteAccent)).map(([name, color]) => (
                             <div key={name} className="flex flex-col items-center gap-1">
                               <div className="w-8 h-8 rounded-md border border-input" style={{ backgroundColor: color }} />
-                              <span className="text-[10px] text-muted-foreground">{name}</span>
+                              <span className="text-[10px] text-muted-foreground">{t(`paletteSwatches.${name}`, { defaultValue: name })}</span>
                             </div>
                           ))}
                         </div>
@@ -1134,7 +1153,7 @@ export default function BrandingPage() {
                           className="w-full flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors"
                         >
                           {isCollapsed ? <ChevronRight className="rtl:-scale-x-100" size={14} /> : <ChevronDown size={14} />}
-                          {group.label}
+                          {t(group.label)}
                           <span className="ms-auto flex items-center gap-2">
                             {editedCount > 0 && (
                               <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-medium">
@@ -1158,7 +1177,7 @@ export default function BrandingPage() {
                                   <div className="flex-1 min-w-0">
                                     <ColorPicker
                                       compact
-                                      label={prop.label + (prop.compound ? " *" : "")}
+                                      label={t(prop.label) + (prop.compound ? " *" : "")}
                                       value={displayValue}
                                       onChange={(v) => setProp(activeCardType, prop.key, v, prop.compound)}
                                     />
@@ -1226,7 +1245,7 @@ export default function BrandingPage() {
                       {previewUrl && !previewError && (
                         <img
                           src={previewUrl}
-                          alt={t("BrandingPage.cardPreview", { label: activeCard.label })}
+                          alt={t("BrandingPage.cardPreview", { label: activeCardLabel })}
                           className="max-w-full h-auto rounded-lg shadow-lg"
                           style={{ maxHeight: "600px" }}
                         />
@@ -1242,9 +1261,16 @@ export default function BrandingPage() {
                     {/* Preview footer */}
                     <div className="px-4 py-2 border-t border-border">
                       <p className="text-[11px] text-muted-foreground text-center">
+                        {/* --- AI-MODIFIED (2026-11-03) --- the two card captions were English template literals; now t() keys */}
+                        {/* --- Original code (commented out for rollback) ---
                         {t("BrandingPage.renderedByTheActualBot", { value: showBefore
                           ? `Default ${activeCard.label} card with ${baseSkinName.replace(/_/g, " ")} skin`
                           : `Your custom ${activeCard.label} card` })}
+                        --- End original code --- */}
+                        {t("BrandingPage.renderedByTheActualBot", { value: showBefore
+                          ? t("BrandingPage.defaultCardWithSkin", { label: activeCardLabel, skin: baseSkinName.replace(/_/g, " ") })
+                          : t("BrandingPage.yourCustomCard", { label: activeCardLabel }) })}
+                        {/* --- END AI-MODIFIED --- */}
                       </p>
                       {hasChanges && (
                         <p className="text-[10px] text-emerald-400/60 text-center mt-0.5">
@@ -1297,7 +1323,7 @@ export default function BrandingPage() {
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-foreground">{plan.name}</span>
+                      <span className="font-semibold text-foreground">{t(plan.name)}</span>
                       {plan.save && (
                         <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-medium">{t("BrandingPage.save", { save: plan.save })}</span>
                       )}
@@ -1305,7 +1331,7 @@ export default function BrandingPage() {
                     <p className="text-sm text-muted-foreground">{t("BrandingPage.autoRenewsCancelAnytime")}</p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="font-semibold text-amber-400">{symbol}{getServerPremiumPrice(plan.id, currency)}<span className="text-xs text-muted-foreground">{plan.period}</span></span>
+                    <span className="font-semibold text-amber-400">{symbol}{getServerPremiumPrice(plan.id, currency)}<span className="text-xs text-muted-foreground">{t(plan.period)}</span></span>
                     <Button
                       size="sm"
                       onClick={() => handlePurchase(plan.id)}

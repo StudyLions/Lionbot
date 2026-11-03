@@ -83,7 +83,11 @@
     "refresh": "Refresh",
     "livePreview2": "Live preview",
     "saveTheListingToSee": "Save the listing to see a preview here.",
-    "thePreviewReflectsTheLast": "The preview reflects the last <c0>saved</c0> state. Click <c1>Save draft</c1> in the form to refresh it."
+    "thePreviewReflectsTheLast": "The preview reflects the last <c0>saved</c0> state. Click <c1>Save draft</c1> in the form to refresh it.",
+    "inviteCreated": "Invite created: discord.gg/{{code}}",
+    "servers": "Servers",
+    "server": "Server",
+    "viewPublicPage": "View public page"
   },
   "CoverUploadField": {
     "coverImage": "Cover image",
@@ -156,5 +160,39 @@
     "boosting": "Boosting...",
     "extendBoost": "Extend boost",
     "boostNow": "Boost now"
+  },
+  "statusBadges": {
+    "draft": {
+      "label": "Draft",
+      "tooltip": "Save when ready -- not yet submitted."
+    },
+    "pending": {
+      "label": "Pending review",
+      "tooltip": "Waiting for our team to approve. Usually within 24h."
+    },
+    "approved": {
+      "label": "Live",
+      "tooltip": "Your page is live at /servers/your-slug."
+    },
+    "rejected": {
+      "label": "Needs changes",
+      "tooltip": "We sent feedback -- update and re-submit."
+    },
+    "expired": {
+      "label": "Premium expired",
+      "tooltip": "Renew premium to keep your listing live."
+    },
+    "archived": {
+      "label": "Archived",
+      "tooltip": "Inactive listing. Slug has been freed."
+    }
+  },
+  "FeatureUpsell": {
+    "customPublicProfilePage": "Custom public profile page at lionbot.org/servers/your-slug",
+    "themesAccentColours": "Themes, accent colours, fonts, cover image, and gallery",
+    "doFollowBacklink": "DoFollow backlink to your website (real SEO value)",
+    "botManagedInvite": "Bot-managed Discord invite, regenerated on demand",
+    "verifiedByLeo": "\"Verified by Leo\" live stats panel",
+    "fullDirectoryListing": "Full directory listing with search and filters"
   }
 }

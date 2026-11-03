@@ -28,15 +28,17 @@ interface BrandingResponse {
 // skin. Hex values are picked to evoke the actual rendered card mood;
 // the real per-card colors are richer and live in the bot's PIL
 // renderer, but a single dot is enough for an at-a-glance inline picker.
+// --- AI-MODIFIED (2026-11-03) --- label/subtitle are translation keys (server-overview.json "BrandingTask.skins"), translated where rendered
 const SKIN_META: Record<string, { label: string; swatch: string; subtitle: string }> = {
-  original:     { label: "Original",      swatch: "#DDB21D", subtitle: "Leo's classic gold + warm tones." },
-  obsidian:     { label: "Obsidian",      swatch: "#1F2937", subtitle: "Pitch-black with muted highlights." },
-  platinum:     { label: "Platinum",      swatch: "#E5E7EB", subtitle: "Cool greys, lots of light." },
-  boston_blue:  { label: "Boston Blue",   swatch: "#1E3A8A", subtitle: "Deep navy, formal." },
-  cotton_candy: { label: "Cotton Candy",  swatch: "#F472B6", subtitle: "Soft pink, friendly." },
-  blue_bayoux:  { label: "Blue Bayoux",   swatch: "#5B7B9D", subtitle: "Muted slate-blue, calm." },
-  bubblegum:    { label: "Bubblegum",     swatch: "#EC4899", subtitle: "Bright pink, playful." },
+  original:     { label: "BrandingTask.skins.original.label",     swatch: "#DDB21D", subtitle: "BrandingTask.skins.original.subtitle" },
+  obsidian:     { label: "BrandingTask.skins.obsidian.label",     swatch: "#1F2937", subtitle: "BrandingTask.skins.obsidian.subtitle" },
+  platinum:     { label: "BrandingTask.skins.platinum.label",     swatch: "#E5E7EB", subtitle: "BrandingTask.skins.platinum.subtitle" },
+  boston_blue:  { label: "BrandingTask.skins.bostonBlue.label",   swatch: "#1E3A8A", subtitle: "BrandingTask.skins.bostonBlue.subtitle" },
+  cotton_candy: { label: "BrandingTask.skins.cottonCandy.label",  swatch: "#F472B6", subtitle: "BrandingTask.skins.cottonCandy.subtitle" },
+  blue_bayoux:  { label: "BrandingTask.skins.blueBayoux.label",   swatch: "#5B7B9D", subtitle: "BrandingTask.skins.blueBayoux.subtitle" },
+  bubblegum:    { label: "BrandingTask.skins.bubblegum.label",    swatch: "#EC4899", subtitle: "BrandingTask.skins.bubblegum.subtitle" },
 }
+// --- END AI-MODIFIED ---
 
 export default function BrandingTask({ guildId, open, onClose, onComplete, onSkip }: TaskComponentProps) {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
@@ -135,8 +137,8 @@ export default function BrandingTask({ guildId, open, onClose, onComplete, onSki
                   aria-hidden="true"
                 />
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium text-foreground truncate">{meta.label}</div>
-                  <div className="text-[11px] text-muted-foreground truncate">{meta.subtitle}</div>
+                  <div className="text-sm font-medium text-foreground truncate">{t(meta.label)}</div>
+                  <div className="text-[11px] text-muted-foreground truncate">{t(meta.subtitle)}</div>
                 </div>
               </div>
             </button>

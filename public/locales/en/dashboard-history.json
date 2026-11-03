@@ -1,7 +1,7 @@
 {
   "ChartTooltip": {
-    "s": "s",
-    "session": "session{{value}}"
+    "sessionCount_one": "{{count}} session",
+    "sessionCount_other": "{{count}} sessions"
   },
   "HistoryPage": {
     "downloadingCsv": "Downloading CSV...",
@@ -27,14 +27,36 @@
     "noSessionsRecordedYet": "No sessions recorded yet",
     "tryADifferentDateRange": "Try a different date range, server, or session type.",
     "joinAVoiceChannelIn": "Join a voice channel in a LionBot server to start tracking!",
-    "s": "s",
-    "session": "<c0>{{value}}</c0><c1>{{length}} session{{value2}} · {{value3}}</c1>",
     "manual": "Manual",
     "sessionBreakdown": "Session Breakdown",
     "voice": "Voice: {{value}}",
     "camera2": "Camera: {{value}}",
     "stream2": "Stream: {{value}}",
     "loadingMore": "Loading more...",
-    "youVeSeenAllSessions": "You've seen all {{value}} sessions"
+    "youVeSeenAllSessions": "You've seen all {{value}} sessions",
+    "dashboard": "Dashboard",
+    "chart30d": "30d",
+    "chart90d": "90d",
+    "chartYear": "Year",
+    "datePresetWeek": "Week",
+    "datePresetMonth": "Month",
+    "datePreset3Months": "3 Mo",
+    "datePresetAll": "All",
+    "typeFilterAll": "All",
+    "typeFilterVoice": "Voice",
+    "typeFilterCamera": "Camera",
+    "typeFilterStream": "Stream",
+    "session_one": "<c0>{{value}}</c0><c1>{{count}} session · {{value3}}</c1>",
+    "session_other": "<c0>{{value}}</c0><c1>{{count}} sessions · {{value3}}</c1>"
+  },
+  "formatDuration": {
+    "lessThanOneMinute": "<1m",
+    "minutes": "{{value}}m",
+    "hours": "{{value}}h",
+    "hoursMinutes": "{{hours}}h {{minutes}}m"
+  },
+  "formatDateHeader": {
+    "today": "Today",
+    "yesterday": "Yesterday"
   }
 }

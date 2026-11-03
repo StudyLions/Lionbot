@@ -27,14 +27,18 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { Trans, useTranslation } from "next-i18next"
 // --- END AI-MODIFIED ---
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: label and desc are translation keys now (English in server-voice-time-editor.json);
+//   they are translated with t() where the cards are shown
 const FEATURE_CARDS = [
-  { icon: Clock, label: "Add Missed Sessions", desc: "Users can log study time that wasn't tracked" },
-  { icon: Pencil, label: "Edit Duration", desc: "Adjust session length for inaccurate tracking" },
-  { icon: Flame, label: "Recover Streaks", desc: "Fill gaps caused by bot downtime or absences" },
-  { icon: Shield, label: "Audit Trail", desc: "Every edit is logged for transparency" },
-  { icon: Settings, label: "Admin Controls", desc: "Toggle on/off and set monthly limits" },
-  { icon: BarChart3, label: "Monthly Limits", desc: "Cap how many edits each user can make" },
+  { icon: Clock, label: "featureCards.addMissedSessions.label", desc: "featureCards.addMissedSessions.desc" },
+  { icon: Pencil, label: "featureCards.editDuration.label", desc: "featureCards.editDuration.desc" },
+  { icon: Flame, label: "featureCards.recoverStreaks.label", desc: "featureCards.recoverStreaks.desc" },
+  { icon: Shield, label: "featureCards.auditTrail.label", desc: "featureCards.auditTrail.desc" },
+  { icon: Settings, label: "featureCards.adminControls.label", desc: "featureCards.adminControls.desc" },
+  { icon: BarChart3, label: "featureCards.monthlyLimits.label", desc: "featureCards.monthlyLimits.desc" },
 ]
+// --- END AI-MODIFIED ---
 
 interface ConfigData {
   isPremium: boolean
@@ -61,7 +65,7 @@ export default function VoiceTimeEditorAdminPage() {
   const { data: serverData } = useDashboard<{ server?: { name?: string } }>(
     serverId ? `/api/dashboard/servers/${serverId}` : null
   )
-  const serverName = serverData?.server?.name || "Server"
+  const serverName = serverData?.server?.name || t("VoiceTimeEditorAdminPage.server")
 
   const isPremium = data?.isPremium ?? false
 
@@ -142,8 +146,8 @@ export default function VoiceTimeEditorAdminPage() {
                             className="p-4 rounded-xl bg-card border border-border hover:border-amber-500/20 transition-colors"
                           >
                             <div className="text-amber-400/80 mb-2"><f.icon size={18} /></div>
-                            <p className="text-sm font-semibold text-foreground">{f.label}</p>
-                            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{f.desc}</p>
+                            <p className="text-sm font-semibold text-foreground">{t(f.label)}</p>
+                            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{t(f.desc)}</p>
                           </div>
                         ))}
                       </div>

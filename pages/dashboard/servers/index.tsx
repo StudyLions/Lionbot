@@ -36,33 +36,36 @@ interface ServerInfo {
   botPresent: boolean
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: badge labels and section titles are translation keys (dashboard-servers.json "roleBadges" / "sections"); shown through t()
 const roleConfig: Record<ServerRole, {
   badge: { label: string; variant: "warning" | "info" | "default" }
   borderClass: string
   hoverBorder: string
 }> = {
   admin: {
-    badge: { label: "Admin", variant: "warning" },
+    badge: { label: "roleBadges.admin", variant: "warning" },
     borderClass: "border-s-4 border-s-amber-500/70",
     hoverBorder: "hover:border-amber-500/40",
   },
   moderator: {
-    badge: { label: "Mod", variant: "info" },
+    badge: { label: "roleBadges.moderator", variant: "info" },
     borderClass: "border-s-4 border-s-blue-500/70",
     hoverBorder: "hover:border-blue-500/40",
   },
   member: {
-    badge: { label: "Member", variant: "default" },
+    badge: { label: "roleBadges.member", variant: "default" },
     borderClass: "",
     hoverBorder: "hover:border-indigo-500/50",
   },
 }
 
 const sectionMeta: { role: ServerRole; title: string }[] = [
-  { role: "admin", title: "Servers You Manage" },
-  { role: "moderator", title: "Servers You Moderate" },
-  { role: "member", title: "Your Servers" },
+  { role: "admin", title: "sections.manage" },
+  { role: "moderator", title: "sections.moderate" },
+  { role: "member", title: "sections.member" },
 ]
+// --- END AI-MODIFIED ---
 
 const BOT_INVITE_URL = `https://discord.com/oauth2/authorize?client_id=${process.env.NEXT_PUBLIC_BOT_CLIENT_ID || "889078613817831495"}&permissions=1376674495606&scope=bot+applications.commands`
 
@@ -107,7 +110,7 @@ function ServerCard({ server }: { server: ServerInfo }) {
           </h3>
           <div className="flex items-center gap-1.5 flex-wrap">
             <Badge variant={config.badge.variant} size="sm" dot>
-              {config.badge.label}
+              {t(config.badge.label)}
             </Badge>
             {server.botPresent ? (
               <Badge variant="success" size="sm" dot>{t("ServerCard.botActive")}</Badge>
@@ -229,11 +232,13 @@ export default function Servers() {
               <PageHeader
                 title={t("Servers.myServers")}
                 breadcrumbs={[
-                  { label: "Dashboard", href: "/dashboard" },
-                  { label: "My Servers" },
+                  // --- AI-MODIFIED (2026-11-03) --- breadcrumb labels via t()
+                  { label: t("dashboard:sidebar.sections.dashboard"), href: "/dashboard" },
+                  { label: t("Servers.myServers") },
+                  // --- END AI-MODIFIED ---
                 ]}
                 actions={
-                  <span className="text-muted-foreground text-sm">{servers.length} servers</span>
+                  <span className="text-muted-foreground text-sm">{t("Servers.serverCount", { count: servers.length }) /* AI-MODIFIED (2026-11-03) */}</span>
                 }
               />
               {/* --- END AI-REPLACED --- */}
@@ -272,7 +277,7 @@ export default function Servers() {
                     <div key={section.role}>
                       <div className="flex items-center gap-3 mb-3">
                         <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground/70">
-                          {section.title}
+                          {t(section.title)}
                         </h2>
                         <span className="text-xs text-muted-foreground/40">
                           {section.servers.length}

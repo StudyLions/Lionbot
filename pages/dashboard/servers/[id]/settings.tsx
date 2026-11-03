@@ -41,6 +41,7 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-settings.json
 import { Trans, useTranslation } from "next-i18next"
+import { LEO_LANGUAGE_OPTIONS } from "@/lib/i18n/leoLanguages" // AI-MODIFIED (2026-11-03): every Leo language
 // --- END AI-MODIFIED ---
 
 // ── Constants ──────────────────────────────────────────────────────
@@ -53,21 +54,29 @@ const TIMEZONE_OPTIONS = [
   "America/Mexico_City", "Africa/Cairo", "Asia/Jerusalem", "UTC",
 ].map((tz) => ({ value: tz, label: tz.replace(/_/g, " ") }))
 
-const LOCALE_OPTIONS = [
-  { value: "en_GB", label: "English" },
-  { value: "pt_BR", label: "Portuguese (Brazil)" },
-  { value: "he_IL", label: "Hebrew" },
-  { value: "tr", label: "Turkish" },
-]
+// --- AI-REPLACED (2026-11-03) ---
+// Reason: offered only 4 of the 31 languages Leo speaks.
+// What the new code does better: every Leo language, each in its own name.
+// --- Original code (commented out for rollback) ---
+// const LOCALE_OPTIONS = [
+//   { value: "en_GB", label: "English" },
+//   { value: "pt_BR", label: "Portuguese (Brazil)" },
+//   { value: "he_IL", label: "Hebrew" },
+//   { value: "tr", label: "Turkish" },
+// ]
+// --- End original code ---
+const LOCALE_OPTIONS = LEO_LANGUAGE_OPTIONS
+// --- END AI-REPLACED ---
 
 // --- AI-MODIFIED (2026-04-19) ---
 // Purpose: Ticket #0020 — "XP (Combined)" label was misleading. The bot's XP rank type
 // only counts text/message activity (TEXT_XP); there is no VOICE_XP being written by the bot.
 // Renamed to make the actual behavior clear so admins don't expect voice time to count.
+// AI-MODIFIED (2026-11-03): labels are translation keys (server-settings: rankTypes.*); the SearchSelect gets them translated
 const RANK_TYPE_OPTIONS = [
-  { value: "XP", label: "Text XP (word-weighted)" },
-  { value: "VOICE", label: "Voice Time" },
-  { value: "MESSAGE", label: "Message Count" },
+  { value: "XP", label: "rankTypes.xp" },
+  { value: "VOICE", label: "rankTypes.voice" },
+  { value: "MESSAGE", label: "rankTypes.message" },
 ]
 // --- END AI-MODIFIED ---
 
@@ -128,10 +137,11 @@ interface Preset {
   values: Record<string, any>
 }
 
+// AI-MODIFIED (2026-11-03): name / description are translation keys (server-settings: presets.*), shown through tr()
 const PRESETS: Preset[] = [
   {
-    name: "Study-Focused",
-    description: "High rewards for studying, strict video enforcement, moderate task rewards",
+    name: "presets.studyFocused.name",
+    description: "presets.studyFocused.description",
     icon: BookOpen,
     values: {
       study_hourly_reward: 150,
@@ -144,8 +154,8 @@ const PRESETS: Preset[] = [
     },
   },
   {
-    name: "Casual Community",
-    description: "Low study rewards, generous starting funds, relaxed moderation",
+    name: "presets.casualCommunity.name",
+    description: "presets.casualCommunity.description",
     icon: Users,
     values: {
       study_hourly_reward: 50,
@@ -157,8 +167,8 @@ const PRESETS: Preset[] = [
     },
   },
   {
-    name: "Economy-Heavy",
-    description: "High task rewards, many tasks allowed, cheap rooms, active economy",
+    name: "presets.economyHeavy.name",
+    description: "presets.economyHeavy.description",
     icon: Coins,
     values: {
       study_hourly_reward: 100,
@@ -173,42 +183,44 @@ const PRESETS: Preset[] = [
 ]
 
 // Setting labels for diff preview
+// --- AI-MODIFIED (2026-11-03) --- values are translation keys (server-settings: settingLabels.*); the page translates them with tr()
 const SETTING_LABELS: Record<string, string> = {
-  study_hourly_reward: "Hourly Reward",
-  study_hourly_live_bonus: "Camera Bonus",
-  daily_study_cap: "Daily Study Cap",
-  starting_funds: "Starting Coins",
-  allow_transfers: "Allow Transfers",
-  coins_per_centixp: "Coins per 100 XP",
-  max_tasks: "Max Tasks",
-  task_reward: "Task Reward",
-  task_reward_limit: "Daily Reward Limit",
-  renting_price: "Daily Rent",
-  renting_cap: "Max Room Members",
-  renting_visible: "Rooms Visible",
-  renting_sync_perms: "Sync Permissions",
-  renting_notifications: "Room Notifications",
-  renting_inactivity_enabled: "Inactivity Auto-Delete",
-  renting_inactivity_days: "Inactivity Period",
-  accountability_price: "Booking Cost",
-  accountability_reward: "Attendance Reward",
-  accountability_bonus: "Full Group Bonus",
-  rank_type: "Rank Type",
-  dm_ranks: "DM Rank-Ups",
-  xp_per_period: "XP per Period",
-  xp_per_centiword: "XP per Word",
-  video_studyban: "Video Study Ban",
-  video_grace_period: "Camera Grace Period",
-  persist_roles: "Persist Roles",
-  timezone: "Timezone",
-  locale: "Language",
-  force_locale: "Force Language",
-  min_workout_length: "Min Workout Length",
-  workout_reward: "Workout Reward",
-  greeting_message: "Welcome Message",
-  returning_message: "Returning Message",
-  season_start: "Season Start",
+  study_hourly_reward: "settingLabels.studyHourlyReward",
+  study_hourly_live_bonus: "settingLabels.studyHourlyLiveBonus",
+  daily_study_cap: "settingLabels.dailyStudyCap",
+  starting_funds: "settingLabels.startingFunds",
+  allow_transfers: "settingLabels.allowTransfers",
+  coins_per_centixp: "settingLabels.coinsPerCentixp",
+  max_tasks: "settingLabels.maxTasks",
+  task_reward: "settingLabels.taskReward",
+  task_reward_limit: "settingLabels.taskRewardLimit",
+  renting_price: "settingLabels.rentingPrice",
+  renting_cap: "settingLabels.rentingCap",
+  renting_visible: "settingLabels.rentingVisible",
+  renting_sync_perms: "settingLabels.rentingSyncPerms",
+  renting_notifications: "settingLabels.rentingNotifications",
+  renting_inactivity_enabled: "settingLabels.rentingInactivityEnabled",
+  renting_inactivity_days: "settingLabels.rentingInactivityDays",
+  accountability_price: "settingLabels.accountabilityPrice",
+  accountability_reward: "settingLabels.accountabilityReward",
+  accountability_bonus: "settingLabels.accountabilityBonus",
+  rank_type: "settingLabels.rankType",
+  dm_ranks: "settingLabels.dmRanks",
+  xp_per_period: "settingLabels.xpPerPeriod",
+  xp_per_centiword: "settingLabels.xpPerCentiword",
+  video_studyban: "settingLabels.videoStudyban",
+  video_grace_period: "settingLabels.videoGracePeriod",
+  persist_roles: "settingLabels.persistRoles",
+  timezone: "settingLabels.timezone",
+  locale: "settingLabels.locale",
+  force_locale: "settingLabels.forceLocale",
+  min_workout_length: "settingLabels.minWorkoutLength",
+  workout_reward: "settingLabels.workoutReward",
+  greeting_message: "settingLabels.greetingMessage",
+  returning_message: "settingLabels.returningMessage",
+  season_start: "settingLabels.seasonStart",
 }
+// --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-21) ---
 // Purpose: Add listKeys to SectionDef so list-only sections (tracking, autoroles, etc.)
@@ -223,27 +235,28 @@ interface SectionDef {
   searchTerms?: string[]
 }
 
+// AI-MODIFIED (2026-11-03): label values are translation keys (server-settings: sections.*), shown through tr(); searchTerms stay English on purpose (they are only matched, never shown)
 const SECTION_DEFS: SectionDef[] = [
-  { id: "study-rewards", label: "Study Rewards", icon: BookOpen, settings: ["study_hourly_reward", "study_hourly_live_bonus", "daily_study_cap"], searchTerms: ["voice", "camera", "hourly", "study", "reward", "cap"] },
-  { id: "economy", label: "Economy", icon: Coins, settings: ["starting_funds", "allow_transfers", "coins_per_centixp"], searchTerms: ["coins", "transfer", "xp", "starting"] },
-  { id: "tasks", label: "Tasks", icon: CheckSquare, settings: ["max_tasks", "task_reward", "task_reward_limit"], searchTerms: ["task", "todo", "reward", "limit"] },
+  { id: "study-rewards", label: "sections.studyRewards", icon: BookOpen, settings: ["study_hourly_reward", "study_hourly_live_bonus", "daily_study_cap"], searchTerms: ["voice", "camera", "hourly", "study", "reward", "cap"] },
+  { id: "economy", label: "sections.economy", icon: Coins, settings: ["starting_funds", "allow_transfers", "coins_per_centixp"], searchTerms: ["coins", "transfer", "xp", "starting"] },
+  { id: "tasks", label: "sections.tasks", icon: CheckSquare, settings: ["max_tasks", "task_reward", "task_reward_limit"], searchTerms: ["task", "todo", "reward", "limit"] },
   // --- AI-MODIFIED (2026-03-22) ---
   // Purpose: Add new room settings to the Private Rooms section
   // --- AI-MODIFIED (2026-04-01) ---
   // Purpose: Add renting_role to rooms section for change tracking
-  { id: "rooms", label: "Private Rooms", icon: Lock, settings: ["renting_price", "renting_cap", "renting_visible", "renting_sync_perms", "renting_role", "renting_notifications", "renting_max_per_user", "renting_name_limit", "renting_min_deposit", "renting_auto_extend", "renting_cooldown", "renting_inactivity_enabled", "renting_inactivity_days"], searchTerms: ["room", "rent", "private", "visible", "cooldown", "auto-extend", "deposit", "moderator", "notification", "inactivity", "auto-delete", "inactive"] },
+  { id: "rooms", label: "sections.rooms", icon: Lock, settings: ["renting_price", "renting_cap", "renting_visible", "renting_sync_perms", "renting_role", "renting_notifications", "renting_max_per_user", "renting_name_limit", "renting_min_deposit", "renting_auto_extend", "renting_cooldown", "renting_inactivity_enabled", "renting_inactivity_days"], searchTerms: ["room", "rent", "private", "visible", "cooldown", "auto-extend", "deposit", "moderator", "notification", "inactivity", "auto-delete", "inactive"] },
   // --- END AI-MODIFIED ---
   // --- END AI-MODIFIED ---
-  { id: "schedule", label: "Accountability", icon: Users, settings: ["accountability_price", "accountability_reward", "accountability_bonus"], searchTerms: ["schedule", "session", "booking", "accountability", "attendance"] },
-  { id: "ranks", label: "Ranks", icon: Trophy, settings: ["rank_type", "dm_ranks", "xp_per_period"], searchTerms: ["rank", "level", "xp", "leaderboard"] },
-  { id: "moderation", label: "Moderation", icon: Shield, settings: ["video_studyban", "video_grace_period", "persist_roles"], searchTerms: ["video", "ban", "moderate", "roles", "grace"] },
-  { id: "general", label: "General", icon: Globe, settings: ["timezone", "locale", "force_locale"], searchTerms: ["timezone", "language", "locale", "region"] },
-  { id: "welcome", label: "Welcome Messages", icon: MessageSquare, settings: ["greeting_message", "returning_message"], searchTerms: ["welcome", "greeting", "returning", "message", "join"] },
-  { id: "workouts", label: "Workouts", icon: Dumbbell, settings: ["min_workout_length", "workout_reward"], searchTerms: ["workout", "exercise", "fitness", "gym"] },
-  { id: "channels", label: "Channels", icon: Hash, settings: [], searchTerms: ["channel", "log", "event", "alert", "greeting"] },
-  { id: "roles", label: "Roles", icon: UserCog, settings: [], searchTerms: ["role", "admin", "moderator", "permission"] },
-  { id: "tracking", label: "Tracking", icon: EyeOff, settings: [], listKeys: ["untrackedVoiceChannels", "untrackedTextChannels"], searchTerms: ["untracked", "tracking", "exclude", "ignore"] },
-  { id: "autoroles", label: "Auto-Roles", icon: Bot, settings: [], listKeys: ["autoroles", "botAutoroles"], searchTerms: ["autorole", "auto", "join", "new member", "bot"] },
+  { id: "schedule", label: "sections.schedule", icon: Users, settings: ["accountability_price", "accountability_reward", "accountability_bonus"], searchTerms: ["schedule", "session", "booking", "accountability", "attendance"] },
+  { id: "ranks", label: "sections.ranks", icon: Trophy, settings: ["rank_type", "dm_ranks", "xp_per_period"], searchTerms: ["rank", "level", "xp", "leaderboard"] },
+  { id: "moderation", label: "sections.moderation", icon: Shield, settings: ["video_studyban", "video_grace_period", "persist_roles"], searchTerms: ["video", "ban", "moderate", "roles", "grace"] },
+  { id: "general", label: "sections.general", icon: Globe, settings: ["timezone", "locale", "force_locale"], searchTerms: ["timezone", "language", "locale", "region"] },
+  { id: "welcome", label: "sections.welcome", icon: MessageSquare, settings: ["greeting_message", "returning_message"], searchTerms: ["welcome", "greeting", "returning", "message", "join"] },
+  { id: "workouts", label: "sections.workouts", icon: Dumbbell, settings: ["min_workout_length", "workout_reward"], searchTerms: ["workout", "exercise", "fitness", "gym"] },
+  { id: "channels", label: "sections.channels", icon: Hash, settings: [], searchTerms: ["channel", "log", "event", "alert", "greeting"] },
+  { id: "roles", label: "sections.roles", icon: UserCog, settings: [], searchTerms: ["role", "admin", "moderator", "permission"] },
+  { id: "tracking", label: "sections.tracking", icon: EyeOff, settings: [], listKeys: ["untrackedVoiceChannels", "untrackedTextChannels"], searchTerms: ["untracked", "tracking", "exclude", "ignore"] },
+  { id: "autoroles", label: "sections.autoroles", icon: Bot, settings: [], listKeys: ["autoroles", "botAutoroles"], searchTerms: ["autorole", "auto", "join", "new member", "bot"] },
   // --- AI-MODIFIED (2026-03-23) ---
   // Purpose: Removed "Season & Stats" section -- moved to dedicated Leaderboard config page.
   // xp_per_centiword kept in economy section; season_start and unrankedRoles now on /leaderboard page.
@@ -251,7 +264,7 @@ const SECTION_DEFS: SectionDef[] = [
   // { id: "statistics", label: "Season & Stats", icon: Calendar, settings: ["season_start", "xp_per_centiword"], listKeys: ["unrankedRoles"], searchTerms: ["season", "stats", "leaderboard", "unranked", "xp", "word"] },
   // --- End original code ---
   // --- END AI-MODIFIED ---
-  { id: "danger", label: "Danger Zone", icon: AlertTriangle, settings: [], searchTerms: ["reset", "danger", "delete", "clear"] },
+  { id: "danger", label: "sections.danger", icon: AlertTriangle, settings: [], searchTerms: ["reset", "danger", "delete", "clear"] },
 ]
 // --- END AI-MODIFIED ---
 
@@ -590,24 +603,42 @@ export default function ServerSettings() {
   }, [config, original])
 
   // Search filtering
+  // --- AI-MODIFIED (2026-11-03) --- section and setting labels are translation keys: search matches the translated label
+  // --- Original code (commented out for rollback) ---
+//   const filteredSections = useMemo(() => {
+//     if (!searchQuery.trim()) return SECTION_DEFS.map((s) => s.id)
+//     const q = searchQuery.toLowerCase()
+//     return SECTION_DEFS
+//       .filter((s) => {
+//         if (s.label.toLowerCase().includes(q)) return true
+//         if (s.searchTerms?.some((t) => t.includes(q))) return true
+//         return s.settings.some((key) => {
+//           const label = SETTING_LABELS[key]
+//           return label && label.toLowerCase().includes(q)
+//         })
+//       })
+//       .map((s) => s.id)
+//   }, [searchQuery])
+  // --- End original code ---
   const filteredSections = useMemo(() => {
     if (!searchQuery.trim()) return SECTION_DEFS.map((s) => s.id)
     const q = searchQuery.toLowerCase()
     return SECTION_DEFS
       .filter((s) => {
-        if (s.label.toLowerCase().includes(q)) return true
+        if (tr(s.label).toLowerCase().includes(q)) return true
         if (s.searchTerms?.some((t) => t.includes(q))) return true
         return s.settings.some((key) => {
-          const label = SETTING_LABELS[key]
+          const label = SETTING_LABELS[key] ? tr(SETTING_LABELS[key]) : undefined
           return label && label.toLowerCase().includes(q)
         })
       })
       .map((s) => s.id)
-  }, [searchQuery])
+  }, [searchQuery, tr])
+  // --- END AI-MODIFIED ---
 
   const navSections: NavSection[] = SECTION_DEFS.map((s) => ({
     id: s.id,
-    label: s.label,
+    label: tr(s.label),
     icon: <s.icon size={14} />,
     modifiedCount: modifiedCounts[s.id] || 0,
   }))
@@ -681,7 +712,7 @@ export default function ServerSettings() {
     }
     setPresetPreview(null)
     setShowPresets(false)
-    toast.success(tr("ServerSettings.appliedPresetReviewAndSave", { name: preset.name }))
+    toast.success(tr("ServerSettings.appliedPresetReviewAndSave", { name: tr(preset.name) }))
   }
 
   // Export
@@ -769,11 +800,15 @@ export default function ServerSettings() {
 
   // Format a value for display in diff
   const formatValue = (v: any) => {
-    if (v === null || v === undefined) return "None"
-    if (typeof v === "boolean") return v ? "On" : "Off"
+    if (v === null || v === undefined) return tr("ServerSettings.none")
+    if (typeof v === "boolean") return v ? tr("ServerSettings.on") : tr("ServerSettings.off")
     if (typeof v === "string" && v.length > 40) return v.slice(0, 40) + "..."
     return String(v)
   }
+
+  // --- AI-MODIFIED (2026-11-03) --- SETTING_LABELS values are translation keys
+  const settingLabel = (key: string) => (SETTING_LABELS[key] ? tr(SETTING_LABELS[key]) : key)
+  // --- END AI-MODIFIED ---
 
   const ctx = contextData || {} as Record<string, number>
 
@@ -794,19 +829,36 @@ export default function ServerSettings() {
     const wReward = config.workout_reward ?? DEFAULTS.workout_reward
 
     const p: Record<string, string> = {}
-    if (hr > 0) p.study_hourly_reward = `3 hours of study earns ~${(hr * 3).toLocaleString()} coins (${((hr + cam) * 3).toLocaleString()} with camera)`
-    if (cam > 0 && hr > 0) p.study_hourly_live_bonus = `Camera adds ${Math.round((cam / hr) * 100)}% bonus on top of base reward`
-    p.daily_study_cap = cap != null && hr > 0 ? `Caps daily study earnings at ~${(cap * hr).toLocaleString()} coins` : "No limit on daily study earnings"
-    if (taskR > 0 && taskL > 0) p.task_reward = `Members can earn up to ${(taskR * taskL).toLocaleString()} coins/day from tasks`
-    if (rent > 0 && hr > 0) p.renting_price = `Room owners need ~${Math.ceil(rent / hr)}h of study to cover daily rent`
+    // --- AI-MODIFIED (2026-11-03) --- impact previews go through tr(); memo also depends on tr
+    // --- Original code (commented out for rollback) ---
+//     if (hr > 0) p.study_hourly_reward = `3 hours of study earns ~${(hr * 3).toLocaleString()} coins (${((hr + cam) * 3).toLocaleString()} with camera)`
+//     if (cam > 0 && hr > 0) p.study_hourly_live_bonus = `Camera adds ${Math.round((cam / hr) * 100)}% bonus on top of base reward`
+//     p.daily_study_cap = cap != null && hr > 0 ? `Caps daily study earnings at ~${(cap * hr).toLocaleString()} coins` : "No limit on daily study earnings"
+//     if (taskR > 0 && taskL > 0) p.task_reward = `Members can earn up to ${(taskR * taskL).toLocaleString()} coins/day from tasks`
+//     if (rent > 0 && hr > 0) p.renting_price = `Room owners need ~${Math.ceil(rent / hr)}h of study to cover daily rent`
+//     if (accP > 0 || accR > 0) {
+//       const profit = accR - accP
+//       p.accountability_price = profit >= 0 ? `Members profit ${profit.toLocaleString()} coins if they attend` : `Members lose ${Math.abs(profit).toLocaleString()} coins even when attending`
+//     }
+//     if (funds > 0 && rent > 0) p.starting_funds = `New members can afford ${Math.floor(funds / rent)} day${Math.floor(funds / rent) !== 1 ? "s" : ""} of room rent`
+//     if (wReward > 0 && minW > 0) p.workout_reward = `A ${minW}-minute workout earns ${wReward} coins`
+//     return p
+//   }, [config])
+    // --- End original code ---
+    if (hr > 0) p.study_hourly_reward = tr("ServerSettings.calcStudyReward", { coins: (hr * 3).toLocaleString(), withCamera: ((hr + cam) * 3).toLocaleString() })
+    if (cam > 0 && hr > 0) p.study_hourly_live_bonus = tr("ServerSettings.calcCameraBonus", { percent: Math.round((cam / hr) * 100) })
+    p.daily_study_cap = cap != null && hr > 0 ? tr("ServerSettings.calcDailyCap", { coins: (cap * hr).toLocaleString() }) : tr("ServerSettings.calcNoDailyCap")
+    if (taskR > 0 && taskL > 0) p.task_reward = tr("ServerSettings.calcTaskReward", { coins: (taskR * taskL).toLocaleString() })
+    if (rent > 0 && hr > 0) p.renting_price = tr("ServerSettings.calcRent", { hours: Math.ceil(rent / hr) })
     if (accP > 0 || accR > 0) {
       const profit = accR - accP
-      p.accountability_price = profit >= 0 ? `Members profit ${profit.toLocaleString()} coins if they attend` : `Members lose ${Math.abs(profit).toLocaleString()} coins even when attending`
+      p.accountability_price = profit >= 0 ? tr("ServerSettings.calcProfit", { coins: profit.toLocaleString() }) : tr("ServerSettings.calcLoss", { coins: Math.abs(profit).toLocaleString() })
     }
-    if (funds > 0 && rent > 0) p.starting_funds = `New members can afford ${Math.floor(funds / rent)} day${Math.floor(funds / rent) !== 1 ? "s" : ""} of room rent`
-    if (wReward > 0 && minW > 0) p.workout_reward = `A ${minW}-minute workout earns ${wReward} coins`
+    if (funds > 0 && rent > 0) p.starting_funds = tr("ServerSettings.calcStartingFunds", { count: Math.floor(funds / rent) })
+    if (wReward > 0 && minW > 0) p.workout_reward = tr("ServerSettings.calcWorkout", { minutes: minW, coins: wReward })
     return p
-  }, [config])
+  }, [config, tr])
+    // --- END AI-MODIFIED ---
 
   const warnings = useMemo(() => {
     if (!config) return [] as Array<{ sectionId: string; message: string }>
@@ -817,14 +869,26 @@ export default function ServerSettings() {
     const rent = config.renting_price ?? DEFAULTS.renting_price
     const funds = config.starting_funds ?? DEFAULTS.starting_funds
     const w: Array<{ sectionId: string; message: string }> = []
-    if (hr > 200 && config.daily_study_cap == null) w.push({ sectionId: "study-rewards", message: "High hourly reward with no daily cap could lead to rapid coin inflation." })
-    if (taskR > hr && hr > 0) w.push({ sectionId: "tasks", message: "Task reward is higher than hourly study reward -- members may prefer spamming tasks over studying." })
-    if (config.allow_transfers !== false && funds > 100) w.push({ sectionId: "economy", message: "Transfers enabled with high starting funds -- members could create alt accounts to funnel coins." })
-    if (config.video_studyban === false && (ctx.videoChannelCount ?? 0) > 0) w.push({ sectionId: "moderation", message: `Video study ban is off but you have ${ctx.videoChannelCount} video-required channels -- violations won't be penalized.` })
-    if (accP > accR && accR > 0) w.push({ sectionId: "schedule", message: `Booking cost (${accP}) exceeds attendance reward (${accR}) -- members lose coins even when they attend.` })
-    if (rent > 0 && hr === 0) w.push({ sectionId: "rooms", message: "Room rent costs coins but hourly study reward is 0 -- members can't earn coins to pay rent." })
+    // --- AI-MODIFIED (2026-11-03) --- warning texts go through tr(); memo also depends on tr
+    // --- Original code (commented out for rollback) ---
+//     if (hr > 200 && config.daily_study_cap == null) w.push({ sectionId: "study-rewards", message: "High hourly reward with no daily cap could lead to rapid coin inflation." })
+//     if (taskR > hr && hr > 0) w.push({ sectionId: "tasks", message: "Task reward is higher than hourly study reward -- members may prefer spamming tasks over studying." })
+//     if (config.allow_transfers !== false && funds > 100) w.push({ sectionId: "economy", message: "Transfers enabled with high starting funds -- members could create alt accounts to funnel coins." })
+//     if (config.video_studyban === false && (ctx.videoChannelCount ?? 0) > 0) w.push({ sectionId: "moderation", message: `Video study ban is off but you have ${ctx.videoChannelCount} video-required channels -- violations won't be penalized.` })
+//     if (accP > accR && accR > 0) w.push({ sectionId: "schedule", message: `Booking cost (${accP}) exceeds attendance reward (${accR}) -- members lose coins even when they attend.` })
+//     if (rent > 0 && hr === 0) w.push({ sectionId: "rooms", message: "Room rent costs coins but hourly study reward is 0 -- members can't earn coins to pay rent." })
+//     return w
+//   }, [config, ctx])
+    // --- End original code ---
+    if (hr > 200 && config.daily_study_cap == null) w.push({ sectionId: "study-rewards", message: tr("ServerSettings.warnHighHourlyNoCap") })
+    if (taskR > hr && hr > 0) w.push({ sectionId: "tasks", message: tr("ServerSettings.warnTaskHigherThanStudy") })
+    if (config.allow_transfers !== false && funds > 100) w.push({ sectionId: "economy", message: tr("ServerSettings.warnTransfersHighFunds") })
+    if (config.video_studyban === false && (ctx.videoChannelCount ?? 0) > 0) w.push({ sectionId: "moderation", message: tr("ServerSettings.warnVideoBanOff", { channels: ctx.videoChannelCount }) })
+    if (accP > accR && accR > 0) w.push({ sectionId: "schedule", message: tr("ServerSettings.warnBookingCost", { cost: accP, reward: accR }) })
+    if (rent > 0 && hr === 0) w.push({ sectionId: "rooms", message: tr("ServerSettings.warnRentNoReward") })
     return w
-  }, [config, ctx])
+  }, [config, ctx, tr])
+    // --- END AI-MODIFIED ---
 
   const getWarnings = useCallback((sectionId: string) => warnings.filter((w) => w.sectionId === sectionId), [warnings])
 
@@ -853,11 +917,11 @@ export default function ServerSettings() {
   }, [config])
 
   function badgeProps(sectionId: string, modCount?: number): { badge?: string; badgeVariant?: "primary" | "gray" | "amber" | "green" } {
-    if (modCount) return { badge: `${modCount} modified`, badgeVariant: "primary" }
+    if (modCount) return { badge: tr("ServerSettings.modifiedCount", { modCount }), badgeVariant: "primary" }
     const st = setupStatuses[sectionId]
-    if (st === "partial") return { badge: "Needs setup", badgeVariant: "amber" }
-    if (st === "defaults") return { badge: "All defaults", badgeVariant: "gray" }
-    if (st === "configured") return { badge: "Configured", badgeVariant: "green" }
+    if (st === "partial") return { badge: tr("ServerSettings.needsSetup"), badgeVariant: "amber" }
+    if (st === "defaults") return { badge: tr("ServerSettings.allDefaults"), badgeVariant: "gray" }
+    if (st === "configured") return { badge: tr("ServerSettings.configured"), badgeVariant: "green" }
     return {}
   }
 
@@ -883,7 +947,7 @@ export default function ServerSettings() {
   // --- END AI-MODIFIED ---
 
   return (
-    <Layout SEO={{ title: `Settings - ${config?.name || "Server"} - LionBot`, description: tr("ServerSettings.serverSettings") }}>
+    <Layout SEO={{ title: tr("ServerSettings.settingsLionbot", { serverName: config?.name || tr("ServerSettings.server") }), description: tr("ServerSettings.serverSettings") }}>
       <AdminGuard>
         <ServerGuard requiredLevel="admin">
         {/* --- AI-REPLACED (2026-03-24) ---
@@ -968,9 +1032,9 @@ export default function ServerSettings() {
                       >
                         <div className="flex items-center gap-2 mb-1.5">
                           <preset.icon size={16} className="text-primary" />
-                          <span className="text-sm font-medium text-foreground">{preset.name}</span>
+                          <span className="text-sm font-medium text-foreground">{tr(preset.name)}</span>
                         </div>
-                        <p className="text-xs text-muted-foreground leading-relaxed">{preset.description}</p>
+                        <p className="text-xs text-muted-foreground leading-relaxed">{tr(preset.description)}</p>
                       </button>
                     ))}
                   </div>
@@ -1012,9 +1076,9 @@ export default function ServerSettings() {
                           defaultBadge={String(DEFAULTS.study_hourly_reward)}
                           isModified={isModified("study_hourly_reward")}
                           onReset={() => resetField("study_hourly_reward")}
-                          impactText={combineImpact(ctx.activeMembersWeek ? `${ctx.activeMembersWeek} members studied this week` : undefined, "study_hourly_reward")}
+                          impactText={combineImpact(ctx.activeMembersWeek ? tr("ServerSettings.impactMembersStudiedThisWeek", { members: ctx.activeMembersWeek }) : undefined, "study_hourly_reward")}
                         >
-                          <NumberInput value={config.study_hourly_reward} onChange={(v) => set("study_hourly_reward", v)} unit="coins/hr" min={0} defaultValue={DEFAULTS.study_hourly_reward} allowNull placeholder={`Default: ${DEFAULTS.study_hourly_reward}`} />
+                          <NumberInput value={config.study_hourly_reward} onChange={(v) => set("study_hourly_reward", v)} unit={tr("ServerSettings.units.coinsPerHour")} min={0} defaultValue={DEFAULTS.study_hourly_reward} allowNull placeholder={tr("ServerSettings.defaultValue", { value: DEFAULTS.study_hourly_reward })} />
                         </SettingRow>
                         <SettingRow
                           label={tr("ServerSettings.cameraBonus")}
@@ -1025,18 +1089,18 @@ export default function ServerSettings() {
                           onReset={() => resetField("study_hourly_live_bonus")}
                           impactText={calcPreviews.study_hourly_live_bonus}
                         >
-                          <NumberInput value={config.study_hourly_live_bonus} onChange={(v) => set("study_hourly_live_bonus", v)} unit="coins/hr" min={0} defaultValue={DEFAULTS.study_hourly_live_bonus} allowNull placeholder={`Default: ${DEFAULTS.study_hourly_live_bonus}`} />
+                          <NumberInput value={config.study_hourly_live_bonus} onChange={(v) => set("study_hourly_live_bonus", v)} unit={tr("ServerSettings.units.coinsPerHour")} min={0} defaultValue={DEFAULTS.study_hourly_live_bonus} allowNull placeholder={tr("ServerSettings.defaultValue", { value: DEFAULTS.study_hourly_live_bonus })} />
                         </SettingRow>
                         <SettingRow
                           label={tr("ServerSettings.dailyStudyCap")}
                           description={tr("ServerSettings.maximumHoursOfStudyThat")}
                           tooltip={tr("ServerSettings.afterThisManyHoursOf")}
-                          defaultBadge="No limit"
+                          defaultBadge={tr("ServerSettings.noLimit")}
                           isModified={isModified("daily_study_cap")}
                           onReset={() => resetField("daily_study_cap")}
-                          impactText={combineImpact(ctx.avgDailyStudyHours ? `Members average ${ctx.avgDailyStudyHours}h/day of study` : undefined, "daily_study_cap")}
+                          impactText={combineImpact(ctx.avgDailyStudyHours ? tr("ServerSettings.impactAvgDailyStudy", { hours: ctx.avgDailyStudyHours }) : undefined, "daily_study_cap")}
                         >
-                          <NumberInput value={config.daily_study_cap} onChange={(v) => set("daily_study_cap", v)} unit="hours" min={1} placeholder={tr("ServerSettings.noLimit")} allowNull />
+                          <NumberInput value={config.daily_study_cap} onChange={(v) => set("daily_study_cap", v)} unit={tr("ServerSettings.units.hours")} min={1} placeholder={tr("ServerSettings.noLimit")} allowNull />
                         </SettingRow>
                       </SectionCard>
                     </div>
@@ -1059,9 +1123,9 @@ export default function ServerSettings() {
                           defaultBadge={String(DEFAULTS.starting_funds)}
                           isModified={isModified("starting_funds")}
                           onReset={() => resetField("starting_funds")}
-                          impactText={combineImpact(ctx.totalCoins ? `${ctx.totalCoins.toLocaleString()} total coins in circulation` : undefined, "starting_funds")}
+                          impactText={combineImpact(ctx.totalCoins ? tr("ServerSettings.impactTotalCoins", { coins: ctx.totalCoins.toLocaleString() }) : undefined, "starting_funds")}
                         >
-                          <NumberInput value={config.starting_funds} onChange={(v) => set("starting_funds", v)} unit="coins" min={0} defaultValue={DEFAULTS.starting_funds} allowNull placeholder={`Default: ${DEFAULTS.starting_funds}`} />
+                          <NumberInput value={config.starting_funds} onChange={(v) => set("starting_funds", v)} unit={tr("ServerSettings.units.coins")} min={0} defaultValue={DEFAULTS.starting_funds} allowNull placeholder={tr("ServerSettings.defaultValue", { value: DEFAULTS.starting_funds })} />
                         </SettingRow>
                         <SettingRow
                           label={tr("ServerSettings.allowTransfers")}
@@ -1069,7 +1133,7 @@ export default function ServerSettings() {
                           tooltip={tr("ServerSettings.whenEnabledMembersCanUse")}
                           isModified={isModified("allow_transfers")}
                           onReset={() => resetField("allow_transfers")}
-                          impactText={ctx.transfersThisWeek ? `${ctx.transfersThisWeek} transfers this week` : undefined}
+                          impactText={ctx.transfersThisWeek ? tr("ServerSettings.impactTransfersThisWeek", { transfers: ctx.transfersThisWeek }) : undefined}
                         >
                           <Toggle checked={config.allow_transfers ?? true} onChange={(v) => set("allow_transfers", v)} />
                         </SettingRow>
@@ -1081,7 +1145,7 @@ export default function ServerSettings() {
                           isModified={isModified("coins_per_centixp")}
                           onReset={() => resetField("coins_per_centixp")}
                         >
-                          <NumberInput value={config.coins_per_centixp} onChange={(v) => set("coins_per_centixp", v)} unit="coins" min={0} defaultValue={DEFAULTS.coins_per_centixp} allowNull placeholder={`Default: ${DEFAULTS.coins_per_centixp}`} />
+                          <NumberInput value={config.coins_per_centixp} onChange={(v) => set("coins_per_centixp", v)} unit={tr("ServerSettings.units.coins")} min={0} defaultValue={DEFAULTS.coins_per_centixp} allowNull placeholder={tr("ServerSettings.defaultValue", { value: DEFAULTS.coins_per_centixp })} />
                         </SettingRow>
                       </SectionCard>
                     </div>
@@ -1098,13 +1162,13 @@ export default function ServerSettings() {
                       >
                         <WarningBanners sectionId="tasks" />
                         <SettingRow label={tr("ServerSettings.maxTasks")} description={tr("ServerSettings.maximumNumberOfTasksA")} tooltip={tr("ServerSettings.limitsHowManyToDo")} defaultBadge={String(DEFAULTS.max_tasks)} isModified={isModified("max_tasks")} onReset={() => resetField("max_tasks")}>
-                          <NumberInput value={config.max_tasks} onChange={(v) => set("max_tasks", v)} min={1} max={100} defaultValue={DEFAULTS.max_tasks} allowNull placeholder={`Default: ${DEFAULTS.max_tasks}`} />
+                          <NumberInput value={config.max_tasks} onChange={(v) => set("max_tasks", v)} min={1} max={100} defaultValue={DEFAULTS.max_tasks} allowNull placeholder={tr("ServerSettings.defaultValue", { value: DEFAULTS.max_tasks })} />
                         </SettingRow>
-                        <SettingRow label={tr("ServerSettings.taskReward")} description={tr("ServerSettings.coinsEarnedWhenAMember")} defaultBadge={String(DEFAULTS.task_reward)} isModified={isModified("task_reward")} onReset={() => resetField("task_reward")} impactText={combineImpact(ctx.taskRewardsToday ? `${ctx.taskRewardsToday} task rewards given today` : undefined, "task_reward")}>
-                          <NumberInput value={config.task_reward} onChange={(v) => set("task_reward", v)} unit="coins" min={0} defaultValue={DEFAULTS.task_reward} allowNull placeholder={`Default: ${DEFAULTS.task_reward}`} />
+                        <SettingRow label={tr("ServerSettings.taskReward")} description={tr("ServerSettings.coinsEarnedWhenAMember")} defaultBadge={String(DEFAULTS.task_reward)} isModified={isModified("task_reward")} onReset={() => resetField("task_reward")} impactText={combineImpact(ctx.taskRewardsToday ? tr("ServerSettings.impactTaskRewardsToday", { rewards: ctx.taskRewardsToday }) : undefined, "task_reward")}>
+                          <NumberInput value={config.task_reward} onChange={(v) => set("task_reward", v)} unit={tr("ServerSettings.units.coins")} min={0} defaultValue={DEFAULTS.task_reward} allowNull placeholder={tr("ServerSettings.defaultValue", { value: DEFAULTS.task_reward })} />
                         </SettingRow>
                         <SettingRow label={tr("ServerSettings.dailyRewardLimit")} description={tr("ServerSettings.maxTaskRewardsAMember")} tooltip={tr("ServerSettings.preventsMembersFromFarmingCoins")} defaultBadge={String(DEFAULTS.task_reward_limit)} isModified={isModified("task_reward_limit")} onReset={() => resetField("task_reward_limit")}>
-                          <NumberInput value={config.task_reward_limit} onChange={(v) => set("task_reward_limit", v)} min={0} defaultValue={DEFAULTS.task_reward_limit} allowNull placeholder={`Default: ${DEFAULTS.task_reward_limit}`} />
+                          <NumberInput value={config.task_reward_limit} onChange={(v) => set("task_reward_limit", v)} min={0} defaultValue={DEFAULTS.task_reward_limit} allowNull placeholder={tr("ServerSettings.defaultValue", { value: DEFAULTS.task_reward_limit })} />
                         </SettingRow>
                       </SectionCard>
                     </div>
@@ -1120,11 +1184,11 @@ export default function ServerSettings() {
                         {...badgeProps("rooms", modifiedCounts["rooms"])}
                       >
                         <WarningBanners sectionId="rooms" />
-                        <SettingRow label={tr("ServerSettings.dailyRent")} description={tr("ServerSettings.coinsItCostsToRent")} tooltip={tr("ServerSettings.membersPayThisAmountDaily")} defaultBadge={String(DEFAULTS.renting_price)} isModified={isModified("renting_price")} onReset={() => resetField("renting_price")} impactText={combineImpact(ctx.activeRooms ? `${ctx.activeRooms} active rooms using this price` : undefined, "renting_price")}>
-                          <NumberInput value={config.renting_price} onChange={(v) => set("renting_price", v)} unit="coins/day" min={0} defaultValue={DEFAULTS.renting_price} allowNull placeholder={`Default: ${DEFAULTS.renting_price}`} />
+                        <SettingRow label={tr("ServerSettings.dailyRent")} description={tr("ServerSettings.coinsItCostsToRent")} tooltip={tr("ServerSettings.membersPayThisAmountDaily")} defaultBadge={String(DEFAULTS.renting_price)} isModified={isModified("renting_price")} onReset={() => resetField("renting_price")} impactText={combineImpact(ctx.activeRooms ? tr("ServerSettings.impactActiveRooms", { rooms: ctx.activeRooms }) : undefined, "renting_price")}>
+                          <NumberInput value={config.renting_price} onChange={(v) => set("renting_price", v)} unit={tr("ServerSettings.units.coinsPerDay")} min={0} defaultValue={DEFAULTS.renting_price} allowNull placeholder={tr("ServerSettings.defaultValue", { value: DEFAULTS.renting_price })} />
                         </SettingRow>
                         <SettingRow label={tr("ServerSettings.maxMembers")} description={tr("ServerSettings.maximumPeopleAllowedInA")} defaultBadge={String(DEFAULTS.renting_cap)} isModified={isModified("renting_cap")} onReset={() => resetField("renting_cap")}>
-                          <NumberInput value={config.renting_cap} onChange={(v) => set("renting_cap", v)} min={1} defaultValue={DEFAULTS.renting_cap} allowNull placeholder={`Default: ${DEFAULTS.renting_cap}`} />
+                          <NumberInput value={config.renting_cap} onChange={(v) => set("renting_cap", v)} min={1} defaultValue={DEFAULTS.renting_cap} allowNull placeholder={tr("ServerSettings.defaultValue", { value: DEFAULTS.renting_cap })} />
                         </SettingRow>
                         <SettingRow label={tr("ServerSettings.visibleToOthers")} description={tr("ServerSettings.nonMembersCanSeePrivate")} isModified={isModified("renting_visible")} onReset={() => resetField("renting_visible")}>
                           {/* --- AI-MODIFIED (2026-05-19) ---
@@ -1171,7 +1235,7 @@ export default function ServerSettings() {
                           <Toggle checked={config.renting_auto_extend ?? false} onChange={(v) => set("renting_auto_extend", v)} />
                         </SettingRow>
                         <SettingRow label={tr("ServerSettings.creationCooldown")} description={tr("ServerSettings.minutesBetweenRoomCreationsPer")} isModified={isModified("renting_cooldown")} onReset={() => resetField("renting_cooldown")}>
-                          <NumberInput value={config.renting_cooldown} onChange={(v) => set("renting_cooldown", v)} min={0} allowNull placeholder={tr("ServerSettings.noCooldown")} unit="minutes" />
+                          <NumberInput value={config.renting_cooldown} onChange={(v) => set("renting_cooldown", v)} min={0} allowNull placeholder={tr("ServerSettings.noCooldown")} unit={tr("ServerSettings.units.minutes")} />
                         </SettingRow>
                         {/* --- AI-MODIFIED (2026-04-06) --- */}
                         {/* Purpose: Inactivity auto-delete toggle and configurable period */}
@@ -1180,7 +1244,7 @@ export default function ServerSettings() {
                         </SettingRow>
                         {(config.renting_inactivity_enabled ?? false) && (
                           <SettingRow label={tr("ServerSettings.inactivityPeriod")} description={tr("ServerSettings.daysOfInactivityBeforeA")} isModified={isModified("renting_inactivity_days")} onReset={() => resetField("renting_inactivity_days")}>
-                            <NumberInput value={config.renting_inactivity_days} onChange={(v) => set("renting_inactivity_days", v)} min={1} allowNull placeholder={tr("ServerSettings.eG14")} unit="days" />
+                            <NumberInput value={config.renting_inactivity_days} onChange={(v) => set("renting_inactivity_days", v)} min={1} allowNull placeholder={tr("ServerSettings.eG14")} unit={tr("ServerSettings.units.days")} />
                           </SettingRow>
                         )}
                         {/* --- END AI-MODIFIED --- */}
@@ -1200,13 +1264,13 @@ export default function ServerSettings() {
                       <SectionCard title={tr("ServerSettings.accountabilitySessions")} description={tr("ServerSettings.settingsForScheduledGroupStudy")} icon={<Users size={18} />} {...badgeProps("schedule", modifiedCounts["schedule"])}>
                         <WarningBanners sectionId="schedule" />
                         <SettingRow label={tr("ServerSettings.bookingCost")} description={tr("ServerSettings.coinsToBookAStudy")} tooltip={tr("ServerSettings.membersPayThisToSchedule")} defaultBadge={String(DEFAULTS.accountability_price)} isModified={isModified("accountability_price")} onReset={() => resetField("accountability_price")} impactText={calcPreviews.accountability_price}>
-                          <NumberInput value={config.accountability_price} onChange={(v) => set("accountability_price", v)} unit="coins" min={0} defaultValue={DEFAULTS.accountability_price} allowNull placeholder={`Default: ${DEFAULTS.accountability_price}`} />
+                          <NumberInput value={config.accountability_price} onChange={(v) => set("accountability_price", v)} unit={tr("ServerSettings.units.coins")} min={0} defaultValue={DEFAULTS.accountability_price} allowNull placeholder={tr("ServerSettings.defaultValue", { value: DEFAULTS.accountability_price })} />
                         </SettingRow>
                         <SettingRow label={tr("ServerSettings.attendanceReward")} description={tr("ServerSettings.coinsEarnedForAttendingA")} defaultBadge={String(DEFAULTS.accountability_reward)} isModified={isModified("accountability_reward")} onReset={() => resetField("accountability_reward")}>
-                          <NumberInput value={config.accountability_reward} onChange={(v) => set("accountability_reward", v)} unit="coins" min={0} defaultValue={DEFAULTS.accountability_reward} allowNull placeholder={`Default: ${DEFAULTS.accountability_reward}`} />
+                          <NumberInput value={config.accountability_reward} onChange={(v) => set("accountability_reward", v)} unit={tr("ServerSettings.units.coins")} min={0} defaultValue={DEFAULTS.accountability_reward} allowNull placeholder={tr("ServerSettings.defaultValue", { value: DEFAULTS.accountability_reward })} />
                         </SettingRow>
                         <SettingRow label={tr("ServerSettings.fullGroupBonus")} description={tr("ServerSettings.extraCoinsWhenEveryBooked")} tooltip={tr("ServerSettings.allMembersInTheSession")} defaultBadge={String(DEFAULTS.accountability_bonus)} isModified={isModified("accountability_bonus")} onReset={() => resetField("accountability_bonus")}>
-                          <NumberInput value={config.accountability_bonus} onChange={(v) => set("accountability_bonus", v)} unit="coins" min={0} defaultValue={DEFAULTS.accountability_bonus} allowNull placeholder={`Default: ${DEFAULTS.accountability_bonus}`} />
+                          <NumberInput value={config.accountability_bonus} onChange={(v) => set("accountability_bonus", v)} unit={tr("ServerSettings.units.coins")} min={0} defaultValue={DEFAULTS.accountability_bonus} allowNull placeholder={tr("ServerSettings.defaultValue", { value: DEFAULTS.accountability_bonus })} />
                         </SettingRow>
                       </SectionCard>
                     </div>
@@ -1219,14 +1283,14 @@ export default function ServerSettings() {
                         {/* --- AI-MODIFIED (2026-04-19) --- */}
                         {/* Purpose: Ticket #0020 — corrected misleading rank type and XP per Period descriptions. */}
                         {/* XP only counts text activity (no voice XP exists). XP per Period is text-active periods. */}
-                        <SettingRow label={tr("ServerSettings.rankType")} description={tr("ServerSettings.whichActivityDrivesRankProgression")} tooltip={tr("ServerSettings.textXpWordWeightedText")} defaultBadge={DEFAULTS.rank_type} isModified={isModified("rank_type")} onReset={() => resetField("rank_type")} impactText={ctx.rankUpsThisWeek ? `${ctx.rankUpsThisWeek} members currently ranked` : undefined}>
-                          <SearchSelect options={RANK_TYPE_OPTIONS} value={config.rank_type || null} onChange={(v) => set("rank_type", v)} placeholder={tr("ServerSettings.selectRankType")} />
+                        <SettingRow label={tr("ServerSettings.rankType")} description={tr("ServerSettings.whichActivityDrivesRankProgression")} tooltip={tr("ServerSettings.textXpWordWeightedText")} defaultBadge={DEFAULTS.rank_type} isModified={isModified("rank_type")} onReset={() => resetField("rank_type")} impactText={ctx.rankUpsThisWeek ? tr("ServerSettings.impactMembersRanked", { members: ctx.rankUpsThisWeek }) : undefined}>
+                          <SearchSelect options={RANK_TYPE_OPTIONS.map((o) => ({ ...o, label: tr(o.label) }))} value={config.rank_type || null} onChange={(v) => set("rank_type", v)} placeholder={tr("ServerSettings.selectRankType")} />
                         </SettingRow>
                         <SettingRow label={tr("ServerSettings.dmRankUpNotifications")} description={tr("ServerSettings.sendMembersADmWhen")} isModified={isModified("dm_ranks")} onReset={() => resetField("dm_ranks")}>
                           <Toggle checked={config.dm_ranks ?? true} onChange={(v) => set("dm_ranks", v)} />
                         </SettingRow>
                         <SettingRow label={tr("ServerSettings.xpPerPeriod")} description={tr("ServerSettings.textXpPer5Minute")} tooltip={tr("ServerSettings.every5MinutesAMember")} defaultBadge={String(DEFAULTS.xp_per_period)} isModified={isModified("xp_per_period")} onReset={() => resetField("xp_per_period")}>
-                          <NumberInput value={config.xp_per_period} onChange={(v) => set("xp_per_period", v)} unit="XP" min={0} defaultValue={DEFAULTS.xp_per_period} allowNull placeholder={`Default: ${DEFAULTS.xp_per_period}`} />
+                          <NumberInput value={config.xp_per_period} onChange={(v) => set("xp_per_period", v)} unit="XP" min={0} defaultValue={DEFAULTS.xp_per_period} allowNull placeholder={tr("ServerSettings.defaultValue", { value: DEFAULTS.xp_per_period })} />
                         </SettingRow>
                         {/* --- END AI-MODIFIED --- */}
                         <SettingRow label={tr("ServerSettings.rankUpChannel")} description={tr("ServerSettings.fallbackChannelForRankUp")} tooltip={tr("ServerSettings.whenDmNotificationsFailRank")}>
@@ -1241,11 +1305,11 @@ export default function ServerSettings() {
                     <div id="moderation">
                       <SectionCard title={tr("ServerSettings.moderation")} description={tr("ServerSettings.moderationAndEnforcementSettings")} icon={<Shield size={18} />} {...badgeProps("moderation", modifiedCounts["moderation"])}>
                         <WarningBanners sectionId="moderation" />
-                        <SettingRow label={tr("ServerSettings.videoStudyBan")} description={tr("ServerSettings.banMembersFromStudyChannels")} tooltip={tr("ServerSettings.whenEnabledMembersWhoRepeatedly")} isModified={isModified("video_studyban")} onReset={() => resetField("video_studyban")} impactText={ctx.videoChannelCount ? `${ctx.videoChannelCount} video-required channels` : undefined}>
+                        <SettingRow label={tr("ServerSettings.videoStudyBan")} description={tr("ServerSettings.banMembersFromStudyChannels")} tooltip={tr("ServerSettings.whenEnabledMembersWhoRepeatedly")} isModified={isModified("video_studyban")} onReset={() => resetField("video_studyban")} impactText={ctx.videoChannelCount ? tr("ServerSettings.impactVideoChannels", { channels: ctx.videoChannelCount }) : undefined}>
                           <Toggle checked={config.video_studyban ?? true} onChange={(v) => set("video_studyban", v)} />
                         </SettingRow>
-                        <SettingRow label={tr("ServerSettings.cameraGracePeriod")} description={tr("ServerSettings.secondsBeforeAMemberIs")} tooltip={tr("ServerSettings.whenAMemberJoinsA")} defaultBadge={`${DEFAULTS.video_grace_period}s`} isModified={isModified("video_grace_period")} onReset={() => resetField("video_grace_period")}>
-                          <NumberInput value={config.video_grace_period} onChange={(v) => set("video_grace_period", v)} unit="seconds" min={10} defaultValue={DEFAULTS.video_grace_period} allowNull placeholder={`Default: ${DEFAULTS.video_grace_period}`} />
+                        <SettingRow label={tr("ServerSettings.cameraGracePeriod")} description={tr("ServerSettings.secondsBeforeAMemberIs")} tooltip={tr("ServerSettings.whenAMemberJoinsA")} defaultBadge={tr("ServerSettings.defaultSeconds", { value: DEFAULTS.video_grace_period })} isModified={isModified("video_grace_period")} onReset={() => resetField("video_grace_period")}>
+                          <NumberInput value={config.video_grace_period} onChange={(v) => set("video_grace_period", v)} unit={tr("ServerSettings.units.seconds")} min={10} defaultValue={DEFAULTS.video_grace_period} allowNull placeholder={tr("ServerSettings.defaultValue", { value: DEFAULTS.video_grace_period })} />
                         </SettingRow>
                         <SettingRow label={tr("ServerSettings.persistRoles")} description={tr("ServerSettings.restoreMemberRolesWhenThey")} tooltip={tr("ServerSettings.whenAMemberLeavesAnd")} isModified={isModified("persist_roles")} onReset={() => resetField("persist_roles")}>
                           {/* --- AI-MODIFIED (2026-05-19) ---
@@ -1313,14 +1377,14 @@ export default function ServerSettings() {
                               <button type="button" onClick={() => set("greeting_message", "Hey {mention}, welcome! Use /profile to see your stats.")} className="text-xs px-2.5 py-1.5 rounded-md bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors">{tr("ServerSettings.simple")}</button>
                               <button type="button" onClick={() => set("greeting_message", "{mention} just joined {server_name}! Ready to level up your study game? Join a voice channel to start tracking your progress.")} className="text-xs px-2.5 py-1.5 rounded-md bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors">{tr("ServerSettings.motivational")}</button>
                             </div>
-                            <DiscordEmbedPreview message={config.greeting_message || ""} serverName={config.name || "Your Server"} />
+                            <DiscordEmbedPreview message={config.greeting_message || ""} serverName={config.name || tr("ServerSettings.yourServer")} />
                           </div>
                         </SettingRow>
                         <SettingRow label={tr("ServerSettings.returningMemberMessage")} description={tr("ServerSettings.sentWhenAMemberWho")} isModified={isModified("returning_message")} onReset={() => resetField("returning_message")}>
                           <div className="space-y-2">
                             <TextInput value={config.returning_message || ""} onChange={(v) => set("returning_message", v || null)} multiline rows={3} placeholder={tr("ServerSettings.welcomeBackMentionGoodTo")} maxLength={2000} />
                             {config.returning_message && (
-                              <DiscordEmbedPreview message={config.returning_message} serverName={config.name || "Your Server"} userName="ReturningMember" />
+                              <DiscordEmbedPreview message={config.returning_message} serverName={config.name || tr("ServerSettings.yourServer")} userName="ReturningMember" />
                             )}
                           </div>
                         </SettingRow>
@@ -1332,11 +1396,11 @@ export default function ServerSettings() {
                   {filteredSections.includes("workouts") && (
                     <div id="workouts">
                       <SectionCard title={tr("ServerSettings.workouts")} description={tr("ServerSettings.workoutTrackingAndRewards")} icon={<Dumbbell size={18} />} {...badgeProps("workouts", modifiedCounts["workouts"])}>
-                        <SettingRow label={tr("ServerSettings.minimumLength")} description={tr("ServerSettings.shortestWorkoutThatCountsFor")} defaultBadge={`${DEFAULTS.min_workout_length} min`} isModified={isModified("min_workout_length")} onReset={() => resetField("min_workout_length")}>
-                          <NumberInput value={config.min_workout_length} onChange={(v) => set("min_workout_length", v)} unit="minutes" min={1} defaultValue={DEFAULTS.min_workout_length} allowNull placeholder={`Default: ${DEFAULTS.min_workout_length}`} />
+                        <SettingRow label={tr("ServerSettings.minimumLength")} description={tr("ServerSettings.shortestWorkoutThatCountsFor")} defaultBadge={tr("ServerSettings.defaultMinutes", { value: DEFAULTS.min_workout_length })} isModified={isModified("min_workout_length")} onReset={() => resetField("min_workout_length")}>
+                          <NumberInput value={config.min_workout_length} onChange={(v) => set("min_workout_length", v)} unit={tr("ServerSettings.units.minutes")} min={1} defaultValue={DEFAULTS.min_workout_length} allowNull placeholder={tr("ServerSettings.defaultValue", { value: DEFAULTS.min_workout_length })} />
                         </SettingRow>
                         <SettingRow label={tr("ServerSettings.workoutReward")} description={tr("ServerSettings.coinsEarnedPerWorkoutSession")} defaultBadge={String(DEFAULTS.workout_reward)} isModified={isModified("workout_reward")} onReset={() => resetField("workout_reward")} impactText={calcPreviews.workout_reward}>
-                          <NumberInput value={config.workout_reward} onChange={(v) => set("workout_reward", v)} unit="coins" min={0} defaultValue={DEFAULTS.workout_reward} allowNull placeholder={`Default: ${DEFAULTS.workout_reward}`} />
+                          <NumberInput value={config.workout_reward} onChange={(v) => set("workout_reward", v)} unit={tr("ServerSettings.units.coins")} min={0} defaultValue={DEFAULTS.workout_reward} allowNull placeholder={tr("ServerSettings.defaultValue", { value: DEFAULTS.workout_reward })} />
                         </SettingRow>
                       </SectionCard>
                     </div>
@@ -1392,7 +1456,7 @@ export default function ServerSettings() {
                           label={tr("ServerSettings.untrackedVoiceChannels")}
                           description={tr("ServerSettings.voiceChannelsOrWholeCategories")}
                           tooltip={tr("ServerSettings.membersInTheseChannelsWon")}
-                          impactText={ctx.untrackedVoiceCount !== undefined ? `${ctx.untrackedVoiceCount} channel${ctx.untrackedVoiceCount !== 1 ? "s" : ""} currently excluded` : undefined}
+                          impactText={ctx.untrackedVoiceCount !== undefined ? tr("ServerSettings.impactChannelsExcluded", { count: ctx.untrackedVoiceCount }) : undefined}
                         >
                           <ChannelSelect guildId={guildId} value={lists.untrackedVoiceChannels || []} onChange={(v) => setList("untrackedVoiceChannels", (v as string[]) || [])} channelTypes={[2, 13, 4]} placeholder={tr("ServerSettings.selectChannelsOrCategoriesTo")} multiple />
                         </SettingRow>
@@ -1400,7 +1464,7 @@ export default function ServerSettings() {
                           label={tr("ServerSettings.untrackedTextChannels")}
                           description={tr("ServerSettings.textChannelsOrWholeCategories")}
                           tooltip={tr("ServerSettings.messagesInTheseChannelsWon")}
-                          impactText={ctx.untrackedTextCount !== undefined ? `${ctx.untrackedTextCount} channel${ctx.untrackedTextCount !== 1 ? "s" : ""} currently excluded` : undefined}
+                          impactText={ctx.untrackedTextCount !== undefined ? tr("ServerSettings.impactChannelsExcluded", { count: ctx.untrackedTextCount }) : undefined}
                         >
                           <ChannelSelect guildId={guildId} value={lists.untrackedTextChannels || []} onChange={(v) => setList("untrackedTextChannels", (v as string[]) || [])} channelTypes={[0, 5, 15, 4]} placeholder={tr("ServerSettings.selectChannelsOrCategoriesTo")} multiple />
                         </SettingRow>
@@ -1511,9 +1575,15 @@ export default function ServerSettings() {
                 onSave={handleSave}
                 onReset={handleReset}
                 saving={saving}
+                // --- AI-MODIFIED (2026-11-03) --- summary built from a whole-sentence key (saveBarSummary) with translated setting labels
+                // --- Original code (commented out for rollback) ---
+                // label={changeDiff.length > 0
+                //   ? `${changeDiff.length} change${changeDiff.length !== 1 ? "s" : ""}: ${changeDiff.slice(0, 3).map((d) => `${SETTING_LABELS[d.key] || d.key} ${formatValue(d.from)} → ${formatValue(d.to)}`).join(", ")}${changeDiff.length > 3 ? ` +${changeDiff.length - 3} more` : ""}`
+                // --- End original code ---
                 label={changeDiff.length > 0
-                  ? `${changeDiff.length} change${changeDiff.length !== 1 ? "s" : ""}: ${changeDiff.slice(0, 3).map((d) => `${SETTING_LABELS[d.key] || d.key} ${formatValue(d.from)} → ${formatValue(d.to)}`).join(", ")}${changeDiff.length > 3 ? ` +${changeDiff.length - 3} more` : ""}`
+                  ? tr("ServerSettings.saveBarSummary", { count: changeDiff.length, details: changeDiff.slice(0, 3).map((d) => `${settingLabel(d.key)} ${formatValue(d.from)} → ${formatValue(d.to)}`).join(", "), more: changeDiff.length > 3 ? ` ${tr("ServerSettings.plusMore", { count: changeDiff.length - 3 })}` : "" })
                   : listsHaveChanges ? tr("ServerSettings.listSettingsChanged") : undefined}
+                // --- END AI-MODIFIED ---
               />
         {/* --- AI-REPLACED (2026-03-24) --- Original: </div></div></div> --- */}
             </div>{/* end content column */}
@@ -1526,8 +1596,13 @@ export default function ServerSettings() {
           open={!!presetPreview}
           onConfirm={() => presetPreview && applyPreset(presetPreview)}
           onCancel={() => setPresetPreview(null)}
-          title={tr("ServerSettings.applyPreset", { name: presetPreview?.name })}
-          message={presetPreview ? `This will change ${Object.keys(presetPreview.values).length} settings:\n\n${Object.entries(presetPreview.values).map(([k, v]) => `• ${SETTING_LABELS[k] || k}: ${formatValue(v)}`).join("\n")}\n\nYou can still review and modify before saving.` : ""}
+          title={tr("ServerSettings.applyPreset", { name: presetPreview ? tr(presetPreview.name) : undefined })}
+          // --- AI-MODIFIED (2026-11-03) --- message built from a whole-sentence key with translated setting labels
+          // --- Original code (commented out for rollback) ---
+          // message={presetPreview ? `This will change ${Object.keys(presetPreview.values).length} settings:\n\n${Object.entries(presetPreview.values).map(([k, v]) => `• ${SETTING_LABELS[k] || k}: ${formatValue(v)}`).join("\n")}\n\nYou can still review and modify before saving.` : ""}
+          // --- End original code ---
+          message={presetPreview ? tr("ServerSettings.presetChangeMessage", { settings: Object.keys(presetPreview.values).length, changes: Object.entries(presetPreview.values).map(([k, v]) => `• ${settingLabel(k)}: ${formatValue(v)}`).join("\n") }) : ""}
+          // --- END AI-MODIFIED ---
           confirmLabel={tr("ServerSettings.applyPreset2")}
           variant="info"
         />
@@ -1539,7 +1614,12 @@ export default function ServerSettings() {
           onCancel={() => { setShowImportModal(false); setImportData(null) }}
           title={tr("ServerSettings.importSettings")}
           message={importDiff.length > 0
-            ? `This import will change ${importDiff.length} setting${importDiff.length !== 1 ? "s" : ""}:\n\n${importDiff.slice(0, 10).map((d) => `• ${SETTING_LABELS[d.key] || d.key}: ${formatValue(d.from)} → ${formatValue(d.to)}`).join("\n")}${importDiff.length > 10 ? `\n\n...and ${importDiff.length - 10} more` : ""}\n\nYou can still review and modify before saving.`
+            // --- AI-MODIFIED (2026-11-03) --- message built from a whole-sentence key (importChangeMessage) with translated setting labels
+            // --- Original code (commented out for rollback) ---
+            // ? `This import will change ${importDiff.length} setting${importDiff.length !== 1 ? "s" : ""}:\n\n${importDiff.slice(0, 10).map((d) => `• ${SETTING_LABELS[d.key] || d.key}: ${formatValue(d.from)} → ${formatValue(d.to)}`).join("\n")}${importDiff.length > 10 ? `\n\n...and ${importDiff.length - 10} more` : ""}\n\nYou can still review and modify before saving.`
+            // --- End original code ---
+            ? tr("ServerSettings.importChangeMessage", { count: importDiff.length, changes: importDiff.slice(0, 10).map((d) => `• ${settingLabel(d.key)}: ${formatValue(d.from)} → ${formatValue(d.to)}`).join("\n"), more: importDiff.length > 10 ? `\n\n${tr("ServerSettings.andMore", { count: importDiff.length - 10 })}` : "" })
+            // --- END AI-MODIFIED ---
             : tr("ServerSettings.noDifferencesFoundBetweenThe")}
           confirmLabel={tr("ServerSettings.applyImport")}
           variant="info"
@@ -1552,7 +1632,12 @@ export default function ServerSettings() {
           onCancel={() => setShowDangerConfirm(null)}
           title={showDangerConfirm === "season" ? tr("ServerSettings.resetSeason2") : tr("ServerSettings.resetAllSettings2")}
           message={showDangerConfirm === "season"
-            ? `This will set the season start to right now. Leaderboard rankings will be recalculated from this point forward.${ctx.totalMembers ? ` This affects ${ctx.totalMembers} members.` : ""} The change is not applied until you save.`
+            // --- AI-MODIFIED (2026-11-03) --- two whole-sentence keys instead of gluing an optional sentence into the middle
+            // --- Original code (commented out for rollback) ---
+            // ? `This will set the season start to right now. Leaderboard rankings will be recalculated from this point forward.${ctx.totalMembers ? ` This affects ${ctx.totalMembers} members.` : ""} The change is not applied until you save.`
+            // --- End original code ---
+            ? (ctx.totalMembers ? tr("ServerSettings.seasonResetMessageWithMembers", { totalMembers: ctx.totalMembers }) : tr("ServerSettings.seasonResetMessage"))
+            // --- END AI-MODIFIED ---
             : tr("ServerSettings.thisWillRevertEverySetting")}
           confirmLabel={showDangerConfirm === "season" ? tr("ServerSettings.resetSeason") : tr("ServerSettings.resetAllSettings")}
           variant="danger"

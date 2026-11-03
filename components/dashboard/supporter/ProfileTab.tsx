@@ -24,25 +24,30 @@ interface ProfileTabProps {
   defaultEmbedColor: string;
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: label/range are translation keys (dashboard-supporter.json, "ProfileTab.seasonal.*");
+// they are translated where shown (calendar list and the "Currently active" line).
 const SEASONAL_WINDOWS = [
-  { label: "Snowflakes", glyph: "\u2744", range: "Dec 1 \u2192 Feb 28", style: "snowflakes" },
-  { label: "Hearts (Valentine's)", glyph: "\u2665", range: "Feb 1 \u2192 Feb 14", style: "hearts" },
-  { label: "Stars (Spring)", glyph: "\u2728", range: "Mar 1 \u2192 Apr 30", style: "stars" },
-  { label: "Diamonds (Halloween)", glyph: "\u25C6", range: "Oct 1 \u2192 Oct 31", style: "diamonds" },
+  { label: "ProfileTab.seasonal.snowflakes", glyph: "\u2744", range: "ProfileTab.seasonal.snowflakesRange", style: "snowflakes" },
+  { label: "ProfileTab.seasonal.hearts", glyph: "\u2665", range: "ProfileTab.seasonal.heartsRange", style: "hearts" },
+  { label: "ProfileTab.seasonal.stars", glyph: "\u2728", range: "ProfileTab.seasonal.starsRange", style: "stars" },
+  { label: "ProfileTab.seasonal.diamonds", glyph: "\u25C6", range: "ProfileTab.seasonal.diamondsRange", style: "diamonds" },
 ];
 
+// Returns the active window; `label` is a translation key (translate before showing).
 function isSeasonalActive(now = new Date()): { label: string; glyph: string; style: string } | null {
   const m = now.getUTCMonth() + 1;
   const d = now.getUTCDate();
 
   if ((m === 12 && d >= 1) || (m === 1) || (m === 2 && d <= 28)) {
-    if (m === 2 && d <= 14) return { label: "Hearts (Valentine's)", glyph: "\u2665", style: "hearts" };
-    return { label: "Snowflakes", glyph: "\u2744", style: "snowflakes" };
+    if (m === 2 && d <= 14) return { label: "ProfileTab.seasonal.hearts", glyph: "\u2665", style: "hearts" };
+    return { label: "ProfileTab.seasonal.snowflakes", glyph: "\u2744", style: "snowflakes" };
   }
-  if ((m === 3) || (m === 4 && d <= 30)) return { label: "Stars (Spring)", glyph: "\u2728", style: "stars" };
-  if (m === 10) return { label: "Diamonds (Halloween)", glyph: "\u25C6", style: "diamonds" };
+  if ((m === 3) || (m === 4 && d <= 30)) return { label: "ProfileTab.seasonal.stars", glyph: "\u2728", style: "stars" };
+  if (m === 10) return { label: "ProfileTab.seasonal.diamonds", glyph: "\u25C6", style: "diamonds" };
   return null;
 }
+// --- END AI-MODIFIED ---
 
 function MockEmbed({ color, bio }: { color: string; bio: string | null }) {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
@@ -183,16 +188,16 @@ export default function ProfileTab({
                 >
                   <span className="flex items-center gap-2">
                     <span className="text-base leading-none">{w.glyph}</span>
-                    <span className="font-medium">{w.label}</span>
+                    <span className="font-medium">{t(w.label)}</span>
                   </span>
-                  <span className="font-mono">{w.range}</span>
+                  <span className="font-mono">{t(w.range)}</span>
                 </div>
               );
             })}
             {active && (
               <div className="flex items-center gap-1.5 px-2.5 py-1 mt-1 text-[10px] text-primary">
                 <Info size={10} />
-                <Trans t={t} i18nKey="ProfileTab.currentlyActive" components={{ c0: <span className="font-semibold" /> }} values={{ label: active.label }} />
+                <Trans t={t} i18nKey="ProfileTab.currentlyActive" components={{ c0: <span className="font-semibold" /> }} values={{ label: t(active.label) }} />
               </div>
             )}
           </div>
@@ -276,9 +281,11 @@ export default function ProfileTab({
 
           {(
             [
-              { key: "focus_label" as const, placeholder: "FOCUS", labelText: "Focus stage" },
-              { key: "break_label" as const, placeholder: "BREAK", labelText: "Break stage" },
-              { key: "session_label" as const, placeholder: "SESSION", labelText: "Session label" },
+              // --- AI-MODIFIED (2026-11-03) --- placeholder/label text through t()
+              { key: "focus_label" as const, placeholder: t("ProfileTab.focusPlaceholder"), labelText: t("ProfileTab.focusStage") },
+              { key: "break_label" as const, placeholder: t("ProfileTab.breakPlaceholder"), labelText: t("ProfileTab.breakStage") },
+              { key: "session_label" as const, placeholder: t("ProfileTab.sessionPlaceholder"), labelText: t("ProfileTab.sessionLabel") },
+              // --- END AI-MODIFIED ---
             ]
           ).map(({ key, placeholder, labelText }) => (
             <div key={key}>

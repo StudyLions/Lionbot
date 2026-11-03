@@ -37,28 +37,30 @@ interface BotPermResp {
   perms: { send_messages: boolean; embed_links: boolean }
 }
 
+// --- AI-MODIFIED (2026-11-03) --- label/help are translation keys (server-overview.json "NotificationsTask.fields"), translated where rendered
 const FIELDS: Array<{ key: keyof ConfigData; label: string; help: string }> = [
   {
     key: "event_log_channel",
-    label: "Activity log channel",
-    help: "Joins, leaves, voice sessions and member updates.",
+    label: "NotificationsTask.fields.eventLog.label",
+    help: "NotificationsTask.fields.eventLog.help",
   },
   {
     key: "mod_log_channel",
-    label: "Moderation log channel",
-    help: "Warns, mutes, ticket actions, and other mod events.",
+    label: "NotificationsTask.fields.modLog.label",
+    help: "NotificationsTask.fields.modLog.help",
   },
   {
     key: "alert_channel",
-    label: "Mod alert channel",
-    help: "Pings moderators when something needs attention.",
+    label: "NotificationsTask.fields.alert.label",
+    help: "NotificationsTask.fields.alert.help",
   },
   {
     key: "pomodoro_channel",
-    label: "Pomodoro timer channel",
-    help: "Where the bot posts the live focus-timer status.",
+    label: "NotificationsTask.fields.pomodoro.label",
+    help: "NotificationsTask.fields.pomodoro.help",
   },
 ]
+// --- END AI-MODIFIED ---
 
 export default function NotificationsTask({ guildId, open, onClose, onComplete, onSkip }: TaskComponentProps) {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
@@ -138,7 +140,7 @@ export default function NotificationsTask({ guildId, open, onClose, onComplete, 
     setRetryingPerms(true)
     try {
       const res = await fetch(`${permsKey}?refresh=true`)
-      if (!res.ok) throw new Error(`Lookup failed (${res.status})`)
+      if (!res.ok) throw new Error(t("NotificationsTask.lookupFailed", { status: res.status }))
       const fresh = await res.json()
       await globalMutate(permsKey, fresh, { revalidate: false })
       // --- AI-MODIFIED (2026-05-10) ---
@@ -202,9 +204,9 @@ export default function NotificationsTask({ guildId, open, onClose, onComplete, 
             status="warning"
             message={t("NotificationsTask.theBotIsMissingSend")}
             fix={[
-              "Open Server Settings \u2192 Roles in Discord.",
-              "Find the LionBot role.",
-              "Enable: Send Messages, Embed Links.",
+              t("NotificationsTask.fix.openServerSettingsRoles"),
+              t("NotificationsTask.fix.findTheLionbotRole"),
+              t("NotificationsTask.fix.enableSendMessagesEmbedLinks"),
             ]}
           />
         </div>
@@ -227,7 +229,7 @@ export default function NotificationsTask({ guildId, open, onClose, onComplete, 
       {/* --- END AI-MODIFIED --- */}
 
       {FIELDS.map((f) => (
-        <SettingRow key={f.key} label={f.label} jargon="channel" help={f.help}>
+        <SettingRow key={f.key} label={t(f.label)} jargon="channel" help={t(f.help)}>
           <ChannelSelect
             guildId={guildId}
             value={draft[f.key]}

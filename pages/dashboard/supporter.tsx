@@ -69,13 +69,17 @@ const SAVED_PILL_TTL_MS = 1800;
 
 type StudioTab = "looks" | "colors" | "motion" | "frame" | "profile";
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: tab labels are translation keys (dashboard-supporter.json, "SupporterPage.tabs.*");
+// translated where the tabs are handed to <TabBar>.
 const TAB_DEFS: Array<{ key: StudioTab; label: string; icon: React.ReactNode }> = [
-  { key: "looks", label: "Looks", icon: <Sparkles size={14} /> },
-  { key: "colors", label: "Colors", icon: <Palette size={14} /> },
-  { key: "motion", label: "Motion", icon: <CircleDot size={14} /> },
-  { key: "frame", label: "Frame", icon: <Frame size={14} /> },
-  { key: "profile", label: "Profile", icon: <User size={14} /> },
+  { key: "looks", label: "SupporterPage.tabs.looks", icon: <Sparkles size={14} /> },
+  { key: "colors", label: "SupporterPage.tabs.colors", icon: <Palette size={14} /> },
+  { key: "motion", label: "SupporterPage.tabs.motion", icon: <CircleDot size={14} /> },
+  { key: "frame", label: "SupporterPage.tabs.frame", icon: <Frame size={14} /> },
+  { key: "profile", label: "SupporterPage.tabs.profile", icon: <User size={14} /> },
 ];
+// --- END AI-MODIFIED ---
 
 /**
  * Strip transient/local-only keys before comparing two pref
@@ -246,7 +250,12 @@ export default function SupporterPage() {
         const res = await fetch(url, { signal: ac.signal });
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
-          throw new Error(body.error || `Render failed (${res.status})`);
+          // --- AI-MODIFIED (2026-11-03) --- fallback error text through t()
+          // --- Original code (commented out for rollback) ---
+          // throw new Error(body.error || `Render failed (${res.status})`);
+          // --- End original code ---
+          throw new Error(body.error || t("SupporterPage.renderFailed", { status: res.status }));
+          // --- END AI-MODIFIED ---
         }
         const blob = await res.blob();
         const objectUrl = URL.createObjectURL(blob);
@@ -264,14 +273,24 @@ export default function SupporterPage() {
       } catch (e: unknown) {
         if ((e as { name?: string })?.name === "AbortError") return;
         if (target === "draft") {
-          const msg = (e as Error)?.message || "Card rendering service unavailable";
+          // --- AI-MODIFIED (2026-11-03) --- fallback error text through t()
+          // --- Original code (commented out for rollback) ---
+          // const msg = (e as Error)?.message || "Card rendering service unavailable";
+          // --- End original code ---
+          const msg = (e as Error)?.message || t("SupporterPage.cardRenderingServiceUnavailable");
+          // --- END AI-MODIFIED ---
           setPreviewError(msg);
         }
       } finally {
         if (target === "draft") setPreviewLoading(false);
       }
     },
-    []
+    // --- AI-MODIFIED (2026-11-03) --- t is used for the fallback error texts
+    // --- Original code (commented out for rollback) ---
+    // []
+    // --- End original code ---
+    [t]
+    // --- END AI-MODIFIED ---
   );
 
   // First render: kick off both the draft preview and the saved-snapshot baseline.
@@ -443,7 +462,7 @@ export default function SupporterPage() {
 
                 <div className="space-y-5 min-w-0">
                   <TabBar
-                    tabs={TAB_DEFS}
+                    tabs={TAB_DEFS.map((d) => ({ ...d, label: t(d.label) }))}
                     active={tab}
                     onChange={(k) => setTab(k as StudioTab)}
                     variant="pills"

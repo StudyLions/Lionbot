@@ -442,7 +442,7 @@ export default function VoiceEditorPage() {
     return null
   }
 
-  const saveLabel = `${pendingEdits.size} unsaved edit${pendingEdits.size !== 1 ? "s" : ""} — press Save to apply`
+  const saveLabel = tr("VoiceEditorPage.unsavedEditsPressSaveToApply", { count: pendingEdits.size }) // AI-MODIFIED (2026-11-03)
 
   return (
     <Layout SEO={{ title: tr("VoiceEditorPage.voiceTimeEditorLionbotDashboard"), description: tr("VoiceEditorPage.addAndEditYourVoice") }}>
@@ -466,8 +466,10 @@ export default function VoiceEditorPage() {
                 title={tr("VoiceEditorPage.voiceTimeEditor")}
                 description={tr("VoiceEditorPage.dragBlocksToShiftTime")}
                 breadcrumbs={[
-                  { label: "Dashboard", href: "/dashboard" },
-                  { label: "Voice Time Editor" },
+                  // --- AI-MODIFIED (2026-11-03) --- breadcrumb labels via t()
+                  { label: tr("dashboard:sidebar.sections.dashboard"), href: "/dashboard" },
+                  { label: tr("VoiceEditorPage.voiceTimeEditor") },
+                  // --- END AI-MODIFIED ---
                 ]}
               />
               {/* --- END AI-REPLACED --- */}

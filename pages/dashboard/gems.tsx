@@ -39,11 +39,14 @@ import { Trans, useTranslation } from "next-i18next"
 // --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: labels are translation keys (dashboard-gems.json, "QuickBuyPacks.*"); translated where shown.
 const QUICK_BUY_PACKS = [
-  { gems: 300, label: "300 gems" },
-  { gems: 1550, label: "1,550 gems" },
-  { gems: 5100, label: "5,100 gems" },
+  { gems: 300, label: "QuickBuyPacks.gems300" },
+  { gems: 1550, label: "QuickBuyPacks.gems1550" },
+  { gems: 5100, label: "QuickBuyPacks.gems5100" },
 ]
+// --- END AI-MODIFIED ---
 
 interface GemTransaction {
   transactionId: number
@@ -63,12 +66,16 @@ interface GemsData {
   premiumGuildIds: string[]
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: labels are translation keys (dashboard-gems.json, "txTypes.*"); translated where shown.
+// Unknown transaction types still show their raw type code (see the Type column).
 const txTypeConfig: Record<string, { label: string; variant: "success" | "warning" | "info" | "purple" | "default" }> = {
-  PURCHASE: { label: "Purchase", variant: "success" },
-  AUTOMATIC: { label: "Stripe", variant: "info" },
-  GIFT: { label: "Gift", variant: "purple" },
-  ADMIN: { label: "Admin", variant: "warning" },
+  PURCHASE: { label: "txTypes.purchase", variant: "success" },
+  AUTOMATIC: { label: "txTypes.automatic", variant: "info" },
+  GIFT: { label: "txTypes.gift", variant: "purple" },
+  ADMIN: { label: "txTypes.admin", variant: "warning" },
 }
+// --- END AI-MODIFIED ---
 
 export default function GemsPage() {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
@@ -82,16 +89,18 @@ export default function GemsPage() {
   const transactionColumns: Column<GemTransaction>[] = [
     {
       key: "type",
-      label: "Type",
+      label: t("GemsPage.type"),
       sortable: false,
       render: (row) => {
         const cfg = txTypeConfig[row.type] || { label: row.type, variant: "default" as const }
-        return <Badge variant={cfg.variant}>{cfg.label}</Badge>
+        // --- AI-MODIFIED (2026-11-03) --- known types are translated, unknown ones keep the raw code
+        return <Badge variant={cfg.variant}>{txTypeConfig[row.type] ? t(cfg.label) : cfg.label}</Badge>
+        // --- END AI-MODIFIED ---
       },
     },
     {
       key: "description",
-      label: "Description",
+      label: t("GemsPage.description"),
       sortable: false,
       render: (row) => (
         <span className="text-foreground/80">{row.description || "—"}</span>
@@ -99,7 +108,7 @@ export default function GemsPage() {
     },
     {
       key: "userAmount",
-      label: "Amount",
+      label: t("GemsPage.amount"),
       sortable: true,
       render: (row) => (
         <span
@@ -114,7 +123,7 @@ export default function GemsPage() {
     },
     {
       key: "timestamp",
-      label: "Date",
+      label: t("GemsPage.date"),
       sortable: true,
       render: (row) => (
         <span className="text-muted-foreground text-xs">
@@ -146,7 +155,7 @@ export default function GemsPage() {
                 title="LionGems"
                 description={t("GemsPage.liongemsAreLionbotSPremium")}
                 breadcrumbs={[
-                  { label: "Dashboard", href: "/dashboard" },
+                  { label: t("GemsPage.dashboard"), href: "/dashboard" },
                   { label: "LionGems" },
                 ]}
               />
@@ -205,7 +214,7 @@ export default function GemsPage() {
                         <Link key={pack.gems} href="/donate">
                           <a className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-card border border-border hover:border-amber-500/50 hover:bg-amber-500/5 transition-all motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
                             <Gem size={18} className="text-amber-500" />
-                            <Trans t={t} i18nKey="GemsPage.buy" components={{ c0: <span className="font-medium text-foreground" />, c1: <span className="text-sm text-muted-foreground" /> }} values={{ label: pack.label }} />
+                            <Trans t={t} i18nKey="GemsPage.buy" components={{ c0: <span className="font-medium text-foreground" />, c1: <span className="text-sm text-muted-foreground" /> }} values={{ label: t(pack.label) }} />
                           </a>
                         </Link>
                       ))}
@@ -259,7 +268,7 @@ export default function GemsPage() {
                         title={t("GemsPage.noTransactionsYet")}
                         description={t("GemsPage.yourGemPurchasesAndActivity")}
                         action={{
-                          label: "Get Gems",
+                          label: t("GemsPage.getGems"),
                           onClick: () => (window.location.href = "/donate"),
                         }}
                       />

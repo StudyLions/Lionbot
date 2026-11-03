@@ -90,18 +90,26 @@ interface ScheduleConfig {
 
 // --- AI-MODIFIED (2026-04-04) ---
 // Purpose: Added Calendar tab for visual month-view session calendar
+// AI-MODIFIED (2026-11-03): label is a translation key (English in server-schedule.json), translated where the tabs are shown
 const TABS = [
-  { id: "overview", label: "Overview", icon: <BarChart3 size={14} /> },
-  { id: "calendar", label: "Calendar", icon: <Calendar size={14} /> },
-  { id: "sessions", label: "Sessions", icon: <Calendar size={14} /> },
-  { id: "members", label: "Members", icon: <Users size={14} /> },
-  { id: "settings", label: "Settings", icon: <Settings size={14} /> },
+  { id: "overview", label: "SchedulePage.tabs.overview", icon: <BarChart3 size={14} /> },
+  { id: "calendar", label: "SchedulePage.tabs.calendar", icon: <Calendar size={14} /> },
+  { id: "sessions", label: "SchedulePage.tabs.sessions", icon: <Calendar size={14} /> },
+  { id: "members", label: "SchedulePage.tabs.members", icon: <Users size={14} /> },
+  { id: "settings", label: "SchedulePage.tabs.settings", icon: <Settings size={14} /> },
 ] as const
 // --- END AI-MODIFIED ---
 
 type TabId = typeof TABS[number]["id"]
 
-const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: DAY_LABELS entries are translation keys now (English in server-schedule.json);
+//   they are translated with t() where shown
+const DAY_LABELS = [
+  "BookingHeatmap.days.sun", "BookingHeatmap.days.mon", "BookingHeatmap.days.tue", "BookingHeatmap.days.wed",
+  "BookingHeatmap.days.thu", "BookingHeatmap.days.fri", "BookingHeatmap.days.sat",
+]
+// --- END AI-MODIFIED ---
 
 function formatClock(seconds: number): string {
   const h = Math.floor(seconds / 3600)
@@ -170,7 +178,7 @@ function BookingHeatmap({ data }: { data: Array<{ dayOfWeek: number; hour: numbe
         <div className="flex flex-col gap-1 pe-1 pt-6">
           {[1, 2, 3, 4, 5, 6, 0].map((d) => (
             <div key={d} className="h-5 flex items-center text-[10px] text-muted-foreground font-medium">
-              {DAY_LABELS[d]}
+              {t(DAY_LABELS[d])}
             </div>
           ))}
         </div>
@@ -198,7 +206,7 @@ function BookingHeatmap({ data }: { data: Array<{ dayOfWeek: number; hour: numbe
       </div>
       {tooltip && (
         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-card border border-border rounded-lg px-3 py-1.5 text-xs text-foreground shadow-lg pointer-events-none whitespace-nowrap z-10">
-          <Trans t={t} i18nKey="BookingHeatmap.n00Bookings" components={{ c0: <span className="font-bold" /> }} values={{ value: DAY_LABELS[tooltip.day], hour: tooltip.hour, count: tooltip.count }} />
+          <Trans t={t} i18nKey="BookingHeatmap.n00Bookings" components={{ c0: <span className="font-bold" /> }} values={{ value: t(DAY_LABELS[tooltip.day]), hour: tooltip.hour, count: tooltip.count }} />
         </div>
       )}
       <div className="flex items-center gap-2 mt-3 justify-end">
@@ -252,7 +260,7 @@ export default function SchedulePage() {
   const { data: serverData } = useDashboard<{ server?: { name?: string } }>(
     id && session ? `/api/dashboard/servers/${id}` : null
   )
-  const serverName = serverData?.server?.name || "Server"
+  const serverName = serverData?.server?.name || tr("SchedulePage.server")
 
   const { data: stats, isLoading: statsLoading } = useDashboard<ScheduleStats>(
     id && session ? `/api/dashboard/servers/${id}/schedule-stats` : null
@@ -392,7 +400,7 @@ export default function SchedulePage() {
                   --- End original code --- */}
               <div className="mb-6">
                 <TabBar
-                  tabs={TABS.map((t) => ({ key: t.id, label: t.label, icon: t.icon }))}
+                  tabs={TABS.map((t) => ({ key: t.id, label: tr(t.label), icon: t.icon }))}
                   active={tab}
                   onChange={(k) => setTab(k as TabId)}
                   variant="pills"
@@ -438,35 +446,35 @@ export default function SchedulePage() {
                         <StatCard
                           label={tr("SchedulePage.totalSessions")}
                           value={stats.summary.totalSessions.toLocaleString()}
-                          sub={`${stats.summary.sessionsThisWeek} this week`}
+                          sub={tr("SchedulePage.countThisWeek", { value: stats.summary.sessionsThisWeek })}
                           icon={<Calendar size={18} />}
                           color="text-indigo-400"
                         />
                         <StatCard
                           label={tr("SchedulePage.totalBookings")}
                           value={stats.summary.totalBookings.toLocaleString()}
-                          sub={`${stats.summary.bookingsThisWeek} this week`}
+                          sub={tr("SchedulePage.countThisWeek", { value: stats.summary.bookingsThisWeek })}
                           icon={<Users size={18} />}
                           color="text-blue-400"
                         />
                         <StatCard
                           label={tr("SchedulePage.attendanceRate")}
                           value={`${stats.summary.attendanceRate}%`}
-                          sub={`${stats.summary.totalAttended} attended, ${stats.summary.totalMissed} missed`}
+                          sub={tr("SchedulePage.attendedMissed", { attended: stats.summary.totalAttended, missed: stats.summary.totalMissed })}
                           icon={<CheckCircle size={18} />}
                           color={stats.summary.attendanceRate >= 70 ? "text-emerald-400" : stats.summary.attendanceRate >= 40 ? "text-amber-400" : "text-red-400"}
                         />
                         <StatCard
                           label={tr("SchedulePage.activeThisWeek")}
                           value={stats.summary.activeThisWeek}
-                          sub={`${stats.summary.uniqueMembers} all-time members`}
+                          sub={tr("SchedulePage.allTimeMembers", { value: stats.summary.uniqueMembers })}
                           icon={<Zap size={18} />}
                           color="text-amber-400"
                         />
                         <StatCard
                           label={tr("SchedulePage.netCoinFlow")}
                           value={`${stats.coinFlow.netFlow >= 0 ? "+" : ""}${stats.coinFlow.netFlow.toLocaleString()}`}
-                          sub={`${stats.coinFlow.totalSpent.toLocaleString()} spent, ${stats.coinFlow.totalEarned.toLocaleString()} earned`}
+                          sub={tr("SchedulePage.spentEarned", { spent: stats.coinFlow.totalSpent.toLocaleString(), earned: stats.coinFlow.totalEarned.toLocaleString() })}
                           icon={stats.coinFlow.netFlow >= 0 ? <TrendingUp size={18} /> : <TrendingDown size={18} />}
                           color={stats.coinFlow.netFlow >= 0 ? "text-emerald-400" : "text-red-400"}
                         />
@@ -488,9 +496,9 @@ export default function SchedulePage() {
                                   labelFormatter={formatDateShort}
                                 />
                                 <Legend wrapperStyle={{ fontSize: "11px" }} />
-                                <Bar yAxisId="left" dataKey="bookings" fill="#6366f1" opacity={0.3} name="Bookings" radius={[2, 2, 0, 0]} />
-                                <Bar yAxisId="left" dataKey="attended" fill="#22c55e" opacity={0.6} name="Attended" radius={[2, 2, 0, 0]} />
-                                <Line yAxisId="right" dataKey="rate" stroke="#f59e0b" strokeWidth={2} dot={false} name="Rate (%)" />
+                                <Bar yAxisId="left" dataKey="bookings" fill="#6366f1" opacity={0.3} name={tr("SchedulePage.bookingsSeries")} radius={[2, 2, 0, 0]} />
+                                <Bar yAxisId="left" dataKey="attended" fill="#22c55e" opacity={0.6} name={tr("SchedulePage.attendedSeries")} radius={[2, 2, 0, 0]} />
+                                <Line yAxisId="right" dataKey="rate" stroke="#f59e0b" strokeWidth={2} dot={false} name={tr("SchedulePage.rateSeries")} />
                               </ComposedChart>
                             </ResponsiveContainer>
                           </div>
@@ -582,7 +590,7 @@ export default function SchedulePage() {
                       <div className="h-[340px] bg-card border border-border rounded-xl animate-pulse" />
                     </div>
                   ) : (() => {
-                    const WDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+                    const WDAYS = DAY_LABELS.map((k) => tr(k))
                     const firstDay = new Date(calYear, calMonth, 1)
                     const lastDay = new Date(calYear, calMonth + 1, 0)
                     const startPad = firstDay.getDay()
@@ -666,7 +674,7 @@ export default function SchedulePage() {
                         <div className="flex items-center gap-4 px-1 text-[10px] text-muted-foreground">
                           <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500" /> 80%+</span>
                           <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500" /> 50-79%</span>
-                          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500" /> &lt;50%</span>
+                          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500" /> {tr("SchedulePage.under50Percent")}</span>
                           <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-blue-500" />{" "}{tr("SchedulePage.upcoming")}</span>
                         </div>
                         {calSelectedDay && sessionsByDay.has(calSelectedDay) && (
@@ -951,7 +959,7 @@ export default function SchedulePage() {
                         <SettingRow
                           label={tr("SchedulePage.lobbyChannel")}
                           description={tr("SchedulePage.textChannelWhereTheBot")}
-                          impactText={stats && stats.summary.sessionsThisWeek > 0 ? `${stats.summary.sessionsThisWeek} sessions announced this week` : undefined}
+                          impactText={stats && stats.summary.sessionsThisWeek > 0 ? tr("SchedulePage.sessionsAnnouncedThisWeek", { value: stats.summary.sessionsThisWeek }) : undefined}
                         >
                           <ChannelSelect
                             guildId={guildId}
@@ -964,7 +972,7 @@ export default function SchedulePage() {
                         <SettingRow
                           label={tr("SchedulePage.sessionRoom")}
                           description={tr("SchedulePage.voiceChannelWhereMembersJoin")}
-                          impactText={config.room_channel ? undefined : "Not set — sessions cannot run without a room"}
+                          impactText={config.room_channel ? undefined : tr("SchedulePage.notSetNoRoom")}
                         >
                           <ChannelSelect
                             guildId={guildId}
@@ -1001,12 +1009,12 @@ export default function SchedulePage() {
                         <SettingRow
                           label={tr("SchedulePage.bookingCost")}
                           description={tr("SchedulePage.coinsDeductedWhenAMember")}
-                          impactText={stats ? `${stats.coinFlow.totalSpent.toLocaleString()} coins collected from bookings all-time` : undefined}
+                          impactText={stats ? tr("SchedulePage.coinsCollectedAllTime", { value: stats.coinFlow.totalSpent.toLocaleString() }) : undefined}
                         >
                           <NumberInput
                             value={config.schedule_cost}
                             onChange={(v) => setField("schedule_cost", v)}
-                            unit="coins"
+                            unit={tr("SchedulePage.units.coins")}
                             min={0}
                             allowNull
                           />
@@ -1014,12 +1022,12 @@ export default function SchedulePage() {
                         <SettingRow
                           label={tr("SchedulePage.attendanceReward")}
                           description={tr("SchedulePage.coinsEarnedForAttendingA")}
-                          impactText={stats ? `${stats.coinFlow.totalEarned.toLocaleString()} coins paid in rewards all-time` : undefined}
+                          impactText={stats ? tr("SchedulePage.coinsPaidAllTime", { value: stats.coinFlow.totalEarned.toLocaleString() }) : undefined}
                         >
                           <NumberInput
                             value={config.reward}
                             onChange={(v) => setField("reward", v)}
-                            unit="coins"
+                            unit={tr("SchedulePage.units.coins")}
                             min={0}
                             allowNull
                           />
@@ -1031,7 +1039,7 @@ export default function SchedulePage() {
                           <NumberInput
                             value={config.bonus_reward}
                             onChange={(v) => setField("bonus_reward", v)}
-                            unit="coins"
+                            unit={tr("SchedulePage.units.coins")}
                             min={0}
                             allowNull
                           />
@@ -1050,7 +1058,7 @@ export default function SchedulePage() {
                           <NumberInput
                             value={config.min_attendance}
                             onChange={(v) => setField("min_attendance", v)}
-                            unit="minutes"
+                            unit={tr("SchedulePage.units.minutes")}
                             min={1}
                             max={60}
                             allowNull

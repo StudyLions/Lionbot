@@ -37,6 +37,9 @@
     "goalsOfTheWeek": "Goals of the Week",
     "goalsOfTheMonth": "Goals of the Month",
     "addAGoal": "Add a goal...",
-    "addGoal": "Add goal"
+    "addGoal": "Add goal",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "goalsMetThisWeek": "{{met}} of {{set}} goals met this week"
   }
 }

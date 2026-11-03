@@ -37,6 +37,45 @@
     "durationH": "Duration: {{Math}}h",
     "recordModerator": "Record #{{id}} · Moderator: ...{{moderatorId}} · {{value}}",
     "resolve": "Resolve",
-    "alreadyExpired": "Already expired"
+    "alreadyExpired": "Already expired",
+    "server": "Server",
+    "moderationLionbot": "Moderation - {{serverName}} - LionBot",
+    "offenseOf": "Offense #{{number}}/{{total}}",
+    "offense": "Offense #{{number}}"
+  },
+  "ticketTypes": {
+    "warning": "Bot Warning",
+    "note": "Admin Note",
+    "studyBan": "Study Restriction",
+    "screenBan": "Screen Restriction",
+    "messageCensor": "Message Censor",
+    "inviteCensor": "Invite Censor"
+  },
+  "ticketStates": {
+    "open": "Active",
+    "expiring": "Expiring",
+    "expired": "Expired",
+    "pardoned": "Resolved"
+  },
+  "resolveButtons": {
+    "endEarly": "End Early",
+    "dismiss": "Dismiss",
+    "archive": "Archive"
+  },
+  "typeFilter": {
+    "all": "All Types",
+    "warnings": "Bot Warnings",
+    "notes": "Admin Notes",
+    "studyBans": "Study Restrictions",
+    "screenBans": "Screen Restrictions",
+    "messageCensors": "Message Censors",
+    "inviteCensors": "Invite Censors"
+  },
+  "stateFilter": {
+    "all": "All States",
+    "open": "Active",
+    "expiring": "Expiring",
+    "expired": "Expired",
+    "pardoned": "Resolved"
   }
 }

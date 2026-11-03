@@ -43,11 +43,34 @@
     "thisWillRemoveCompletedTask": "This will remove {{length}} completed task{{value}}. This cannot be undone.",
     "clearAll": "Clear All",
     "deleteSelectedTasks": "Delete selected tasks?",
-    "thisWillRemoveTaskThis": "This will remove {{size}} task{{value}}. This cannot be undone."
+    "thisWillRemoveTaskThis": "This will remove {{size}} task{{value}}. This cannot be undone.",
+    "all": "All",
+    "done": "Done",
+    "completedTaskSubtasks_one": "Completed task + {{count}} subtask",
+    "completedTaskSubtasks_other": "Completed task + {{count}} subtasks",
+    "uncompletedTaskSubtasks_one": "Uncompleted task + {{count}} subtask",
+    "uncompletedTaskSubtasks_other": "Uncompleted task + {{count}} subtasks",
+    "clearedCompletedTasks_one": "Cleared {{count}} completed task",
+    "clearedCompletedTasks_other": "Cleared {{count}} completed tasks",
+    "deletedTasks_one": "Deleted {{count}} task",
+    "deletedTasks_other": "Deleted {{count}} tasks",
+    "areYouSureYouWantTo": "Are you sure you want to delete \"{{content}}\"?"
   },
   "TaskRow": {
     "coinsRewarded": "Coins rewarded",
     "addSubtask": "Add subtask",
     "delete": "Delete"
+  },
+  "timeAgo": {
+    "justNow": "just now",
+    "minutesAgo_one": "{{count}}m ago",
+    "minutesAgo_other": "{{count}}m ago",
+    "hoursAgo_one": "{{count}}h ago",
+    "hoursAgo_other": "{{count}}h ago",
+    "yesterday": "yesterday",
+    "daysAgo_one": "{{count}}d ago",
+    "daysAgo_other": "{{count}}d ago",
+    "monthsAgo_one": "{{count}}mo ago",
+    "monthsAgo_other": "{{count}}mo ago"
   }
 }

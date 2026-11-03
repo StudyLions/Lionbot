@@ -46,6 +46,11 @@
     "moveYourIncludedServerPremium": "Move your included server premium to a different server. The old server will lose the LionHeart++ premium benefit immediately.",
     "chooseAServerToApply": "Choose a server to apply your included server premium to.",
     "noAvailableServersFoundMake": "No available servers found. Make sure LionBot is in the server you want.",
-    "applyTo": "Apply to:"
+    "applyTo": "Apply to:",
+    "renewsDate": "Renews {{date}}",
+    "activeUntilDate": "Active until {{date}}",
+    "cooldownUntilDate": "Cooldown until {{date}}",
+    "serverId": "Server {{id}}",
+    "untilDate": "Until {{date}}"
   }
 }

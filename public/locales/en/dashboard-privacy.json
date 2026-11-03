@@ -51,6 +51,8 @@
     "byClickingConfirmYouAcknowledge": "By clicking \"Confirm\", you acknowledge that after the 14-day cooling-off period, an admin will review and permanently delete all of your data from our systems.",
     "readOurFull": "Read our full",
     "forDetailsOnWhatData": "for details on what data we collect, how we use it, and your rights.",
-    "privacyPolicy": "Privacy Policy"
+    "privacyPolicy": "Privacy Policy",
+    "privacy": "Privacy",
+    "youCanExportAgainIn24Hours": "You can export again in 24 hours."
   }
 }

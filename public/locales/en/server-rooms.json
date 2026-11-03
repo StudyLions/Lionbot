@@ -49,7 +49,27 @@
     "forceCloseRoom": "Force Close Room",
     "forceCloseRoom2": "Force Close Room?",
     "thisRoom": "this room",
-    "thisWillMarkAsDeleted": "This will mark \"{{value}}\" as deleted. The bot will destroy the Discord channel on next tick. This cannot be undone."
+    "thisWillMarkAsDeleted": "This will mark \"{{value}}\" as deleted. The bot will destroy the Discord channel on next tick. This cannot be undone.",
+    "actionLabels": {
+      "forceClose": "Force Closed",
+      "adjustBalance": "Balance Adjusted",
+      "rename": "Renamed",
+      "kickMember": "Kicked Member",
+      "transferOwnership": "Transferred Ownership",
+      "freeze": "Frozen",
+      "unfreeze": "Unfrozen",
+      "extendFree": "Extended Free",
+      "editTimer": "Timer Edited",
+      "deleteTimer": "Timer Deleted"
+    },
+    "tabs": {
+      "members": "Members",
+      "activity": "Activity",
+      "timer": "Timer",
+      "adminLog": "Admin Log",
+      "actions": "Actions"
+    },
+    "failed": "Failed"
   },
   "AdminRoomsPage": {
     "roomSettingsSavedAllow1": "Room settings saved — allow 1-2 min for changes to take effect",
@@ -128,6 +148,42 @@
     "noCooldown": "No cooldown",
     "discard": "Discard",
     "saving": "Saving...",
-    "saveChanges": "Save Changes"
+    "saveChanges": "Save Changes",
+    "server": "Server",
+    "failed": "Failed",
+    "bulkActionCompleted": "Bulk action completed on {{count}} rooms",
+    "usersInRooms": "users in rooms",
+    "allTime": "all-time",
+    "created": "Created",
+    "health": {
+      "criticalRange": "Critical (0-1d)",
+      "lowRange": "Low (1-3d)",
+      "mediumRange": "Medium (3-7d)",
+      "healthyRange": "Healthy (7d+)",
+      "critical": "Critical",
+      "low": "Low",
+      "medium": "Medium",
+      "healthy": "Healthy"
+    }
+  },
+  "Helpers": {
+    "expiring": "Expiring",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "minutesAgo": "{{count}}m ago",
+    "hoursAgo": "{{count}}h ago",
+    "daysAgo": "{{count}}d ago"
+  },
+  "UsageHeatmap": {
+    "days": {
+      "sun": "Sun",
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat"
+    },
+    "cellTitle": "{{day}} {{hour}}:00 — {{value}} sessions"
   }
 }

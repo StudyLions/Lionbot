@@ -45,10 +45,12 @@ const SPARKLES = [
 // ]
 // --- End original code ---
 
+// --- AI-MODIFIED (2026-11-03) --- label/period/badge are translation keys (server.json "PremiumGate"), translated where rendered
 const PLAN_IDS = [
-  { id: "MONTHLY" as const, label: "Monthly", period: "/mo" },
-  { id: "YEARLY" as const, label: "Yearly", period: "/yr", badge: "Save 17%" },
+  { id: "MONTHLY" as const, label: "PremiumGate.monthly", period: "PremiumGate.perMonth" },
+  { id: "YEARLY" as const, label: "PremiumGate.yearly", period: "PremiumGate.perYear", badge: "PremiumGate.save17" },
 ]
+// --- END AI-MODIFIED ---
 
 export default function PremiumGate({ title, subtitle, children }: PremiumGateProps) {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
@@ -290,10 +292,10 @@ export default function PremiumGate({ title, subtitle, children }: PremiumGatePr
                     className="pg-btn-shimmer relative inline-flex items-center gap-2.5 px-8 py-3.5 bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-500 text-white rounded-xl text-sm font-bold hover:from-amber-600 hover:via-yellow-600 hover:to-amber-600 transition-all shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     <Crown size={16} />
-                    {loading === plan.id ? t("PremiumGate.redirecting") : `${symbol}${getServerPremiumPrice(plan.id, currency)}${plan.period}`}
+                    {loading === plan.id ? t("PremiumGate.redirecting") : `${symbol}${getServerPremiumPrice(plan.id, currency)}${t(plan.period)}`}
                     {plan.badge && (
                       <span className="ms-1 px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase tracking-wide">
-                        {plan.badge}
+                        {t(plan.badge)}
                       </span>
                     )}
                   </button>

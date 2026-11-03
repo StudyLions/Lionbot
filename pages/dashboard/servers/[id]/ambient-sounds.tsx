@@ -34,24 +34,36 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-ambient-sounds.json
 import { Trans, useTranslation } from "next-i18next"
+import type { TFunction } from "i18next"
 // --- END AI-MODIFIED ---
 
 // ── Constants ─────────────────────────────────────────────
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: SOUNDS.name and VOLUME_OPTIONS.label are translation keys now (English in
+//   server-ambient-sounds.json); they are translated with t() where shown.
+//   SOUND_NICK_NAMES keeps the English names on purpose: previewNickname mirrors the
+//   nickname SoundsBot sets, and the bot always uses these English names.
 const SOUNDS = [
-  { id: "rain",        name: "Rain",        Icon: CloudRain },
-  { id: "campfire",    name: "Campfire",     Icon: Flame },
-  { id: "ocean",       name: "Ocean Waves",  Icon: Waves },
-  { id: "brown_noise", name: "Brown Noise",  Icon: Wind },
-  { id: "white_noise", name: "White Noise",  Icon: Radio },
-  { id: "lofi",        name: "LoFi",         Icon: Music },
+  { id: "rain",        name: "AmbientSoundsPage.sounds.rain",        Icon: CloudRain },
+  { id: "campfire",    name: "AmbientSoundsPage.sounds.campfire",    Icon: Flame },
+  { id: "ocean",       name: "AmbientSoundsPage.sounds.ocean",       Icon: Waves },
+  { id: "brown_noise", name: "AmbientSoundsPage.sounds.brownNoise",  Icon: Wind },
+  { id: "white_noise", name: "AmbientSoundsPage.sounds.whiteNoise",  Icon: Radio },
+  { id: "lofi",        name: "AmbientSoundsPage.sounds.lofi",        Icon: Music },
 ] as const
 
+const SOUND_NICK_NAMES: Record<string, string> = {
+  rain: "Rain", campfire: "Campfire", ocean: "Ocean Waves",
+  brown_noise: "Brown Noise", white_noise: "White Noise", lofi: "LoFi",
+}
+
 const VOLUME_OPTIONS = [
-  { value: 25,  label: "Low" },
-  { value: 50,  label: "Medium" },
-  { value: 100, label: "High" },
+  { value: 25,  label: "AmbientSoundsPage.volumeLevels.low" },
+  { value: 50,  label: "AmbientSoundsPage.volumeLevels.medium" },
+  { value: 100, label: "AmbientSoundsPage.volumeLevels.high" },
 ] as const
+// --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-23) ---
 // Purpose: Added permissions=70323200 (View Channel, Send Messages, Read History,
@@ -177,7 +189,13 @@ const DEFAULT_NICK_TEMPLATE = "{emoji} {sound}"
 
 function previewNickname(template: string | null, soundId: string | null, botNumber: number): string {
   const t = template || DEFAULT_NICK_TEMPLATE
-  let label = SOUNDS.find((s) => s.id === soundId)?.name
+  // --- AI-MODIFIED (2026-11-03) ---
+  // Purpose: SOUNDS.name holds translation keys now; the preview uses the bot's English names
+  // --- Original code (commented out for rollback) ---
+  // let label = SOUNDS.find((s) => s.id === soundId)?.name
+  // --- End original code ---
+  let label = soundId ? SOUND_NICK_NAMES[soundId] : undefined
+  // --- END AI-MODIFIED ---
   if (!label && soundId?.startsWith("lofi_")) {
     label = "LoFi " + soundId.split("_").slice(1).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ")
   }
@@ -190,11 +208,56 @@ function previewNickname(template: string | null, soundId: string | null, botNum
 
 // --- AI-MODIFIED (2026-03-22) ---
 // Purpose: Added bot_offline status and botOnline parameter for heartbeat detection
-function statusBadge(status: string, errorMsg: string | null, botOnline?: boolean) {
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: statusBadge takes t as its first parameter so the status texts are translated
+// --- Original code (commented out for rollback) ---
+// function statusBadge(status: string, errorMsg: string | null, botOnline?: boolean) {
+//   if (botOnline === false && status !== "bot_not_in_guild") {
+//     return (
+//       <span className="inline-flex items-center gap-1.5 text-xs font-medium text-red-400">
+//         <WifiOff size={10} /> Bot offline
+//       </span>
+//     )
+//   }
+//   switch (status) {
+//     case "active":
+//       return (
+//         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400">
+//           <CircleDot size={10} className="animate-pulse" /> Playing
+//         </span>
+//       )
+//     case "idle":
+//       return (
+//         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400">
+//           <CircleDot size={10} /> Waiting for users
+//         </span>
+//       )
+//     case "error":
+//       return (
+//         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-red-400" title={errorMsg ?? ""}>
+//           <AlertCircle size={10} /> {errorMsg ? errorMsg.slice(0, 50) : "Error"}
+//         </span>
+//       )
+//     case "bot_not_in_guild":
+//       return (
+//         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500">
+//           <CircleDot size={10} /> Not added
+//         </span>
+//       )
+//     default:
+//       return (
+//         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500">
+//           <CircleDot size={10} /> Pending
+//         </span>
+//       )
+//   }
+// }
+// --- End original code ---
+function statusBadge(t: TFunction, status: string, errorMsg: string | null, botOnline?: boolean) {
   if (botOnline === false && status !== "bot_not_in_guild") {
     return (
       <span className="inline-flex items-center gap-1.5 text-xs font-medium text-red-400">
-        <WifiOff size={10} /> Bot offline
+        <WifiOff size={10} /> {t("AmbientSoundsPage.status.botOffline")}
       </span>
     )
   }
@@ -202,35 +265,36 @@ function statusBadge(status: string, errorMsg: string | null, botOnline?: boolea
     case "active":
       return (
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400">
-          <CircleDot size={10} className="animate-pulse" /> Playing
+          <CircleDot size={10} className="animate-pulse" /> {t("AmbientSoundsPage.status.playing")}
         </span>
       )
     case "idle":
       return (
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400">
-          <CircleDot size={10} /> Waiting for users
+          <CircleDot size={10} /> {t("AmbientSoundsPage.status.waitingForUsers")}
         </span>
       )
     case "error":
       return (
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-red-400" title={errorMsg ?? ""}>
-          <AlertCircle size={10} /> {errorMsg ? errorMsg.slice(0, 50) : "Error"}
+          <AlertCircle size={10} /> {errorMsg ? errorMsg.slice(0, 50) : t("AmbientSoundsPage.status.error")}
         </span>
       )
     case "bot_not_in_guild":
       return (
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500">
-          <CircleDot size={10} /> Not added
+          <CircleDot size={10} /> {t("AmbientSoundsPage.status.notAdded")}
         </span>
       )
     default:
       return (
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500">
-          <CircleDot size={10} /> Pending
+          <CircleDot size={10} /> {t("AmbientSoundsPage.status.pending")}
         </span>
       )
   }
 }
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 // ── Component ─────────────────────────────────────────────
@@ -247,7 +311,7 @@ export default function AmbientSoundsPage() {
   const { data: serverData } = useDashboard<{ server?: { name?: string } }>(
     id ? `/api/dashboard/servers/${id}` : null,
   )
-  const serverName = serverData?.server?.name || "Server"
+  const serverName = serverData?.server?.name || t("AmbientSoundsPage.server")
   const isPremium = apiData?.isPremium ?? false
   // --- AI-MODIFIED (2026-03-22) ---
   // Purpose: Heartbeat-based bot online/offline detection + refresh
@@ -405,16 +469,32 @@ export default function AmbientSoundsPage() {
   const blacklistUrl = id ? `/api/dashboard/servers/${id}/lofi-blacklist` : null
   const { data: blacklistData } = useDashboard<LofiBlacklistEntry[]>(blacklistUrl)
 
+  // --- AI-MODIFIED (2026-11-03) ---
+  // Purpose: the sound names are translated here (SOUNDS.name holds keys), so every place that
+  //   reads allSounds[].name already gets translated text
+  // --- Original code (commented out for rollback) ---
+//   const allSounds = useMemo(() => {
+//     const base = [...SOUNDS] as { id: string; name: string; Icon: typeof Music }[]
+//     for (const mood of lofiMoods) {
+//       if (mood !== "lofi" && !base.find((s) => s.id === mood)) {
+//         const pretty = mood.split("_").slice(1).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ")
+//         base.push({ id: mood, name: `LoFi ${pretty}`, Icon: Music })
+//       }
+//     }
+//     return base
+//   }, [lofiMoods])
+  // --- End original code ---
   const allSounds = useMemo(() => {
-    const base = [...SOUNDS] as { id: string; name: string; Icon: typeof Music }[]
+    const base = SOUNDS.map((s) => ({ ...s, name: t(s.name) })) as { id: string; name: string; Icon: typeof Music }[]
     for (const mood of lofiMoods) {
       if (mood !== "lofi" && !base.find((s) => s.id === mood)) {
         const pretty = mood.split("_").slice(1).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ")
-        base.push({ id: mood, name: `LoFi ${pretty}`, Icon: Music })
+        base.push({ id: mood, name: t("AmbientSoundsPage.lofiMood", { name: pretty }), Icon: Music })
       }
     }
     return base
-  }, [lofiMoods])
+  }, [lofiMoods, t])
+  // --- END AI-MODIFIED ---
 
   const addToBlacklist = useCallback(async (filename: string) => {
     try {
@@ -503,7 +583,7 @@ export default function AmbientSoundsPage() {
                       {SOUNDS.map(({ id, name, Icon }) => (
                         <div key={id} className="flex flex-col items-center gap-2 p-4 rounded-lg bg-white/5 border border-white/10">
                           <Icon size={24} className="text-amber-400/70" />
-                          <span className="text-xs text-gray-300">{name}</span>
+                          <span className="text-xs text-gray-300">{t(name)}</span>
                         </div>
                       ))}
                     </div>
@@ -642,7 +722,7 @@ export default function AmbientSoundsPage() {
                                 </div>
                                 <div>
                                   <h3 className="text-sm font-semibold text-foreground">
-                                    {botUsername || `Sound Bot #${slot.bot_number}`}
+                                    {botUsername || t("AmbientSoundsPage.soundBotNumber", { number: slot.bot_number })}
                                     {soundLabel && isAdded && (
                                       <span className="ms-2 text-xs font-normal text-muted-foreground">
                                         — {soundLabel}
@@ -657,7 +737,7 @@ export default function AmbientSoundsPage() {
                                 </div>
                               </div>
                               <div className="flex items-center gap-3">
-                                {statusBadge(slot.status, slot.error_msg, botOnline)}
+                                {statusBadge(t, slot.status, slot.error_msg, botOnline)}
                               </div>
                             </div>
                           </div>
@@ -764,7 +844,7 @@ export default function AmbientSoundsPage() {
                                           : "bg-gray-800/50 text-muted-foreground border-transparent hover:bg-gray-800 hover:text-foreground",
                                       )}
                                     >
-                                      {label}
+                                      {t(label)}
                                     </button>
                                   ))}
                                 </div>
@@ -854,8 +934,8 @@ export default function AmbientSoundsPage() {
                                       .filter((s) => s.bot_number === slot.bot_number)
                                       .map((s) => {
                                         const sLabel = allSounds.find((x) => x.id === s.sound_type)?.name ?? s.sound_type
-                                        const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-                                        const dayStr = s.days.length === 7 ? "Every day" : s.days.map((d) => dayNames[d]).join(", ")
+                                        const dayNames = [t("AmbientSoundsPage.days.mon"), t("AmbientSoundsPage.days.tue"), t("AmbientSoundsPage.days.wed"), t("AmbientSoundsPage.days.thu"), t("AmbientSoundsPage.days.fri"), t("AmbientSoundsPage.days.sat"), t("AmbientSoundsPage.days.sun")]
+                                        const dayStr = s.days.length === 7 ? t("AmbientSoundsPage.everyDay") : s.days.map((d) => dayNames[d]).join(", ")
                                         return (
                                           <div key={s.schedule_id} className="flex items-center justify-between bg-gray-800/30 rounded-lg px-3 py-2">
                                             <div className="flex items-center gap-2">

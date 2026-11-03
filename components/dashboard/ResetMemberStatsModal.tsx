@@ -29,6 +29,7 @@ import {
 } from "lucide-react"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-members.json
 import { Trans, useTranslation } from "next-i18next"
+import type { TFunction } from "i18next"
 // --- END AI-MODIFIED ---
 
 export type ResetTimeFrame =
@@ -75,117 +76,227 @@ interface Props {
   onConfirm: (payload: { selections: ResetSelections; timeFrame: ResetTimeFrame; reason: string }) => void
 }
 
+// --- AI-MODIFIED (2026-11-03) --- labels are translation keys (server-members.json), translated where rendered
 const TIME_FRAME_PRESETS: Array<{ id: string; label: string; build: () => ResetTimeFrame }> = [
-  { id: "all", label: "All time", build: () => ({ kind: "all" }) },
-  { id: "24h", label: "Last 24h", build: () => ({ kind: "last", hours: 24 }) },
-  { id: "7d", label: "Last 7 days", build: () => ({ kind: "last", hours: 168 }) },
-  { id: "30d", label: "Last 30 days", build: () => ({ kind: "last", hours: 720 }) },
-  { id: "custom", label: "Custom", build: () => ({ kind: "custom", startISO: "", endISO: "" }) },
+  { id: "all", label: "ResetMemberStatsModal.timeFramePresets.all", build: () => ({ kind: "all" }) },
+  { id: "24h", label: "ResetMemberStatsModal.timeFramePresets.last24h", build: () => ({ kind: "last", hours: 24 }) },
+  { id: "7d", label: "ResetMemberStatsModal.timeFramePresets.last7d", build: () => ({ kind: "last", hours: 168 }) },
+  { id: "30d", label: "ResetMemberStatsModal.timeFramePresets.last30d", build: () => ({ kind: "last", hours: 720 }) },
+  { id: "custom", label: "ResetMemberStatsModal.timeFramePresets.custom", build: () => ({ kind: "custom", startISO: "", endISO: "" }) },
 ]
+// --- END AI-MODIFIED ---
 
+// --- AI-MODIFIED (2026-11-03) --- label/description are translation keys; formatPreview takes t and returns translated text
+// --- Original code (commented out for rollback) ---
+// interface CategoryDef {
+//   key: keyof ResetSelections
+//   label: string
+//   icon: React.ReactNode
+//   description: string
+//   timeFramed: boolean
+//   formatPreview: (p: ResetPreview, currentCoins: number) => string | null
+// }
+//
+// const CATEGORIES: CategoryDef[] = [
+//   {
+//     key: "voiceSessions",
+//     label: "Voice sessions",
+//     icon: <Mic size={14} />,
+//     description: "Deletes tracked voice sessions in the selected range.",
+//     timeFramed: true,
+//     formatPreview: (p) => {
+//       if (p.counts.voiceSessions === 0) return "0 sessions"
+//       const hrs = Math.round((p.counts.voiceSessionsSeconds / 3600) * 10) / 10
+//       return `${p.counts.voiceSessions.toLocaleString()} session${p.counts.voiceSessions === 1 ? "" : "s"} (${hrs}h)`
+//     },
+//   },
+//   {
+//     key: "textSessions",
+//     label: "Text sessions",
+//     icon: <MessageSquare size={14} />,
+//     description: "Deletes tracked text-channel sessions.",
+//     timeFramed: true,
+//     formatPreview: (p) => {
+//       if (p.counts.textSessions === 0) return "0 sessions"
+//       const hrs = Math.round((p.counts.textSessionsSeconds / 3600) * 10) / 10
+//       return `${p.counts.textSessions.toLocaleString()} session${p.counts.textSessions === 1 ? "" : "s"} (${hrs}h)`
+//     },
+//   },
+//   {
+//     key: "voiceXp",
+//     label: "Voice XP",
+//     icon: <Sparkles size={14} />,
+//     description: "Removes XP earned from voice activity.",
+//     timeFramed: true,
+//     formatPreview: (p) =>
+//       p.counts.voiceXp === 0
+//         ? "0 entries"
+//         : `${p.counts.voiceXpAmount.toLocaleString()} XP across ${p.counts.voiceXp.toLocaleString()} entries`,
+//   },
+//   {
+//     key: "textXp",
+//     label: "Text XP",
+//     icon: <Sparkles size={14} />,
+//     description: "Removes XP earned from text-channel messages.",
+//     timeFramed: true,
+//     formatPreview: (p) =>
+//       p.counts.textXp === 0
+//         ? "0 entries"
+//         : `${p.counts.textXpAmount.toLocaleString()} XP across ${p.counts.textXp.toLocaleString()} entries`,
+//   },
+//   {
+//     key: "pomodoroMilestones",
+//     label: "Pomodoro milestones",
+//     icon: <Timer size={14} />,
+//     description: "Clears earned pomodoro milestone records.",
+//     timeFramed: true,
+//     formatPreview: (p) =>
+//       p.counts.pomodoroMilestones === 0
+//         ? "0 milestones"
+//         : `${p.counts.pomodoroMilestones.toLocaleString()} milestone${p.counts.pomodoroMilestones === 1 ? "" : "s"}`,
+//   },
+//   {
+//     key: "seasonStats",
+//     label: "Season stats",
+//     icon: <Trophy size={14} />,
+//     description: "Resets the cached season leaderboard row (recreated on next session).",
+//     timeFramed: false,
+//     formatPreview: (p) =>
+//       p.counts.hasSeasonStats
+//         ? `Will reset season totals${
+//             p.counts.seasonStatsSnapshot
+//               ? ` (voice ${p.counts.seasonStatsSnapshot.voice_stats}, xp ${p.counts.seasonStatsSnapshot.xp_stats})`
+//               : ""
+//           }`
+//         : "No season row to reset",
+//   },
+//   {
+//     key: "coins",
+//     label: "Coins (LionCoins)",
+//     icon: <Coins size={14} />,
+//     description: "Sets the member's coin balance to 0. Historical transactions are NOT deleted.",
+//     timeFramed: false,
+//     formatPreview: (_p, currentCoins) =>
+//       currentCoins > 0 ? `Will clear ${currentCoins.toLocaleString()} coins` : "Already at 0",
+//   },
+// ]
+// --- End original code ---
 interface CategoryDef {
   key: keyof ResetSelections
   label: string
   icon: React.ReactNode
   description: string
   timeFramed: boolean
-  formatPreview: (p: ResetPreview, currentCoins: number) => string | null
+  formatPreview: (p: ResetPreview, currentCoins: number, t: TFunction) => string | null
 }
 
 const CATEGORIES: CategoryDef[] = [
   {
     key: "voiceSessions",
-    label: "Voice sessions",
+    label: "ResetMemberStatsModal.categories.voiceSessions.label",
     icon: <Mic size={14} />,
-    description: "Deletes tracked voice sessions in the selected range.",
+    description: "ResetMemberStatsModal.categories.voiceSessions.description",
     timeFramed: true,
-    formatPreview: (p) => {
-      if (p.counts.voiceSessions === 0) return "0 sessions"
+    formatPreview: (p, _currentCoins, t) => {
+      if (p.counts.voiceSessions === 0) return t("ResetMemberStatsModal.previewLines.noSessions")
       const hrs = Math.round((p.counts.voiceSessionsSeconds / 3600) * 10) / 10
-      return `${p.counts.voiceSessions.toLocaleString()} session${p.counts.voiceSessions === 1 ? "" : "s"} (${hrs}h)`
+      return t("ResetMemberStatsModal.previewLines.sessions", { count: p.counts.voiceSessions, value: p.counts.voiceSessions.toLocaleString(), hours: hrs })
     },
   },
   {
     key: "textSessions",
-    label: "Text sessions",
+    label: "ResetMemberStatsModal.categories.textSessions.label",
     icon: <MessageSquare size={14} />,
-    description: "Deletes tracked text-channel sessions.",
+    description: "ResetMemberStatsModal.categories.textSessions.description",
     timeFramed: true,
-    formatPreview: (p) => {
-      if (p.counts.textSessions === 0) return "0 sessions"
+    formatPreview: (p, _currentCoins, t) => {
+      if (p.counts.textSessions === 0) return t("ResetMemberStatsModal.previewLines.noSessions")
       const hrs = Math.round((p.counts.textSessionsSeconds / 3600) * 10) / 10
-      return `${p.counts.textSessions.toLocaleString()} session${p.counts.textSessions === 1 ? "" : "s"} (${hrs}h)`
+      return t("ResetMemberStatsModal.previewLines.sessions", { count: p.counts.textSessions, value: p.counts.textSessions.toLocaleString(), hours: hrs })
     },
   },
   {
     key: "voiceXp",
-    label: "Voice XP",
+    label: "ResetMemberStatsModal.categories.voiceXp.label",
     icon: <Sparkles size={14} />,
-    description: "Removes XP earned from voice activity.",
+    description: "ResetMemberStatsModal.categories.voiceXp.description",
     timeFramed: true,
-    formatPreview: (p) =>
+    formatPreview: (p, _currentCoins, t) =>
       p.counts.voiceXp === 0
-        ? "0 entries"
-        : `${p.counts.voiceXpAmount.toLocaleString()} XP across ${p.counts.voiceXp.toLocaleString()} entries`,
+        ? t("ResetMemberStatsModal.previewLines.noEntries")
+        : t("ResetMemberStatsModal.previewLines.xpAcrossEntries", { xp: p.counts.voiceXpAmount.toLocaleString(), entries: p.counts.voiceXp.toLocaleString() }),
   },
   {
     key: "textXp",
-    label: "Text XP",
+    label: "ResetMemberStatsModal.categories.textXp.label",
     icon: <Sparkles size={14} />,
-    description: "Removes XP earned from text-channel messages.",
+    description: "ResetMemberStatsModal.categories.textXp.description",
     timeFramed: true,
-    formatPreview: (p) =>
+    formatPreview: (p, _currentCoins, t) =>
       p.counts.textXp === 0
-        ? "0 entries"
-        : `${p.counts.textXpAmount.toLocaleString()} XP across ${p.counts.textXp.toLocaleString()} entries`,
+        ? t("ResetMemberStatsModal.previewLines.noEntries")
+        : t("ResetMemberStatsModal.previewLines.xpAcrossEntries", { xp: p.counts.textXpAmount.toLocaleString(), entries: p.counts.textXp.toLocaleString() }),
   },
   {
     key: "pomodoroMilestones",
-    label: "Pomodoro milestones",
+    label: "ResetMemberStatsModal.categories.pomodoroMilestones.label",
     icon: <Timer size={14} />,
-    description: "Clears earned pomodoro milestone records.",
+    description: "ResetMemberStatsModal.categories.pomodoroMilestones.description",
     timeFramed: true,
-    formatPreview: (p) =>
+    formatPreview: (p, _currentCoins, t) =>
       p.counts.pomodoroMilestones === 0
-        ? "0 milestones"
-        : `${p.counts.pomodoroMilestones.toLocaleString()} milestone${p.counts.pomodoroMilestones === 1 ? "" : "s"}`,
+        ? t("ResetMemberStatsModal.previewLines.noMilestones")
+        : t("ResetMemberStatsModal.previewLines.milestones", { count: p.counts.pomodoroMilestones, value: p.counts.pomodoroMilestones.toLocaleString() }),
   },
   {
     key: "seasonStats",
-    label: "Season stats",
+    label: "ResetMemberStatsModal.categories.seasonStats.label",
     icon: <Trophy size={14} />,
-    description: "Resets the cached season leaderboard row (recreated on next session).",
+    description: "ResetMemberStatsModal.categories.seasonStats.description",
     timeFramed: false,
-    formatPreview: (p) =>
+    formatPreview: (p, _currentCoins, t) =>
       p.counts.hasSeasonStats
-        ? `Will reset season totals${
-            p.counts.seasonStatsSnapshot
-              ? ` (voice ${p.counts.seasonStatsSnapshot.voice_stats}, xp ${p.counts.seasonStatsSnapshot.xp_stats})`
-              : ""
-          }`
-        : "No season row to reset",
+        ? p.counts.seasonStatsSnapshot
+          ? t("ResetMemberStatsModal.previewLines.willResetSeasonTotalsWithSnapshot", { voice: p.counts.seasonStatsSnapshot.voice_stats, xp: p.counts.seasonStatsSnapshot.xp_stats })
+          : t("ResetMemberStatsModal.previewLines.willResetSeasonTotals")
+        : t("ResetMemberStatsModal.previewLines.noSeasonRow"),
   },
   {
     key: "coins",
-    label: "Coins (LionCoins)",
+    label: "ResetMemberStatsModal.categories.coins.label",
     icon: <Coins size={14} />,
-    description: "Sets the member's coin balance to 0. Historical transactions are NOT deleted.",
+    description: "ResetMemberStatsModal.categories.coins.description",
     timeFramed: false,
-    formatPreview: (_p, currentCoins) =>
-      currentCoins > 0 ? `Will clear ${currentCoins.toLocaleString()} coins` : "Already at 0",
+    formatPreview: (_p, currentCoins, t) =>
+      currentCoins > 0 ? t("ResetMemberStatsModal.previewLines.willClearCoins", { value: currentCoins.toLocaleString() }) : t("ResetMemberStatsModal.previewLines.alreadyAtZero"),
   },
 ]
+// --- END AI-MODIFIED ---
 
-function describeTimeFrame(tf: ResetTimeFrame): string {
-  if (tf.kind === "all") return "all time"
+// --- AI-MODIFIED (2026-11-03) --- takes t so the description is translated
+// --- Original code (commented out for rollback) ---
+// function describeTimeFrame(tf: ResetTimeFrame): string {
+//   if (tf.kind === "all") return "all time"
+//   if (tf.kind === "last") {
+//     if (tf.hours === 24) return "the last 24 hours"
+//     if (tf.hours === 168) return "the last 7 days"
+//     if (tf.hours === 720) return "the last 30 days"
+//     return `the last ${tf.hours} hours`
+//   }
+//   return `${tf.startISO?.slice(0, 10) || "?"} to ${tf.endISO?.slice(0, 10) || "?"}`
+// }
+// --- End original code ---
+function describeTimeFrame(tf: ResetTimeFrame, t: TFunction): string {
+  if (tf.kind === "all") return t("ResetMemberStatsModal.timeFrameDescriptions.allTime")
   if (tf.kind === "last") {
-    if (tf.hours === 24) return "the last 24 hours"
-    if (tf.hours === 168) return "the last 7 days"
-    if (tf.hours === 720) return "the last 30 days"
-    return `the last ${tf.hours} hours`
+    if (tf.hours === 24) return t("ResetMemberStatsModal.timeFrameDescriptions.last24Hours")
+    if (tf.hours === 168) return t("ResetMemberStatsModal.timeFrameDescriptions.last7Days")
+    if (tf.hours === 720) return t("ResetMemberStatsModal.timeFrameDescriptions.last30Days")
+    return t("ResetMemberStatsModal.timeFrameDescriptions.lastHours", { hours: tf.hours })
   }
-  return `${tf.startISO?.slice(0, 10) || "?"} to ${tf.endISO?.slice(0, 10) || "?"}`
+  return t("ResetMemberStatsModal.timeFrameDescriptions.range", { start: tf.startISO?.slice(0, 10) || "?", end: tf.endISO?.slice(0, 10) || "?" })
 }
+// --- END AI-MODIFIED ---
 
 function isTimeFrameValid(tf: ResetTimeFrame): boolean {
   if (tf.kind === "all" || tf.kind === "last") return true
@@ -195,22 +306,36 @@ function isTimeFrameValid(tf: ResetTimeFrame): boolean {
   return !Number.isNaN(s) && !Number.isNaN(e) && e > s
 }
 
-function formatRelativeFromNow(iso: string | null): string {
+// --- AI-MODIFIED (2026-11-03) --- takes t so "just now" / "5m ago" are translated
+// --- Original code (commented out for rollback) ---
+// function formatRelativeFromNow(iso: string | null): string {
+//   if (!iso) return ""
+//   const ms = Date.now() - new Date(iso).getTime()
+//   if (ms < 0) return "just now"
+//   const mins = Math.floor(ms / 60000)
+//   if (mins < 60) return `${mins}m ago`
+//   const hours = Math.floor(mins / 60)
+//   if (hours < 48) return `${hours}h ago`
+//   return `${Math.floor(hours / 24)}d ago`
+// }
+// --- End original code ---
+function formatRelativeFromNow(iso: string | null, t: TFunction): string {
   if (!iso) return ""
   const ms = Date.now() - new Date(iso).getTime()
-  if (ms < 0) return "just now"
+  if (ms < 0) return t("ResetMemberStatsModal.relative.justNow")
   const mins = Math.floor(ms / 60000)
-  if (mins < 60) return `${mins}m ago`
+  if (mins < 60) return t("ResetMemberStatsModal.relative.minutesAgo", { value: mins })
   const hours = Math.floor(mins / 60)
-  if (hours < 48) return `${hours}h ago`
-  return `${Math.floor(hours / 24)}d ago`
+  if (hours < 48) return t("ResetMemberStatsModal.relative.hoursAgo", { value: hours })
+  return t("ResetMemberStatsModal.relative.daysAgo", { value: Math.floor(hours / 24) })
 }
+// --- END AI-MODIFIED ---
 
 export default function ResetMemberStatsModal({
   open, onClose, serverId, serverName, memberUserId, memberName, loading, onConfirm,
 }: Props) {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
-  const { t } = useTranslation("server-members")
+  const { t, i18n } = useTranslation("server-members")
   const [presetId, setPresetId] = useState("all")
   const [customStart, setCustomStart] = useState("")
   const [customEnd, setCustomEnd] = useState("")
@@ -393,7 +518,7 @@ export default function ResetMemberStatsModal({
                       : "bg-muted border-border text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  {p.label}
+                  {t(p.label)}
                 </button>
               ))}
             </div>
@@ -430,7 +555,7 @@ export default function ResetMemberStatsModal({
               {CATEGORIES.map((cat) => {
                 const disabled = !cat.timeFramed && !isAllTime
                 const checked = !!selections[cat.key] && !disabled
-                const previewLine = preview ? cat.formatPreview(preview, preview.currentCoins) : null
+                const previewLine = preview ? cat.formatPreview(preview, preview.currentCoins, t) : null
                 return (
                   <label
                     key={cat.key}
@@ -453,9 +578,9 @@ export default function ResetMemberStatsModal({
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 text-sm text-foreground">
                         <span className="text-muted-foreground">{cat.icon}</span>
-                        <span>{cat.label}</span>
+                        <span>{t(cat.label)}</span>
                       </div>
-                      <p className="text-[11px] text-muted-foreground/70 mt-0.5 leading-snug">{cat.description}</p>
+                      <p className="text-[11px] text-muted-foreground/70 mt-0.5 leading-snug">{t(cat.description)}</p>
                       {selections[cat.key] && !disabled && (
                         <p className="text-[11px] text-red-300/80 mt-1 font-mono">
                           {previewLoading
@@ -472,7 +597,7 @@ export default function ResetMemberStatsModal({
 
           <div className="mb-4 p-3 rounded-lg bg-muted/30 border border-border">
             <div className="flex items-center justify-between mb-1">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">{t("ResetMemberStatsModal.preview", { value: describeTimeFrame(timeFrame) })}</p>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">{t("ResetMemberStatsModal.preview", { value: describeTimeFrame(timeFrame, t) })}</p>
               {previewLoading && <Loader2 size={12} className="text-muted-foreground animate-spin" />}
             </div>
             {!anySelected ? (
@@ -497,20 +622,21 @@ export default function ResetMemberStatsModal({
                     <Info size={12} className="mt-0.5 flex-shrink-0" />
                     <span>
                       {preview.activeSession.willBeDeleted
-                        ? `This member is currently in voice. Their active session (started ${formatRelativeFromNow(preview.activeSession.startedAt)}) will be deleted. The bot will start a fresh session if they stay in voice; ask them to leave and rejoin for a clean restart.`
-                        : `Active session (started ${formatRelativeFromNow(preview.activeSession.startedAt)}) is OUTSIDE your time frame and will not be touched.`}
+                        ? t("ResetMemberStatsModal.activeSessionWillBeDeleted", { when: formatRelativeFromNow(preview.activeSession.startedAt, t) })
+                        : t("ResetMemberStatsModal.activeSessionOutsideTimeFrame", { when: formatRelativeFromNow(preview.activeSession.startedAt, t) })}
                     </span>
                   </div>
                 )}
                 {(willClearBadge || willClearVoiceRank || willClearXpRank) && (
                   <p className="text-[11px] text-muted-foreground/80">
-                    {t("ResetMemberStatsModal.willAlsoAutoClear", { value: [
-                      willClearBadge ? "last activity badge" : null,
-                      willClearVoiceRank ? "cached voice rank" : null,
-                      willClearXpRank ? "cached XP rank" : null,
+                    {/* --- AI-MODIFIED (2026-11-03) --- items are translated; the list is joined the way the page language joins lists (English: "a, b, c") */}
+                    {t("ResetMemberStatsModal.willAlsoAutoClear", { value: new Intl.ListFormat(i18n.language, { type: "conjunction", style: "narrow" }).format([
+                      willClearBadge ? t("ResetMemberStatsModal.autoClear.lastActivityBadge") : null,
+                      willClearVoiceRank ? t("ResetMemberStatsModal.autoClear.cachedVoiceRank") : null,
+                      willClearXpRank ? t("ResetMemberStatsModal.autoClear.cachedXpRank") : null,
                     ]
-                      .filter(Boolean)
-                      .join(", ") })}
+                      .filter((s): s is string => !!s)) })}
+                    {/* --- END AI-MODIFIED --- */}
                   </p>
                 )}
               </div>
