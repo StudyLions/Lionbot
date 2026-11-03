@@ -307,7 +307,7 @@
     "builtByCommunityRequest": "Built by Community Request",
     "thisFeatureWasAddedBecause": "This feature was added because a premium server requested it. Premium servers get to propose and vote on new features they want built into the bot — your ideas shape what comes next.",
     "billingCurrency": "Billing currency",
-    "euroEur": "&euro; EUR",
+    "euroEur": "€ EUR",
     "usd": "$ USD",
     "redirecting": "Redirecting...",
     "subscriptionAutoRenewsCancelAnytime": "Subscription auto-renews. Cancel anytime from your server settings.",
@@ -349,8 +349,8 @@
     "pages": "Pages",
     "settings": "Settings",
     "featureSettings": "Feature Settings",
-    "uarrDarrNavigate": "<c0>&uarr;&darr;</c0>navigate",
-    "crarrOpen": "<c0>&crarr;</c0>open",
+    "uarrDarrNavigate": "<c0>↑↓</c0>navigate",
+    "crarrOpen": "<c0>↵</c0>open",
     "escClose": "<c0>esc</c0>close"
   },
   "sidebar": {

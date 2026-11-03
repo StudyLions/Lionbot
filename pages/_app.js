@@ -70,6 +70,12 @@ function App({ Component, pageProps }) {
     };
   }, [router.events]);
   // --- END AI-MODIFIED ---
+  // --- AI-MODIFIED (2026-11-03) ---
+  // Purpose: MiniSessionTimer and SurveyWidget read their text from common.json.
+  // A page without serverSideTranslations (anki, gift claim, unsubscribe, embed,
+  // email preview) has no i18n instance, so they would show raw keys there.
+  const hasPageTranslations = !!pageProps?._nextI18Next;
+  // --- END AI-MODIFIED ---
   return (
     <SessionProvider
       // Provider options are not required but can be useful in situations where
@@ -158,11 +164,15 @@ function App({ Component, pageProps }) {
         <Component {...pageProps} />
         {/* --- AI-MODIFIED (2026-03-16) --- */}
         {/* Purpose: Persistent mini-timer on all dashboard pages when user has active session */}
-        <MiniSessionTimer />
+        {/* --- AI-MODIFIED (2026-11-03) --- only on pages that load translations; original: <MiniSessionTimer /> */}
+        {hasPageTranslations && <MiniSessionTimer />}
+        {/* --- END AI-MODIFIED --- */}
         {/* --- END AI-MODIFIED --- */}
         {/* --- AI-MODIFIED (2026-04-06) --- */}
         {/* Purpose: Survey widget to collect user demographics for product/ad insights */}
-        <SurveyWidget />
+        {/* --- AI-MODIFIED (2026-11-03) --- only on pages that load translations; original: <SurveyWidget /> */}
+        {hasPageTranslations && <SurveyWidget />}
+        {/* --- END AI-MODIFIED --- */}
         {/* --- END AI-MODIFIED --- */}
         <ToastProvider />
         {/* --- AI-MODIFIED (2026-04-30) --- */}

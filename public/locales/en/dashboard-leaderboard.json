@@ -2,7 +2,8 @@
   "ServerPicker": {
     "selectServer": "Select server",
     "serverName": "Server: {{name}}",
-    "memberCount": "{{value}} members"
+    "memberCount_one": "{{value}} member",
+    "memberCount_other": "{{value}} members"
   },
   "Podium": {
     "unknown": "Unknown",

@@ -74,7 +74,7 @@ test("redirect rules: saved choice first, then browser, never for API, files, da
   assert.equal(getLocaleRedirect({ ...base, method: "POST" }), null)
   assert.equal(getLocaleRedirect({ ...base, acceptLanguage: "en-GB" }), null)
   assert.equal(getLocaleRedirect({ ...base, acceptLanguage: null }), null)
-  for (const p of ["/api/dashboard/me", "/_next/static/x.js", "/embed/topgg/stats", "/images/a.png", "/locales/en/common.json", "/sitemap.xml", "/manifest.json"]) {
+  for (const p of ["/api/dashboard/me", "/_next/static/x.js", "/embed/topgg/stats", "/images/a.png", "/locales/en/common.json", "/sitemap.xml", "/manifest.json", "/.well-known/apple-app-site-association"]) {
     assert.equal(getLocaleRedirect({ ...base, pathname: p }), null, p)
   }
   assert.equal(getLocaleRedirect({ ...base, pathname: "/" }), "ja")
