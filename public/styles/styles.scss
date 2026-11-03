@@ -310,9 +310,25 @@ html:lang(hi) body {
 
 // 3. Long words (German, Finnish, Hungarian, Dutch...) wrap instead of
 //    spilling out of nav items, buttons and table cells. English is unchanged.
+//    (2026-11-03 review fix: hyphens: auto moved out of this rule. On every
+//    non-English page it made the browser hyphenate the English fallback text
+//    with French, Spanish... rules, and split ordinary words in labels.)
 html:not(:lang(en)) body {
   overflow-wrap: break-word;
+}
+// 4. Hyphenation only for the languages that build long compound words, and
+//    only for long words (12+ letters, at least 5 kept on each side), so
+//    ordinary words in headings, buttons and labels stay whole.
+html:lang(de) body,
+html:lang(fi) body,
+html:lang(hu) body,
+html:lang(nl) body,
+html:lang(sv) body,
+html:lang(da) body,
+html:lang(nb) body {
+  -webkit-hyphens: auto;
   hyphens: auto;
+  hyphenate-limit-chars: 12 5 5;
 }
 // --- END AI-MODIFIED ---
 
