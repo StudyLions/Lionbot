@@ -4,7 +4,7 @@
 // Purpose: Global command palette (Ctrl+K / Cmd+K) for searching
 //          across all dashboard pages, settings, and features.
 // ============================================================
-import { useState, useEffect, useCallback, useRef } from "react"
+import { useState, useEffect, useCallback, useRef, useMemo } from "react" // AI-MODIFIED (2026-11-03): useMemo for the translated search items
 import { useRouter } from "next/router"
 import { cn } from "@/lib/utils"
 import {
@@ -142,7 +142,8 @@ export default function CommandPalette({ serverId, isAdmin, isMod, open, onOpenC
   const [activeIndex, setActiveIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const items = getSearchItems(isAdmin, isMod)
+  // AI-MODIFIED (2026-11-03): items come back translated (title, description, page)
+  const items = useMemo(() => getSearchItems(isAdmin, isMod, t), [isAdmin, isMod, t])
   const grouped = useSearch(query, items)
   const flat = flatResults(grouped)
   const showResults = hasResults(grouped)

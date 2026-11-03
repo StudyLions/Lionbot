@@ -117,7 +117,7 @@ export default function FocusTask({ guildId, open, onClose, onComplete, onSkip }
       <SettingRow
         label={t("FocusTask.lioncoinsPerFinishedTask")}
         jargon="lioncoin"
-        help="A small reward keeps members coming back."
+        help={t("FocusTask.helpTaskReward")}
         recommended={
           <RecommendedPill
             value={RECOMMENDED.reward}
@@ -132,7 +132,7 @@ export default function FocusTask({ guildId, open, onClose, onComplete, onSkip }
           min={0}
           max={200}
           step={5}
-          unit="coins"
+          unit={t("SetupUnits.coins")}
           recommended={RECOMMENDED.reward}
           label={t("FocusTask.coinsPerTask")}
         />
@@ -140,14 +140,14 @@ export default function FocusTask({ guildId, open, onClose, onComplete, onSkip }
 
       <SettingRow
         label={t("FocusTask.maxRewardedTasksPerDay")}
-        help="Stops people farming the reward by spam-ticking tasks."
+        help={t("FocusTask.helpRewardLimit")}
       >
         <NumberInput
           value={draft.task_reward_limit}
           onChange={(v) => update("task_reward_limit", v ?? RECOMMENDED.limit)}
           min={1}
           max={50}
-          unit="tasks"
+          unit={t("SetupUnits.tasks")}
           defaultValue={RECOMMENDED.limit}
         />
       </SettingRow>
@@ -155,7 +155,7 @@ export default function FocusTask({ guildId, open, onClose, onComplete, onSkip }
       <SettingRow
         label={t("FocusTask.sendAGreatSessionSummary")}
         jargon="pomodoro"
-        help="A short embed when someone leaves the focus timer."
+        help={t("FocusTask.helpSessionSummary")}
       >
         <Toggle
           checked={!!draft.session_leave_summary}

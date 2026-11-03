@@ -22,28 +22,35 @@
 // ============================================================
 import Link from "next/link"
 import { Gift } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface Props {
   variant: "overview" | "subscriptions"
 }
 
-const COPY = {
-  overview: {
-    headline: "Gift premium to a server or a friend",
-    body: "Pick any server you're a member of, or send a personal LionHeart subscription to anyone via a shareable link.",
-    ctaLabel: "Send a gift",
-    ctaHref: "/donate#server-premium",
-  },
-  subscriptions: {
-    headline: "Send a gift to a server or a friend",
-    body: "You can gift Server Premium or LionHeart on top of your own subscription. Sender pays the monthly bill, recipient gets the perks.",
-    ctaLabel: "Open the gift store",
-    ctaHref: "/donate#server-premium",
-  },
-} as const
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: the copy moved to public/locales/en/dashboard.json (DashboardGiftCallout.*),
+// same English. Was a COPY object of English strings keyed by variant.
+const CTA_HREF = "/donate#server-premium"
 
 export default function DashboardGiftCallout({ variant }: Props) {
-  const copy = COPY[variant]
+  const { t } = useTranslation("dashboard")
+  const copy = variant === "overview"
+    ? {
+        headline: t("DashboardGiftCallout.overviewHeadline"),
+        body: t("DashboardGiftCallout.overviewBody"),
+        ctaLabel: t("DashboardGiftCallout.overviewCta"),
+        ctaHref: CTA_HREF,
+      }
+    : {
+        headline: t("DashboardGiftCallout.subscriptionsHeadline"),
+        body: t("DashboardGiftCallout.subscriptionsBody"),
+        ctaLabel: t("DashboardGiftCallout.subscriptionsCta"),
+        ctaHref: CTA_HREF,
+      }
+  // --- END AI-MODIFIED ---
   return (
     <div
       className="relative overflow-hidden rounded-2xl border-2 border-amber-500/30 bg-amber-500/[0.04] p-5 sm:p-6"

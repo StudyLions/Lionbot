@@ -278,7 +278,7 @@ export default function AntiAfkPage() {
                               {t("AntiAfkPage.discordSAfkTimeoutMay")}
                             </p>
                             <p>
-                              <Trans t={t} i18nKey="AntiAfkPage.thisServerSDiscordAfk" components={{ c0: <strong /> }} values={{ afkTimeoutMinutes, value: afkTimeoutMinutes !== 1 ? t("AntiAfkPage.s") : "", check_interval: config.check_interval, value2: config.check_interval === afkTimeoutMinutes ? t("AntiAfkPage.theSame") : t("AntiAfkPage.longer") }} />
+                              <Trans t={t} i18nKey="AntiAfkPage.thisServerSDiscordAfk" components={{ c0: <strong /> }} count={afkTimeoutMinutes /* AI-MODIFIED (2026-11-03): plural forms */} values={{ check_interval: config.check_interval, value2: config.check_interval === afkTimeoutMinutes ? t("AntiAfkPage.theSame") : t("AntiAfkPage.longer") }} />
                             </p>
                             <p>
                               {afkTimeoutMinutes > 15
@@ -403,7 +403,7 @@ export default function AntiAfkPage() {
                             {t("AntiAfkPage.you", { value: config.warning_message || t("AntiAfkPage.areYouStillStudying") })}
                           </p>
                           <p className="text-xs text-gray-400 mt-1">
-                            <Trans t={t} i18nKey="AntiAfkPage.clickTheButtonBelowWithin" components={{ c0: <strong /> }} values={{ grace_period: config.grace_period, value: config.grace_period !== 1 ? t("AntiAfkPage.s") : "" }} />
+                            <Trans t={t} i18nKey="AntiAfkPage.clickTheButtonBelowWithin" components={{ c0: <strong /> }} count={config.grace_period /* AI-MODIFIED (2026-11-03): plural forms */} />
                           </p>
                           <div className="mt-2 inline-flex items-center gap-1.5 bg-[#248046] text-white text-xs px-3 py-1.5 rounded">
                             {t("AntiAfkPage.iMStillHere")}

@@ -593,7 +593,7 @@ export default function EconomyPage() {
                         <div className="flex items-center gap-2 px-4 py-2.5 bg-card/30 border border-border rounded-lg text-sm text-muted-foreground">
                           <Home size={14} />
                           <span className="flex-1">
-                            <Trans t={t} i18nKey="EconomyPage.activeRoomWithCoinsIn" components={{ c0: <strong className="text-foreground" />, c1: <strong className="text-amber-400" /> }} values={{ activeRooms: ss.activeRooms, value: ss.activeRooms !== 1 ? t("EconomyPage.s") : "", coinsInRoomBanks: ss.coinsInRoomBanks.toLocaleString() }} />
+                            <Trans t={t} i18nKey="EconomyPage.activeRoomWithCoinsIn" components={{ c0: <strong className="text-foreground" />, c1: <strong className="text-amber-400" /> }} count={ss.activeRooms /* AI-MODIFIED (2026-11-03): plural forms */} values={{ coinsInRoomBanks: ss.coinsInRoomBanks.toLocaleString() }} />
                           </span>
                           <Link href={`/dashboard/servers/${router.query.id}/rooms`}>
                             <Trans t={t} i18nKey="EconomyPage.viewRooms" components={{ c0: <a className="text-xs text-primary hover:text-primary/80 font-medium whitespace-nowrap" /> }} />

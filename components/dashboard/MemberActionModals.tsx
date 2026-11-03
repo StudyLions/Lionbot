@@ -212,13 +212,17 @@ interface RestrictModalProps extends ModalBaseProps {
   onConfirm: (durationHours: number, reason: string) => void
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: preset labels ("1h", "7d") come from server.json (RestrictModal.presetHours /
+// presetDays) so the unit letters can be translated. Was: { label: "1h", hours: 1 } ...
 const durationPresets = [
-  { label: "1h", hours: 1 },
-  { label: "6h", hours: 6 },
-  { label: "24h", hours: 24 },
-  { label: "7d", hours: 168 },
-  { label: "30d", hours: 720 },
-]
+  { hours: 1, amount: 1, unit: "hours" },
+  { hours: 6, amount: 6, unit: "hours" },
+  { hours: 24, amount: 24, unit: "hours" },
+  { hours: 168, amount: 7, unit: "days" },
+  { hours: 720, amount: 30, unit: "days" },
+] as const
+// --- END AI-MODIFIED ---
 
 export function RestrictModal({ open, onClose, loading, memberName, priorRestrictions, nextEscalationDuration, onConfirm }: RestrictModalProps) {
   // AI-MODIFIED (2026-11-03): visible text via t() (scripts/i18n-extract-jsx.cjs)
@@ -245,7 +249,7 @@ export function RestrictModal({ open, onClose, loading, memberName, priorRestric
       {priorRestrictions > 0 && (
         <div className="flex items-start gap-2 p-2.5 bg-red-500/10 border border-red-500/20 rounded-lg text-xs text-red-300 mb-3">
           <AlertTriangle size={14} className="flex-shrink-0 mt-0.5" />
-          <span><Trans t={t} i18nKey="RestrictModal.priorRestrictionAutoEscalationWould" components={{ c0: <strong /> }} values={{ priorRestrictions, value: priorRestrictions !== 1 ? t("RestrictModal.s") : "", nextEscalationDuration }} /></span>
+          <span><Trans t={t} i18nKey="RestrictModal.priorRestrictionAutoEscalationWould" components={{ c0: <strong /> }} count={priorRestrictions /* AI-MODIFIED (2026-11-03): plural forms */} values={{ nextEscalationDuration }} /></span>
         </div>
       )}
 
@@ -253,7 +257,7 @@ export function RestrictModal({ open, onClose, loading, memberName, priorRestric
       <div className="flex flex-wrap gap-2 mb-2">
         {durationPresets.map((p) => (
           <button
-            key={p.label}
+            key={p.hours}
             onClick={() => { setHours(p.hours); setUseCustom(false) }}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
               !useCustom && hours === p.hours
@@ -261,7 +265,9 @@ export function RestrictModal({ open, onClose, loading, memberName, priorRestric
                 : "bg-muted border-border text-muted-foreground hover:text-foreground"
             }`}
           >
-            {p.label}
+            {p.unit === "days"
+              ? t("RestrictModal.presetDays", { count: p.amount })
+              : t("RestrictModal.presetHours", { count: p.amount }) /* AI-MODIFIED (2026-11-03) */}
           </button>
         ))}
         <button
@@ -420,7 +426,7 @@ export function BulkActionModal({ open, onClose, loading, selectedCount, operati
     >
       <div className="flex items-center gap-2 p-2.5 bg-red-500/10 border border-red-500/20 rounded-lg text-sm text-red-300 mb-4">
         <Users size={14} className="flex-shrink-0" />
-        <span><Trans t={t} i18nKey="BulkActionModal.thisWillAffectMember" components={{ c0: <strong /> }} values={{ selectedCount, value: selectedCount !== 1 ? t("BulkActionModal.s") : "" }} /></span>
+        <span><Trans t={t} i18nKey="BulkActionModal.thisWillAffectMember" components={{ c0: <strong /> }} count={selectedCount /* AI-MODIFIED (2026-11-03): plural forms */} /></span>
       </div>
 
       {operation === "coins" && (
@@ -474,8 +480,8 @@ export function ResolveModal({ open, onClose, loading, ticketCount, onConfirm }:
   const handleSubmit = () => { onConfirm(reason.trim() || "Resolved via dashboard"); setReason("") }
 
   return (
-    <ModalShell open={open} onClose={onClose} loading={loading} title={t("ResolveModal.resolveRecord", { ticketCount, value: ticketCount !== 1 ? t("ResolveModal.s") : "" })} icon={<Check size={20} />} variant="info">
-      <p className="text-sm text-muted-foreground mb-3">{t("ResolveModal.markTheSelectedRecordAs", { value: ticketCount !== 1 ? t("ResolveModal.s") : "" })}</p>
+    <ModalShell open={open} onClose={onClose} loading={loading} title={t("ResolveModal.resolveRecord", { count: ticketCount /* AI-MODIFIED (2026-11-03): plural forms */ })} icon={<Check size={20} />} variant="info">
+      <p className="text-sm text-muted-foreground mb-3">{t("ResolveModal.markTheSelectedRecordAs", { count: ticketCount /* AI-MODIFIED (2026-11-03): plural forms */ })}</p>
       <textarea
         value={reason}
         onChange={(e) => setReason(e.target.value)}

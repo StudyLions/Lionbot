@@ -6,6 +6,9 @@
 import Link from "next/link"
 import { ChevronRight } from "lucide-react"
 import { ReactNode } from "react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface Breadcrumb {
   label: string
@@ -20,6 +23,8 @@ interface PageHeaderProps {
 }
 
 export default function PageHeader({ title, description, breadcrumbs, actions }: PageHeaderProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t()
+  const { t } = useTranslation("dashboard")
   // --- AI-MODIFIED (2026-04-25) ---
   // Purpose: Premium polish -- aria-label on breadcrumb nav for screen readers,
   // modernize Next.js <Link> (drop nested <span> wrapper), focus-visible rings on links,
@@ -27,7 +32,7 @@ export default function PageHeader({ title, description, breadcrumbs, actions }:
   return (
     <div className="mb-8">
       {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-xs text-muted-foreground mb-3">
+        <nav aria-label={t("PageHeader.breadcrumb")} className="flex items-center gap-1 text-xs text-muted-foreground mb-3">
           <ol className="flex items-center gap-1 flex-wrap">
             {breadcrumbs.map((crumb, i) => {
               const isLast = i === breadcrumbs.length - 1

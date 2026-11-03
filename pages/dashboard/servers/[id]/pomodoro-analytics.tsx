@@ -394,7 +394,7 @@ export default function PomodoroAnalyticsPage() {
                               </p>
                             </div>
                             <span className="text-xs text-muted-foreground flex-shrink-0">
-                              {relativeTime(m.achieved_at)}
+                              {relativeTime(m.achieved_at, t) /* AI-MODIFIED (2026-11-03): translated */}
                             </span>
                           </div>
                         ))}

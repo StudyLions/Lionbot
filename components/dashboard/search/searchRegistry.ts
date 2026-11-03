@@ -6,6 +6,17 @@
 //          and feature-specific settings to routes and keywords.
 // ============================================================
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: every visible word through t(). The entries below store translation
+// keys in public/locales/en/server.json ("search.items.<id>.title|description",
+// "search.pages.*") instead of English text. getSearchItems() turns them into
+// text with the caller's t (useTranslation("server"); only server pages render
+// the palette and the sidebar search, and they all load "server"). The English
+// title and description are added to the keywords, so a search in English keeps
+// working in every language, next to the translated title.
+import type { TFunction } from "i18next"
+// --- END AI-MODIFIED ---
+
 export type SearchCategory = "page" | "setting" | "feature"
 
 export interface SearchItem {
@@ -27,23 +38,27 @@ export interface SearchItem {
   requiredLevel?: "admin" | "mod"
 }
 
-const PAGE_ITEMS: SearchItem[] = [
+// AI-MODIFIED (2026-11-03): same shape as SearchItem, but title, description and
+// page hold translation keys (see getSearchItems).
+type SearchItemDef = SearchItem
+
+const PAGE_ITEMS: SearchItemDef[] = [
   {
     id: "page-dashboard",
-    title: "Dashboard",
-    description: "Server overview and quick stats",
+    title: "search.items.page-dashboard.title",
+    description: "search.items.page-dashboard.description",
     category: "page",
-    page: "Overview",
+    page: "search.pages.overview",
     route: "",
     keywords: ["overview", "home", "dashboard", "stats", "summary"],
     iconName: "BarChart3",
   },
   {
     id: "page-members",
-    title: "Members",
-    description: "View and manage server members",
+    title: "search.items.page-members.title",
+    description: "search.items.page-members.description",
     category: "page",
-    page: "Management",
+    page: "search.pages.management",
     route: "/members",
     keywords: ["members", "users", "people", "list"],
     iconName: "Users",
@@ -51,10 +66,10 @@ const PAGE_ITEMS: SearchItem[] = [
   },
   {
     id: "page-moderation",
-    title: "Moderation",
-    description: "Moderation records and actions",
+    title: "search.items.page-moderation.title",
+    description: "search.items.page-moderation.description",
     category: "page",
-    page: "Management",
+    page: "search.pages.management",
     route: "/moderation",
     keywords: ["moderation", "ban", "warn", "restrict", "punish"],
     iconName: "Shield",
@@ -62,10 +77,10 @@ const PAGE_ITEMS: SearchItem[] = [
   },
   {
     id: "page-economy",
-    title: "Economy",
-    description: "Coin stats, transactions, and bulk actions",
+    title: "search.items.page-economy.title",
+    description: "search.items.page-economy.description",
     category: "page",
-    page: "Management",
+    page: "search.pages.management",
     route: "/economy",
     keywords: ["economy", "coins", "transactions", "balance", "money"],
     iconName: "Coins",
@@ -73,10 +88,10 @@ const PAGE_ITEMS: SearchItem[] = [
   },
   {
     id: "page-rooms",
-    title: "Private Rooms",
-    description: "Manage private voice room channels",
+    title: "search.items.page-rooms.title",
+    description: "search.items.page-rooms.description",
     category: "page",
-    page: "Management",
+    page: "search.pages.management",
     route: "/rooms",
     keywords: ["rooms", "private", "voice", "channels", "rent"],
     iconName: "DoorOpen",
@@ -84,10 +99,10 @@ const PAGE_ITEMS: SearchItem[] = [
   },
   {
     id: "page-settings",
-    title: "Settings",
-    description: "All server configuration in one place",
+    title: "search.items.page-settings.title",
+    description: "search.items.page-settings.description",
     category: "page",
-    page: "Configuration",
+    page: "search.pages.configuration",
     route: "/settings",
     keywords: ["settings", "config", "configure", "options", "preferences"],
     iconName: "Settings",
@@ -95,10 +110,10 @@ const PAGE_ITEMS: SearchItem[] = [
   },
   {
     id: "page-ranks",
-    title: "Ranks",
-    description: "Rank editor with thresholds and rewards",
+    title: "search.items.page-ranks.title",
+    description: "search.items.page-ranks.description",
     category: "page",
-    page: "Configuration",
+    page: "search.pages.configuration",
     route: "/ranks",
     keywords: ["ranks", "levels", "xp", "progression", "leaderboard"],
     iconName: "Trophy",
@@ -106,12 +121,12 @@ const PAGE_ITEMS: SearchItem[] = [
   },
   {
     id: "page-shop",
-    title: "Shop",
+    title: "search.items.page-shop.title",
     // --- AI-MODIFIED (2026-03-23) ---
     // Purpose: Shop is now accessible to all members, not just admins
-    description: "Browse and manage shop items",
+    description: "search.items.page-shop.description",
     category: "page",
-    page: "Overview",
+    page: "search.pages.overview",
     route: "/shop",
     keywords: ["shop", "store", "items", "buy", "purchase", "price", "colour", "room", "rental"],
     iconName: "ShoppingBag",
@@ -121,10 +136,10 @@ const PAGE_ITEMS: SearchItem[] = [
   // Purpose: Leaderboard config page in search registry
   {
     id: "page-leaderboard-config",
-    title: "Leaderboard",
-    description: "Season, unranked roles, and role filtering",
+    title: "search.items.page-leaderboard-config.title",
+    description: "search.items.page-leaderboard-config.description",
     category: "page",
-    page: "Configuration",
+    page: "search.pages.configuration",
     route: "/leaderboard",
     keywords: ["leaderboard", "season", "unranked", "filter", "role", "ranking"],
     iconName: "BarChart3",
@@ -133,10 +148,10 @@ const PAGE_ITEMS: SearchItem[] = [
   // --- END AI-MODIFIED ---
   {
     id: "page-rolemenus",
-    title: "Role Menus",
-    description: "Reaction role menus and self-assign roles",
+    title: "search.items.page-rolemenus.title",
+    description: "search.items.page-rolemenus.description",
     category: "page",
-    page: "Configuration",
+    page: "search.pages.configuration",
     route: "/rolemenus",
     keywords: ["role", "menu", "reaction", "self-assign", "selector"],
     iconName: "ListChecks",
@@ -144,10 +159,10 @@ const PAGE_ITEMS: SearchItem[] = [
   },
   {
     id: "page-liongotchi",
-    title: "Pet Settings",
-    description: "LionGotchi virtual pet configuration",
+    title: "search.items.page-liongotchi.title",
+    description: "search.items.page-liongotchi.description",
     category: "page",
-    page: "Configuration",
+    page: "search.pages.configuration",
     route: "/liongotchi",
     keywords: ["pet", "liongotchi", "virtual", "gotchi", "drops"],
     iconName: "PawPrint",
@@ -155,10 +170,10 @@ const PAGE_ITEMS: SearchItem[] = [
   },
   {
     id: "page-schedule",
-    title: "Schedule",
-    description: "Accountability session scheduling",
+    title: "search.items.page-schedule.title",
+    description: "search.items.page-schedule.description",
     category: "page",
-    page: "Features",
+    page: "search.pages.features",
     route: "/schedule",
     keywords: ["schedule", "session", "accountability", "booking", "group"],
     iconName: "Calendar",
@@ -166,10 +181,10 @@ const PAGE_ITEMS: SearchItem[] = [
   },
   {
     id: "page-pomodoro",
-    title: "Pomodoro",
-    description: "Pomodoro timer configuration and stats",
+    title: "search.items.page-pomodoro.title",
+    description: "search.items.page-pomodoro.description",
     category: "page",
-    page: "Features",
+    page: "search.pages.features",
     route: "/pomodoro",
     keywords: ["pomodoro", "timer", "focus", "break", "tomato"],
     iconName: "Timer",
@@ -177,10 +192,10 @@ const PAGE_ITEMS: SearchItem[] = [
   },
   {
     id: "page-videochannels",
-    title: "Video Channels",
-    description: "Video-required channel enforcement",
+    title: "search.items.page-videochannels.title",
+    description: "search.items.page-videochannels.description",
     category: "page",
-    page: "Features",
+    page: "search.pages.features",
     route: "/videochannels",
     keywords: ["video", "camera", "channels", "enforcement", "webcam", "blacklist", "study ban"],
     iconName: "Video",
@@ -190,10 +205,10 @@ const PAGE_ITEMS: SearchItem[] = [
   // Purpose: Add Screen Channels page to dashboard search registry.
   {
     id: "page-screenchannels",
-    title: "Screen Channels",
-    description: "Screen-share-required channel enforcement",
+    title: "search.items.page-screenchannels.title",
+    description: "search.items.page-screenchannels.description",
     category: "page",
-    page: "Features",
+    page: "search.pages.features",
     route: "/screenchannels",
     keywords: ["screen", "share", "channels", "enforcement", "study space", "blacklist", "screenban"],
     iconName: "MonitorPlay",
@@ -220,10 +235,10 @@ const PAGE_ITEMS: SearchItem[] = [
   // --- End original code ---
   {
     id: "page-setup-checklist",
-    title: "Setup Checklist",
-    description: "Step-by-step server setup with mobile-friendly drawers",
+    title: "search.items.page-setup-checklist.title",
+    description: "search.items.page-setup-checklist.description",
     category: "page",
-    page: "Overview",
+    page: "search.pages.overview",
     route: "?setup=open",
     keywords: ["setup", "checklist", "onboarding", "getting started", "configure", "wizard", "tasks"],
     iconName: "CheckSquare",
@@ -238,11 +253,11 @@ const PAGE_ITEMS: SearchItem[] = [
     id: "page-branding",
     // --- AI-MODIFIED (2026-04-01) ---
     // Purpose: Rename "Branding" to "Visual Branding" for text branding feature
-    title: "Visual Branding",
+    title: "search.items.page-branding.title",
     // --- END AI-MODIFIED ---
-    description: "Customize card colors and themes",
+    description: "search.items.page-branding.description",
     category: "page",
-    page: "Premium",
+    page: "search.pages.premium",
     route: "/branding",
     keywords: ["branding", "colors", "theme", "skin", "customize", "design"],
     iconName: "Paintbrush",
@@ -253,10 +268,10 @@ const PAGE_ITEMS: SearchItem[] = [
   // Purpose: Text Branding search entry
   {
     id: "page-text-branding",
-    title: "Text Branding",
-    description: "Customize every message Leo sends in your server",
+    title: "search.items.page-text-branding.title",
+    description: "search.items.page-text-branding.description",
     category: "page",
-    page: "Premium",
+    page: "search.pages.premium",
     route: "/text-branding",
     keywords: ["text", "branding", "customize", "message", "string", "override", "language", "wording"],
     iconName: "Type",
@@ -266,10 +281,10 @@ const PAGE_ITEMS: SearchItem[] = [
   // --- END AI-MODIFIED ---
   {
     id: "page-leaderboard-autopost",
-    title: "Leaderboard Auto-Post",
-    description: "Scheduled leaderboard posting",
+    title: "search.items.page-leaderboard-autopost.title",
+    description: "search.items.page-leaderboard-autopost.description",
     category: "page",
-    page: "Premium",
+    page: "search.pages.premium",
     route: "/leaderboard-autopost",
     keywords: ["leaderboard", "auto", "post", "schedule", "recurring"],
     iconName: "Trophy",
@@ -278,10 +293,10 @@ const PAGE_ITEMS: SearchItem[] = [
   },
   {
     id: "page-ambient-sounds",
-    title: "Ambient Sounds",
-    description: "Background audio in voice channels",
+    title: "search.items.page-ambient-sounds.title",
+    description: "search.items.page-ambient-sounds.description",
     category: "page",
-    page: "Premium",
+    page: "search.pages.premium",
     route: "/ambient-sounds",
     keywords: ["ambient", "sounds", "music", "rain", "noise", "audio", "white noise", "background"],
     iconName: "Volume2",
@@ -290,10 +305,10 @@ const PAGE_ITEMS: SearchItem[] = [
   },
   {
     id: "page-sticky-messages",
-    title: "Sticky Messages",
-    description: "Auto-reposted pinned messages",
+    title: "search.items.page-sticky-messages.title",
+    description: "search.items.page-sticky-messages.description",
     category: "page",
-    page: "Premium",
+    page: "search.pages.premium",
     route: "/sticky-messages",
     keywords: ["sticky", "pin", "message", "repost", "persistent"],
     iconName: "Pin",
@@ -304,10 +319,10 @@ const PAGE_ITEMS: SearchItem[] = [
   // Purpose: Anti AFK System search entry
   {
     id: "page-anti-afk",
-    title: "Anti AFK System",
-    description: "Activity checks for voice channel users",
+    title: "search.items.page-anti-afk.title",
+    description: "search.items.page-anti-afk.description",
     category: "page",
-    page: "Premium",
+    page: "search.pages.premium",
     route: "/anti-afk",
     keywords: ["anti", "afk", "activity", "check", "kick", "idle", "voice", "inactive"],
     iconName: "ShieldAlert",
@@ -317,13 +332,13 @@ const PAGE_ITEMS: SearchItem[] = [
   // --- END AI-MODIFIED ---
 ]
 
-const SETTINGS_SECTION_ITEMS: SearchItem[] = [
+const SETTINGS_SECTION_ITEMS: SearchItemDef[] = [
   {
     id: "setting-study-rewards",
-    title: "Productivity Rewards",
-    description: "Hourly reward, camera bonus, daily voice cap",
+    title: "search.items.setting-study-rewards.title",
+    description: "search.items.setting-study-rewards.description",
     category: "setting",
-    page: "Settings",
+    page: "search.pages.settings",
     route: "/settings",
     section: "study-rewards",
     keywords: ["study", "reward", "hourly", "voice", "camera", "bonus", "cap", "coins per hour"],
@@ -332,10 +347,10 @@ const SETTINGS_SECTION_ITEMS: SearchItem[] = [
   },
   {
     id: "setting-economy",
-    title: "Economy Settings",
-    description: "Starting coins, transfers, coins per XP",
+    title: "search.items.setting-economy.title",
+    description: "search.items.setting-economy.description",
     category: "setting",
-    page: "Settings",
+    page: "search.pages.settings",
     route: "/settings",
     section: "economy",
     keywords: ["economy", "coins", "transfer", "xp", "starting", "funds", "balance"],
@@ -344,10 +359,10 @@ const SETTINGS_SECTION_ITEMS: SearchItem[] = [
   },
   {
     id: "setting-tasks",
-    title: "Task Settings",
-    description: "Max tasks, task reward, daily reward limit",
+    title: "search.items.setting-tasks.title",
+    description: "search.items.setting-tasks.description",
     category: "setting",
-    page: "Settings",
+    page: "search.pages.settings",
     route: "/settings",
     section: "tasks",
     keywords: ["task", "todo", "reward", "limit", "max tasks", "checklist"],
@@ -356,10 +371,10 @@ const SETTINGS_SECTION_ITEMS: SearchItem[] = [
   },
   {
     id: "setting-rooms",
-    title: "Private Room Settings",
-    description: "Rent price, capacity, visibility, cooldown",
+    title: "search.items.setting-rooms.title",
+    description: "search.items.setting-rooms.description",
     category: "setting",
-    page: "Settings",
+    page: "search.pages.settings",
     route: "/settings",
     section: "rooms",
     keywords: ["room", "rent", "private", "visible", "cooldown", "auto-extend", "deposit", "capacity"],
@@ -368,10 +383,10 @@ const SETTINGS_SECTION_ITEMS: SearchItem[] = [
   },
   {
     id: "setting-schedule",
-    title: "Accountability Settings",
-    description: "Booking cost, attendance reward, group bonus",
+    title: "search.items.setting-schedule.title",
+    description: "search.items.setting-schedule.description",
     category: "setting",
-    page: "Settings",
+    page: "search.pages.settings",
     route: "/settings",
     section: "schedule",
     keywords: ["schedule", "session", "booking", "accountability", "attendance", "group bonus"],
@@ -380,10 +395,10 @@ const SETTINGS_SECTION_ITEMS: SearchItem[] = [
   },
   {
     id: "setting-ranks",
-    title: "Rank Settings",
-    description: "Rank type, DM rank-ups, XP per period",
+    title: "search.items.setting-ranks.title",
+    description: "search.items.setting-ranks.description",
     category: "setting",
-    page: "Settings",
+    page: "search.pages.settings",
     route: "/settings",
     section: "ranks",
     keywords: ["rank", "level", "xp", "leaderboard", "dm", "rank-up", "progression"],
@@ -392,10 +407,10 @@ const SETTINGS_SECTION_ITEMS: SearchItem[] = [
   },
   {
     id: "setting-moderation",
-    title: "Moderation Settings",
-    description: "Video study ban, camera grace period, persist roles",
+    title: "search.items.setting-moderation.title",
+    description: "search.items.setting-moderation.description",
     category: "setting",
-    page: "Settings",
+    page: "search.pages.settings",
     route: "/settings",
     section: "moderation",
     keywords: ["video", "ban", "moderate", "roles", "grace", "persist", "study ban"],
@@ -404,10 +419,10 @@ const SETTINGS_SECTION_ITEMS: SearchItem[] = [
   },
   {
     id: "setting-general",
-    title: "General Settings",
-    description: "Timezone, language, locale",
+    title: "search.items.setting-general.title",
+    description: "search.items.setting-general.description",
     category: "setting",
-    page: "Settings",
+    page: "search.pages.settings",
     route: "/settings",
     section: "general",
     keywords: ["timezone", "language", "locale", "region", "time zone"],
@@ -416,10 +431,10 @@ const SETTINGS_SECTION_ITEMS: SearchItem[] = [
   },
   {
     id: "setting-welcome",
-    title: "Welcome Messages",
-    description: "Greeting channel, welcome and returning messages",
+    title: "search.items.setting-welcome.title",
+    description: "search.items.setting-welcome.description",
     category: "setting",
-    page: "Settings",
+    page: "search.pages.settings",
     route: "/settings",
     section: "welcome",
     keywords: ["welcome", "greeting", "returning", "message", "join", "hello"],
@@ -428,10 +443,10 @@ const SETTINGS_SECTION_ITEMS: SearchItem[] = [
   },
   {
     id: "setting-workouts",
-    title: "Workout Settings",
-    description: "Minimum length, workout reward",
+    title: "search.items.setting-workouts.title",
+    description: "search.items.setting-workouts.description",
     category: "setting",
-    page: "Settings",
+    page: "search.pages.settings",
     route: "/settings",
     section: "workouts",
     keywords: ["workout", "exercise", "fitness", "gym", "minimum length"],
@@ -440,10 +455,10 @@ const SETTINGS_SECTION_ITEMS: SearchItem[] = [
   },
   {
     id: "setting-channels",
-    title: "Channel Settings",
-    description: "Event log, mod log, alert, and pomodoro channels",
+    title: "search.items.setting-channels.title",
+    description: "search.items.setting-channels.description",
     category: "setting",
-    page: "Settings",
+    page: "search.pages.settings",
     route: "/settings",
     section: "channels",
     keywords: ["channel", "log", "event", "alert", "greeting", "notification"],
@@ -452,10 +467,10 @@ const SETTINGS_SECTION_ITEMS: SearchItem[] = [
   },
   {
     id: "setting-roles",
-    title: "Role Settings",
-    description: "Admin role, moderator role assignments",
+    title: "search.items.setting-roles.title",
+    description: "search.items.setting-roles.description",
     category: "setting",
-    page: "Settings",
+    page: "search.pages.settings",
     route: "/settings",
     section: "roles",
     keywords: ["role", "admin", "moderator", "permission", "staff"],
@@ -464,10 +479,10 @@ const SETTINGS_SECTION_ITEMS: SearchItem[] = [
   },
   {
     id: "setting-tracking",
-    title: "Tracking Exclusions",
-    description: "Channels excluded from voice and XP tracking",
+    title: "search.items.setting-tracking.title",
+    description: "search.items.setting-tracking.description",
     category: "setting",
-    page: "Settings",
+    page: "search.pages.settings",
     route: "/settings",
     section: "tracking",
     keywords: ["untracked", "tracking", "exclude", "ignore", "voice channels", "text channels"],
@@ -476,10 +491,10 @@ const SETTINGS_SECTION_ITEMS: SearchItem[] = [
   },
   {
     id: "setting-autoroles",
-    title: "Auto-Roles",
-    description: "Roles automatically assigned to new members and bots",
+    title: "search.items.setting-autoroles.title",
+    description: "search.items.setting-autoroles.description",
     category: "setting",
-    page: "Settings",
+    page: "search.pages.settings",
     route: "/settings",
     section: "autoroles",
     keywords: ["autorole", "auto", "join", "new member", "bot", "automatic"],
@@ -490,10 +505,10 @@ const SETTINGS_SECTION_ITEMS: SearchItem[] = [
   // Purpose: Moved leaderboard settings from Settings to dedicated Leaderboard page
   {
     id: "setting-statistics",
-    title: "Season & Leaderboard",
-    description: "Season start, unranked roles, role filtering",
+    title: "search.items.setting-statistics.title",
+    description: "search.items.setting-statistics.description",
     category: "setting",
-    page: "Leaderboard",
+    page: "search.pages.leaderboard",
     route: "/leaderboard",
     keywords: ["season", "stats", "leaderboard", "unranked", "filter", "role", "ranking"],
     iconName: "BarChart3",
@@ -501,10 +516,10 @@ const SETTINGS_SECTION_ITEMS: SearchItem[] = [
   },
   {
     id: "setting-role-filter",
-    title: "Leaderboard Role Filter",
-    description: "Let users filter /leaderboard by role",
+    title: "search.items.setting-role-filter.title",
+    description: "search.items.setting-role-filter.description",
     category: "setting",
-    page: "Leaderboard",
+    page: "search.pages.leaderboard",
     route: "/leaderboard",
     keywords: ["filter", "role", "leaderboard", "dropdown"],
     iconName: "Filter",
@@ -513,10 +528,10 @@ const SETTINGS_SECTION_ITEMS: SearchItem[] = [
   // --- END AI-MODIFIED ---
   {
     id: "setting-danger",
-    title: "Danger Zone",
-    description: "Reset season or reset all settings",
+    title: "search.items.setting-danger.title",
+    description: "search.items.setting-danger.description",
     category: "setting",
-    page: "Settings",
+    page: "search.pages.settings",
     route: "/settings",
     section: "danger",
     keywords: ["reset", "danger", "delete", "clear", "wipe"],
@@ -525,13 +540,13 @@ const SETTINGS_SECTION_ITEMS: SearchItem[] = [
   },
 ]
 
-const FEATURE_ITEMS: SearchItem[] = [
+const FEATURE_ITEMS: SearchItemDef[] = [
   {
     id: "feature-pomodoro-timers",
-    title: "Pomodoro Timers",
-    description: "Configure individual timer channels and durations",
+    title: "search.items.feature-pomodoro-timers.title",
+    description: "search.items.feature-pomodoro-timers.description",
     category: "feature",
-    page: "Pomodoro",
+    page: "search.pages.pomodoro",
     route: "/pomodoro",
     keywords: ["timer", "pomodoro", "focus", "break", "duration", "channel", "voice"],
     iconName: "Timer",
@@ -539,10 +554,10 @@ const FEATURE_ITEMS: SearchItem[] = [
   },
   {
     id: "feature-pomodoro-focus-role",
-    title: "Focus Role",
-    description: "Role assigned during focus sessions",
+    title: "search.items.feature-pomodoro-focus-role.title",
+    description: "search.items.feature-pomodoro-focus-role.description",
     category: "feature",
-    page: "Pomodoro",
+    page: "search.pages.pomodoro",
     route: "/pomodoro",
     keywords: ["focus", "role", "pomodoro", "studying", "active"],
     iconName: "Timer",
@@ -550,10 +565,10 @@ const FEATURE_ITEMS: SearchItem[] = [
   },
   {
     id: "feature-pomodoro-summaries",
-    title: "Session Summaries",
-    description: "Automatic session summary messages",
+    title: "search.items.feature-pomodoro-summaries.title",
+    description: "search.items.feature-pomodoro-summaries.description",
     category: "feature",
-    page: "Pomodoro",
+    page: "search.pages.pomodoro",
     route: "/pomodoro",
     keywords: ["summary", "session", "pomodoro", "notification", "recap"],
     iconName: "Timer",
@@ -561,10 +576,10 @@ const FEATURE_ITEMS: SearchItem[] = [
   },
   {
     id: "feature-schedule-channels",
-    title: "Schedule Channels",
-    description: "Lobby, session room, and voice channels for scheduling",
+    title: "search.items.feature-schedule-channels.title",
+    description: "search.items.feature-schedule-channels.description",
     category: "feature",
-    page: "Schedule",
+    page: "search.pages.schedule",
     route: "/schedule",
     keywords: ["schedule", "lobby", "session", "voice", "channel", "room"],
     iconName: "Calendar",
@@ -572,10 +587,10 @@ const FEATURE_ITEMS: SearchItem[] = [
   },
   {
     id: "feature-schedule-attendance",
-    title: "Attendance Rules",
-    description: "Minimum attendance, blacklist role, miss limits",
+    title: "search.items.feature-schedule-attendance.title",
+    description: "search.items.feature-schedule-attendance.description",
     category: "feature",
-    page: "Schedule",
+    page: "search.pages.schedule",
     route: "/schedule",
     keywords: ["attendance", "blacklist", "miss", "absent", "minimum", "schedule"],
     iconName: "Calendar",
@@ -583,10 +598,10 @@ const FEATURE_ITEMS: SearchItem[] = [
   },
   {
     id: "feature-video-enforcement",
-    title: "Video Enforcement",
-    description: "Grace period, study-ban role, duration ladder",
+    title: "search.items.feature-video-enforcement.title",
+    description: "search.items.feature-video-enforcement.description",
     category: "feature",
-    page: "Video Channels",
+    page: "search.pages.videoChannels",
     route: "/videochannels",
     keywords: ["video", "enforcement", "grace", "study-ban", "camera", "duration", "ladder"],
     iconName: "Video",
@@ -594,10 +609,10 @@ const FEATURE_ITEMS: SearchItem[] = [
   },
   {
     id: "feature-video-exempt",
-    title: "Video Exempt Roles",
-    description: "Roles exempt from video requirements",
+    title: "search.items.feature-video-exempt.title",
+    description: "search.items.feature-video-exempt.description",
     category: "feature",
-    page: "Video Channels",
+    page: "search.pages.videoChannels",
     route: "/videochannels",
     keywords: ["exempt", "video", "role", "skip", "bypass"],
     iconName: "Video",
@@ -608,10 +623,10 @@ const FEATURE_ITEMS: SearchItem[] = [
   // jump to the auto-blacklist toggle directly from search.
   {
     id: "feature-screen-enforcement",
-    title: "Screen Enforcement",
-    description: "Grace period, blacklist role, duration ladder",
+    title: "search.items.feature-screen-enforcement.title",
+    description: "search.items.feature-screen-enforcement.description",
     category: "feature",
-    page: "Screen Channels",
+    page: "search.pages.screenChannels",
     route: "/screenchannels",
     keywords: ["screen", "share", "enforcement", "grace", "blacklist", "screenban", "duration", "ladder"],
     iconName: "MonitorPlay",
@@ -619,10 +634,10 @@ const FEATURE_ITEMS: SearchItem[] = [
   },
   {
     id: "feature-screen-exempt",
-    title: "Screen Exempt Roles",
-    description: "Roles exempt from screen-share requirements",
+    title: "search.items.feature-screen-exempt.title",
+    description: "search.items.feature-screen-exempt.description",
     category: "feature",
-    page: "Screen Channels",
+    page: "search.pages.screenChannels",
     route: "/screenchannels",
     keywords: ["exempt", "screen", "share", "role", "skip", "bypass"],
     iconName: "MonitorPlay",
@@ -630,10 +645,10 @@ const FEATURE_ITEMS: SearchItem[] = [
   },
   {
     id: "feature-disable-blacklisting",
-    title: "Disable Auto-Blacklisting",
-    description: "Turn off the auto-blacklist role for video and screen channels",
+    title: "search.items.feature-disable-blacklisting.title",
+    description: "search.items.feature-disable-blacklisting.description",
     category: "feature",
-    page: "Video Channels",
+    page: "search.pages.videoChannels",
     route: "/videochannels",
     keywords: ["disable", "blacklist", "remove", "turn off", "study ban", "screen ban", "stop", "off"],
     iconName: "ShieldOff",
@@ -641,10 +656,10 @@ const FEATURE_ITEMS: SearchItem[] = [
   },
   {
     id: "feature-clear-blacklists",
-    title: "Clear All Active Blacklists",
-    description: "Pardon every active study-ban or screen-ban and remove the role",
+    title: "search.items.feature-clear-blacklists.title",
+    description: "search.items.feature-clear-blacklists.description",
     category: "feature",
-    page: "Video Channels",
+    page: "search.pages.videoChannels",
     route: "/videochannels",
     keywords: ["clear", "all", "blacklist", "pardon", "unblacklist", "wipe", "reset", "lift"],
     iconName: "ShieldOff",
@@ -653,12 +668,12 @@ const FEATURE_ITEMS: SearchItem[] = [
   // --- END AI-MODIFIED ---
   {
     id: "feature-branding-cards",
-    title: "Card Customization",
-    description: "Customize profile, stats, and leaderboard card colors",
+    title: "search.items.feature-branding-cards.title",
+    description: "search.items.feature-branding-cards.description",
     category: "feature",
     // --- AI-MODIFIED (2026-04-01) ---
     // Purpose: Rename "Branding" to "Visual Branding" for text branding feature
-    page: "Visual Branding",
+    page: "search.pages.visualBranding",
     // --- END AI-MODIFIED ---
     route: "/branding",
     keywords: ["card", "color", "customize", "profile", "stats", "leaderboard", "theme", "skin"],
@@ -668,10 +683,10 @@ const FEATURE_ITEMS: SearchItem[] = [
   },
   {
     id: "feature-autopost-schedule",
-    title: "Auto-Post Schedule",
-    description: "When and how often leaderboards are posted",
+    title: "search.items.feature-autopost-schedule.title",
+    description: "search.items.feature-autopost-schedule.description",
     category: "feature",
-    page: "Leaderboard Auto-Post",
+    page: "search.pages.leaderboardAutoPost",
     route: "/leaderboard-autopost",
     keywords: ["schedule", "recurring", "cron", "interval", "auto-post", "leaderboard"],
     iconName: "Trophy",
@@ -680,10 +695,10 @@ const FEATURE_ITEMS: SearchItem[] = [
   },
   {
     id: "feature-autopost-rewards",
-    title: "Auto-Post Rewards",
-    description: "Coin rewards for leaderboard top positions",
+    title: "search.items.feature-autopost-rewards.title",
+    description: "search.items.feature-autopost-rewards.description",
     category: "feature",
-    page: "Leaderboard Auto-Post",
+    page: "search.pages.leaderboardAutoPost",
     route: "/leaderboard-autopost",
     keywords: ["reward", "coins", "prize", "top", "leaderboard", "auto-post"],
     iconName: "Trophy",
@@ -692,10 +707,10 @@ const FEATURE_ITEMS: SearchItem[] = [
   },
   {
     id: "feature-ambient-bots",
-    title: "Ambient Sound Bots",
-    description: "Configure up to 10 sound bot slots",
+    title: "search.items.feature-ambient-bots.title",
+    description: "search.items.feature-ambient-bots.description",
     category: "feature",
-    page: "Ambient Sounds",
+    page: "search.pages.ambientSounds",
     route: "/ambient-sounds",
     keywords: ["ambient", "sound", "bot", "slot", "rain", "noise", "volume", "campfire"],
     iconName: "Volume2",
@@ -704,10 +719,10 @@ const FEATURE_ITEMS: SearchItem[] = [
   },
   {
     id: "feature-sticky-editor",
-    title: "Sticky Message Editor",
-    description: "Channel, content, embed color, repost interval",
+    title: "search.items.feature-sticky-editor.title",
+    description: "search.items.feature-sticky-editor.description",
     category: "feature",
-    page: "Sticky Messages",
+    page: "search.pages.stickyMessages",
     route: "/sticky-messages",
     keywords: ["sticky", "embed", "channel", "content", "repost", "interval", "color"],
     iconName: "Pin",
@@ -716,10 +731,10 @@ const FEATURE_ITEMS: SearchItem[] = [
   },
   {
     id: "feature-liongotchi-drops",
-    title: "Pet Drop Notifications",
-    description: "Drop channel and auto-delete settings",
+    title: "search.items.feature-liongotchi-drops.title",
+    description: "search.items.feature-liongotchi-drops.description",
     category: "feature",
-    page: "Pet Settings",
+    page: "search.pages.petSettings",
     route: "/liongotchi",
     keywords: ["pet", "drop", "notification", "channel", "auto-delete", "liongotchi"],
     iconName: "PawPrint",
@@ -727,10 +742,10 @@ const FEATURE_ITEMS: SearchItem[] = [
   },
   {
     id: "feature-liongotchi-access",
-    title: "Pet Activity & Access",
-    description: "Activity-only role and teaser toggle",
+    title: "search.items.feature-liongotchi-access.title",
+    description: "search.items.feature-liongotchi-access.description",
     category: "feature",
-    page: "Pet Settings",
+    page: "search.pages.petSettings",
     route: "/liongotchi",
     keywords: ["pet", "activity", "role", "teaser", "access", "liongotchi"],
     iconName: "PawPrint",
@@ -738,16 +753,31 @@ const FEATURE_ITEMS: SearchItem[] = [
   },
 ]
 
-const ALL_ITEMS: SearchItem[] = [
+const ALL_ITEMS: SearchItemDef[] = [
   ...PAGE_ITEMS,
   ...SETTINGS_SECTION_ITEMS,
   ...FEATURE_ITEMS,
 ]
 
-export function getSearchItems(isAdmin: boolean, isMod: boolean): SearchItem[] {
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: t resolves the keys (was: getSearchItems(isAdmin, isMod) returning the
+// English entries as they were). Callers memoize the result on [isAdmin, isMod, t].
+function localizeItem(def: SearchItemDef, t: TFunction): SearchItem {
+  const title = t(def.title)
+  const description = t(def.description)
+  const englishTitle = t(def.title, { lng: "en" })
+  const englishDescription = t(def.description, { lng: "en" })
+  const english = title === englishTitle && description === englishDescription
+    ? []
+    : [englishTitle.toLowerCase(), englishDescription.toLowerCase()]
+  return { ...def, title, description, page: t(def.page), keywords: [...def.keywords, ...english] }
+}
+
+export function getSearchItems(isAdmin: boolean, isMod: boolean, t: TFunction): SearchItem[] {
   return ALL_ITEMS.filter((item) => {
     if (item.requiredLevel === "admin" && !isAdmin) return false
     if (item.requiredLevel === "mod" && !isMod && !isAdmin) return false
     return true
-  })
+  }).map((item) => localizeItem(item, t))
 }
+// --- END AI-MODIFIED ---

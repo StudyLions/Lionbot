@@ -658,7 +658,7 @@ export default function ServerDetail() {
                             <div className="flex-1">
                               <p className="font-semibold text-foreground">{tr("ServerDetail.youReStudyingRightNow")}</p>
                               <p className="text-sm text-muted-foreground mt-0.5">
-                                {tr("ServerDetail.startedSoFar", { value: relativeTime(memberData.ongoingSession.startTime), value2: formatMinutes(liveTimer) })}
+                                {tr("ServerDetail.startedSoFar", { value: relativeTime(memberData.ongoingSession.startTime, tr), value2: formatMinutes(liveTimer) })}
                               </p>
                             </div>
                             <div className="flex gap-2">
@@ -1026,7 +1026,7 @@ export default function ServerDetail() {
                                       )}
                                     </div>
                                   </div>
-                                  <span className="text-xs text-muted-foreground whitespace-nowrap">{relativeTime(s.startTime)}</span>
+                                  <span className="text-xs text-muted-foreground whitespace-nowrap">{relativeTime(s.startTime, tr) /* AI-MODIFIED (2026-11-03): translated */}</span>
                                 </div>
                               ))}
                             </div>
@@ -1056,7 +1056,7 @@ export default function ServerDetail() {
                                   )}
                                   {memberData.economy.inventoryCount > 0 && (
                                     <p className="text-xs text-muted-foreground mt-0.5">
-                                      {tr("ServerDetail.itemOwned", { inventoryCount: memberData.economy.inventoryCount, value: memberData.economy.inventoryCount !== 1 ? tr("ServerDetail.s") : "" })}
+                                      {tr("ServerDetail.itemOwned", { count: memberData.economy.inventoryCount /* AI-MODIFIED (2026-11-03): plural forms */ })}
                                     </p>
                                   )}
                                 </div>
@@ -1071,7 +1071,7 @@ export default function ServerDetail() {
                                       </span>
                                       {t.bonus > 0 && <span className="text-amber-400/70 font-mono">+{t.bonus}</span>}
                                       <span className="text-muted-foreground truncate flex-1">{txnLabels[t.type] ? tr(txnLabels[t.type]) : t.type}</span>
-                                      <span className="text-muted-foreground/50 whitespace-nowrap">{relativeTime(t.createdAt)}</span>
+                                      <span className="text-muted-foreground/50 whitespace-nowrap">{relativeTime(t.createdAt, tr) /* AI-MODIFIED (2026-11-03): translated (t here is the task) */}</span>
                                     </div>
                                   ))}
                                 </div>
@@ -1230,7 +1230,7 @@ export default function ServerDetail() {
                               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
                             </span>
                             <h3 className="text-base font-bold text-foreground">
-                              {tr("ServerDetail.studyingRightNow", { value: adminStats?.activeNow.count ?? 0, value2: (adminStats?.activeNow.count ?? 0) === 1 ? tr("ServerDetail.user") : tr("ServerDetail.users") })}
+                              {tr("ServerDetail.studyingRightNow", { count: adminStats?.activeNow.count ?? 0 /* AI-MODIFIED (2026-11-03): plural forms */ })}
                             </h3>
                           </div>
                           {!adminStats ? (

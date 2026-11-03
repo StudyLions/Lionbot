@@ -1188,7 +1188,7 @@ export default function AmbientSoundsPage() {
                           <Ban size={16} className="text-red-400" />
                           <h3 className="text-sm font-semibold text-foreground">{t("AmbientSoundsPage.blockedSongs")}</h3>
                           <span className="text-[10px] text-muted-foreground ms-auto">
-                            {t("AmbientSoundsPage.song", { length: blacklistData!.length })}{blacklistData!.length !== 1 && t("AmbientSoundsPage.s")}
+                            {t("AmbientSoundsPage.song", { count: blacklistData!.length /* AI-MODIFIED (2026-11-03): plural forms */ })}
                           </span>
                         </div>
                         <p className="text-[10px] text-muted-foreground/60 mb-3">

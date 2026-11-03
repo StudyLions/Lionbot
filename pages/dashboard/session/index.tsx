@@ -1061,7 +1061,7 @@ export default function SessionPage() {
                     <div className="flex items-center gap-2">
                       <Users size={16} className="text-muted-foreground" />
                       <h2 className="text-base font-semibold text-foreground">
-                        <Trans t={tr} i18nKey="SessionPage.inThisRoom" components={{ c0: <span className="ms-2 text-xs text-muted-foreground font-normal" /> }} values={{ value: roomMembers.length + 1, value2: roomMembers.length === 0 ? tr("SessionPage.person") : tr("SessionPage.people") }} />
+                        <Trans t={tr} i18nKey="SessionPage.inThisRoom" count={roomMembers.length + 1 /* AI-MODIFIED (2026-11-03): plural forms */} components={{ c0: <span className="ms-2 text-xs text-muted-foreground font-normal" /> }} />
                       </h2>
                     </div>
 
@@ -1098,7 +1098,7 @@ export default function SessionPage() {
                                     <p className="text-[10px] text-primary/80 truncate">{member.activity}</p>
                                   ) : member.tasks.length > 0 ? (
                                     <p className="text-[10px] text-muted-foreground">
-                                      {tr("SessionPage.activeTask", { length: member.tasks.length, value: member.tasks.length !== 1 ? tr("SessionPage.s") : "" })}
+                                      {tr("SessionPage.activeTask", { count: member.tasks.length /* AI-MODIFIED (2026-11-03): plural forms */ })}
                                     </p>
                                   ) : null}
                                   {member.startTime && (

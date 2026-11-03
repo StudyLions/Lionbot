@@ -169,7 +169,7 @@ export default function MemberPanel({
             </div>
 
             <span className="text-xs text-muted-foreground font-mono flex-shrink-0">
-              {formatDuration(m.totalStudySeconds)}
+              {formatDuration(m.totalStudySeconds, t) /* AI-MODIFIED (2026-11-03) */}
             </span>
 
             {isOwner && !m.isOwner && (

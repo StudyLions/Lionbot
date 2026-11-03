@@ -4,6 +4,9 @@
 // Purpose: Sticky section navigation sidebar for settings page
 // ============================================================
 import { useEffect, useState, useRef, ReactNode } from "react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export interface NavSection {
   id: string
@@ -19,6 +22,8 @@ interface SettingsNavProps {
 }
 
 export default function SettingsNav({ sections, searchQuery, onSearchChange }: SettingsNavProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t()
+  const { t } = useTranslation("dashboard")
   const [activeId, setActiveId] = useState<string>("")
   const observerRef = useRef<IntersectionObserver | null>(null)
 
@@ -62,7 +67,7 @@ export default function SettingsNav({ sections, searchQuery, onSearchChange }: S
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search settings..."
+            placeholder={t("SettingsNav.searchSettings")}
             className="w-full bg-background border border-input text-foreground text-xs rounded-md px-3 py-2 placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
@@ -98,7 +103,7 @@ export default function SettingsNav({ sections, searchQuery, onSearchChange }: S
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search settings..."
+            placeholder={t("SettingsNav.searchSettings")}
             className="flex-1 bg-card border border-input text-foreground text-xs rounded-md px-3 py-1.5 placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>

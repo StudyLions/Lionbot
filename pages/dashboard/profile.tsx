@@ -404,7 +404,7 @@ export default function ProfilePage() {
                               {t("ProfilePage.currentStreak")}
                             </p>
                             <p className="text-lg font-bold text-foreground">
-                              {t("ProfilePage.day", { currentStreak, value: currentStreak !== 1 ? t("ProfilePage.s") : "" })}
+                              {t("ProfilePage.day", { count: currentStreak /* AI-MODIFIED (2026-11-03): plural forms */ })}
                             </p>
                           </div>
                         </CardContent>

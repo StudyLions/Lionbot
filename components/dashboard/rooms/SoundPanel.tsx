@@ -108,7 +108,11 @@ export default function SoundPanel({
 
   const rental = data.rental
   const soundLabel = (st: string) =>
-    SOUND_OPTIONS.find((s) => s.value === st)?.label ?? st
+    {
+      // AI-MODIFIED (2026-11-03): option labels are translation keys
+      const option = SOUND_OPTIONS.find((s) => s.value === st)
+      return option ? t(option.label) : st
+    }
 
   if (rental) {
     const remaining = Math.max(0, new Date(rental.expires_at).getTime() - Date.now())
@@ -193,12 +197,12 @@ export default function SoundPanel({
             >
               {SOUND_OPTIONS.map((s) => (
                 <option key={s.value} value={s.value}>
-                  {s.label}
+                  {t(s.label) /* AI-MODIFIED (2026-11-03) */}
                 </option>
               ))}
             </select>
             {selectedOption && (
-              <p className="text-[11px] text-muted-foreground mt-1">{selectedOption.description}</p>
+              <p className="text-[11px] text-muted-foreground mt-1">{t(selectedOption.description) /* AI-MODIFIED (2026-11-03) */}</p>
             )}
           </div>
           <div>

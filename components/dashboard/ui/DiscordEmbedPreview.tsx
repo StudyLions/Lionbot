@@ -3,6 +3,9 @@
 // Created: 2026-03-14
 // Purpose: Live Discord embed preview for welcome/returning messages
 // ============================================================
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface DiscordEmbedPreviewProps {
   message: string
@@ -11,6 +14,8 @@ interface DiscordEmbedPreviewProps {
 }
 
 export default function DiscordEmbedPreview({ message, serverName, userName = "NewMember" }: DiscordEmbedPreviewProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t(); the hook runs before the early return
+  const { t } = useTranslation("dashboard")
   if (!message) return null
 
   const rendered = message
@@ -30,14 +35,14 @@ export default function DiscordEmbedPreview({ message, serverName, userName = "N
               </svg>
             </div>
             <span className="text-xs font-semibold text-[#00b0f4]">LionBot</span>
-            <span className="text-[9px] bg-[#5865F2] text-white px-1 py-0.5 rounded font-medium uppercase">Bot</span>
+            <span className="text-[9px] bg-[#5865F2] text-white px-1 py-0.5 rounded font-medium uppercase">{t("DiscordEmbedPreview.botTag")}</span>
           </div>
           <p className="text-[#dcddde] text-xs leading-relaxed whitespace-pre-wrap break-words">
             {rendered}
           </p>
         </div>
       </div>
-      <p className="text-[10px] text-muted-foreground mt-1 italic">Preview -- actual appearance may vary</p>
+      <p className="text-[10px] text-muted-foreground mt-1 italic">{t("DiscordEmbedPreview.previewNote")}</p>
     </div>
   )
 }

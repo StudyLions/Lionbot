@@ -27,9 +27,8 @@
     "optionalAutomaticallyPunishRepeatScreen": "Optional: automatically punish repeat screen-share offenders",
     "autoBlacklistingIsOnRepeat": "<c0>Auto-blacklisting is ON.</c0> Repeat offenders will be assigned the role below for the configured duration. Want to disable it? Clear the role selector and save.",
     "autoBlacklistingIsOffMembers": "<c0>Auto-blacklisting is OFF.</c0> Members are still kicked from screen-required channels after the grace period, but no role is assigned. To enable, pick a role below.",
-    "sAre": "s are",
-    "is": "is",
-    "memberCurrentlyAutoBlacklisted": "{{activeBlacklistCount}} member{{value}} currently auto-blacklisted",
+    "memberCurrentlyAutoBlacklisted_one": "{{count}} member is currently auto-blacklisted",
+    "memberCurrentlyAutoBlacklisted_other": "{{count}} members are currently auto-blacklisted",
     "pardonThemAllAndRemove": "Pardon them all and remove the role from each member in one click.",
     "clearAllActiveBlacklists": "Clear all active blacklists",
     "blacklistRole": "Blacklist Role",
@@ -41,6 +40,7 @@
     "blacklistDurations": "Blacklist Durations",
     "howLongTheRoleIs": "How long the role is held for each successive violation (in seconds). First offense uses the first value, second offense uses the second, etc.",
     "s": "<c0>s</c0>",
-    "addDuration": "Add duration"
+    "addDuration": "Add duration",
+    "defaultSeconds": "{{count}}s"
   }
 }

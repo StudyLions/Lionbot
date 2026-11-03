@@ -125,7 +125,21 @@
     "soundBotRentedBot": "Sound bot rented! Bot #{{number}} will join shortly. Cost: {{cost}} coins.",
     "extendedNewExpiry": "Extended! New expiry: {{time}}. Cost: {{cost}} coins.",
     "hoursMinutesRemaining": "{{hours}}h {{minutes}}m remaining",
-    "minutesRemaining": "{{minutes}}m remaining"
+    "minutesRemaining": "{{minutes}}m remaining",
+    "sounds": {
+      "rain": "Rain",
+      "rainDescription": "Gentle rainfall ambience",
+      "campfire": "Campfire",
+      "campfireDescription": "Crackling fireside warmth",
+      "ocean": "Ocean Waves",
+      "oceanDescription": "Rolling surf and sea breeze",
+      "brownNoise": "Brown Noise",
+      "brownNoiseDescription": "Deep, warm background noise",
+      "whiteNoise": "White Noise",
+      "whiteNoiseDescription": "Steady, even static",
+      "lofi": "LoFi Music",
+      "lofiDescription": "Chill beats to focus to"
+    }
   },
   "TimerPanel": {
     "timerCreated": "Timer created!",
@@ -182,5 +196,13 @@
   },
   "NoRoomSelected": {
     "selectARoomToView": "Select a room to view details"
+  },
+  "time": {
+    "minutes": "{{count}}m",
+    "hoursMinutes": "{{hours}}h {{minutes}}m",
+    "overdue": "overdue",
+    "lessThanAnHour": "< 1 hour",
+    "hours": "{{count}}h",
+    "daysHours": "{{days}}d {{hours}}h"
   }
 }

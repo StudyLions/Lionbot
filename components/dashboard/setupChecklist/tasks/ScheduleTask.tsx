@@ -219,7 +219,7 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
         {t("ScheduleTask.usedByGroupsThatWant")}
       </p>
 
-      <SettingRow label={t("ScheduleTask.turnOnAccountabilitySessions")} help="When off, the booking system is hidden from members.">
+      <SettingRow label={t("ScheduleTask.turnOnAccountabilitySessions")} help={t("ScheduleTask.helpEnable")}>
         <Toggle checked={enabled} onChange={toggleEnabled} disabled={saving} />
       </SettingRow>
 
@@ -253,7 +253,7 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
           <SettingRow
             label={t("ScheduleTask.lobbyVoiceChannel")}
             jargon={["lobby", "voice_category"]}
-            help="Where members wait before sessions start. Pick a voice channel."
+            help={t("ScheduleTask.helpLobby")}
             required
           >
             <ChannelSelect
@@ -269,7 +269,7 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
           <SettingRow
             label={t("ScheduleTask.sessionsCategory")}
             jargon={["category", "voice_category"]}
-            help="The voice category the bot creates session rooms inside."
+            help={t("ScheduleTask.helpCategory")}
             required
           >
             <ChannelSelect
@@ -285,7 +285,7 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
           <SettingRow
             label={t("ScheduleTask.bookingCostLioncoins")}
             jargon="lioncoin"
-            help="What a member pays to book a slot. Higher means slots feel committal; lower means casual."
+            help={t("ScheduleTask.helpBookingCost")}
             recommended={
               <RecommendedPill
                 value={RECOMMENDED.cost}
@@ -300,7 +300,7 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
               min={0}
               max={1000}
               step={25}
-              unit="coins"
+              unit={t("SetupUnits.coins")}
               recommended={RECOMMENDED.cost}
               label={t("ScheduleTask.bookingCost")}
             />
@@ -308,7 +308,7 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
 
           <SettingRow
             label={t("ScheduleTask.attendanceReward")}
-            help="Coins earned for showing up on time."
+            help={t("ScheduleTask.helpAttendanceReward")}
             recommended={
               <RecommendedPill
                 value={RECOMMENDED.reward}
@@ -323,7 +323,7 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
               min={0}
               max={1000}
               step={25}
-              unit="coins"
+              unit={t("SetupUnits.coins")}
               recommended={RECOMMENDED.reward}
               label={t("ScheduleTask.attendanceReward")}
             />
@@ -331,7 +331,7 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
 
           <SettingRow
             label={t("ScheduleTask.streakBonus")}
-            help="Extra coins for consistent attendance across sessions."
+            help={t("ScheduleTask.helpGroupBonus")}
             recommended={
               <RecommendedPill
                 value={RECOMMENDED.bonus}
@@ -346,7 +346,7 @@ export default function ScheduleTask({ guildId, open, onClose, onComplete, onSki
               min={0}
               max={500}
               step={25}
-              unit="coins"
+              unit={t("SetupUnits.coins")}
               recommended={RECOMMENDED.bonus}
               label={t("ScheduleTask.streakBonus")}
             />

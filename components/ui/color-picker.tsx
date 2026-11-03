@@ -5,6 +5,9 @@
 // ============================================================
 import * as React from "react"
 import { cn } from "@/lib/utils"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 const PRESET_COLORS = [
   "#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4",
@@ -52,6 +55,8 @@ export function ColorPicker({
   className,
   compact = false,
 }: ColorPickerProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t()
+  const { t } = useTranslation("dashboard")
   const [inputValue, setInputValue] = React.useState(value)
   const [isValid, setIsValid] = React.useState(isValidHex(value))
   const nativeRef = React.useRef<HTMLInputElement>(null)
@@ -150,7 +155,7 @@ export function ColorPicker({
             value={alpha}
             onChange={handleAlphaChange}
             className="w-14 h-1 accent-primary"
-            title={`Opacity: ${Math.round(alpha * 100)}%`}
+            title={t("ColorPicker.opacity", { value: Math.round(alpha * 100) })}
           />
         )}
       </div>
@@ -189,7 +194,7 @@ export function ColorPicker({
             "border-input",
             !isValid && inputValue !== "" && "border-destructive"
           )}
-          aria-label={label ?? "Hex color"}
+          aria-label={label ?? t("ColorPicker.hexColor")}
         />
         {hasAlpha && (
           <div className="flex items-center gap-2">
@@ -220,7 +225,7 @@ export function ColorPicker({
                   : "border-input hover:border-muted-foreground"
               )}
               style={{ backgroundColor: color }}
-              aria-label={`Select color ${color}`}
+              aria-label={t("ColorPicker.selectColor", { color })}
             />
           ))}
         </div>

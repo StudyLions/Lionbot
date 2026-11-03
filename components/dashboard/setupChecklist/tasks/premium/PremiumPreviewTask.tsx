@@ -19,6 +19,10 @@ import type { TaskComponentProps } from "../../SetupChecklist"
 import { Trans, useTranslation } from "next-i18next"
 // --- END AI-MODIFIED ---
 
+// AI-MODIFIED (2026-11-03): name and blurb are keys in public/locales/en/server-overview.json
+// (PremiumPreviewTask.items.*), rendered with t(). Same English, except no dash in the
+// ambient sounds blurb and "leaderboard posts" (was "top-studier posts") so it fits
+// community servers too.
 interface PreviewItem {
   icon: LucideIcon
   name: string
@@ -31,38 +35,38 @@ interface PreviewItem {
 const ITEMS: PreviewItem[] = [
   {
     icon: Music2,
-    name: "Ambient sounds",
-    blurb: "Up to 10 looping background bots — rain, ocean, campfire, LoFi, brown noise.",
+    name: "PremiumPreviewTask.items.ambientSounds",
+    blurb: "PremiumPreviewTask.items.ambientSoundsBlurb",
   },
   {
     icon: ShieldOff,
-    name: "Anti-AFK in voice rooms",
-    blurb: "Quietly remove or pause members who go idle in voice for too long.",
+    name: "PremiumPreviewTask.items.antiAfk",
+    blurb: "PremiumPreviewTask.items.antiAfkBlurb",
   },
   {
     icon: Hourglass,
-    name: "Premium Pomodoro extras",
-    blurb: "Themes, animated timer, group goals, and a golden hour coin multiplier.",
+    name: "PremiumPreviewTask.items.pomodoroExtras",
+    blurb: "PremiumPreviewTask.items.pomodoroExtrasBlurb",
   },
   {
     icon: BarChart3,
-    name: "Leaderboard auto-post",
-    blurb: "Schedule daily, weekly, or monthly top-studier posts with role rewards.",
+    name: "PremiumPreviewTask.items.leaderboardAutopost",
+    blurb: "PremiumPreviewTask.items.leaderboardAutopostBlurb",
   },
   {
     icon: Pin,
-    name: "Sticky messages",
-    blurb: "Auto-repost a pinned-style embed at the bottom of busy channels.",
+    name: "PremiumPreviewTask.items.stickyMessages",
+    blurb: "PremiumPreviewTask.items.stickyMessagesBlurb",
   },
   {
     icon: Palette,
-    name: "Card branding",
-    blurb: "Recolour every Leo card to match your server's theme.",
+    name: "PremiumPreviewTask.items.cardBranding",
+    blurb: "PremiumPreviewTask.items.cardBrandingBlurb",
   },
   {
     icon: Sparkles,
-    name: "Feature your server",
-    blurb: "Public profile page on lionbot.org with a real DoFollow backlink.",
+    name: "PremiumPreviewTask.items.featureYourServer",
+    blurb: "PremiumPreviewTask.items.featureYourServerBlurb",
   },
 ]
 
@@ -110,9 +114,9 @@ export default function PremiumPreviewTask({ open, onClose, onComplete, onSkip }
                 <item.icon size={16} aria-hidden="true" />
               </span>
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-foreground">{item.name}</div>
+                <div className="text-sm font-medium text-foreground">{t(item.name)}</div>
                 <div className="text-[12px] text-muted-foreground leading-relaxed mt-0.5">
-                  {item.blurb}
+                  {t(item.blurb)}
                 </div>
               </div>
             </div>

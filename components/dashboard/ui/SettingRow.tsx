@@ -6,6 +6,9 @@
 import Tooltip from "./Tooltip"
 import { ReactNode } from "react"
 import { RotateCcw } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface SettingRowProps {
   label: string
@@ -33,6 +36,8 @@ export default function SettingRow({
   onReset,
   impactText,
 }: SettingRowProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t()
+  const { t } = useTranslation("dashboard")
   // --- AI-MODIFIED (2026-03-22) ---
   // Purpose: Label guaranteed readable, children capped at 55% so textareas can't squeeze labels to zero
   return (
@@ -40,7 +45,7 @@ export default function SettingRow({
       <div className="flex-1 min-w-0 sm:min-w-[160px]">
         <div className="flex items-center gap-2 flex-wrap">
           {isModified && (
-            <span className="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0" title="Modified from default" />
+            <span className="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0" title={t("SettingRow.modifiedFromDefault")} />
           )}
           <label htmlFor={htmlFor} className="text-sm font-medium text-foreground/90 cursor-pointer">
             {label}
@@ -48,7 +53,7 @@ export default function SettingRow({
           {tooltip && <Tooltip content={tooltip} />}
           {defaultBadge && (
             <span className="text-[10px] px-1.5 py-0.5 bg-muted text-muted-foreground rounded font-mono">
-              Default: {defaultBadge}
+              {t("SettingRow.default", { value: defaultBadge })}
             </span>
           )}
           {isModified && onReset && (
@@ -56,10 +61,10 @@ export default function SettingRow({
               type="button"
               onClick={onReset}
               className="lg:opacity-0 lg:group-hover:opacity-100 transition-opacity text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 flex items-center gap-1"
-              title="Reset to default"
+              title={t("SettingRow.resetToDefault")}
             >
               <RotateCcw size={10} />
-              Reset
+              {t("SettingRow.reset")}
             </button>
           )}
         </div>

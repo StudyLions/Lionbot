@@ -109,7 +109,7 @@ export default function PetTask({ guildId, open, onClose, onComplete, onSkip }: 
 
       <SettingRow
         label={t("PetTask.enableThePetGameIn")}
-        help="Members can use /pet commands and see their pets in the dashboard."
+        help={t("PetTask.helpEnable")}
       >
         <Toggle checked={!!draft.lg_enabled} onChange={(v) => update("lg_enabled", v)} disabled={saving} />
       </SettingRow>
@@ -119,7 +119,7 @@ export default function PetTask({ guildId, open, onClose, onComplete, onSkip }: 
           <SettingRow
             label={t("PetTask.dropNotificationChannel")}
             jargon="channel"
-            help="Where item drops appear. Leave blank to skip drop posts."
+            help={t("PetTask.helpDropChannel")}
           >
             <ChannelSelect
               guildId={guildId}
@@ -133,7 +133,7 @@ export default function PetTask({ guildId, open, onClose, onComplete, onSkip }: 
 
           <SettingRow
             label={t("PetTask.showATeaserHintTo")}
-            help="Posts a one-time &quot;Try the pet game&quot; message in the drop channel."
+            help={t("PetTask.helpTeaser")}
           >
             <Toggle
               checked={!!draft.lg_teaser_enabled}

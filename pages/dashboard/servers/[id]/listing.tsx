@@ -454,7 +454,7 @@ function ListingEditorInner({ data, mutate }: { data: ListingApiResponse; mutate
             <AlertTriangle size={18} className="text-amber-400 flex-shrink-0 mt-0.5" />
             <div className="min-w-0">
               <p className="text-sm font-semibold text-amber-300">
-                {tr("ListingEditorInner.yourPremiumExpiredListingHides", { graceDaysRemaining: data.graceDaysRemaining, value: data.graceDaysRemaining === 1 ? "" : tr("ListingEditorInner.s") })}
+                {tr("ListingEditorInner.yourPremiumExpiredListingHides", { count: data.graceDaysRemaining /* AI-MODIFIED (2026-11-03): plural forms */ })}
               </p>
               <p className="text-sm text-amber-200/80 mt-1">{tr("ListingEditorInner.renewYourServerPremiumSubscription")}</p>
             </div>

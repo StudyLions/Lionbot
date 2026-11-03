@@ -121,7 +121,7 @@ export default function RewardsTask({ guildId, open, onClose, onComplete, onSkip
       <SettingRow
         label={t("RewardsTask.coinsPerHourInVoice")}
         jargon="lioncoin"
-        help="A standard rate is 50–150."
+        help={t("RewardsTask.helpHourlyRate")}
         recommended={
           <RecommendedPill
             value={RECOMMENDED.hourly}
@@ -136,7 +136,7 @@ export default function RewardsTask({ guildId, open, onClose, onComplete, onSkip
           min={0}
           max={500}
           step={10}
-          unit="coins"
+          unit={t("SetupUnits.coins")}
           recommended={RECOMMENDED.hourly}
           label={t("RewardsTask.coinsPerHour")}
         />
@@ -144,7 +144,7 @@ export default function RewardsTask({ guildId, open, onClose, onComplete, onSkip
 
       <SettingRow
         label={t("RewardsTask.bonusForBeingOnCamera")}
-        help="Extra coins per hour when their camera is on."
+        help={t("RewardsTask.helpCameraBonus")}
         recommended={
           <RecommendedPill
             value={RECOMMENDED.bonus}
@@ -159,7 +159,7 @@ export default function RewardsTask({ guildId, open, onClose, onComplete, onSkip
           min={0}
           max={200}
           step={10}
-          unit="coins"
+          unit={t("SetupUnits.coins")}
           recommended={RECOMMENDED.bonus}
           label={t("RewardsTask.cameraBonusPerHour")}
         />
@@ -167,13 +167,13 @@ export default function RewardsTask({ guildId, open, onClose, onComplete, onSkip
 
       <SettingRow
         label={t("RewardsTask.startingBalanceForNewMembers")}
-        help="A small welcome bonus. 0 means new joiners start at zero."
+        help={t("RewardsTask.helpStartingBalance")}
       >
         <NumberInput
           value={draft.starting_funds}
           onChange={(v) => update("starting_funds", v ?? 0)}
           min={0}
-          unit="coins"
+          unit={t("SetupUnits.coins")}
           defaultValue={RECOMMENDED.start}
         />
       </SettingRow>

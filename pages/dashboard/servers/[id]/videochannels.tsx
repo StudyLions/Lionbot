@@ -251,7 +251,7 @@ export default function VideoChannelsPage() {
                     <SettingRow
                       label={t("VideoChannelsPage.gracePeriod")}
                       description={t("VideoChannelsPage.secondsBeforeAMemberWithout")}
-                      defaultBadge="90s"
+                      defaultBadge={t("VideoChannelsPage.defaultSeconds", { count: 90 }) /* AI-MODIFIED (2026-11-03) */}
                     >
                       <NumberInput
                         value={data.videoGracePeriod}
@@ -305,7 +305,7 @@ export default function VideoChannelsPage() {
                           <AlertTriangle size={16} className="text-amber-400 mt-0.5 shrink-0" />
                           <div className="text-xs leading-relaxed">
                             <div className="text-amber-100 font-semibold">
-                              {t("VideoChannelsPage.memberCurrentlyAutoBlacklisted", { activeBlacklistCount: data.activeBlacklistCount, value: data.activeBlacklistCount === 1 ? " " + t("VideoChannelsPage.is") + "" : t("VideoChannelsPage.sAre") })}
+                              {t("VideoChannelsPage.memberCurrentlyAutoBlacklisted", { count: data.activeBlacklistCount /* AI-MODIFIED (2026-11-03): plural forms */ })}
                             </div>
                             <div className="text-amber-200/80">
                               {t("VideoChannelsPage.pardonThemAllAndRemove")}

@@ -284,7 +284,7 @@ export default function GoalsPage() {
                       <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
                         <Trans t={tr} i18nKey="GoalsPage.hLoggedTasks" components={{ c0: <span />, c1: <span /> }} values={{ totalStudyHours: summary.totalStudyHours, totalTasksDone: summary.totalTasksDone }} />
                         {summary.totalMessages > 0 && <span>{tr("GoalsPage.messages", { totalMessages: summary.totalMessages })}</span>}
-                        <Trans t={tr} i18nKey="GoalsPage.server" components={{ c0: <span /> }} values={{ serversWithGoals: summary.serversWithGoals, value: summary.serversWithGoals !== 1 ? tr("GoalsPage.s") : "" }} />
+                        <Trans t={tr} i18nKey="GoalsPage.server" count={summary.serversWithGoals /* AI-MODIFIED (2026-11-03): plural forms */} components={{ c0: <span /> }} />
                       </div>
                       {/* Streaks */}
                       <div className="flex gap-3">

@@ -764,7 +764,7 @@ export default function TasksPage() {
           onConfirm={clearCompleted}
           onCancel={() => setClearConfirm(false)}
           title={tr("TasksPage.clearCompletedTasks")}
-          message={tr("TasksPage.thisWillRemoveCompletedTask", { length: completedTasks.length, value: completedTasks.length !== 1 ? tr("TasksPage.s") : "" })}
+          message={tr("TasksPage.thisWillRemoveCompletedTask", { count: completedTasks.length /* AI-MODIFIED (2026-11-03): plural forms */ })}
           confirmLabel={tr("TasksPage.clearAll")}
           variant="danger"
         />
@@ -775,7 +775,7 @@ export default function TasksPage() {
           onConfirm={bulkDelete}
           onCancel={() => setBulkDeleteConfirm(false)}
           title={tr("TasksPage.deleteSelectedTasks")}
-          message={tr("TasksPage.thisWillRemoveTaskThis", { size: selected.size, value: selected.size !== 1 ? tr("TasksPage.s") : "" })}
+          message={tr("TasksPage.thisWillRemoveTaskThis", { count: selected.size /* AI-MODIFIED (2026-11-03): plural forms */ })}
           confirmLabel={tr("TasksPage.delete")}
           variant="danger"
         />

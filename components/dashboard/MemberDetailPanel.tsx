@@ -646,7 +646,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                   {data.savedRolesCount > 0 && (
                     <div className="flex items-center gap-3 px-3 py-2.5 bg-muted/30 rounded-xl text-sm">
                       <Save size={14} className="text-muted-foreground flex-shrink-0" />
-                      <Trans t={tr} i18nKey="MemberDetailPanel.savedRoleRestoredOnRejoin" components={{ c0: <span className="text-muted-foreground" /> }} values={{ savedRolesCount: data.savedRolesCount, value: data.savedRolesCount !== 1 ? tr("MemberDetailPanel.s") : "" }} />
+                      <Trans t={tr} i18nKey="MemberDetailPanel.savedRoleRestoredOnRejoin" components={{ c0: <span className="text-muted-foreground" /> }} count={data.savedRolesCount /* AI-MODIFIED (2026-11-03): plural forms */} />
                     </div>
                   )}
 
@@ -712,7 +712,7 @@ export default function MemberDetailPanel({ open, onClose, data, loading, onWarn
                       <ShieldAlert size={16} className="text-red-400 flex-shrink-0 mt-0.5" />
                       <div>
                         <p className="text-red-300 font-medium">
-                          {tr("MemberDetailPanel.priorRestriction", { priorRestrictions: data.restrictionEscalation.priorRestrictions, value: data.restrictionEscalation.priorRestrictions !== 1 ? tr("MemberDetailPanel.s") : "" })}
+                          {tr("MemberDetailPanel.priorRestriction", { count: data.restrictionEscalation.priorRestrictions /* AI-MODIFIED (2026-11-03): plural forms */ })}
                         </p>
                         <p className="text-red-400/60 text-xs">
                           {tr("MemberDetailPanel.nextAutoEscalationBasedOn", { nextDuration: data.restrictionEscalation.nextDuration })}

@@ -5,7 +5,7 @@
 // ============================================================
 import Link from "next/link"
 import { useRouter } from "next/router"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react" // AI-MODIFIED (2026-11-03): useMemo for the translated search items
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -256,7 +256,8 @@ function NavContent({ serverId, serverName, sections, isAdmin, isMod, onNavigate
     { revalidateOnFocus: false }
   )
 
-  const searchItems = getSearchItems(isAdmin, isMod)
+  // AI-MODIFIED (2026-11-03): items come back translated (title, description, page)
+  const searchItems = useMemo(() => getSearchItems(isAdmin, isMod, t), [isAdmin, isMod, t])
   const grouped = useSearch(sidebarQuery, searchItems)
   const flat = flatResults(grouped)
   const isSearching = sidebarQuery.trim().length > 0

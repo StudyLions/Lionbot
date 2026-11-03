@@ -42,6 +42,7 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 // --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/server-settings.json
 import { Trans, useTranslation } from "next-i18next"
 import { LEO_LANGUAGE_OPTIONS } from "@/lib/i18n/leoLanguages" // AI-MODIFIED (2026-11-03): every Leo language
+import { DEFAULT_LOCALE, getLocaleInfo } from "@/lib/i18n/locales" // AI-MODIFIED (2026-11-03): default language badge in its own name
 // --- END AI-MODIFIED ---
 
 // ── Constants ──────────────────────────────────────────────────────
@@ -692,7 +693,7 @@ export default function ServerSettings() {
         (key) => JSON.stringify(lists[key]) !== JSON.stringify(originalLists[key])
       ).length
       const changeCount = changeDiff.length + listChangeCount
-      toast.success(tr("ServerSettings.savedSettingAllow12", { changeCount, value: changeCount !== 1 ? tr("ServerSettings.s") : "" }))
+      toast.success(tr("ServerSettings.savedSettingAllow12", { count: changeCount /* AI-MODIFIED (2026-11-03): plural forms */ }))
       // --- END AI-MODIFIED ---
     } catch {
       toast.error(tr("ServerSettings.failedToSaveCheckYour"))
@@ -1011,7 +1012,7 @@ export default function ServerSettings() {
 
                   {changeDiff.length > 0 && (
                     <span className="ms-auto text-xs text-amber-400 font-medium">
-                      {tr("ServerSettings.unsavedChange", { length: changeDiff.length, value: changeDiff.length !== 1 ? tr("ServerSettings.s") : "" })}
+                      {tr("ServerSettings.unsavedChange", { count: changeDiff.length /* AI-MODIFIED (2026-11-03): plural forms */ })}
                     </span>
                   )}
                 </div>
@@ -1352,7 +1353,7 @@ export default function ServerSettings() {
                             )}
                           </div>
                         </SettingRow>
-                        <SettingRow label={tr("ServerSettings.language")} description={tr("ServerSettings.botLanguageForThisServer")} defaultBadge="English" isModified={isModified("locale")} onReset={() => resetField("locale")}>
+                        <SettingRow label={tr("ServerSettings.language")} description={tr("ServerSettings.botLanguageForThisServer")} defaultBadge={getLocaleInfo(DEFAULT_LOCALE).name} isModified={isModified("locale")} onReset={() => resetField("locale")}>
                           <SearchSelect options={LOCALE_OPTIONS} value={config.locale || null} onChange={(v) => set("locale", v)} placeholder={tr("ServerSettings.selectLanguage")} />
                         </SettingRow>
                         <SettingRow label={tr("ServerSettings.forceLanguage")} description={tr("ServerSettings.overrideIndividualMemberLanguagePreferen")} tooltip={tr("ServerSettings.whenEnabledAllMembersSee")} isModified={isModified("force_locale")} onReset={() => resetField("force_locale")}>

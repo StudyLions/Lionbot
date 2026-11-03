@@ -134,5 +134,72 @@
     "search": "Search...",
     "loading": "Loading...",
     "clearSelection": "Clear selection"
+  },
+  "SaveBar": {
+    "unsavedChanges": "You have unsaved changes",
+    "reset": "Reset",
+    "saving": "Saving...",
+    "save": "Save"
+  },
+  "SettingRow": {
+    "modifiedFromDefault": "Modified from default",
+    "default": "Default: {{value}}",
+    "resetToDefault": "Reset to default",
+    "reset": "Reset"
+  },
+  "TextInput": {
+    "resetToDefault": "Reset to default"
+  },
+  "SettingsNav": {
+    "searchSettings": "Search settings..."
+  },
+  "ConfirmModal": {
+    "areYouSure": "Are you sure?",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "closeDialog": "Close dialog",
+    "processing": "Processing..."
+  },
+  "DataTable": {
+    "search": "Search...",
+    "noDataFound": "No data found",
+    "resultCount_one": "{{count}} result",
+    "resultCount_other": "{{count}} results",
+    "resultCountFor_one": "{{count}} result for \"{{search}}\"",
+    "resultCountFor_other": "{{count}} results for \"{{search}}\""
+  },
+  "Tooltip": {
+    "moreInfo": "More info"
+  },
+  "PageHeader": {
+    "breadcrumb": "Breadcrumb"
+  },
+  "DiscordEmbedPreview": {
+    "botTag": "Bot",
+    "previewNote": "Preview: the real message may look a little different"
+  },
+  "ColorPicker": {
+    "opacity": "Opacity: {{value}}%",
+    "hexColor": "Hex color",
+    "selectColor": "Select color {{color}}"
+  },
+  "DashboardGiftCallout": {
+    "overviewHeadline": "Gift premium to a server or a friend",
+    "overviewBody": "Pick any server you're a member of, or send a personal LionHeart subscription to anyone via a shareable link.",
+    "overviewCta": "Send a gift",
+    "subscriptionsHeadline": "Send a gift to a server or a friend",
+    "subscriptionsBody": "You can gift Server Premium or LionHeart on top of your own subscription. Sender pays the monthly bill, recipient gets the perks.",
+    "subscriptionsCta": "Open the gift store"
+  },
+  "ProfileCard": {
+    "productive": "Productive",
+    "hours": "{{value}}h",
+    "coins": "Coins",
+    "gems": "Gems",
+    "dayStreak_one": "{{count}} day streak",
+    "dayStreak_other": "{{count}} day streak",
+    "votes_one": "{{count}} vote",
+    "votes_other": "{{count}} votes",
+    "unranked": "Unranked"
   }
 }

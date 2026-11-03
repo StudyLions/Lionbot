@@ -831,7 +831,7 @@ export default function RanksPage() {
                                             }}
                                             className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
                                           >
-                                            <Users size={11} /> {tr("RanksPage.member", { memberCount, value: memberCount !== 1 ? tr("RanksPage.s") : "" })}
+                                            <Users size={11} /> {tr("RanksPage.member", { count: memberCount /* AI-MODIFIED (2026-11-03): plural forms */ })}
                                           </button>
                                           {rank.message && (
                                             <button

@@ -4,6 +4,7 @@
 // Purpose: Shared types, constants, and utility functions for the
 //          private rooms dashboard components
 // ============================================================
+import type { TFunction } from "i18next" // AI-MODIFIED (2026-11-03): t for the time helpers below
 
 export interface RoomCard {
   channelId: string
@@ -106,21 +107,28 @@ export interface SoundRentalData {
   isOwner: boolean
 }
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: label and description are keys in public/locales/en/dashboard-rooms.json
+// (SoundPanel.sounds.*), rendered with t(). value stays the sound id the API expects.
+// The English moved unchanged, except "Chill beats to study to" -> "Chill beats to
+// focus to" so it fits community servers too.
 export const SOUND_OPTIONS = [
-  { value: "rain", label: "Rain", description: "Gentle rainfall ambience" },
-  { value: "campfire", label: "Campfire", description: "Crackling fireside warmth" },
-  { value: "ocean", label: "Ocean Waves", description: "Rolling surf and sea breeze" },
-  { value: "brown_noise", label: "Brown Noise", description: "Deep, warm background noise" },
-  { value: "white_noise", label: "White Noise", description: "Steady, even static" },
-  { value: "lofi", label: "LoFi Music", description: "Chill beats to study to" },
+  { value: "rain", label: "SoundPanel.sounds.rain", description: "SoundPanel.sounds.rainDescription" },
+  { value: "campfire", label: "SoundPanel.sounds.campfire", description: "SoundPanel.sounds.campfireDescription" },
+  { value: "ocean", label: "SoundPanel.sounds.ocean", description: "SoundPanel.sounds.oceanDescription" },
+  { value: "brown_noise", label: "SoundPanel.sounds.brownNoise", description: "SoundPanel.sounds.brownNoiseDescription" },
+  { value: "white_noise", label: "SoundPanel.sounds.whiteNoise", description: "SoundPanel.sounds.whiteNoiseDescription" },
+  { value: "lofi", label: "SoundPanel.sounds.lofi", description: "SoundPanel.sounds.lofiDescription" },
 ] as const
 
-export function formatDuration(seconds: number): string {
+// t: a dashboard-rooms t. The unit letters ("2h 5m") come from time.* keys.
+export function formatDuration(seconds: number, t: TFunction): string {
   const h = Math.floor(seconds / 3600)
   const m = Math.floor((seconds % 3600) / 60)
-  if (h === 0) return `${m}m`
-  return `${h}h ${m}m`
+  if (h === 0) return t("time.minutes", { count: m })
+  return t("time.hoursMinutes", { hours: h, minutes: m })
 }
+// --- END AI-MODIFIED ---
 
 export function formatDate(iso: string | null): string {
   if (!iso) return "\u2014"
@@ -131,14 +139,16 @@ export function formatDate(iso: string | null): string {
   })
 }
 
-export function formatRelative(iso: string | null): string {
+// AI-MODIFIED (2026-11-03): takes a dashboard-rooms t; "overdue", "< 1 hour" and the
+// unit letters come from time.* keys (were English literals).
+export function formatRelative(iso: string | null, t: TFunction): string {
   if (!iso) return "\u2014"
   const diff = new Date(iso).getTime() - Date.now()
   const hours = Math.round(diff / 3600000)
-  if (hours < 0) return "overdue"
-  if (hours < 1) return "< 1 hour"
-  if (hours < 24) return `${hours}h`
-  return `${Math.floor(hours / 24)}d ${hours % 24}h`
+  if (hours < 0) return t("time.overdue")
+  if (hours < 1) return t("time.lessThanAnHour")
+  if (hours < 24) return t("time.hours", { count: hours })
+  return t("time.daysHours", { days: Math.floor(hours / 24), hours: hours % 24 })
 }
 
 export function healthColor(daysRemaining: number, frozenAt: string | null) {

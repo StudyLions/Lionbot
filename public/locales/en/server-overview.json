@@ -274,7 +274,10 @@
     "moderatorRole": "Moderator role",
     "noneAdminsOnly": "None — admins only",
     "emptyModerationFeaturesOnlyWork": "Empty? Moderation features only work for full admins.",
-    "youCanChangeAllOf": "You can change all of these any time from <c0>Settings</c0>. Nothing here is permanent — feel free to skip a field and come back to it later."
+    "youCanChangeAllOf": "You can change all of these any time from <c0>Settings</c0>. Nothing here is permanent — feel free to skip a field and come back to it later.",
+    "helpTimezone": "Used for daily resets and your \"today\" statistics.",
+    "helpAdminRole": "Members with this role can change every bot setting.",
+    "helpModRole": "Mods can warn, mute and remove people."
   },
   "FocusTask": {
     "saved": "Saved.",
@@ -286,7 +289,10 @@
     "coinsPerTask": "Coins per task",
     "maxRewardedTasksPerDay": "Max rewarded tasks per day",
     "sendAGreatSessionSummary": "Send a \"great session\" summary",
-    "thePomodoroChannelItselfIs": "The Pomodoro channel itself is set in <c0>Notification channels</c0> above — leave it blank to keep the focus timer DM-only."
+    "thePomodoroChannelItselfIs": "The Pomodoro channel itself is set in <c0>Notification channels</c0> above — leave it blank to keep the focus timer DM-only.",
+    "helpTaskReward": "A small reward keeps members coming back.",
+    "helpRewardLimit": "Stops people farming the reward by spam-ticking tasks.",
+    "helpSessionSummary": "A short embed when someone leaves the focus timer."
   },
   "NotificationsTask": {
     "saved": "Saved.",
@@ -334,7 +340,10 @@
     "noneSilentDrops": "None — silent drops",
     "showATeaserHintTo": "Show a teaser hint to members",
     "openFullPetSettings": "Open full pet settings",
-    "petsAreOffMembersWon": "Pets are off. Members won't see /pet commands or the pet menu in their dashboard."
+    "petsAreOffMembersWon": "Pets are off. Members won't see /pet commands or the pet menu in their dashboard.",
+    "helpEnable": "Members can use /pet commands and see their pets in the dashboard.",
+    "helpDropChannel": "Where item drops appear. Leave blank to skip drop posts.",
+    "helpTeaser": "Posts a one-time \"Try the pet game\" message in the drop channel."
   },
   "RanksTask": {
     "pickAtLeastOneType": "Pick at least one type — otherwise members can't rank up.",
@@ -351,7 +360,12 @@
     "sendADmWhenSomeone": "Send a DM when someone ranks up",
     "whereToAnnounceRankUps": "Where to announce rank-ups",
     "noneSilent": "None — silent",
-    "dmsAreOffAndNo": "DMs are off and no channel is picked — members won't see rank-up notifications anywhere."
+    "dmsAreOffAndNo": "DMs are off and no channel is picked — members won't see rank-up notifications anywhere.",
+    "helpVoiceRanks": "Hours spent in voice channels.",
+    "helpMessageRanks": "Number of messages sent in text channels.",
+    "helpXpRanks": "Awarded for both voice and messages. Useful as an overall activity ladder.",
+    "helpDmRankUps": "A short congratulatory message in their inbox.",
+    "helpAnnounceChannel": "Pick a text channel. Leave blank to turn off announcements."
   },
   "RewardsTask": {
     "saved": "Saved.",
@@ -365,7 +379,10 @@
     "cameraBonusPerHour": "Camera bonus per hour",
     "startingBalanceForNewMembers": "Starting balance for new members",
     "livePreview": "Live preview",
-    "aMemberWhoStudies1": "A member who studies 1 hour with camera on earns <c0>{{previewTotal}} LionCoins</c0>."
+    "aMemberWhoStudies1": "A member who studies 1 hour with camera on earns <c0>{{previewTotal}} LionCoins</c0>.",
+    "helpHourlyRate": "A standard rate is 50–150.",
+    "helpCameraBonus": "Extra coins per hour when their camera is on.",
+    "helpStartingBalance": "A small welcome bonus. 0 means new joiners start at zero."
   },
   "ScheduleTask": {
     "pickALobbyChannelAnd": "Pick a lobby channel and a sessions category before saving.",
@@ -384,7 +401,13 @@
     "bookingCostLioncoins": "Booking cost (LionCoins)",
     "bookingCost": "Booking cost",
     "attendanceReward": "Attendance reward",
-    "streakBonus": "Streak bonus"
+    "streakBonus": "Streak bonus",
+    "helpEnable": "When off, the booking system is hidden from members.",
+    "helpLobby": "Where members wait before sessions start. Pick a voice channel.",
+    "helpCategory": "The voice category the bot creates session rooms inside.",
+    "helpBookingCost": "What a member pays to book a slot. Higher means slots feel committal; lower means casual.",
+    "helpAttendanceReward": "Coins earned for showing up on time.",
+    "helpGroupBonus": "Extra coins for consistent attendance across sessions."
   },
   "WelcomeTask": {
     "saved": "Saved.",
@@ -406,7 +429,10 @@
     "welcomeBackMention": "Welcome back {mention}!",
     "sending": "Sending…",
     "sendATestGreetingTo": "Send a test greeting to me",
-    "pickAChannelFirst": "Pick a channel first"
+    "pickAChannelFirst": "Pick a channel first",
+    "helpChannel": "Pick a text channel, usually #welcome or #general.",
+    "helpMessage": "Use {mention} to ping the new member, {server} for your server name.",
+    "helpReturning": "Optional. Shown when someone re-joins your server."
   },
   "AmbientSoundsTask": {
     "ambientSounds": "Ambient sounds",
@@ -522,7 +548,23 @@
     "hereSWhatYourServer": "Here's what your server gets with premium. Have a look — no rush. We'd rather you understand what's available than feel pushed.",
     "seePremiumPricing": "<c0>See premium pricing</c0>",
     "ifAnyOfTheseWould": "If any of these would help your community, premium starts low and supports a small, family-run team that builds Leo full-time.",
-    "hitSkipForNowBelow": "Hit \"Skip for now\" below to hide this row. You can always re-open the checklist from the sidebar if you change your mind."
+    "hitSkipForNowBelow": "Hit \"Skip for now\" below to hide this row. You can always re-open the checklist from the sidebar if you change your mind.",
+    "items": {
+      "ambientSounds": "Ambient sounds",
+      "ambientSoundsBlurb": "Up to 10 looping background bots: rain, ocean, campfire, LoFi, brown noise.",
+      "antiAfk": "Anti-AFK in voice rooms",
+      "antiAfkBlurb": "Quietly remove or pause members who go idle in voice for too long.",
+      "pomodoroExtras": "Premium Pomodoro extras",
+      "pomodoroExtrasBlurb": "Themes, animated timer, group goals, and a golden hour coin multiplier.",
+      "leaderboardAutopost": "Leaderboard auto-post",
+      "leaderboardAutopostBlurb": "Schedule daily, weekly, or monthly leaderboard posts with role rewards.",
+      "stickyMessages": "Sticky messages",
+      "stickyMessagesBlurb": "Auto-repost a pinned-style embed at the bottom of busy channels.",
+      "cardBranding": "Card branding",
+      "cardBrandingBlurb": "Recolour every Leo card to match your server's theme.",
+      "featureYourServer": "Feature your server",
+      "featureYourServerBlurb": "Public profile page on lionbot.org with a real DoFollow backlink."
+    }
   },
   "StickyMessagesTask": {
     "stickyMessages": "Sticky messages",
@@ -592,8 +634,8 @@
     "economy2": "Economy",
     "coins2": "coins",
     "earnCoinsHrStudying": "Earn <c0>{{rewardRate}}</c0> coins/hr studying",
-    "s": "s",
-    "itemOwned": "{{inventoryCount}} item{{value}} owned",
+    "itemOwned_one": "{{count}} item owned",
+    "itemOwned_other": "{{count}} items owned",
     "recent": "Recent",
     "scheduleAttendance": "Schedule Attendance",
     "sessions": "<c0>{{totalAttended}}</c0><c1> / {{totalBooked}} sessions</c1>",
@@ -614,9 +656,8 @@
     "moderation2": "Moderation",
     "ticketsBans": "Tickets & bans",
     "coinsShop": "Coins & shop",
-    "users": "users",
-    "user": "user",
-    "studyingRightNow": "{{value}} {{value2}} studying right now",
+    "studyingRightNow_one": "{{count}} user in voice right now",
+    "studyingRightNow_other": "{{count}} users in voice right now",
     "noOneIsCurrentlyStudying": "No one is currently studying",
     "today": "Today",
     "thisWeek2": "This Week",
@@ -660,5 +701,9 @@
       "scheduleReward": "Schedule reward",
       "other": "Other"
     }
+  },
+  "SetupUnits": {
+    "coins": "coins",
+    "tasks": "tasks"
   }
 }

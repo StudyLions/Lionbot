@@ -221,7 +221,7 @@ export default function WelcomeTask({ guildId, open, onClose, onComplete, onSkip
       <SettingRow
         label={tr("WelcomeTask.channelToPostGreetings")}
         jargon="channel"
-        help="Pick a text channel — usually #welcome or #general."
+        help={tr("WelcomeTask.helpChannel")}
       >
         <ChannelSelect
           guildId={guildId}
@@ -263,7 +263,7 @@ export default function WelcomeTask({ guildId, open, onClose, onComplete, onSkip
       <SettingRow
         label={tr("WelcomeTask.welcomeMessage")}
         jargon="mention"
-        help="Use {mention} to ping the new member, {server} for your server name."
+        help={tr("WelcomeTask.helpMessage")}
       >
         <textarea
           value={draft.greeting_message ?? ""}
@@ -297,7 +297,7 @@ export default function WelcomeTask({ guildId, open, onClose, onComplete, onSkip
 
       <SettingRow
         label={tr("WelcomeTask.messageForReturningMembers")}
-        help="Optional — shown when someone re-joins your server."
+        help={tr("WelcomeTask.helpReturning")}
       >
         <textarea
           value={draft.returning_message ?? ""}

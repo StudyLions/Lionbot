@@ -1,7 +1,7 @@
 {
   "LionGotchiSettings": {
-    "s": "s",
-    "savedLiongotchiSettingAllow1": "Saved {{length}} LionGotchi setting{{value}} — allow 1-2 min for changes to take effect",
+    "savedLiongotchiSettingAllow1_one": "Saved {{count}} LionGotchi setting. Allow 1-2 min for changes to take effect.",
+    "savedLiongotchiSettingAllow1_other": "Saved {{count}} LionGotchi settings. Allow 1-2 min for changes to take effect.",
     "failedToSaveCheckYour": "Failed to save. Check your permissions.",
     "displayNameMustBe12": "Display name must be 12 characters or fewer",
     "onlyEnglishLettersNumbersAnd": "Only English letters, numbers, and spaces allowed",
@@ -38,6 +38,9 @@
     "allMembersNoRestriction": "All members (no restriction)",
     "teaserMessages": "Teaser Messages",
     "occasionallyShowGetAPet": "Occasionally show 'Get a pet!' messages to members who don't have a LionGotchi yet",
-    "teasersHaveA5Chance": "Teasers have a 5% chance of appearing when a non-pet user is active. They encourage members to adopt a pet."
+    "teasersHaveA5Chance": "Teasers have a 5% chance of appearing when a non-pet user is active. They encourage members to adopt a pet.",
+    "defaultDiscordServerName": "Discord server name",
+    "defaultAutoDelete": "30s, kept in the drop channel",
+    "defaultAllMembers": "All members"
   }
 }

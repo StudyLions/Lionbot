@@ -9,6 +9,9 @@ import { useEffect, useRef, useId } from "react"
 // Purpose: Play 8-bit sounds on modal open, confirm, and cancel
 import { getUISoundEngine } from "@/lib/uiSoundEngine"
 // --- END AI-MODIFIED ---
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface ConfirmModalProps {
   open: boolean
@@ -30,14 +33,21 @@ export default function ConfirmModal({
   open,
   onConfirm,
   onCancel,
-  title = "Are you sure?",
+  // AI-MODIFIED (2026-11-03): English defaults moved to dashboard.json (ConfirmModal.*), applied below.
+  // An explicit confirmLabel="" still hides the confirm button.
+  title: titleProp,
   message,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel: confirmLabelProp,
+  cancelLabel: cancelLabelProp,
   variant = "danger",
   loading = false,
   customContent,
 }: ConfirmModalProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t()
+  const { t } = useTranslation("dashboard")
+  const title = titleProp ?? t("ConfirmModal.areYouSure")
+  const confirmLabel = confirmLabelProp ?? t("ConfirmModal.confirm")
+  const cancelLabel = cancelLabelProp ?? t("ConfirmModal.cancel")
   const confirmRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   // --- AI-MODIFIED (2026-04-25) ---
@@ -113,7 +123,7 @@ export default function ConfirmModal({
         <button
           type="button"
           onClick={onCancel}
-          aria-label="Close dialog"
+          aria-label={t("ConfirmModal.closeDialog")}
           className="absolute top-3 end-3 inline-flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X size={16} />
@@ -149,7 +159,7 @@ export default function ConfirmModal({
                   className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium ${colors.btn} rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60`}
                 >
                   {loading && <Loader2 size={14} className="animate-spin" />}
-                  {loading ? "Processing..." : confirmLabel}
+                  {loading ? t("ConfirmModal.processing") : confirmLabel}
                 </button>
               )}
             </div>

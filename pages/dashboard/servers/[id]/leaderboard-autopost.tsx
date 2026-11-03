@@ -1548,7 +1548,7 @@ export default function LeaderboardAutopostPage() {
                     {/* --- AI-REPLACED (2026-03-24) --- */}
 {/* Reason: Use shared relativeTime, handle null for "Never" */}
 {/* --- Original code: <span>Last: {formatRelativeTime(cfg.last_posted_at)}</span> --- */}
-                    <Trans t={t} i18nKey="LeaderboardAutopostPage.last" components={{ c0: <span /> }} values={{ value: cfg.last_posted_at ? relativeTime(cfg.last_posted_at) : t("LeaderboardAutopostPage.never") }} />
+                    <Trans t={t} i18nKey="LeaderboardAutopostPage.last" components={{ c0: <span /> }} values={{ value: cfg.last_posted_at ? relativeTime(cfg.last_posted_at, t) : t("LeaderboardAutopostPage.never") }} />
 {/* --- END AI-REPLACED --- */}
                   </div>
                 </div>

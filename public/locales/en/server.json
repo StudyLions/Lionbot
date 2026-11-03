@@ -76,8 +76,8 @@
   },
   "RestrictModal": {
     "voiceRestriction": "Voice Restriction -- {{memberName}}",
-    "s": "s",
-    "priorRestrictionAutoEscalationWould": "{{priorRestrictions}} prior restriction{{value}}. Auto-escalation would be: <c0>{{nextEscalationDuration}}</c0>",
+    "priorRestrictionAutoEscalationWould_one": "{{count}} prior restriction. Auto-escalation would be: <c0>{{nextEscalationDuration}}</c0>",
+    "priorRestrictionAutoEscalationWould_other": "{{count}} prior restrictions. Auto-escalation would be: <c0>{{nextEscalationDuration}}</c0>",
     "duration": "Duration",
     "custom": "Custom",
     "hours": "Hours...",
@@ -91,7 +91,9 @@
       "recordAdded": "A record is added to their bot history",
       "notRemoved": "Member is NOT removed from the server",
       "textStillAllowed": "Member can still use text channels"
-    }
+    },
+    "presetHours": "{{count}}h",
+    "presetDays": "{{count}}d"
   },
   "CoinAdjustModal": {
     "adjustCoins": "Adjust Coins -- {{memberName}}",
@@ -107,8 +109,8 @@
   "BulkActionModal": {
     "bulkCoinAdjustment": "Bulk Coin Adjustment",
     "bulkWarning": "Bulk Warning",
-    "s": "s",
-    "thisWillAffectMember": "This will affect <c0>{{selectedCount}}</c0> member{{value}}",
+    "thisWillAffectMember_one": "This will affect <c0>{{count}}</c0> member",
+    "thisWillAffectMember_other": "This will affect <c0>{{count}}</c0> members",
     "amountToAddUseNegative": "Amount to add (use negative to subtract)...",
     "reasonForWarningRequired": "Reason for warning (required)...",
     "cancel": "Cancel",
@@ -116,9 +118,10 @@
     "applyToMembers": "Apply to {{selectedCount}} members"
   },
   "ResolveModal": {
-    "s": "s",
-    "resolveRecord": "Resolve {{ticketCount}} Record{{value}}",
-    "markTheSelectedRecordAs": "Mark the selected record{{value}} as resolved. For voice restrictions, this will end the restriction and allow the member to earn coins/XP again.",
+    "resolveRecord_one": "Resolve {{count}} Record",
+    "resolveRecord_other": "Resolve {{count}} Records",
+    "markTheSelectedRecordAs_one": "Mark the selected record as resolved. For voice restrictions, this will end the restriction and allow the member to earn coins/XP again.",
+    "markTheSelectedRecordAs_other": "Mark the selected records as resolved. For voice restrictions, this will end the restriction and allow the member to earn coins/XP again.",
     "resolutionReasonOptional": "Resolution reason (optional)...",
     "cancel": "Cancel",
     "resolving": "Resolving...",
@@ -173,8 +176,8 @@
     "privateRoom": "Private Room",
     "coins2": "<c0>{{value}}</c0><c1>{{coinBalance}} coins</c1>",
     "roomHistory": "<c0>Room History →</c0>",
-    "s": "s",
-    "savedRoleRestoredOnRejoin": "<c0>{{savedRolesCount}} saved role{{value}} (restored on rejoin)</c0>",
+    "savedRoleRestoredOnRejoin_one": "<c0>{{count}} saved role (restored on rejoin)</c0>",
+    "savedRoleRestoredOnRejoin_other": "<c0>{{count}} saved roles (restored on rejoin)</c0>",
     "quickActions": "Quick Actions",
     "addsABotWarningRecord": "<c0>Adds a bot warning record</c0>",
     "addWarning": "Add Warning",
@@ -187,7 +190,8 @@
     "selectivelyWipeVoiceTextTime": "<c0>Selectively wipe voice/text time, XP, season, or coins (audited).</c0>",
     "resetStats": "Reset stats...",
     "noRecentSessions": "No recent sessions",
-    "priorRestriction": "{{priorRestrictions}} prior restriction{{value}}",
+    "priorRestriction_one": "{{count}} prior restriction",
+    "priorRestriction_other": "{{count}} prior restrictions",
     "nextAutoEscalationBasedOn": "Next auto-escalation: {{nextDuration}} (based on server rules)",
     "warning": "+ Warning",
     "note": "+ Note",
@@ -389,5 +393,255 @@
     "featureYourServer": "Feature Your Server",
     "debugInfo": "Debug Info",
     "reportABug": "Report a Bug"
+  },
+  "search": {
+    "items": {
+      "page-dashboard": {
+        "title": "Dashboard",
+        "description": "Server overview and quick stats"
+      },
+      "page-members": {
+        "title": "Members",
+        "description": "View and manage server members"
+      },
+      "page-moderation": {
+        "title": "Moderation",
+        "description": "Moderation records and actions"
+      },
+      "page-economy": {
+        "title": "Economy",
+        "description": "Coin stats, transactions, and bulk actions"
+      },
+      "page-rooms": {
+        "title": "Private Rooms",
+        "description": "Manage private voice room channels"
+      },
+      "page-settings": {
+        "title": "Settings",
+        "description": "All server configuration in one place"
+      },
+      "page-ranks": {
+        "title": "Ranks",
+        "description": "Rank editor with thresholds and rewards"
+      },
+      "page-shop": {
+        "title": "Shop",
+        "description": "Browse and manage shop items"
+      },
+      "page-leaderboard-config": {
+        "title": "Leaderboard",
+        "description": "Season, unranked roles, and role filtering"
+      },
+      "page-rolemenus": {
+        "title": "Role Menus",
+        "description": "Reaction role menus and self-assign roles"
+      },
+      "page-liongotchi": {
+        "title": "Pet Settings",
+        "description": "LionGotchi virtual pet configuration"
+      },
+      "page-schedule": {
+        "title": "Schedule",
+        "description": "Accountability session scheduling"
+      },
+      "page-pomodoro": {
+        "title": "Pomodoro",
+        "description": "Pomodoro timer configuration and stats"
+      },
+      "page-videochannels": {
+        "title": "Video Channels",
+        "description": "Video-required channel enforcement"
+      },
+      "page-screenchannels": {
+        "title": "Screen Channels",
+        "description": "Screen-share-required channel enforcement"
+      },
+      "page-setup-checklist": {
+        "title": "Setup Checklist",
+        "description": "Step-by-step server setup with mobile-friendly drawers"
+      },
+      "page-branding": {
+        "title": "Visual Branding",
+        "description": "Customize card colors and themes"
+      },
+      "page-text-branding": {
+        "title": "Text Branding",
+        "description": "Customize every message Leo sends in your server"
+      },
+      "page-leaderboard-autopost": {
+        "title": "Leaderboard Auto-Post",
+        "description": "Scheduled leaderboard posting"
+      },
+      "page-ambient-sounds": {
+        "title": "Ambient Sounds",
+        "description": "Background audio in voice channels"
+      },
+      "page-sticky-messages": {
+        "title": "Sticky Messages",
+        "description": "Auto-reposted pinned messages"
+      },
+      "page-anti-afk": {
+        "title": "Anti AFK System",
+        "description": "Activity checks for voice channel users"
+      },
+      "setting-study-rewards": {
+        "title": "Productivity Rewards",
+        "description": "Hourly reward, camera bonus, daily voice cap"
+      },
+      "setting-economy": {
+        "title": "Economy Settings",
+        "description": "Starting coins, transfers, coins per XP"
+      },
+      "setting-tasks": {
+        "title": "Task Settings",
+        "description": "Max tasks, task reward, daily reward limit"
+      },
+      "setting-rooms": {
+        "title": "Private Room Settings",
+        "description": "Rent price, capacity, visibility, cooldown"
+      },
+      "setting-schedule": {
+        "title": "Accountability Settings",
+        "description": "Booking cost, attendance reward, group bonus"
+      },
+      "setting-ranks": {
+        "title": "Rank Settings",
+        "description": "Rank type, DM rank-ups, XP per period"
+      },
+      "setting-moderation": {
+        "title": "Moderation Settings",
+        "description": "Video study ban, camera grace period, persist roles"
+      },
+      "setting-general": {
+        "title": "General Settings",
+        "description": "Timezone, language, locale"
+      },
+      "setting-welcome": {
+        "title": "Welcome Messages",
+        "description": "Greeting channel, welcome and returning messages"
+      },
+      "setting-workouts": {
+        "title": "Workout Settings",
+        "description": "Minimum length, workout reward"
+      },
+      "setting-channels": {
+        "title": "Channel Settings",
+        "description": "Event log, mod log, alert, and pomodoro channels"
+      },
+      "setting-roles": {
+        "title": "Role Settings",
+        "description": "Admin role, moderator role assignments"
+      },
+      "setting-tracking": {
+        "title": "Tracking Exclusions",
+        "description": "Channels excluded from voice and XP tracking"
+      },
+      "setting-autoroles": {
+        "title": "Auto-Roles",
+        "description": "Roles automatically assigned to new members and bots"
+      },
+      "setting-statistics": {
+        "title": "Season & Leaderboard",
+        "description": "Season start, unranked roles, role filtering"
+      },
+      "setting-role-filter": {
+        "title": "Leaderboard Role Filter",
+        "description": "Let users filter /leaderboard by role"
+      },
+      "setting-danger": {
+        "title": "Danger Zone",
+        "description": "Reset season or reset all settings"
+      },
+      "feature-pomodoro-timers": {
+        "title": "Pomodoro Timers",
+        "description": "Configure individual timer channels and durations"
+      },
+      "feature-pomodoro-focus-role": {
+        "title": "Focus Role",
+        "description": "Role assigned during focus sessions"
+      },
+      "feature-pomodoro-summaries": {
+        "title": "Session Summaries",
+        "description": "Automatic session summary messages"
+      },
+      "feature-schedule-channels": {
+        "title": "Schedule Channels",
+        "description": "Lobby, session room, and voice channels for scheduling"
+      },
+      "feature-schedule-attendance": {
+        "title": "Attendance Rules",
+        "description": "Minimum attendance, blacklist role, miss limits"
+      },
+      "feature-video-enforcement": {
+        "title": "Video Enforcement",
+        "description": "Grace period, study-ban role, duration ladder"
+      },
+      "feature-video-exempt": {
+        "title": "Video Exempt Roles",
+        "description": "Roles exempt from video requirements"
+      },
+      "feature-screen-enforcement": {
+        "title": "Screen Enforcement",
+        "description": "Grace period, blacklist role, duration ladder"
+      },
+      "feature-screen-exempt": {
+        "title": "Screen Exempt Roles",
+        "description": "Roles exempt from screen-share requirements"
+      },
+      "feature-disable-blacklisting": {
+        "title": "Disable Auto-Blacklisting",
+        "description": "Turn off the auto-blacklist role for video and screen channels"
+      },
+      "feature-clear-blacklists": {
+        "title": "Clear All Active Blacklists",
+        "description": "Pardon every active study-ban or screen-ban and remove the role"
+      },
+      "feature-branding-cards": {
+        "title": "Card Customization",
+        "description": "Customize profile, stats, and leaderboard card colors"
+      },
+      "feature-autopost-schedule": {
+        "title": "Auto-Post Schedule",
+        "description": "When and how often leaderboards are posted"
+      },
+      "feature-autopost-rewards": {
+        "title": "Auto-Post Rewards",
+        "description": "Coin rewards for leaderboard top positions"
+      },
+      "feature-ambient-bots": {
+        "title": "Ambient Sound Bots",
+        "description": "Configure up to 10 sound bot slots"
+      },
+      "feature-sticky-editor": {
+        "title": "Sticky Message Editor",
+        "description": "Channel, content, embed color, repost interval"
+      },
+      "feature-liongotchi-drops": {
+        "title": "Pet Drop Notifications",
+        "description": "Drop channel and auto-delete settings"
+      },
+      "feature-liongotchi-access": {
+        "title": "Pet Activity & Access",
+        "description": "Activity-only role and teaser toggle"
+      }
+    },
+    "pages": {
+      "overview": "Overview",
+      "management": "Management",
+      "configuration": "Configuration",
+      "features": "Features",
+      "premium": "Premium",
+      "settings": "Settings",
+      "leaderboard": "Leaderboard",
+      "pomodoro": "Pomodoro",
+      "schedule": "Schedule",
+      "videoChannels": "Video Channels",
+      "screenChannels": "Screen Channels",
+      "visualBranding": "Visual Branding",
+      "leaderboardAutoPost": "Leaderboard Auto-Post",
+      "ambientSounds": "Ambient Sounds",
+      "stickyMessages": "Sticky Messages",
+      "petSettings": "Pet Settings"
+    }
   }
 }

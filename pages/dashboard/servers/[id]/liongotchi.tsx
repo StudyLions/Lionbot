@@ -190,7 +190,7 @@ export default function LionGotchiSettings() {
 
       setOriginal({ ...config })
       mutate()
-      toast.success(t("LionGotchiSettings.savedLiongotchiSettingAllow1", { length: Object.keys(changes).length, value: Object.keys(changes).length !== 1 ? t("LionGotchiSettings.s") : "" }))
+      toast.success(t("LionGotchiSettings.savedLiongotchiSettingAllow1", { count: Object.keys(changes).length /* AI-MODIFIED (2026-11-03): plural forms */ }))
     } catch {
       toast.error(t("LionGotchiSettings.failedToSaveCheckYour"))
     }
@@ -287,7 +287,7 @@ export default function LionGotchiSettings() {
                       label={t("LionGotchiSettings.serverDisplayName")}
                       description={t("LionGotchiSettings.customNameShownOnUsers")}
                       tooltip={t("LionGotchiSettings.thisAppearsOnTheGameboy")}
-                      defaultBadge="Discord server name"
+                      defaultBadge={t("LionGotchiSettings.defaultDiscordServerName") /* AI-MODIFIED (2026-11-03) */}
                       isModified={isModified("lg_guild_display_name")}
                     >
                       <div className="w-full max-w-xs">
@@ -341,7 +341,7 @@ export default function LionGotchiSettings() {
                       label={t("LionGotchiSettings.autoDeleteTimer")}
                       description={t("LionGotchiSettings.secondsBeforeDropNotificationsAuto")}
                       tooltip={t("LionGotchiSettings.lowerValuesKeepChannelsCleaner")}
-                      defaultBadge="30s active / permanent drop ch"
+                      defaultBadge={t("LionGotchiSettings.defaultAutoDelete") /* AI-MODIFIED (2026-11-03) */}
                       isModified={isModified("lg_drop_delete_after")}
                     >
                       <NumberInput
@@ -375,7 +375,7 @@ export default function LionGotchiSettings() {
                       label={t("LionGotchiSettings.activityRole")}
                       description={t("LionGotchiSettings.onlyMembersWithThisRole")}
                       tooltip={t("LionGotchiSettings.usefulForRestrictingLiongotchiTo")}
-                      defaultBadge="All members"
+                      defaultBadge={t("LionGotchiSettings.defaultAllMembers") /* AI-MODIFIED (2026-11-03) */}
                       isModified={isModified("lg_activity_role")}
                     >
                       <RoleSelect

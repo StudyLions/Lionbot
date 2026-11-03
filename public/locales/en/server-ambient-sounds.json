@@ -75,8 +75,8 @@
     "blockThisSong": "Block this song",
     "blocked": "blocked",
     "blockedSongs": "Blocked Songs",
-    "song": "{{length}} song",
-    "s": "s",
+    "song_one": "{{count}} song",
+    "song_other": "{{count}} songs",
     "blockedSongsWillBeSkipped": "Blocked songs will be skipped when LoFi is playing. Unblock to allow them again.",
     "unblockThisSong": "Unblock this song",
     "sounds": {

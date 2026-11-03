@@ -52,7 +52,7 @@ export default function LeaderboardPanel({ members }: { members: RoomMember[] })
               {m.isOwner && <Crown size={12} className="inline ms-1 text-amber-400" />}
             </span>
             <span className="text-xs text-muted-foreground font-mono">
-              {formatDuration(m.totalStudySeconds)}
+              {formatDuration(m.totalStudySeconds, t) /* AI-MODIFIED (2026-11-03) */}
             </span>
           </div>
         ))}

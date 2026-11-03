@@ -5,6 +5,9 @@
 // ============================================================
 import { Search, ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
 import { useState, useMemo, ReactNode } from "react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export interface Column<T> {
   key: string
@@ -33,14 +36,18 @@ export default function DataTable<T extends Record<string, any>>({
   columns,
   keyExtractor,
   searchable = false,
-  searchPlaceholder = "Search...",
+  searchPlaceholder: searchPlaceholderProp,
   searchKeys = [],
   pageSize = 20,
-  emptyMessage = "No data found",
+  emptyMessage: emptyMessageProp,
   onRowClick,
   actions,
   headerActions,
 }: DataTableProps<T>) {
+  // AI-MODIFIED (2026-11-03): visible text via t(); English defaults in dashboard.json (DataTable.*)
+  const { t } = useTranslation("dashboard")
+  const searchPlaceholder = searchPlaceholderProp ?? t("DataTable.search")
+  const emptyMessage = emptyMessageProp ?? t("DataTable.noDataFound")
   const [search, setSearch] = useState("")
   const [sortKey, setSortKey] = useState<string | null>(null)
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc")
@@ -158,8 +165,10 @@ export default function DataTable<T extends Record<string, any>>({
       {totalPages > 1 && (
         <div className="flex items-center justify-between mt-4 text-sm text-muted-foreground">
           <span>
-            {sorted.length} result{sorted.length !== 1 ? "s" : ""}
-            {search && ` for "${search}"`}
+            {/* AI-MODIFIED (2026-11-03): count plural instead of a glued "s" */}
+            {search
+              ? t("DataTable.resultCountFor", { count: sorted.length, search })
+              : t("DataTable.resultCount", { count: sorted.length })}
           </span>
           <div className="flex items-center gap-2">
             <button

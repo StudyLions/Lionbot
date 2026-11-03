@@ -219,7 +219,7 @@ export default function RoleMenusPage() {
                                   yet, which silently made them look broken. Make that state visible. */}
                               {!menu.messageId && <Badge variant="warning">{t("RoleMenusPage.notPosted")}</Badge>}
                               {/* --- END AI-MODIFIED --- */}
-                              <Trans t={t} i18nKey="RoleMenusPage.role" components={{ c0: <span className="text-muted-foreground text-xs" /> }} values={{ length: menu.roles.length, value: menu.roles.length !== 1 ? t("RoleMenusPage.s") : "" }} />
+                              <Trans t={t} i18nKey="RoleMenusPage.role" components={{ c0: <span className="text-muted-foreground text-xs" /> }} count={menu.roles.length /* AI-MODIFIED (2026-11-03): plural forms */} />
                             </div>
                             <div className="flex items-center gap-2 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                               <button onClick={() => toggleMenu(menu)}

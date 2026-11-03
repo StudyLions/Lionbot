@@ -112,7 +112,7 @@ export default function EssentialsTask({ guildId, open, onClose, onComplete, onS
 
       <SettingRow
         label={t("EssentialsTask.serverTimezone")}
-        help="Used for daily resets and your &quot;today&quot; statistics."
+        help={t("EssentialsTask.helpTimezone")}
         required
       >
         <TimezoneSelect
@@ -125,7 +125,7 @@ export default function EssentialsTask({ guildId, open, onClose, onComplete, onS
       <SettingRow
         label={t("EssentialsTask.adminRole")}
         jargon="role"
-        help="Members with this role can change every bot setting."
+        help={t("EssentialsTask.helpAdminRole")}
       >
         <RoleSelect
           guildId={guildId}
@@ -142,7 +142,7 @@ export default function EssentialsTask({ guildId, open, onClose, onComplete, onS
       <SettingRow
         label={t("EssentialsTask.moderatorRole")}
         jargon="role"
-        help="Mods can warn, mute and remove people."
+        help={t("EssentialsTask.helpModRole")}
       >
         <RoleSelect
           guildId={guildId}

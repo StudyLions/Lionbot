@@ -125,3 +125,82 @@ test("missing or empty translations show English, never the raw key", async () =
   assert.equal(inst.t("nav.signIn"), "Sign In") // key missing in ja -> English
   assert.equal(inst.t("language.label"), "Language")
 })
+
+// --- AI-MODIFIED (2026-11-03) --- review fixes: search registry, plurals, relativeTime
+// Load a small TypeScript module (type-only imports) as CommonJS for a test.
+function loadTs(rel) {
+  const ts = require("typescript")
+  const src = fs.readFileSync(path.join(ROOT, rel), "utf8")
+  const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2019 } }).outputText
+  const mod = { exports: {} }
+  new Function("module", "exports", "require", js)(mod, mod.exports, require)
+  return mod.exports
+}
+
+function readEn(ns) {
+  return JSON.parse(fs.readFileSync(path.join(ROOT, "public/locales/en", ns + ".json"), "utf8"))
+}
+
+async function i18nFor(lng, resources) {
+  const i18next = require("i18next")
+  const inst = i18next.createInstance()
+  await inst.init({ ...config, lng, resources, ns: Object.keys(resources.en), defaultNS: "common" })
+  return inst
+}
+
+test("search: every registry entry has English text, results are translated, English words still match", async () => {
+  const { getSearchItems } = loadTs("components/dashboard/search/searchRegistry.ts")
+  const server = readEn("server")
+  const inst = await i18nFor("ja", {
+    en: { server, common: readEn("common") },
+    ja: { server: { search: { items: { "page-members": { title: "メンバー" } }, pages: { management: "管理" } } } },
+  })
+  const t = inst.getFixedT("ja", "server")
+  const items = getSearchItems(true, true, t)
+  assert.ok(items.length >= 50)
+  const lookup = (key) => key.split(".").reduce((o, p) => (o == null ? undefined : o[p]), server)
+  for (const item of items) {
+    for (const field of ["title", "description", "page"]) {
+      assert.ok(item[field] && !item[field].startsWith("search."), `${item.id}.${field} shows a raw key: ${item[field]}`)
+    }
+    assert.equal(typeof lookup(`search.items.${item.id}.title`), "string", `${item.id}: no English title`)
+  }
+  const members = items.find((i) => i.id === "page-members")
+  assert.equal(members.title, "メンバー")
+  assert.equal(members.page, "管理")
+  assert.ok(members.keywords.includes("members"), "English title kept as a keyword")
+  // Untranslated entries fall back to English and get no duplicate keywords.
+  const dashboard = items.find((i) => i.id === "page-dashboard")
+  assert.equal(dashboard.title, "Dashboard")
+  assert.ok(!dashboard.keywords.includes("server overview and quick stats"))
+  // Members without mod rights don't get mod/admin entries.
+  assert.ok(getSearchItems(false, false, t).every((i) => !i.requiredLevel))
+})
+
+test("plurals: no glued suffix keys, and count picks the right form", async () => {
+  const flat = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" ? flat(v, p + k + ".") : [[p + k, v]]))
+  const enDir = path.join(ROOT, "public/locales/en")
+  for (const f of fs.readdirSync(enDir).filter((x) => x.endsWith(".json"))) {
+    for (const [k, v] of flat(JSON.parse(fs.readFileSync(path.join(enDir, f), "utf8")))) {
+      assert.ok(!/^(s|es|s are)$/.test(v), `${f}: "${k}" is a word ending glued onto another string; use key_one/key_other with count`)
+    }
+  }
+  const inst = await i18nFor("en", { en: { common: readEn("common"), "server-settings": readEn("server-settings"), dashboard: readEn("dashboard") } })
+  assert.equal(inst.t("server-settings:ServerSettings.unsavedChange", { count: 1 }), "1 unsaved change")
+  assert.equal(inst.t("server-settings:ServerSettings.unsavedChange", { count: 3 }), "3 unsaved changes")
+  assert.equal(inst.t("dashboard:DataTable.resultCountFor", { count: 2, search: "ab" }), '2 results for "ab"')
+})
+
+test("relativeTime: words come from common.json when a t is passed, English without one", async () => {
+  const { relativeTime } = loadTs("utils/relativeTime.ts")
+  const inst = await i18nFor("ja", {
+    en: { common: readEn("common"), "server-members": {} },
+    ja: { common: { relativeTime: { minutesAgo: "{{count}}分前" } } },
+  })
+  const t = inst.getFixedT("ja", "server-members") // a page t bound to another namespace
+  const fiveMinAgo = Date.now() - 5 * 60 * 1000
+  assert.equal(relativeTime(fiveMinAgo, t), "5分前")
+  assert.equal(relativeTime(Date.now() - 3 * 3600 * 1000, t), "3h ago") // not translated yet -> English
+  assert.equal(relativeTime(fiveMinAgo), "5m ago")
+})
+// --- END AI-MODIFIED ---

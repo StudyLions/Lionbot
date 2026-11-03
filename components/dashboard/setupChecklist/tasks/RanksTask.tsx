@@ -154,14 +154,14 @@ export default function RanksTask({ guildId, open, onClose, onComplete, onSkip }
 
       <SettingRow
         label={t("RanksTask.countVoiceTime")}
-        help="Hours spent in voice channels."
+        help={t("RanksTask.helpVoiceRanks")}
       >
         <Toggle checked={draft.voice} onChange={(v) => update("voice", v)} disabled={saving} />
       </SettingRow>
 
       <SettingRow
         label={t("RanksTask.countMessages")}
-        help="Number of messages sent in text channels."
+        help={t("RanksTask.helpMessageRanks")}
       >
         <Toggle checked={draft.msg} onChange={(v) => update("msg", v)} disabled={saving} />
       </SettingRow>
@@ -169,7 +169,7 @@ export default function RanksTask({ guildId, open, onClose, onComplete, onSkip }
       <SettingRow
         label={t("RanksTask.countXpCombined")}
         jargon="xp"
-        help="Awarded for both voice and messages. Useful as an overall activity ladder."
+        help={t("RanksTask.helpXpRanks")}
       >
         <Toggle checked={draft.xp} onChange={(v) => update("xp", v)} disabled={saving} />
       </SettingRow>
@@ -188,7 +188,7 @@ export default function RanksTask({ guildId, open, onClose, onComplete, onSkip }
       <SettingRow
         label={t("RanksTask.sendADmWhenSomeone")}
         jargon="dm"
-        help="A short congratulatory message in their inbox."
+        help={t("RanksTask.helpDmRankUps")}
       >
         <Toggle checked={draft.dm} onChange={(v) => update("dm", v)} disabled={saving} />
       </SettingRow>
@@ -196,7 +196,7 @@ export default function RanksTask({ guildId, open, onClose, onComplete, onSkip }
       <SettingRow
         label={t("RanksTask.whereToAnnounceRankUps")}
         jargon="channel"
-        help="Pick a text channel — leave blank to disable announcements."
+        help={t("RanksTask.helpAnnounceChannel")}
       >
         <ChannelSelect
           guildId={guildId}

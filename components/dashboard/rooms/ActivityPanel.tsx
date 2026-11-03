@@ -34,7 +34,7 @@ export default function ActivityPanel({ entries }: { entries: ActivityEntry[] })
               })}
             </span>
             <span className="text-foreground">
-              <Trans t={t} i18nKey="ActivityPanel.studiedFor" components={{ c0: <span className="font-medium" /> }} values={{ displayName: e.displayName, value: formatDuration(e.durationSeconds) }} />
+              <Trans t={t} i18nKey="ActivityPanel.studiedFor" components={{ c0: <span className="font-medium" /> }} values={{ displayName: e.displayName, value: formatDuration(e.durationSeconds, t) }} />
               {e.tag && (
                 <span className="text-muted-foreground ms-1">({e.tag})</span>
               )}

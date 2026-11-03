@@ -15,6 +15,9 @@ import {
   ThumbsUp,
   LucideIcon,
 } from "lucide-react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 export interface ProfileCardSkin {
   id: string
@@ -175,6 +178,8 @@ export default function ProfileCard({
   skin,
   data,
 }: ProfileCardProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t()
+  const { t } = useTranslation("dashboard")
   const colors = skin ?? DEFAULT_SKIN
 
   return (
@@ -228,17 +233,17 @@ export default function ProfileCard({
         style={{ backgroundColor: `${colors.primaryColor}20` }}
       >
         <StatCell
-          label="Productive"
-          value={`${data.studyHours}h`}
+          label={t("ProfileCard.productive")}
+          value={t("ProfileCard.hours", { value: data.studyHours })}
           color={colors.accentColor}
         />
         <StatCell
-          label="Coins"
+          label={t("ProfileCard.coins")}
           value={data.coins.toLocaleString()}
           color={colors.accentColor}
         />
         <StatCell
-          label="Gems"
+          label={t("ProfileCard.gems")}
           value={data.gems.toLocaleString()}
           color={colors.accentColor}
         />
@@ -281,11 +286,11 @@ export default function ProfileCard({
       >
         <span className="inline-flex items-center gap-1.5">
           <Flame size={14} style={{ color: colors.accentColor }} aria-hidden="true" />
-          {data.currentStreak} day streak
+          {t("ProfileCard.dayStreak", { count: data.currentStreak }) /* AI-MODIFIED (2026-11-03) */}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <ThumbsUp size={14} style={{ color: colors.accentColor }} aria-hidden="true" />
-          {data.voteCount} votes
+          {t("ProfileCard.votes", { count: data.voteCount }) /* AI-MODIFIED (2026-11-03) */}
         </span>
       </div>
       {/* --- END AI-MODIFIED --- */}
@@ -297,7 +302,7 @@ export default function ProfileCard({
             className="flex justify-between text-xs mb-1"
             style={{ color: `${colors.textColor}80` }}
           >
-            <span>{data.currentRank ?? "Unranked"}</span>
+            <span>{data.currentRank ?? t("ProfileCard.unranked") /* AI-MODIFIED (2026-11-03) */}</span>
             <span>{data.nextRank ?? ""}</span>
           </div>
           <div

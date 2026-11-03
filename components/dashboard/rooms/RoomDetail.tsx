@@ -268,7 +268,7 @@ export default function RoomDetail({
             <Calendar size={12} />{" "}{t("RoomDetail.created", { value: formatDate(data.createdAt) })}
           </span>
           <span className="flex items-center gap-1">
-            <Clock size={12} />{" "}{t("RoomDetail.nextRent", { value: formatRelative(data.nextTick) })}
+            <Clock size={12} />{" "}{t("RoomDetail.nextRent", { value: formatRelative(data.nextTick, t) })}
           </span>
           {data.autoExtendEnabled && (
             <span className="flex items-center gap-1 text-emerald-400" title={t("RoomDetail.whenTheRoomBankRuns")}>

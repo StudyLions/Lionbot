@@ -233,7 +233,7 @@ export default function ScreenChannelsPage() {
                   <SettingRow
                     label={t("ScreenChannelsPage.gracePeriod")}
                     description={t("ScreenChannelsPage.secondsBeforeAMemberWithout")}
-                    defaultBadge="90s"
+                    defaultBadge={t("ScreenChannelsPage.defaultSeconds", { count: 90 }) /* AI-MODIFIED (2026-11-03) */}
                   >
                     <NumberInput
                       value={data.screenGracePeriod}
@@ -277,7 +277,7 @@ export default function ScreenChannelsPage() {
                         <AlertTriangle size={16} className="text-amber-400 mt-0.5 shrink-0" />
                         <div className="text-xs leading-relaxed">
                           <div className="text-amber-100 font-semibold">
-                            {t("ScreenChannelsPage.memberCurrentlyAutoBlacklisted", { activeBlacklistCount: data.activeBlacklistCount, value: data.activeBlacklistCount === 1 ? " " + t("ScreenChannelsPage.is") + "" : t("ScreenChannelsPage.sAre") })}
+                            {t("ScreenChannelsPage.memberCurrentlyAutoBlacklisted", { count: data.activeBlacklistCount /* AI-MODIFIED (2026-11-03): plural forms */ })}
                           </div>
                           <div className="text-amber-200/80">
                             {t("ScreenChannelsPage.pardonThemAllAndRemove")}

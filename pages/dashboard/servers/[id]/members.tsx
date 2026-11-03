@@ -436,7 +436,7 @@ export default function MembersPage() {
                                   {/* --- AI-REPLACED (2026-03-24) --- */}
 {/* Reason: Use shared relativeTime, handle null for "--" */}
 {/* Original: formatRelativeTime(m.lastActive) */}
-{isActive ? tr("MembersPage.onlineNow") : (m.lastActive ? relativeTime(m.lastActive) : "--")}
+{isActive ? tr("MembersPage.onlineNow") : (m.lastActive ? relativeTime(m.lastActive, tr) : "--")}
 {/* --- END AI-REPLACED --- */}
                                 </span>
                               </td>

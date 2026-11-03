@@ -5,6 +5,9 @@
 // ============================================================
 import { HelpCircle } from "lucide-react"
 import { useState, useRef, useEffect, ReactNode, useId } from "react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface TooltipProps {
   content: string | ReactNode
@@ -20,6 +23,8 @@ interface TooltipProps {
 // keep open on hover (eliminate flicker by separating hover and click state),
 // close on Esc, add aria-describedby tying trigger to popover, fade-in animation
 export default function Tooltip({ content, className = "", size = 15 }: TooltipProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t()
+  const { t } = useTranslation("dashboard")
   const [hoverOpen, setHoverOpen] = useState(false)
   const [clickOpen, setClickOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -59,7 +64,7 @@ export default function Tooltip({ content, className = "", size = 15 }: TooltipP
         onFocus={() => setHoverOpen(true)}
         onBlur={() => setHoverOpen(false)}
         className="text-muted-foreground hover:text-foreground transition-colors rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
-        aria-label="More info"
+        aria-label={t("Tooltip.moreInfo")}
         aria-expanded={open}
         aria-describedby={open ? tooltipId : undefined}
       >

@@ -4,6 +4,9 @@
 // Purpose: Text input with validation, placeholder, and character count
 // ============================================================
 import { ReactNode } from "react"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/dashboard.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 interface TextInputProps {
   value: string
@@ -32,6 +35,8 @@ export default function TextInput({
   defaultValue,
   suffix,
 }: TextInputProps) {
+  // AI-MODIFIED (2026-11-03): visible text via t()
+  const { t } = useTranslation("dashboard")
   const inputId = id || `txt-${label?.replace(/\s+/g, "-").toLowerCase() || "default"}`
   const isDefault = defaultValue !== undefined && value === defaultValue
 
@@ -90,7 +95,7 @@ export default function TextInput({
             onClick={() => onChange(defaultValue)}
             className="text-xs text-muted-foreground hover:text-foreground/80 transition-colors"
           >
-            Reset to default
+            {t("TextInput.resetToDefault")}
           </button>
         )}
       </div>

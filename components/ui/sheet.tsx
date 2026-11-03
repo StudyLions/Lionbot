@@ -10,6 +10,9 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { cva, type VariantProps } from "class-variance-authority"
+// --- AI-MODIFIED (2026-11-03) --- visible text via t(); English in public/locales/en/common.json
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 
 const Sheet = DialogPrimitive.Root
 const SheetTrigger = DialogPrimitive.Trigger
@@ -59,6 +62,16 @@ interface SheetContentProps
   extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>,
     VariantProps<typeof sheetVariants> {}
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: screen-reader label of the close button through t(). The sheet is
+// used by the site header, guides, tutorials and the pet nav, which all load
+// "common". A small component, so SheetContent can stay an arrow function.
+function SheetCloseLabel() {
+  const { t } = useTranslation("common")
+  return <span className="sr-only">{t("sheet.close")}</span>
+}
+// --- END AI-MODIFIED ---
+
 // --- AI-MODIFIED (2026-03-16) ---
 // Purpose: Added aria-describedby={undefined} to suppress Radix accessibility warning
 //          when no SheetDescription is provided
@@ -77,7 +90,7 @@ const SheetContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close className="absolute end-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
         <X className="h-4 w-4" />
-        <span className="sr-only">Close</span>
+        <SheetCloseLabel />
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>
   </SheetPortal>
