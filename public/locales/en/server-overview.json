@@ -274,7 +274,7 @@
     "moderatorRole": "Moderator role",
     "noneAdminsOnly": "None — admins only",
     "emptyModerationFeaturesOnlyWork": "Empty? Moderation features only work for full admins.",
-    "youCanChangeAllOf": "You can change all of these any time from <c0>Settings</c0>. Nothing here is permanent — feel free to skip a field and come back to it later.",
+    "youCanChangeAllOf": "You can change all of these any time from <c0>Settings</c0>. Nothing here is permanent. Feel free to skip a field and come back to it later.",
     "helpTimezone": "Used for daily resets and your \"today\" statistics.",
     "helpAdminRole": "Members with this role can change every bot setting.",
     "helpModRole": "Mods can warn, mute and remove people."
@@ -289,7 +289,7 @@
     "coinsPerTask": "Coins per task",
     "maxRewardedTasksPerDay": "Max rewarded tasks per day",
     "sendAGreatSessionSummary": "Send a \"great session\" summary",
-    "thePomodoroChannelItselfIs": "The Pomodoro channel itself is set in <c0>Notification channels</c0> above — leave it blank to keep the focus timer DM-only.",
+    "thePomodoroChannelItselfIs": "The Pomodoro channel itself is set in <c0>Notification channels</c0> above. Leave it blank to keep the focus timer DM-only.",
     "helpTaskReward": "A small reward keeps members coming back.",
     "helpRewardLimit": "Stops people farming the reward by spam-ticking tasks.",
     "helpSessionSummary": "A short embed when someone leaves the focus timer."
@@ -360,7 +360,7 @@
     "sendADmWhenSomeone": "Send a DM when someone ranks up",
     "whereToAnnounceRankUps": "Where to announce rank-ups",
     "noneSilent": "None — silent",
-    "dmsAreOffAndNo": "DMs are off and no channel is picked — members won't see rank-up notifications anywhere.",
+    "dmsAreOffAndNo": "DMs are off and no channel is picked, so members won't see rank-up notifications anywhere.",
     "helpVoiceRanks": "Hours spent in voice channels.",
     "helpMessageRanks": "Number of messages sent in text channels.",
     "helpXpRanks": "Awarded for both voice and messages. Useful as an overall activity ladder.",

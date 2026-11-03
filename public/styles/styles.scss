@@ -330,6 +330,16 @@ html:lang(nb) body {
   hyphens: auto;
   hyphenate-limit-chars: 12 5 5;
 }
+// 5. Commands and code read left to right in every language. In a
+//    right-to-left page "/me" showed as "me/" (review fix, 2026-11-03).
+//    isolate keeps an inline command whole inside a Hebrew sentence.
+html[dir="rtl"] code,
+html[dir="rtl"] kbd,
+html[dir="rtl"] samp,
+html[dir="rtl"] pre {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
 // --- END AI-MODIFIED ---
 
 ol, ul {
