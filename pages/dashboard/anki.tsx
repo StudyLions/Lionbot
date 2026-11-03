@@ -20,6 +20,10 @@ import DashboardNav from "@/components/dashboard/DashboardNav"
 import { useEffect, useState, useCallback, type ReactNode } from "react"
 import { useSession } from "next-auth/react"
 import Head from "next/head"
+// --- AI-MODIFIED (2026-11-03) --- translations (see getServerSideProps at the end)
+import type { GetServerSideProps } from "next"
+import { serverSideTranslations } from "next-i18next/serverSideTranslations"
+// --- END AI-MODIFIED ---
 import {
   Laptop, Globe, RotateCcw, AlertTriangle,
   Download, X, Pencil, Sparkles, Flame, Trophy, Heart, BookOpenCheck,
@@ -407,3 +411,14 @@ function PageInner() {
     </div>
   )
 }
+
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: load translations like every other dashboard page. The header,
+// footer and dashboard nav now read their text through t(); without this the
+// page would show raw keys instead of English.
+export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
+  props: {
+    ...(await serverSideTranslations(locale ?? "en", ["common", "dashboard"])),
+  },
+})
+// --- END AI-MODIFIED ---

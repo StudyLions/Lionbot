@@ -17,6 +17,18 @@ import {NextResponse} from "next/server"
 //          verifier (uses jose only -- no Node `crypto` import).
 import {verifyIosBearerEdge, extractBearerEdge} from "./lib/ios/edgeAuth"
 // --- END AI-MODIFIED ---
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: pick each visitor's language on every page (not only "/", which is
+//          all Next.js's built-in detection covers). See lib/i18n/localeRedirect.js.
+import {getLocaleRedirect} from "./lib/i18n/localeRedirect"
+import {LOCALE_COOKIE} from "./lib/i18n/locales"
+
+function readCookie(req, name) {
+  // Next 12 returns the value string; Next 13+ returns { name, value }.
+  const c = req.cookies.get(name)
+  return typeof c === "string" ? c : c?.value
+}
+// --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-20) ---
 // Purpose: Defense-in-depth JWT check for dashboard/pet API routes.
@@ -39,6 +51,25 @@ function isPublicPetRoute(pathname) {
 /** @param {import("next/server").NextRequest} req */
 export async function middleware(req) {
   const { pathname } = req.nextUrl
+
+  // --- AI-MODIFIED (2026-11-03) ---
+  // Purpose: send a page request without a language in the URL to the
+  //          visitor's saved language (NEXT_LOCALE cookie) or, on a first
+  //          visit, to their browser's language. API routes are untouched.
+  const targetLocale = getLocaleRedirect({
+    method: req.method,
+    pathname,
+    locale: req.nextUrl.locale,
+    isDataRequest: !!req.headers.get("x-nextjs-data"),
+    cookie: readCookie(req, LOCALE_COOKIE),
+    acceptLanguage: req.headers.get("accept-language"),
+  })
+  if (targetLocale) {
+    const url = req.nextUrl.clone()
+    url.locale = targetLocale
+    return NextResponse.redirect(url)
+  }
+  // --- END AI-MODIFIED ---
 
   if (pathname === "/middleware-protected") {
     // --- AI-MODIFIED (2026-04-06) ---

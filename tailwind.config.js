@@ -63,9 +63,24 @@ module.exports = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      // --- AI-REPLACED (2026-11-03) ---
+      // Reason: Rubik has no Japanese, Chinese, Korean, Thai, Hindi or Greek
+      //         letters and only part of Vietnamese, so those pages fell back
+      //         to whatever the visitor's system had (or empty boxes).
+      // What the new code does better: public/styles/styles.scss sets
+      //         --font-locale (and --font-locale-first for Vietnamese) per
+      //         <html lang>; the font itself loads only on those pages
+      //         (components/i18n/LocaleHead.tsx). Unset vars fall back to the
+      //         old stack, so English renders exactly as before.
+      // --- Original code (commented out for rollback) ---
+      // fontFamily: {
+      //   sans: ["Inter", "Rubik", ...fontFamily.sans],
+      // },
+      // --- End original code ---
       fontFamily: {
-        sans: ["Inter", "Rubik", ...fontFamily.sans],
+        sans: ["var(--font-locale-first, Inter)", "Rubik", "var(--font-locale, Rubik)", ...fontFamily.sans],
       },
+      // --- END AI-REPLACED ---
       keyframes: {
         "accordion-down": {
           from: { height: "0" },

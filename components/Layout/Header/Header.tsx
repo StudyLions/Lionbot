@@ -63,6 +63,12 @@ import Banner from "@/components/Layout/Header/FundraiserBanner";
 // Purpose: Feature-flag the not-yet-shipped "Servers" directory link.
 import { SERVERS_DIRECTORY_ENABLED } from "@/constants/FeatureFlags";
 // --- END AI-MODIFIED ---
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: every visible string through t() (public/locales/en/common.json)
+// and the language picker in the header bar.
+import { useTranslation } from "next-i18next";
+import LanguagePicker from "@/components/i18n/LanguagePicker";
+// --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-15) ---
 // Purpose: added Support link to Discord server
@@ -81,8 +87,9 @@ const SUPPORT_URL = "https://discord.gg/the-study-lions-780195610154237993";
 // --- End original code ---
 // --- AI-MODIFIED (2026-04-05) ---
 // Purpose: Restructured nav — "Guides" dropdown (How to Use + Articles), removed Skins, added Updates
+// --- AI-MODIFIED (2026-11-03) --- labels are translation keys (common.json), see t() below
 type NavLink = {
-  label: string;
+  labelKey: string;
   href: string;
   icon: React.ElementType;
   matchExact?: boolean;
@@ -90,12 +97,16 @@ type NavLink = {
   // --- AI-MODIFIED (2026-06-02) --- small NEW / BETA pills on a nav item
   badges?: ("NEW" | "BETA")[];
   // --- END AI-MODIFIED ---
-  children?: { label: string; href: string; icon: React.ElementType; external?: boolean }[];
+  children?: { labelKey: string; href: string; icon: React.ElementType; external?: boolean }[];
 };
+// --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-06-02) ---
 // Tiny pill rendered next to a nav label to flag experimental features.
 function NavBadge({ kind }: { kind: "NEW" | "BETA" }) {
+  // --- AI-MODIFIED (2026-11-03) --- translated badge text
+  const { t } = useTranslation("common");
+  // --- END AI-MODIFIED ---
   return (
     <span
       className={cn(
@@ -105,7 +116,7 @@ function NavBadge({ kind }: { kind: "NEW" | "BETA" }) {
           : "bg-amber-500/15 text-amber-400 border-amber-500/30"
       )}
     >
-      {kind}
+      {kind === "NEW" ? t("nav.badgeNew") : t("nav.badgeBeta")}
     </span>
   );
 }
@@ -136,30 +147,32 @@ function NavBadge({ kind }: { kind: "NEW" | "BETA" }) {
 // Purpose: Build NAV_LINKS dynamically so the "Servers" link can be hidden
 // behind SERVERS_DIRECTORY_ENABLED while we finish the editor studio.
 // Re-enabling the feature is a one-line flip in constants/FeatureFlags.ts.
+// --- AI-MODIFIED (2026-11-03) --- label -> labelKey (English text now in public/locales/en/common.json)
 const NAV_LINKS: NavLink[] = [
-  { label: "Home", href: "/", icon: Home, matchExact: true },
+  { labelKey: "nav.home", href: "/", icon: Home, matchExact: true },
   ...(SERVERS_DIRECTORY_ENABLED
-    ? [{ label: "Servers", href: "/servers", icon: Compass }]
+    ? [{ labelKey: "nav.servers", href: "/servers", icon: Compass }]
     : []),
   {
-    label: "Guides",
+    labelKey: "nav.guides",
     href: "/guides",
     icon: BookOpen,
     children: [
-      { label: "How to Use", href: "/tutorials", icon: GraduationCap },
-      { label: "Articles", href: "/guides", icon: BookOpen },
-      { label: "Features", href: "/features", icon: Sparkles },
+      { labelKey: "nav.howToUse", href: "/tutorials", icon: GraduationCap },
+      { labelKey: "nav.articles", href: "/guides", icon: BookOpen },
+      { labelKey: "nav.features", href: "/features", icon: Sparkles },
     ],
   },
-  { label: "Updates", href: "/timeline", icon: Sparkles },
+  { labelKey: "nav.updates", href: "/timeline", icon: Sparkles },
   // --- AI-MODIFIED (2026-06-06) ---
   // Anki addon entry HIDDEN from the main nav pre-launch (Ari): the backend is
   // deployed but we don't want users discovering/downloading the addon yet.
   // Restore this line (and the user-menu item below) to re-surface it.
   // { label: "Anki Addon", href: "/anki/download", icon: Download, badges: ["NEW", "BETA"] },
   // --- END AI-MODIFIED ---
-  { label: "Support", href: SUPPORT_URL, icon: HelpCircle, external: true },
+  { labelKey: "nav.support", href: SUPPORT_URL, icon: HelpCircle, external: true },
 ];
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
@@ -176,6 +189,9 @@ const INVITE_URL =
 // --- END AI-MODIFIED ---
 
 export default function Header() {
+  // --- AI-MODIFIED (2026-11-03) --- every visible string goes through t()
+  const { t } = useTranslation("common");
+  // --- END AI-MODIFIED ---
   const { data: session } = useSession();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -205,7 +221,7 @@ export default function Header() {
                   LionBot
                 </span>
                 <span className="text-[10px] text-muted-foreground leading-tight font-medium">
-                  by Ari Horesh
+                  {t("brand.byline")}
                 </span>
               </div>
             </a>
@@ -217,7 +233,7 @@ export default function Header() {
             {/* Purpose: Support dropdown nav items (Guides -> How to Use / Articles) */}
             {NAV_LINKS.map((link) =>
               link.children ? (
-                <DropdownMenu key={link.label}>
+                <DropdownMenu key={link.labelKey}>
                   <DropdownMenuTrigger asChild>
                     <button
                       className={cn(
@@ -231,7 +247,7 @@ export default function Header() {
                         // --- END AI-MODIFIED ---
                       )}
                     >
-                      {link.label}
+                      {t(link.labelKey)}
                       <ChevronDown className="h-3 w-3 opacity-60" />
                     </button>
                   </DropdownMenuTrigger>
@@ -245,7 +261,7 @@ export default function Header() {
                           className="cursor-pointer gap-2.5"
                         >
                           <ChildIcon className="h-4 w-4 text-muted-foreground" />
-                          {child.label}
+                          {t(child.labelKey)}
                         </DropdownMenuItem>
                       );
                     })}
@@ -259,7 +275,7 @@ export default function Header() {
                   rel="noreferrer"
                   className="px-3 py-2 rounded-md text-sm font-medium transition-colors text-muted-foreground hover:text-foreground hover:bg-accent/50 inline-flex items-center gap-1"
                 >
-                  {link.label}
+                  {t(link.labelKey)}
                   <ExternalLink className="h-3 w-3 opacity-50" />
                 </a>
               ) : (
@@ -272,7 +288,7 @@ export default function Header() {
                         : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
                     )}
                   >
-                    {link.label}
+                    {t(link.labelKey)}
                     {/* --- AI-MODIFIED (2026-06-02) --- */}
                     {link.badges?.map((b) => <NavBadge key={b} kind={b} />)}
                     {/* --- END AI-MODIFIED --- */}
@@ -293,7 +309,7 @@ export default function Header() {
                 )}
               >
                 <Diamond className="h-3.5 w-3.5" />
-                Premium
+                {t("nav.premium")}
               </a>
             </Link>
 
@@ -307,7 +323,7 @@ export default function Header() {
               className="ml-0.5 px-4 py-2 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors inline-flex items-center gap-2 shadow-sm shadow-primary/20"
             >
               <Bot className="h-4 w-4" />
-              Invite Bot
+              {t("nav.inviteBot")}
             </a>
 
             {session && (
@@ -321,13 +337,17 @@ export default function Header() {
                   )}
                 >
                   <LayoutDashboard className="h-3.5 w-3.5" />
-                  Dashboard
+                  {t("nav.dashboard")}
                 </a>
               </Link>
             )}
           </nav>
 
           <div className="flex items-center gap-3">
+            {/* --- AI-MODIFIED (2026-11-03) --- */}
+            {/* Purpose: language picker, always visible in the header bar (all screen sizes) */}
+            <LanguagePicker variant="compact" align="end" />
+            {/* --- END AI-MODIFIED --- */}
             {/* Desktop auth — Radix DropdownMenu */}
             <div className="hidden lg:block">
               {session ? (
@@ -335,12 +355,12 @@ export default function Header() {
                   <DropdownMenuTrigger asChild>
                     {/* --- AI-MODIFIED (2026-03-24) --- */}
                     {/* Purpose: Added aria-label for screen reader accessibility */}
-                    <button aria-label="User menu" className="flex items-center gap-2 rounded-full hover:ring-2 hover:ring-primary/30 transition-all outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
+                    <button aria-label={t("nav.userMenu")} className="flex items-center gap-2 rounded-full hover:ring-2 hover:ring-primary/30 transition-all outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
                     {/* --- END AI-MODIFIED --- */}
                       {session.user?.image ? (
                         <img
                           src={session.user.image}
-                          alt="Avatar"
+                          alt={t("nav.avatarAlt")}
                           className="h-8 w-8 rounded-full"
                         />
                       ) : (
@@ -362,10 +382,10 @@ export default function Header() {
                         )}
                         <div className="min-w-0">
                           <p className="text-sm font-medium truncate">
-                            {session.user?.name || "User"}
+                            {session.user?.name || t("nav.userFallback")}
                           </p>
                           <p className="text-xs text-muted-foreground">
-                            Signed in
+                            {t("nav.signedIn")}
                           </p>
                         </div>
                       </div>
@@ -376,14 +396,14 @@ export default function Header() {
                       className="cursor-pointer gap-3"
                     >
                       <LayoutDashboard className="h-4 w-4 text-muted-foreground" />
-                      Dashboard
+                      {t("nav.dashboard")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onSelect={() => router.push("/dashboard/profile")}
                       className="cursor-pointer gap-3"
                     >
                       <User className="h-4 w-4 text-muted-foreground" />
-                      Profile
+                      {t("nav.profile")}
                     </DropdownMenuItem>
                     {/* --- AI-MODIFIED (2026-06-06) --- */}
                     {/* Anki addon entry HIDDEN from the user menu pre-launch (Ari). */}
@@ -395,13 +415,18 @@ export default function Header() {
                       >
                         <Download className="h-4 w-4 text-muted-foreground" />
                         <span className="flex items-center">
-                          Anki Addon
+                          {t("nav.ankiAddon")}
                           <NavBadge kind="NEW" />
                           <NavBadge kind="BETA" />
                         </span>
                       </DropdownMenuItem>
                     )}
                     {/* --- END AI-MODIFIED --- */}
+                    {/* --- AI-REPLACED (2026-11-03) ---
+                        Reason: this was a disabled "Language EN" placeholder.
+                        What the new code does better: the real language picker
+                        now sits in the header bar, visible on every screen size.
+                        --- Original code (commented out for rollback) ---
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       className="justify-between text-muted-foreground"
@@ -413,13 +438,15 @@ export default function Header() {
                       </span>
                       <span className="text-xs">EN</span>
                     </DropdownMenuItem>
+                        --- End original code --- */}
+                    {/* --- END AI-REPLACED --- */}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       onSelect={() => signOut()}
                       className="cursor-pointer gap-3 text-destructive focus:text-destructive"
                     >
                       <LogOut className="h-4 w-4" />
-                      Log out
+                      {t("nav.logOut")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -429,7 +456,7 @@ export default function Header() {
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium border border-border text-foreground hover:bg-accent transition-colors"
                 >
                   <LogIn className="h-4 w-4" />
-                  Sign In
+                  {t("nav.signIn")}
                 </button>
               )}
             </div>
@@ -440,7 +467,7 @@ export default function Header() {
                 <SheetTrigger asChild>
                   <button
                     className="lg:hidden p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-                    aria-label="Open menu"
+                    aria-label={t("nav.openMenu")}
                   >
                     <Menu className="h-5 w-5" />
                   </button>
@@ -458,7 +485,7 @@ export default function Header() {
                   </SheetHeader>
                   <nav className="flex flex-col px-4 pb-6">
                     <p className="px-3 mb-1 mt-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60">
-                      Navigate
+                      {t("nav.navigate")}
                     </p>
                     {/* --- AI-MODIFIED (2026-04-05) --- */}
                     {/* Purpose: Handle dropdown nav items in mobile menu (render children inline) */}
@@ -466,9 +493,9 @@ export default function Header() {
                       const Icon = link.icon;
                       if (link.children) {
                         return (
-                          <React.Fragment key={link.label}>
+                          <React.Fragment key={link.labelKey}>
                             <p className="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60">
-                              {link.label}
+                              {t(link.labelKey)}
                             </p>
                             {link.children.map((child) => {
                               const ChildIcon = child.icon;
@@ -484,7 +511,7 @@ export default function Header() {
                                     onClick={() => setMobileOpen(false)}
                                   >
                                     <ChildIcon className="h-4 w-4 opacity-70" />
-                                    {child.label}
+                                    {t(child.labelKey)}
                                   </a>
                                 </Link>
                               );
@@ -502,7 +529,7 @@ export default function Header() {
                           onClick={() => setMobileOpen(false)}
                         >
                           <Icon className="h-4 w-4 opacity-70" />
-                          {link.label}
+                          {t(link.labelKey)}
                           <ExternalLink className="h-3 w-3 opacity-50 ml-auto" />
                         </a>
                       ) : (
@@ -517,7 +544,7 @@ export default function Header() {
                             onClick={() => setMobileOpen(false)}
                           >
                             <Icon className="h-4 w-4 opacity-70" />
-                            {link.label}
+                            {t(link.labelKey)}
                             {/* --- AI-MODIFIED (2026-06-02) --- */}
                             {link.badges?.map((b) => <NavBadge key={b} kind={b} />)}
                             {/* --- END AI-MODIFIED --- */}
@@ -537,14 +564,14 @@ export default function Header() {
                         onClick={() => setMobileOpen(false)}
                       >
                         <Diamond className="h-4 w-4" />
-                        Premium
+                        {t("nav.premium")}
                       </a>
                     </Link>
 
                     <div className="my-3 border-t border-border" />
 
                     <p className="px-3 mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60">
-                      Quick Actions
+                      {t("nav.quickActions")}
                     </p>
                     <a
                       href={INVITE_URL}
@@ -554,7 +581,7 @@ export default function Header() {
                       onClick={() => setMobileOpen(false)}
                     >
                       <Bot className="h-4 w-4" />
-                      Invite Bot
+                      {t("nav.inviteBot")}
                       <ExternalLink className="h-3 w-3 opacity-50 ml-auto" />
                     </a>
 
@@ -565,7 +592,7 @@ export default function Header() {
                           onClick={() => setMobileOpen(false)}
                         >
                           <LayoutDashboard className="h-4 w-4" />
-                          Dashboard
+                          {t("nav.dashboard")}
                         </a>
                       </Link>
                     )}
@@ -587,7 +614,7 @@ export default function Header() {
                               {session.user?.name}
                             </p>
                             <p className="text-xs text-muted-foreground">
-                              Signed in
+                              {t("nav.signedIn")}
                             </p>
                           </div>
                         </div>
@@ -599,7 +626,7 @@ export default function Header() {
                           className="flex items-center gap-3 px-3 py-3 rounded-md text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors w-full"
                         >
                           <LogOut className="h-4 w-4" />
-                          Sign Out
+                          {t("nav.signOut")}
                         </button>
                       </>
                     ) : (
@@ -611,7 +638,7 @@ export default function Header() {
                         className="flex items-center justify-center gap-2 mx-1 mt-2 px-4 py-3 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                       >
                         <LogIn className="h-4 w-4" />
-                        Sign In with Discord
+                        {t("nav.signInDiscord")}
                       </button>
                     )}
                   </nav>

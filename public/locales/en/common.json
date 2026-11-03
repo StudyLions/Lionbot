@@ -9,11 +9,46 @@
     "signIn": "Sign In",
     "signInDiscord": "Sign In with Discord",
     "signOut": "Sign Out",
-    "menu": "Menu"
+    "menu": "Menu",
+    "servers": "Servers",
+    "guides": "Guides",
+    "howToUse": "How to Use",
+    "articles": "Articles",
+    "features": "Features",
+    "updates": "Updates",
+    "support": "Support",
+    "premium": "Premium",
+    "profile": "Profile",
+    "ankiAddon": "Anki Addon",
+    "userMenu": "User menu",
+    "avatarAlt": "Avatar",
+    "userFallback": "User",
+    "signedIn": "Signed in",
+    "logOut": "Log out",
+    "openMenu": "Open menu",
+    "navigate": "Navigate",
+    "quickActions": "Quick Actions",
+    "badgeNew": "NEW",
+    "badgeBeta": "BETA"
+  },
+  "brand": {
+    "byline": "by Ari Horesh"
+  },
+  "language": {
+    "label": "Language",
+    "choose": "Choose your language"
   },
   "banner": {
     "message": "We are expanding!",
     "detail": "LionBot now works for every kind of Discord community!"
+  },
+  "fundraiser": {
+    "ariaLabel": "Support the LionBot fundraiser",
+    "title": "Help keep Leo online.",
+    "detail": "Help fund Leo's new server.",
+    "cta": "Support Leo",
+    "ctaSr": "on GoFundMe (opens in a new tab)",
+    "dismiss": "Dismiss fundraiser banner"
   },
   "footer": {
     "description": "An open-source productivity bot for Discord communities. Activity tracking, economy, leaderboards, and so much more.",
@@ -26,6 +61,8 @@
     "skins": "Skins",
     "dashboard": "Dashboard",
     "tutorials": "Tutorials",
+    "updates": "Updates",
+    "stats": "Stats for Nerds",
     "sourceCode": "Source Code",
     "discordServer": "Discord Server",
     "support": "Support",
@@ -34,7 +71,8 @@
     "refund": "Refund Policy",
     "contact": "Contact",
     "copyright": "© {{year}} LionBot. All rights reserved.",
-    "madeBy": "Made with love by Ari Horesh"
+    "madeBy": "Made with love by Ari Horesh",
+    "founded": "Founded by Ari Horesh · Pavia, Italy · P.IVA IT02865360180"
   },
   "cta": {
     "addToDiscord": "Add to Discord",

@@ -3,6 +3,12 @@
 import React from "react";
 import Link from "next/link";
 import { Github } from "lucide-react";
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: every visible string through t() (public/locales/en/common.json);
+// link labels below are translation keys. Adds the language picker.
+import { useTranslation } from "next-i18next";
+import LanguagePicker from "@/components/i18n/LanguagePicker";
+// --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-15) ---
 // Purpose: updated to permanent Discord invite with server name
@@ -17,37 +23,43 @@ const GITHUB_URL = "https://github.com/StudyLions/StudyLion/";
 // --- End original code ---
 const BOT_INVITE =
   "https://discord.com/oauth2/authorize?client_id=889078613817831495&permissions=1376674495606&scope=bot+applications.commands";
+// --- AI-MODIFIED (2026-11-03) --- label -> translation key
 const productLinks = [
-  { label: "Home", href: "/" },
-  { label: "Features", href: "/features" },
-  { label: "Donate", href: "/donate" },
-  { label: "Skins", href: "/skins" },
-  { label: "Dashboard", href: "/dashboard" },
-  { label: "Invite Bot", href: BOT_INVITE, external: true },
+  { label: "footer.home", href: "/" },
+  { label: "footer.features", href: "/features" },
+  { label: "footer.donate", href: "/donate" },
+  { label: "footer.skins", href: "/skins" },
+  { label: "footer.dashboard", href: "/dashboard" },
+  { label: "nav.inviteBot", href: BOT_INVITE, external: true },
 ];
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-19) ---
 // Purpose: Added Stats link to resources
 // --- AI-MODIFIED (2026-04-05) ---
 // Purpose: Added Updates link to footer resources
+// --- AI-MODIFIED (2026-11-03) --- label -> translation key
 const resourceLinks = [
-  { label: "Tutorials", href: "/tutorials" },
-  { label: "Updates", href: "/timeline" },
-  { label: "Stats for Nerds", href: "/stats" },
-  { label: "Support", href: DISCORD_INVITE, external: true },
-  { label: "Source Code", href: GITHUB_URL, external: true },
-  { label: "Contact", href: "mailto:contact@arihoresh.com" },
+  { label: "footer.tutorials", href: "/tutorials" },
+  { label: "footer.updates", href: "/timeline" },
+  { label: "footer.stats", href: "/stats" },
+  { label: "footer.support", href: DISCORD_INVITE, external: true },
+  { label: "footer.sourceCode", href: GITHUB_URL, external: true },
+  { label: "footer.contact", href: "mailto:contact@arihoresh.com" },
 ];
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
+// --- AI-MODIFIED (2026-11-03) --- label -> translation key
 const legalLinks = [
-  { label: "Terms & Conditions", href: "/terms-and-conditions" },
-  { label: "Privacy Policy", href: "/privacy-policy" },
-  { label: "Refund Policy", href: "/terms-and-conditions" },
+  { label: "footer.terms", href: "/terms-and-conditions" },
+  { label: "footer.privacy", href: "/privacy-policy" },
+  { label: "footer.refund", href: "/terms-and-conditions" },
 ];
+// --- END AI-MODIFIED ---
 
 function FooterLinkGroup({
   title,
@@ -56,6 +68,9 @@ function FooterLinkGroup({
   title: string;
   links: { label: string; href: string; external?: boolean }[];
 }) {
+  // --- AI-MODIFIED (2026-11-03) --- labels are translation keys
+  const { t } = useTranslation("common");
+  // --- END AI-MODIFIED ---
   return (
     <div>
       <h3 className="text-sm font-semibold text-foreground mb-4">{title}</h3>
@@ -69,12 +84,12 @@ function FooterLinkGroup({
                 rel={link.external ? "noreferrer" : undefined}
                 className="text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
-                {link.label}
+                {t(link.label)}
               </a>
             ) : (
               <Link href={link.href}>
                 <a className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                  {link.label}
+                  {t(link.label)}
                 </a>
               </Link>
             )}
@@ -86,6 +101,9 @@ function FooterLinkGroup({
 }
 
 export default function Footer() {
+  // --- AI-MODIFIED (2026-11-03) ---
+  const { t } = useTranslation("common");
+  // --- END AI-MODIFIED ---
   return (
     <footer className="border-t border-border bg-card">
       <div className="max-w-6xl mx-auto px-4 py-12 lg:px-6">
@@ -104,14 +122,13 @@ export default function Footer() {
                     LionBot
                   </span>
                   <span className="text-[10px] text-muted-foreground leading-tight font-medium">
-                    by Ari Horesh
+                    {t("brand.byline")}
                   </span>
                 </div>
               </a>
             </Link>
             <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-              An open-source productivity bot for Discord communities. Activity
-              tracking, economy, leaderboards, and so much more.
+              {t("footer.description")}
             </p>
             <div className="flex items-center gap-3 mt-4">
               <a
@@ -135,11 +152,17 @@ export default function Footer() {
                 <Github className="h-5 w-5" />
               </a>
             </div>
+            {/* --- AI-MODIFIED (2026-11-03) --- */}
+            {/* Purpose: second, labelled place to change the language */}
+            <div className="mt-4">
+              <LanguagePicker variant="full" align="start" />
+            </div>
+            {/* --- END AI-MODIFIED --- */}
           </div>
 
-          <FooterLinkGroup title="Product" links={productLinks} />
-          <FooterLinkGroup title="Resources" links={resourceLinks} />
-          <FooterLinkGroup title="Legal" links={legalLinks} />
+          <FooterLinkGroup title={t("footer.product")} links={productLinks} />
+          <FooterLinkGroup title={t("footer.resources")} links={resourceLinks} />
+          <FooterLinkGroup title={t("footer.legal")} links={legalLinks} />
         </div>
 
         {/* --- AI-MODIFIED (2026-03-25) --- */}
@@ -147,10 +170,10 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="mt-12 pt-6 border-t border-border flex flex-col items-center gap-2 text-center">
           <p className="text-xs text-muted-foreground">
-            &copy; {new Date().getFullYear()} LionBot. All rights reserved.
+            {t("footer.copyright", { year: new Date().getFullYear() })}
           </p>
           <p className="text-xs text-muted-foreground">
-            Founded by Ari Horesh &middot; Pavia, Italy &middot; P.IVA IT02865360180
+            {t("footer.founded")}
           </p>
         </div>
         {/* --- END AI-MODIFIED --- */}

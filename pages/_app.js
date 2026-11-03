@@ -32,6 +32,16 @@ import defaultSEO from "next-seo.config";
 // Purpose: Multi-theme support via next-themes
 import { ThemeProvider } from "next-themes";
 // --- END AI-MODIFIED ---
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: every language Leo speaks. LocaleHead loads per-language fonts and
+//          keeps <html lang/dir> right; DirectionProvider makes Radix menus,
+//          tabs, sliders and scroll areas follow right-to-left; LeoLanguageSync
+//          uses a signed-in member's Leo language when they never picked one.
+import { DirectionProvider } from "@radix-ui/react-direction";
+import LocaleHead from "@/components/i18n/LocaleHead";
+import LeoLanguageSync from "@/components/i18n/LeoLanguageSync";
+import { getLocaleDir } from "@/lib/i18n/locales";
+// --- END AI-MODIFIED ---
 
 import "public/styles/styles.scss";
 // --- END AI-MODIFIED ---
@@ -136,6 +146,12 @@ function App({ Component, pageProps }) {
         disableTransitionOnChange={false}
       >
       {/* --- END AI-MODIFIED --- */}
+      {/* --- AI-MODIFIED (2026-11-03) --- */}
+      {/* Purpose: per-language fonts, html lang/dir, RTL for Radix, Leo language */}
+      <LocaleHead />
+      <LeoLanguageSync />
+      <DirectionProvider dir={getLocaleDir(router.locale)}>
+      {/* --- END AI-MODIFIED --- */}
       {/* --- AI-MODIFIED (2026-03-20) --- */}
       {/* Purpose: Global 8-bit UI sound system wrapping all pages */}
       <SoundProvider>
@@ -164,6 +180,9 @@ function App({ Component, pageProps }) {
         />
         {/* --- END AI-MODIFIED --- */}
       </SoundProvider>
+      {/* --- END AI-MODIFIED --- */}
+      {/* --- AI-MODIFIED (2026-11-03) --- closes DirectionProvider */}
+      </DirectionProvider>
       {/* --- END AI-MODIFIED --- */}
       </ThemeProvider>
     </SessionProvider>

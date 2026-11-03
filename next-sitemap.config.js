@@ -47,6 +47,19 @@ const path = require("path");
 const SITEMAP_INCLUDES_SERVERS = false;
 // --- END AI-MODIFIED ---
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: the site now has every language Leo speaks (31 locales). Pages in
+// the new languages are English until the translation pipeline fills them, so
+// listing them would hand search engines 25 more copies of the same English
+// pages. Only the five locales the sitemap already had stay listed. Add a
+// locale here once its pages are translated.
+const { LOCALE_CODES, DEFAULT_LOCALE } = require("./lib/i18n/locales");
+const SITEMAP_LOCALES = new Set(["pt-BR", "he", "tr", "es", "fr"]);
+const LOCALE_PREFIX = new RegExp(
+  `^/(${LOCALE_CODES.filter((c) => c !== DEFAULT_LOCALE).join("|")})(?=/|$)`
+);
+// --- END AI-MODIFIED ---
+
 function getGuideSlugs() {
   const dir = path.join(process.cwd(), "content", "guides");
   if (!fs.existsSync(dir)) return [];
@@ -63,7 +76,13 @@ module.exports = {
   robotsTxtOptions: {
     policies: [
       { userAgent: "*", allow: "/" },
-      { userAgent: "*", disallow: ["/api/", "/dashboard/", "/pet/"] },
+      // --- AI-MODIFIED (2026-11-03) ---
+      // Purpose: also keep the language-prefixed copies (/de/dashboard/...) out.
+      // --- Original code (commented out for rollback) ---
+      // { userAgent: "*", disallow: ["/api/", "/dashboard/", "/pet/"] },
+      // --- End original code ---
+      { userAgent: "*", disallow: ["/api/", "/dashboard/", "/pet/", "/*/dashboard/", "/*/pet/"] },
+      // --- END AI-MODIFIED ---
     ],
   },
   exclude: [
@@ -91,7 +110,19 @@ module.exports = {
     // Purpose: Apply the private-route exclusion to localized paths too.
     if (/^\/(?:[a-z]{2}(?:-[A-Za-z]{2})?\/)?(?:preview|campaign-unsubscribe|unsubscribe)(?:\/|$)/.test(urlPath)) return null;
     // --- END AI-MODIFIED ---
-    if (urlPath.match(/^\/(pt-BR|he|tr|es|fr)\/(404|coming-soon|embed)/)) return null;
+    // --- AI-REPLACED (2026-11-03) ---
+    // Reason: the hard-coded list missed the 25 new locales.
+    // What the new code does better: covers every locale, and drops locales
+    // that are not translated yet (see SITEMAP_LOCALES above).
+    // --- Original code (commented out for rollback) ---
+    // if (urlPath.match(/^\/(pt-BR|he|tr|es|fr)\/(404|coming-soon|embed)/)) return null;
+    // --- End original code ---
+    const localeMatch = urlPath.match(LOCALE_PREFIX);
+    if (localeMatch) {
+      if (!SITEMAP_LOCALES.has(localeMatch[1])) return null;
+      if (/^\/[^/]+\/(404|coming-soon|embed)/.test(urlPath)) return null;
+    }
+    // --- END AI-REPLACED ---
 
     if (
       urlPath.startsWith("/dashboard") ||

@@ -273,6 +273,49 @@ body {
 }
 // --- END AI-MODIFIED ---
 
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: every language Leo speaks renders properly.
+// 1. Script fonts. Rubik (the site font) has no Greek, Devanagari, Japanese,
+//    Korean, Thai or Chinese letters. These variables slot the right Noto font
+//    into the Tailwind font-sans stack (tailwind.config.js). The font file
+//    itself loads only on pages in that language (components/i18n/LocaleHead.tsx);
+//    keep these names in sync with `font` in lib/i18n/locales.js.
+html:lang(el) { --font-locale: "Noto Sans"; }
+html:lang(hi) { --font-locale: "Noto Sans Devanagari"; }
+html:lang(ja) { --font-locale: "Noto Sans JP"; }
+html:lang(ko) { --font-locale: "Noto Sans KR"; }
+html:lang(th) { --font-locale: "Noto Sans Thai"; }
+html:lang(zh-CN) { --font-locale: "Noto Sans SC"; }
+html:lang(zh-TW) { --font-locale: "Noto Sans TC"; }
+// Rubik has some Vietnamese letters but not all. Noto Sans goes first so a
+// word never mixes two fonts.
+html:lang(vi) { --font-locale-first: "Noto Sans"; }
+
+// 2. Tall scripts. Thai and Hindi put marks above and below letters (and
+//    Vietnamese stacks accents). The site-wide line-height: 1 squeezes them,
+//    and one-line ellipsis boxes (.truncate) cut them off. Give lines room and
+//    clip sideways only, where the browser supports it.
+html:lang(th) body,
+html:lang(hi) body {
+  line-height: 1.5;
+}
+@supports (overflow: clip) {
+  html:lang(th) .truncate,
+  html:lang(hi) .truncate,
+  html:lang(vi) .truncate {
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+}
+
+// 3. Long words (German, Finnish, Hungarian, Dutch...) wrap instead of
+//    spilling out of nav items, buttons and table cells. English is unchanged.
+html:not(:lang(en)) body {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+// --- END AI-MODIFIED ---
+
 ol, ul {
   list-style: none;
 }

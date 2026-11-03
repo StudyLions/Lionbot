@@ -35,6 +35,11 @@ import { useUISound } from "@/lib/SoundContext"
 // Purpose: Theme selector in sidebar
 import ThemeSelector from "@/components/dashboard/ThemeSelector"
 // --- END AI-MODIFIED ---
+// --- AI-MODIFIED (2026-11-03) ---
+// Purpose: every visible string through t() (public/locales/en/dashboard.json,
+// "sidebar"). Section titles and item labels below are translation keys.
+import { useTranslation } from "next-i18next"
+// --- END AI-MODIFIED ---
 // --- END AI-MODIFIED ---
 
 interface NavItem {
@@ -50,84 +55,89 @@ interface NavSection {
 
 // --- AI-MODIFIED (2026-03-14) ---
 // Purpose: removed Servers from sections -- it now has its own prominent slot
+// --- AI-MODIFIED (2026-11-03) --- title/label values are translation keys (dashboard.json)
 const sections: NavSection[] = [
   {
-    title: "Dashboard",
+    title: "sidebar.sections.dashboard",
     items: [
-      { href: "/dashboard", label: "Overview", icon: <BarChart3 size={16} /> },
+      { href: "/dashboard", label: "sidebar.overview", icon: <BarChart3 size={16} /> },
     ],
   },
 // --- END AI-MODIFIED ---
   // --- AI-MODIFIED (2026-03-22) ---
   // Purpose: Add Rooms nav item to Activity section
   {
-    title: "Activity",
+    title: "sidebar.sections.activity",
     items: [
-      { href: "/dashboard/tasks", label: "Tasks", icon: <CheckSquare size={16} /> },
+      { href: "/dashboard/tasks", label: "sidebar.tasks", icon: <CheckSquare size={16} /> },
       // --- AI-MODIFIED (2026-03-31) ---
       // Purpose: Shared kanban boards nav item
-      { href: "/dashboard/boards", label: "Boards", icon: <KanbanSquare size={16} /> },
+      { href: "/dashboard/boards", label: "sidebar.boards", icon: <KanbanSquare size={16} /> },
       // --- END AI-MODIFIED ---
-      { href: "/dashboard/history", label: "History", icon: <History size={16} /> },
-      { href: "/dashboard/goals", label: "Goals", icon: <Target size={16} /> },
-      { href: "/dashboard/reminders", label: "Reminders", icon: <Bell size={16} /> },
-      { href: "/dashboard/rooms", label: "Rooms", icon: <DoorOpen size={16} /> },
+      { href: "/dashboard/history", label: "sidebar.history", icon: <History size={16} /> },
+      { href: "/dashboard/goals", label: "sidebar.goals", icon: <Target size={16} /> },
+      { href: "/dashboard/reminders", label: "sidebar.reminders", icon: <Bell size={16} /> },
+      { href: "/dashboard/rooms", label: "sidebar.rooms", icon: <DoorOpen size={16} /> },
       // --- AI-MODIFIED (2026-03-23) ---
       // Purpose: Voice Time Editor member page link
-      { href: "/dashboard/voice-editor", label: "Voice Time Editor", icon: <Clock size={16} /> },
+      { href: "/dashboard/voice-editor", label: "sidebar.voiceEditor", icon: <Clock size={16} /> },
       // --- END AI-MODIFIED ---
       // --- AI-MODIFIED (2026-04-04) ---
       // Purpose: Scheduled Sessions member page link
-      { href: "/dashboard/scheduled-sessions", label: "Schedule", icon: <CalendarCheck size={16} /> },
+      { href: "/dashboard/scheduled-sessions", label: "sidebar.schedule", icon: <CalendarCheck size={16} /> },
       // --- END AI-MODIFIED ---
     ],
   },
   // --- END AI-MODIFIED ---
   {
-    title: "Collection",
+    title: "sidebar.sections.collection",
     items: [
-      { href: "/dashboard/gems", label: "LionGems", icon: <Gem size={16} /> },
-      { href: "/dashboard/leaderboard", label: "Leaderboard", icon: <Trophy size={16} /> },
+      { href: "/dashboard/gems", label: "sidebar.gems", icon: <Gem size={16} /> },
+      { href: "/dashboard/leaderboard", label: "sidebar.leaderboard", icon: <Trophy size={16} /> },
     ],
   },
   {
-    title: "Account",
+    title: "sidebar.sections.account",
     items: [
-      { href: "/dashboard/profile", label: "Profile", icon: <User size={16} /> },
+      { href: "/dashboard/profile", label: "sidebar.profile", icon: <User size={16} /> },
       // --- AI-MODIFIED (2026-03-23) ---
       // Purpose: Subscriptions management page link
-      { href: "/dashboard/subscriptions", label: "Subscriptions", icon: <Crown size={16} /> },
+      { href: "/dashboard/subscriptions", label: "sidebar.subscriptions", icon: <Crown size={16} /> },
       // --- END AI-MODIFIED ---
       // --- AI-MODIFIED (2026-05-15) ---
       // Purpose: Gifts hub -- premium subscriptions you've sent + received.
-      { href: "/dashboard/gifts", label: "Gifts", icon: <Gift size={16} /> },
+      { href: "/dashboard/gifts", label: "sidebar.gifts", icon: <Gift size={16} /> },
       // --- END AI-MODIFIED ---
       // --- AI-MODIFIED (2026-05-21) ---
       // Purpose: Manage paired "LionGotchi for Anki" addon devices.
-      { href: "/dashboard/anki", label: "Anki Devices", icon: <Laptop size={16} /> },
+      { href: "/dashboard/anki", label: "sidebar.ankiDevices", icon: <Laptop size={16} /> },
       // --- END AI-MODIFIED ---
       // --- AI-MODIFIED (2026-04-23) ---
       // Purpose: Dedicated settings page (sound, theme, future prefs)
-      { href: "/dashboard/settings", label: "Settings", icon: <Settings size={16} /> },
+      { href: "/dashboard/settings", label: "sidebar.settings", icon: <Settings size={16} /> },
       // --- END AI-MODIFIED ---
       // --- AI-MODIFIED (2026-04-07) ---
       // Purpose: GDPR privacy dashboard link
-      { href: "/dashboard/privacy", label: "Privacy", icon: <Shield size={16} /> },
+      { href: "/dashboard/privacy", label: "sidebar.privacy", icon: <Shield size={16} /> },
       // --- END AI-MODIFIED ---
     ],
   },
   // --- AI-MODIFIED (2026-03-14) ---
   // Purpose: Add Tutorials link to dashboard sidebar
   {
-    title: "Help",
+    title: "sidebar.sections.help",
     items: [
-      { href: "/tutorials", label: "Tutorials", icon: <BookOpen size={16} /> },
+      { href: "/tutorials", label: "sidebar.tutorials", icon: <BookOpen size={16} /> },
     ],
   },
   // --- END AI-MODIFIED ---
 ]
+// --- END AI-MODIFIED ---
 
 function NavItemLink({ item, isActive, onClick }: { item: NavItem; isActive: boolean; onClick?: () => void }) {
+  // --- AI-MODIFIED (2026-11-03) --- item.label is a translation key
+  const { t } = useTranslation("dashboard")
+  // --- END AI-MODIFIED ---
   // --- AI-MODIFIED (2026-04-25) ---
   // Purpose: Premium polish -- focus-visible ring on nav link, smoother active
   // transition, subtle left-edge accent bar on the active item for stronger
@@ -148,7 +158,7 @@ function NavItemLink({ item, isActive, onClick }: { item: NavItem; isActive: boo
           <span aria-hidden="true" className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-0.5 rounded-r bg-primary" />
         )}
         <span className={cn("flex-shrink-0", isActive ? "opacity-100" : "opacity-70")}>{item.icon}</span>
-        {item.label}
+        {t(item.label)}
       </span>
     </Link>
   )
@@ -156,6 +166,9 @@ function NavItemLink({ item, isActive, onClick }: { item: NavItem; isActive: boo
 }
 
 function NavContent({ onNavigate }: { onNavigate?: () => void }) {
+  // --- AI-MODIFIED (2026-11-03) ---
+  const { t } = useTranslation("dashboard")
+  // --- END AI-MODIFIED ---
   const router = useRouter()
   const { data: session } = useSession()
   // --- AI-MODIFIED (2026-09-10) ---
@@ -233,7 +246,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
     <div className="flex flex-col h-full">
       {/* --- AI-MODIFIED (2026-09-10) --- */}
       {/* Purpose: Keep the owner-only email tool discoverable. */}
-      {isCampaignOwner && <div className="px-3 pt-3"><NavItemLink item={{ href: "/dashboard/email-campaigns", label: "Community letters", icon: <Bell size={16} /> }} isActive={router.pathname === "/dashboard/email-campaigns"} onClick={onNavigate} /></div>}
+      {isCampaignOwner && <div className="px-3 pt-3"><NavItemLink item={{ href: "/dashboard/email-campaigns", label: "sidebar.communityLetters", icon: <Bell size={16} /> }} isActive={router.pathname === "/dashboard/email-campaigns"} onClick={onNavigate} /></div>}
       {/* --- END AI-MODIFIED --- */}
       {session?.user && (
         // --- AI-MODIFIED (2026-04-25) ---
@@ -243,7 +256,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
           {session.user.image && (
             <img
               src={session.user.image}
-              alt={session.user.name ? `${session.user.name}'s avatar` : "User avatar"}
+              alt={session.user.name ? t("sidebar.avatarAlt", { name: session.user.name }) : t("sidebar.avatarAltNoName")}
               className="w-8 h-8 rounded-full ring-2 ring-border"
             />
           )}
@@ -251,7 +264,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
             <p className="text-sm font-medium text-foreground truncate">
               {session.user.name}
             </p>
-            <p className="text-xs text-muted-foreground">Dashboard</p>
+            <p className="text-xs text-muted-foreground">{t("sidebar.dashboardCaption")}</p>
           </div>
         </div>
         // --- END AI-MODIFIED ---
@@ -263,7 +276,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
           <a className="flex items-center gap-2 px-4 py-2 mx-3 mb-1 rounded-md bg-amber-500/10 text-amber-400 hover:bg-amber-500/15 transition-colors text-sm">
             <Gem size={14} />
             <span className="font-medium">{gemsData.gemBalance.toLocaleString()}</span>
-            <span className="text-amber-400/60 text-xs">gems</span>
+            <span className="text-amber-400/60 text-xs">{t("sidebar.gemsUnit")}</span>
           </a>
         </Link>
       )}
@@ -304,8 +317,8 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
               <div className="min-w-0 flex-1">
                 <span className="block font-medium leading-tight">
                   {isInPrivateRoom
-                    ? (liveData!.privateRoom!.name || "Private Room")
-                    : "Live Session"
+                    ? (liveData!.privateRoom!.name || t("sidebar.privateRoom"))
+                    : t("sidebar.liveSession")
                   }
                 </span>
                 <span className={cn(
@@ -320,13 +333,13 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
                       {navElapsed && " · "}
                       <Coins size={9} className="inline mb-px" />{" "}
                       {liveData!.privateRoom!.coinBalance.toLocaleString()}
-                      <span className="opacity-60"> ({liveData!.privateRoom!.daysRemaining}d)</span>
+                      <span className="opacity-60"> ({t("sidebar.daysShort", { count: liveData!.privateRoom!.daysRemaining })})</span>
                     </>
                   )}
                   {navStage && navRemaining !== null && (
                     <>
                       {(navElapsed || isInPrivateRoom) && " · "}
-                      {navStage === "focus" ? "Focus" : "Break"}{" "}
+                      {navStage === "focus" ? t("sidebar.focus") : t("sidebar.break")}{" "}
                       {Math.floor(navRemaining / 60)}:{String(navRemaining % 60).padStart(2, "0")}
                     </>
                   )}
@@ -355,9 +368,9 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
               <Server size={18} />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="block font-semibold leading-tight">My Servers</span>
+              <span className="block font-semibold leading-tight">{t("sidebar.myServers")}</span>
               <span className="block text-[10px] text-indigo-200/70 font-normal leading-tight">
-                Manage &amp; configure
+                {t("sidebar.myServersCaption")}
               </span>
             </div>
             <ChevronRight size={16} className="flex-shrink-0 opacity-60" />
@@ -384,7 +397,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
             <div className="min-w-0 flex-1">
               <span className="block font-semibold leading-tight">LionGotchi</span>
               <span className="block text-[10px] text-amber-200/70 font-normal leading-tight">
-                Your pet
+                {t("sidebar.petCaption")}
               </span>
             </div>
             <ChevronRight size={16} className="flex-shrink-0 opacity-60" />
@@ -411,7 +424,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
             >
               <Crown size={16} className="flex-shrink-0" />
               <span className="font-medium">LionHeart</span>
-              <span className="ml-auto text-[10px] opacity-60">Supporter</span>
+              <span className="ml-auto text-[10px] opacity-60">{t("sidebar.supporter")}</span>
             </span>
           </Link>
         </div>
@@ -421,7 +434,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
         {sections.map((section) => (
           <div key={section.title} className="mb-4">
             <p className="px-3 mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60">
-              {section.title}
+              {t(section.title)}
             </p>
             <div className="space-y-0.5">
               {section.items.map((item) => {
@@ -439,7 +452,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
                     {showRoomBadge && (
                       // --- AI-MODIFIED (2026-04-25) ---
                       // Purpose: motion-safe ping for reduced-motion users
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 flex h-2 w-2" aria-label="Rooms expiring soon">
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 flex h-2 w-2" aria-label={t("sidebar.roomsExpiring")}>
                         <span className="absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75 motion-safe:animate-ping" />
                         <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
                       </span>
@@ -475,13 +488,13 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
               ? "text-muted-foreground hover:text-foreground hover:bg-accent"
               : "text-muted-foreground/50 hover:text-muted-foreground hover:bg-accent"
           )}
-          aria-label={soundEnabled ? "Mute UI sounds" : "Enable UI sounds"}
-          title={soundEnabled ? "Mute UI sounds" : "Enable UI sounds"}
+          aria-label={soundEnabled ? t("sidebar.muteSounds") : t("sidebar.enableSounds")}
+          title={soundEnabled ? t("sidebar.muteSounds") : t("sidebar.enableSounds")}
         >
           <span className="flex-shrink-0 opacity-70">
             {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
           </span>
-          <span>{soundEnabled ? "Sounds on" : "Sounds off"}</span>
+          <span>{soundEnabled ? t("sidebar.soundsOn") : t("sidebar.soundsOff")}</span>
         </button>
         {/* --- END AI-MODIFIED --- */}
       </div>
@@ -491,12 +504,15 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export default function DashboardNav() {
+  // --- AI-MODIFIED (2026-11-03) ---
+  const { t } = useTranslation("dashboard")
+  // --- END AI-MODIFIED ---
   const [open, setOpen] = useState(false)
 
   return (
     <>
       {/* Desktop sidebar */}
-      <nav className="hidden lg:flex flex-col w-56 flex-shrink-0 sticky top-6 self-start border-r border-border/40 h-[calc(100vh-3rem)]" aria-label="Dashboard navigation">
+      <nav className="hidden lg:flex flex-col w-56 flex-shrink-0 sticky top-6 self-start border-r border-border/40 h-[calc(100vh-3rem)]" aria-label={t("sidebar.navLabel")}>
         <NavContent />
       </nav>
 
@@ -507,13 +523,13 @@ export default function DashboardNav() {
       {/* --- END AI-MODIFIED --- */}
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="outline" size="icon" className="bg-card shadow-lg">
+            <Button variant="outline" size="icon" className="bg-card shadow-lg" aria-label={t("sidebar.openNav")}>
               <Menu size={18} />
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="w-64 p-0">
             <SheetHeader className="sr-only">
-              <SheetTitle>Navigation</SheetTitle>
+              <SheetTitle>{t("sidebar.navTitle")}</SheetTitle>
             </SheetHeader>
             <NavContent onNavigate={() => setOpen(false)} />
           </SheetContent>
