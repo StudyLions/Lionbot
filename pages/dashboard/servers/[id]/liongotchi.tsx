@@ -15,7 +15,7 @@ import {
   SectionCard, SettingRow, Toggle, NumberInput, TextInput,
   ChannelSelect, RoleSelect, SaveBar, PageHeader, toast,
 } from "@/components/dashboard/ui"
-import { useDashboard, dashboardMutate } from "@/hooks/useDashboard"
+import { useDashboard, dashboardMutate, saveError, KEEP_EDITS } from "@/hooks/useDashboard"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/router"
 // --- AI-MODIFIED (2026-04-25) ---
@@ -60,7 +60,7 @@ export default function LionGotchiSettings() {
   const guildId = id as string
 
   const { data: configData, error, isLoading: loading, mutate } = useDashboard<LGConfig>(
-    id && session ? `/api/dashboard/servers/${id}/liongotchi-config` : null
+    id && session ? `/api/dashboard/servers/${id}/liongotchi-config` : null, KEEP_EDITS // AI-MODIFIED (2026-12-22)
   )
   // --- AI-MODIFIED (2026-03-24) ---
   // Purpose: Fetch server name so ServerNav shows actual name instead of "..."
@@ -186,8 +186,8 @@ export default function LionGotchiSettings() {
       setOriginal({ ...config })
       mutate()
       toast.success(`Saved ${Object.keys(changes).length} LionGotchi setting${Object.keys(changes).length !== 1 ? "s" : ""} — allow 1-2 min for changes to take effect`)
-    } catch {
-      toast.error("Failed to save. Check your permissions.")
+    } catch (err) { // AI-MODIFIED (2026-12-22): the line of the route
+      toast.error(await saveError(err, "Failed to save. Check your permissions."))
     }
     setSaving(false)
   }

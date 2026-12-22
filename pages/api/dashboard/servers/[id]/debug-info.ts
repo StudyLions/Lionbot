@@ -291,7 +291,11 @@ export default apiHandler({
         custom_skin_id: premiumGuild?.custom_skin_id || null,
         subscriptions: premiumSubs.map(sub => ({
           id: sub.id,
-          userid: sub.userid.toString(),
+          // --- AI-MODIFIED (2026-12-22) --- an anonymous gift stays anonymous
+          userid: sub.gift_is_anonymous && sub.userid.toString() !== auth.discordId
+            ? "(anonymous gift)"
+            : sub.userid.toString(),
+          // --- END AI-MODIFIED ---
           plan: sub.plan,
           status: sub.status,
           current_period_start: sub.current_period_start?.toISOString() || null,

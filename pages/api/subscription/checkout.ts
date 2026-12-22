@@ -70,6 +70,22 @@ async function findOrCreateStripeCustomer(
   return customer.id;
 }
 
+// --- AI-MODIFIED (2026-12-22) ---
+/** Does Stripe still run a LionHeart plan that this person pays for themselves? */
+async function hasOwnPlan(customer: string): Promise<boolean> {
+  const { data } = await stripe.subscriptions.list({ customer, status: "all", limit: 100 });
+  // Gifts and Server Premium say so in metadata.type; older Server Premium plans are only in our table.
+  const running = data
+    .filter((plan) => ["active", "past_due", "trialing"].includes(plan.status) && !plan.metadata?.type)
+    .map((plan) => plan.id);
+  const serverPlans = await prisma.server_premium_subscriptions.findMany({
+    where: { stripe_subscription_id: { in: running } },
+    select: { stripe_subscription_id: true },
+  });
+  return running.some((id) => !serverPlans.some((plan) => plan.stripe_subscription_id === id));
+}
+// --- END AI-MODIFIED ---
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
@@ -114,6 +130,20 @@ export default async function handler(
     // --- AI-MODIFIED (2026-03-21) ---
     // Purpose: Block checkout for CANCELLING/PAST_DUE too, preventing double subscriptions
     if (subscription?.status === "ACTIVE" || subscription?.status === "CANCELLING" || subscription?.status === "PAST_DUE") {
+      // --- AI-MODIFIED (2026-12-22) ---
+      // Purpose: a row with tier "NONE" that belongs to Server Premium is no
+      //          LionHeart plan and does not stop the member buying one.
+      //          Stripe is asked whether a plan of their own still runs.
+      const isServerPremiumRow =
+        subscription.tier === "NONE" &&
+        !!subscription.stripe_subscription_id &&
+        (await prisma.server_premium_subscriptions.findFirst({
+          where: { stripe_subscription_id: subscription.stripe_subscription_id },
+          select: { id: true },
+        })) !== null &&
+        !(await hasOwnPlan(subscription.stripe_customer_id));
+      if (!isServerPremiumRow)
+      // --- END AI-MODIFIED ---
       return res.status(409).json({
         error: "You already have an active subscription. Manage it at /donate.",
       });

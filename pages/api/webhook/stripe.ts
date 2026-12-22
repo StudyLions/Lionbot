@@ -95,6 +95,27 @@ function getTierFromSubscription(subscription: Stripe.Subscription): string {
 }
 // --- END AI-MODIFIED ---
 
+// --- AI-REPLACED (2026-12-22) ---
+// Reason: one rule for all three kinds of plans (own LionHeart, gift, Server
+//         Premium).
+// What the new code does better: "CANCELLING" is a paid plan that runs until
+//         its end. Whether it is over or its bill is open comes first.
+// --- Original code: this file at commit b9288b5 ---
+function planStatus(subscription: Stripe.Subscription) {
+  if (subscription.status === "canceled") return "CANCELLED";
+  if (subscription.status === "past_due") return "PAST_DUE";
+  if (subscription.status !== "active") return "INACTIVE";
+  return subscription.cancel_at_period_end ? "CANCELLING" : "ACTIVE";
+}
+
+const isRunning = (status?: string | null) => status === "ACTIVE" || status === "CANCELLING";
+
+/** When the Server Premium of a LionHeart++ slot ends: with the month of the plan, as we know it or as Stripe says now. */
+function slotEnd(known?: Date | null, stripeSays?: Date | null): Date | undefined {
+  return known && (!stripeSays || known > stripeSays) ? known : stripeSays ?? undefined;
+}
+// --- END AI-REPLACED ---
+
 // --- AI-MODIFIED (2026-03-22) ---
 // Purpose: Server premium subscription handlers -- create/renew/cancel server premium via Stripe
 
@@ -215,11 +236,7 @@ async function handleServerPremiumSubscriptionUpdate(subscription: Stripe.Subscr
   });
   if (!sub) return false;
 
-  const status = subscription.cancel_at_period_end ? "CANCELLING"
-    : subscription.status === "active" ? "ACTIVE"
-    : subscription.status === "past_due" ? "PAST_DUE"
-    : subscription.status === "canceled" ? "CANCELLED"
-    : "INACTIVE";
+  const status = planStatus(subscription); // AI-MODIFIED (2026-12-22)
 
   const periodStart = subscription.current_period_start
     ? new Date(subscription.current_period_start * 1000)
@@ -702,15 +719,7 @@ async function handleLionheartGiftSubscriptionUpdate(subscription: Stripe.Subscr
   });
   if (!gift) return false;
 
-  const giftStatus = subscription.cancel_at_period_end
-    ? "CANCELLING"
-    : subscription.status === "active"
-    ? "ACTIVE"
-    : subscription.status === "past_due"
-    ? "PAST_DUE"
-    : subscription.status === "canceled"
-    ? "CANCELLED"
-    : "INACTIVE";
+  const giftStatus = planStatus(subscription); // AI-MODIFIED (2026-12-22)
 
   const periodEnd = subscription.current_period_end
     ? new Date(subscription.current_period_end * 1000)
@@ -723,38 +732,68 @@ async function handleLionheartGiftSubscriptionUpdate(subscription: Stripe.Subscr
       ? "PENDING_CLAIM"
       : giftStatus;
 
+  // --- AI-MODIFIED (2026-12-22) ---
+  // Purpose: the friend has the plan that is billed. A gift nobody claimed yet
+  //          keeps the plan it was bought with (the claim compares the two).
+  const billedTier = gift.recipient_userid ? getTierFromSubscription(subscription) : "NONE";
+  const giftTier = billedTier === "NONE" ? gift.tier : billedTier;
+  // --- END AI-MODIFIED ---
+
   await prisma.lionheart_gifts.update({
     where: { id: gift.id },
     data: {
       status: nextStatus,
+      tier: giftTier, // AI-MODIFIED (2026-12-22): + tier
       current_period_end: periodEnd ?? gift.current_period_end,
       updated_at: new Date(),
     },
   });
 
   // If the gift is claimed, mirror to recipient's user_subscriptions.
-  if (gift.recipient_userid && periodEnd) {
-    const recipientStatus =
-      giftStatus === "CANCELLED"
-        ? "CANCELLED"
-        : giftStatus === "CANCELLING"
-        ? "CANCELLING"
-        : giftStatus === "PAST_DUE"
-        ? "PAST_DUE"
-        : "ACTIVE";
+  // --- AI-MODIFIED (2026-12-22) ---
+  // Purpose: the friend can have another plan by now, and then this gift does
+  //          not touch it. When that one is over, a gift that still runs is
+  //          their plan again.
+  const friend = gift.recipient_userid
+    ? await prisma.user_subscriptions.findUnique({
+        where: { userid: gift.recipient_userid },
+        select: { stripe_subscription_id: true, current_period_end: true, status: true, tier: true },
+      })
+    : null;
+  const hasOtherPlan = isRunning(friend?.status) && friend?.tier !== "NONE";
+  const isTheirPlan =
+    friend?.stripe_subscription_id === subscription.id || (isRunning(giftStatus) && !hasOtherPlan);
+  if (gift.recipient_userid && periodEnd && isTheirPlan) { // was: without isTheirPlan
+    // The plan of the friend has the status of the gift
+    const recipientStatus = giftStatus;
+    // --- END AI-MODIFIED ---
 
-    await prisma.user_subscriptions.update({
-      where: { userid: gift.recipient_userid },
+    // --- AI-MODIFIED (2026-12-22) ---
+    // Purpose: write the row that was read above. Somebody who deleted their
+    //          account has none, and then there is nothing to do.
+    //          (was: update, where: { userid: gift.recipient_userid })
+    const written = await prisma.user_subscriptions.updateMany({
+      where: {
+        userid: gift.recipient_userid,
+        stripe_subscription_id: friend?.stripe_subscription_id ?? null,
+      },
+      // --- END AI-MODIFIED ---
       data: {
         status: recipientStatus,
-        tier: giftStatus === "CANCELLED" ? "NONE" : gift.tier,
+        // --- AI-MODIFIED (2026-12-22) ---
+        // was: tier: giftStatus === "CANCELLED" ? "NONE" : gift.tier,
+        stripe_subscription_id: subscription.id,
+        tier: giftStatus === "CANCELLED" ? "NONE" : giftTier,
+        // --- END AI-MODIFIED ---
         current_period_end: periodEnd,
         updated_at: new Date(),
       },
     });
 
     // LH++ slot revocation for claimed gifts that just downgraded.
-    if (giftStatus === "CANCELLED" && gift.tier === "LIONHEART_PLUS_PLUS") {
+    // --- AI-MODIFIED (2026-12-22) --- + a smaller plan (was: giftStatus === "CANCELLED" && gift.tier === ...)
+    if (written.count > 0 && gift.tier === "LIONHEART_PLUS_PLUS" && (giftStatus === "CANCELLED" || giftTier !== "LIONHEART_PLUS_PLUS")) {
+    // --- END AI-MODIFIED ---
       const grant = await prisma.lionheart_server_premium.findUnique({
         where: { userid: gift.recipient_userid },
       });
@@ -764,7 +803,7 @@ async function handleLionheartGiftSubscriptionUpdate(subscription: Stripe.Subscr
           where: { userid: gift.recipient_userid },
         });
         if (revokedGuildId) {
-          await recalculateGuildPremium(revokedGuildId);
+          await recalculateGuildPremium(revokedGuildId, undefined, slotEnd(friend?.current_period_end, periodEnd)); // AI-MODIFIED (2026-12-22): + slotEnd
         }
       }
     }
@@ -780,7 +819,7 @@ async function handleLionheartGiftSubscriptionUpdate(subscription: Stripe.Subscr
     description: `Gift id \`${gift.id}\` (sender <@${gift.sender_userid}>) status changed to **${nextStatus}**`,
     fields: [
       { name: "Status", value: nextStatus, inline: true },
-      { name: "Tier", value: gift.tier, inline: true },
+      { name: "Tier", value: giftTier, inline: true }, // AI-MODIFIED (2026-12-22): was gift.tier
       { name: "Claimed", value: gift.recipient_userid ? "Yes" : "No", inline: true },
     ],
   });
@@ -790,12 +829,17 @@ async function handleLionheartGiftSubscriptionUpdate(subscription: Stripe.Subscr
   // CANCELLED transition. PENDING_CLAIM cancellations are silent (the sender
   // is informed via Stripe receipt + dashboard, the recipient never knew).
   if (nextStatus === "CANCELLED" && gift.recipient_userid) {
-    await notifyUser({
+    if (friend) await notifyUser({ // AI-MODIFIED (2026-12-22): + if (friend), somebody who deleted their account gets no message
       userId: gift.recipient_userid,
       payload: {
         category: "lionheart_gift_cancelled",
         title: "Your gifted LionHeart subscription ended",
-        body: "The gifter cancelled the subscription. Your perks stay active through the current billing period, then your tier returns to Base.",
+        // --- AI-MODIFIED (2026-12-22) ---
+        // Purpose: this goes out when the gift has ended, not when someone
+        //          plans to end it, so the perks are over by now.
+        // Original: "The gifter cancelled the subscription. Your perks stay active through the current billing period, then your tier returns to Base."
+        body: "The gift has ended, so its LionHeart perks have stopped. Thank you for being part of it!",
+        // --- END AI-MODIFIED ---
         link_url: "/dashboard/subscriptions",
         link_label: "View your subscription",
       },
@@ -805,8 +849,12 @@ async function handleLionheartGiftSubscriptionUpdate(subscription: Stripe.Subscr
       userId: gift.sender_userid,
       payload: {
         category: "lionheart_gift_cancelled",
-        title: "Your gift was cancelled",
-        body: "The LionHeart subscription you gifted has been cancelled. The recipient keeps perks through the current billing period.",
+        // --- AI-MODIFIED (2026-12-22) ---
+        // Purpose: same reason as the message above.
+        // Original: "Your gift was cancelled" / "The LionHeart subscription you gifted has been cancelled. The recipient keeps perks through the current billing period."
+        title: "Your LionHeart gift has ended",
+        body: "The LionHeart subscription you gifted has ended, and you won't be charged for it again.",
+        // --- END AI-MODIFIED ---
         link_url: "/dashboard/gifts",
         link_label: "View your gifts",
       },
@@ -893,6 +941,19 @@ async function handleLionheartGiftInvoiceSucceeded(invoice: Stripe.Invoice): Pro
   const gemAmount = MONTHLY_GEM_ALLOWANCE[gift.tier] || 0;
   if (gemAmount <= 0) return true;
 
+  // --- AI-MODIFIED (2026-12-22) ---
+  // Purpose: somebody who deleted their account has no row any more, and
+  //          nothing is written for them again
+  const friend = await prisma.user_subscriptions.findUnique({
+    where: { userid: gift.recipient_userid },
+    select: { userid: true },
+  });
+  if (!friend) {
+    console.log(`Stripe webhook: LIONHEART_GIFT invoice ${invoice.id}: the friend has no account any more`);
+    return true;
+  }
+  // --- END AI-MODIFIED ---
+
   const reference = `gift_sub_gems_${invoice.id}`;
   const existing = await prisma.gem_transactions.findFirst({
     where: { reference },
@@ -902,7 +963,7 @@ async function handleLionheartGiftInvoiceSucceeded(invoice: Stripe.Invoice): Pro
     return true;
   }
 
-  await prisma.$transaction(async (tx) => {
+  const isTheirPlan = await prisma.$transaction(async (tx) => { // AI-MODIFIED (2026-12-22): + isTheirPlan
     await tx.user_config.upsert({
       where: { userid: gift.recipient_userid! },
       create: { userid: gift.recipient_userid!, gems: 0 },
@@ -924,25 +985,33 @@ async function handleLionheartGiftInvoiceSucceeded(invoice: Stripe.Invoice): Pro
         amount: gemAmount,
         description: `LionHeart gift gem allowance: ${gemAmount} LionGems (${gift.tier})`,
         reference,
-        note: `Gift id ${gift.id} from user ${gift.sender_userid}`,
+        // --- AI-MODIFIED (2026-12-22) ---
+        // Purpose: the note of an anonymous gift names no sender
+        note: `Gift id ${gift.id}${gift.gift_is_anonymous ? "" : ` from user ${gift.sender_userid}`}`,
+        // --- END AI-MODIFIED ---
       },
     });
 
     // Mirror new period_end to recipient's user_subscriptions
-    if (newPeriodEnd) {
-      await tx.user_subscriptions.update({
-        where: { userid: gift.recipient_userid! },
-        data: {
-          current_period_end: newPeriodEnd,
-          status: "ACTIVE",
-          updated_at: new Date(),
-        },
-      });
-    }
+    // --- AI-MODIFIED (2026-12-22) ---
+    // Purpose: a bill counts for its own plan. When the friend has another
+    //          plan on this row, that one stays as it is.
+    //          (was: update, where: { userid: gift.recipient_userid! })
+    if (!newPeriodEnd) return false;
+    const { count } = await tx.user_subscriptions.updateMany({
+      where: { userid: gift.recipient_userid!, stripe_subscription_id: subscriptionId },
+      data: {
+        current_period_end: newPeriodEnd,
+        status: "ACTIVE",
+        updated_at: new Date(),
+      },
+    });
+    return count > 0;
+    // --- END AI-MODIFIED ---
   });
 
   // Extend LH++ slot guild premium if recipient set one
-  if (gift.tier === "LIONHEART_PLUS_PLUS" && newPeriodEnd) {
+  if (gift.tier === "LIONHEART_PLUS_PLUS" && newPeriodEnd && isTheirPlan) { // AI-MODIFIED (2026-12-22): + isTheirPlan
     const lhGrant = await prisma.lionheart_server_premium.findUnique({
       where: { userid: gift.recipient_userid! },
     });
@@ -1105,11 +1174,7 @@ async function handleSubscriptionCreatedOrUpdated(subscription: Stripe.Subscript
   // --- AI-MODIFIED (2026-03-16) ---
   // Purpose: Detect cancel_at_period_end so the UI can show "Cancelling" state
   //          instead of "Active" for subscriptions scheduled to cancel
-  const status = subscription.cancel_at_period_end ? "CANCELLING"
-    : subscription.status === "active" ? "ACTIVE"
-    : subscription.status === "past_due" ? "PAST_DUE"
-    : subscription.status === "canceled" ? "CANCELLED"
-    : "INACTIVE";
+  const status = planStatus(subscription); // AI-MODIFIED (2026-12-22)
   // --- END AI-MODIFIED ---
 
   const periodStart = subscription.current_period_start
@@ -1128,10 +1193,19 @@ async function handleSubscriptionCreatedOrUpdated(subscription: Stripe.Subscript
   const userIdBig = BigInt(discordId);
   const previousDbRow = await prisma.user_subscriptions.findUnique({
     where: { userid: userIdBig },
-    select: { tier: true, stripe_subscription_id: true },
+    select: { tier: true, stripe_subscription_id: true, status: true, current_period_end: true }, // AI-MODIFIED (2026-12-22): + status, end
   });
   const oldTier: string = previousDbRow?.tier ?? "NONE";
   const sameSubscription = previousDbRow?.stripe_subscription_id === subscription.id;
+  // --- END AI-MODIFIED ---
+
+  // --- AI-MODIFIED (2026-12-22) ---
+  // Purpose: an older plan that is unpaid or over does not replace the one
+  //          that runs now (a claimed gift, for example)
+  if (!sameSubscription && !isRunning(status) && isRunning(previousDbRow?.status) && oldTier !== "NONE") {
+    console.log(`Stripe webhook: ${subscription.id} is ${status}, the plan of user ${discordId} is another one`);
+    return;
+  }
   // --- END AI-MODIFIED ---
 
   await prisma.user_subscriptions.upsert({
@@ -1184,7 +1258,23 @@ async function handleSubscriptionCreatedOrUpdated(subscription: Stripe.Subscript
     newAllowance > oldAllowance;
 
   if (isUpgrade) {
-    const gemDelta = newAllowance - oldAllowance;
+    // --- AI-MODIFIED (2026-12-22) ---
+    // Purpose: a paid month brings the gems of its highest plan
+    const credited = periodStart
+      ? await prisma.gem_transactions.aggregate({
+          where: {
+            to_account: userIdBig,
+            note: `Subscription: ${subscription.id}`,
+            timestamp: { gte: periodStart },
+          },
+          _sum: { amount: true },
+        })
+      : null;
+    const gemDelta = Math.min(
+      newAllowance - oldAllowance,
+      newAllowance - (credited?._sum.amount ?? 0)
+    );
+    // --- END AI-MODIFIED ---
     const periodStartKey = periodStart
       ? periodStart.toISOString().slice(0, 10)
       : "unknown";
@@ -1194,7 +1284,7 @@ async function handleSubscriptionCreatedOrUpdated(subscription: Stripe.Subscript
       where: { reference: upgradeReference },
     });
 
-    if (!existing) {
+    if (!existing && gemDelta > 0) { // AI-MODIFIED (2026-12-22): + gemDelta > 0
       await prisma.$transaction(async (tx) => {
         await tx.user_config.upsert({
           where: { userid: userIdBig },
@@ -1278,7 +1368,7 @@ async function handleSubscriptionCreatedOrUpdated(subscription: Stripe.Subscript
         where: { userid: userIdBig },
       });
       if (revokedGuildId) {
-        await recalculateGuildPremium(revokedGuildId);
+        await recalculateGuildPremium(revokedGuildId, undefined, slotEnd(previousDbRow?.current_period_end, periodEnd)); // AI-MODIFIED (2026-12-22): + slotEnd
         console.log(`Stripe webhook: revoked LH++ server premium from guild ${revokedGuildId} (user ${discordId} downgraded)`);
       }
     }
@@ -1315,6 +1405,19 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
     return;
   }
 
+  // --- AI-MODIFIED (2026-12-22) ---
+  // Purpose: the end of another subscription (an older plan, for example) does
+  //          not end the plan this person has now
+  const current = await prisma.user_subscriptions.findUnique({
+    where: { userid: BigInt(discordId) },
+    select: { stripe_subscription_id: true, current_period_end: true },
+  });
+  if (current?.stripe_subscription_id && current.stripe_subscription_id !== subscription.id) {
+    console.log(`Stripe webhook: ${subscription.id} ended, the plan of user ${discordId} is another one`);
+    return;
+  }
+  // --- END AI-MODIFIED ---
+
   await prisma.user_subscriptions.upsert({
     where: { userid: BigInt(discordId) },
     create: {
@@ -1343,7 +1446,10 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
       where: { userid: deletedUserIdBig },
     });
     if (revokedGuildId) {
-      await recalculateGuildPremium(revokedGuildId);
+      // --- AI-MODIFIED (2026-12-22) --- + slotEnd
+      const periodEnd = subscription.current_period_end ? new Date(subscription.current_period_end * 1000) : null;
+      await recalculateGuildPremium(revokedGuildId, undefined, slotEnd(current?.current_period_end, periodEnd));
+      // --- END AI-MODIFIED ---
       console.log(`Stripe webhook: revoked LH++ server premium from guild ${revokedGuildId} (user ${discordId} cancelled)`);
     }
   }
@@ -1403,9 +1509,37 @@ async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
   const sub = await prisma.user_subscriptions.findUnique({
     where: { userid: BigInt(discordId) },
   });
-  if (!sub || sub.tier === "NONE") return;
+  // --- AI-MODIFIED (2026-12-22) ---
+  // Purpose: the monthly gems belong to the bill of this person's own plan.
+  //          When our row does not hold this plan (the first bill can be here
+  //          before "created", or a claimed gift is on the row), Stripe says
+  //          which plan it is. Gifts and plans for a server have a type there;
+  //          a gift brings the gems of its first month with the claim.
+  let tier = sub?.stripe_subscription_id === subscriptionId ? sub.tier : "NONE";
+  if (billingReason === "subscription_create" || (sub && sub.stripe_subscription_id !== subscriptionId)) {
+    const plan = await stripe.subscriptions.retrieve(subscriptionId);
+    tier = plan.metadata?.type ? "NONE" : getTierFromSubscription(plan);
+  }
+  if (tier === "NONE") return;
+  // --- END AI-MODIFIED ---
 
-  const gemAmount = MONTHLY_GEM_ALLOWANCE[sub.tier] || 0;
+  // --- AI-MODIFIED (2026-12-22) ---
+  // Purpose: Stripe opens a month first and sends its bill later. An upgrade in
+  //          between has brought a part of this month's gems already.
+  const monthStart = invoice.lines?.data?.find((line) => line.type === "subscription" && !line.proration)?.period?.start;
+  const upgrades = monthStart
+    ? await prisma.gem_transactions.aggregate({
+        where: {
+          to_account: BigInt(discordId),
+          reference: {
+            startsWith: `sub_upgrade_gems_${subscriptionId}_${new Date(monthStart * 1000).toISOString().slice(0, 10)}_`,
+          },
+        },
+        _sum: { amount: true },
+      })
+    : null;
+  const gemAmount = (MONTHLY_GEM_ALLOWANCE[tier] || 0) - (upgrades?._sum.amount ?? 0);
+  // --- END AI-MODIFIED ---
   if (gemAmount <= 0) return;
 
   const reference = `sub_gems_${invoice.id}`;
@@ -1439,7 +1573,7 @@ async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
         from_account: null,
         to_account: discordIdBig,
         amount: gemAmount,
-        description: `LionHeart monthly gem allowance: ${gemAmount} LionGems (${sub.tier})`,
+        description: `LionHeart monthly gem allowance: ${gemAmount} LionGems (${tier})`,
         reference,
         note: `Subscription: ${subscriptionId}`,
       },
@@ -1447,7 +1581,7 @@ async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
   });
 
   console.log(
-    `Stripe webhook: credited ${gemAmount} monthly gems to user ${discordId} (${sub.tier})`
+    `Stripe webhook: credited ${gemAmount} monthly gems to user ${discordId} (${tier})`
   );
 
   // --- AI-MODIFIED (2026-03-23) ---
@@ -1458,7 +1592,7 @@ async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
     actorId: discordId,
     fromAccount: null,
     toAccount: discordId,
-    description: `LionHeart monthly gem allowance: ${gemAmount} LionGems (${sub.tier})`,
+    description: `LionHeart monthly gem allowance: ${gemAmount} LionGems (${tier})`,
     note: `Subscription: ${subscriptionId}`,
     reference,
   });
@@ -1466,10 +1600,10 @@ async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
   sendStripeAuditLog({
     eventType: "invoice.payment_succeeded",
     title: "Invoice Paid (LionHeart)",
-    description: `<@${discordId}> renewed **${sub.tier}** — credited **${gemAmount} gems**`,
+    description: `<@${discordId}> renewed **${tier}** — credited **${gemAmount} gems**`,
     fields: [
       { name: "Amount", value: invAmount, inline: true },
-      { name: "Tier", value: sub.tier, inline: true },
+      { name: "Tier", value: tier, inline: true },
       { name: "Gems Credited", value: String(gemAmount), inline: true },
       { name: "Invoice", value: invoice.id, inline: false },
     ],
@@ -1478,7 +1612,7 @@ async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
 
   // --- AI-MODIFIED (2026-03-23) ---
   // Purpose: Extend LionHeart++ server premium guild on subscription renewal
-  if (sub.tier === "LIONHEART_PLUS_PLUS") {
+  if (tier === "LIONHEART_PLUS_PLUS") {
     const lhGrant = await prisma.lionheart_server_premium.findUnique({
       where: { userid: discordIdBig },
     });
@@ -1528,10 +1662,16 @@ async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
   const discordId = await getDiscordIdFromCustomer(customerId);
   if (!discordId) return;
 
+  // --- AI-MODIFIED (2026-12-22) ---
+  // Purpose: + stripe_subscription_id, only the plan this bill belongs to
+  const failedId = typeof invoice.subscription === "string"
+    ? invoice.subscription
+    : invoice.subscription.id;
   await prisma.user_subscriptions.updateMany({
-    where: { userid: BigInt(discordId) },
+    where: { userid: BigInt(discordId), stripe_subscription_id: failedId },
     data: { status: "PAST_DUE", updated_at: new Date() },
   });
+  // --- END AI-MODIFIED ---
 
   console.log(`Stripe webhook: payment failed for user ${discordId}, set PAST_DUE`);
 
@@ -1640,7 +1780,9 @@ export default async function handler(
           await handleLionheartGiftSubscriptionUpdate(subscription);
           break;
         }
-        if (subMetaType === "SERVER_PREMIUM_GIFT") {
+        // --- AI-MODIFIED (2026-12-22) --- + SERVER_PREMIUM, a plan for a server
+        if (subMetaType === "SERVER_PREMIUM_GIFT" || subMetaType === "SERVER_PREMIUM") {
+        // --- END AI-MODIFIED ---
           // Same rationale -- if the row doesn't exist yet, the update
           // helper bails; checkout.session.completed will create it.
           await handleServerPremiumSubscriptionUpdate(subscription);
@@ -1668,7 +1810,9 @@ export default async function handler(
           await handleLionheartGiftSubscriptionDeleted(subscription);
           break;
         }
-        if (subMetaType === "SERVER_PREMIUM_GIFT") {
+        // --- AI-MODIFIED (2026-12-22) --- + SERVER_PREMIUM
+        if (subMetaType === "SERVER_PREMIUM_GIFT" || subMetaType === "SERVER_PREMIUM") {
+        // --- END AI-MODIFIED ---
           await handleServerPremiumSubscriptionDeleted(subscription);
           break;
         }

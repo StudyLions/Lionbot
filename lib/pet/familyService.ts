@@ -15,6 +15,7 @@
 // ============================================================
 import { prisma } from "@/utils/prisma"
 import { PetServiceError } from "@/lib/pet/careService"
+import { familyBankGold } from "@/lib/pet/familyBank" // AI-MODIFIED (2026-12-22)
 import { hasPermission, maxMembersForLevel, familyLevelFromXp } from "@/utils/familyPermissions"
 
 const CREATION_COST = 10000
@@ -300,7 +301,7 @@ export async function leaveFamily(userId: bigint) {
   const membership = await activeMembership(userId)
   if (!membership) throw new PetServiceError(403, "not_in_family", "You are not in a family")
   const familyId = membership.family_id
-  const family = membership.lg_families
+  // const family = membership.lg_families (AI-MODIFIED 2026-12-22: see familyBankGold)
 
   const otherMembers = await prisma.lg_family_members.findMany({
     where: { family_id: familyId, userid: { not: userId }, left_at: null },
@@ -310,6 +311,7 @@ export async function leaveFamily(userId: bigint) {
   if (otherMembers.length === 0) {
     // Last member: return bank items + gold, then disband.
     await prisma.$transaction(async (tx) => {
+      const gold = await familyBankGold(tx, familyId) // AI-MODIFIED (2026-12-22)
       const bankItems = await tx.lg_family_bank.findMany({ where: { family_id: familyId } })
       for (const item of bankItems) {
         const newInv = await tx.lg_user_inventory.create({
@@ -322,9 +324,11 @@ export async function leaveFamily(userId: bigint) {
           }
         }
       }
-      if ((family.gold ?? BigInt(0)) > BigInt(0)) {
-        await tx.user_config.update({ where: { userid: userId }, data: { gold: { increment: family.gold ?? BigInt(0) } } })
+      // --- AI-MODIFIED (2026-12-22) --- see familyBankGold (was family.gold)
+      if (gold > BigInt(0)) {
+        await tx.user_config.update({ where: { userid: userId }, data: { gold: { increment: gold } } })
       }
+      // --- END AI-MODIFIED ---
       await tx.lg_family_members.update({ where: { family_id_userid: { family_id: familyId, userid: userId } }, data: { left_at: new Date() } })
       await tx.lg_families.delete({ where: { family_id: familyId } })
     })

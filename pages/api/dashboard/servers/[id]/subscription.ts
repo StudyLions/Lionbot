@@ -46,7 +46,10 @@ export default apiHandler({
       subscription: {
         plan: sub.plan,
         status: sub.status,
-        payerId: sub.userid.toString(),
+        // --- AI-MODIFIED (2026-12-22) ---
+        // Purpose: only the payer reads this id (a gift can be anonymous)
+        payerId: sub.userid.toString() === auth.discordId ? sub.userid.toString() : null,
+        // --- END AI-MODIFIED ---
         isCurrentUser: sub.userid.toString() === auth.discordId,
         currentPeriodStart: sub.current_period_start?.toISOString() ?? null,
         currentPeriodEnd: sub.current_period_end?.toISOString() ?? null,

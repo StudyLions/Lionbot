@@ -8,6 +8,9 @@
 import { prisma } from "@/utils/prisma"
 import { requireAdmin } from "@/utils/adminAuth"
 import { apiHandler, parseBigInt, ValidationError } from "@/utils/apiHandler"
+// --- AI-MODIFIED (2026-12-22) ---
+import { requireOwnChannels } from "@/utils/guildChannels"
+// --- END AI-MODIFIED ---
 
 const VALID_SOUNDS = ["rain", "campfire", "ocean", "brown_noise", "white_noise", "lofi"]
 const VALID_VOLUMES = [25, 50, 100]
@@ -169,6 +172,16 @@ export default apiHandler({
       const cd = body.vote_cooldown_minutes!
       if (cd < 1 || cd > 1440) throw new ValidationError("Vote cooldown must be 1–1440 minutes")
       data.vote_cooldown_minutes = cd
+    }
+    // --- END AI-MODIFIED ---
+
+    // --- AI-MODIFIED (2026-12-22) ---
+    if (channelId) {
+      const saved = await prisma.ambient_sounds_config.findUnique({
+        where: { guildid_bot_number: { guildid: guildId, bot_number: body.bot_number } },
+        select: { channelid: true },
+      })
+      await requireOwnChannels(guildId, [channelId], [saved?.channelid])
     }
     // --- END AI-MODIFIED ---
 

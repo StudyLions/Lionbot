@@ -33,7 +33,7 @@ export const DEFAULT_FUNDRAISER_CONTENT: CampaignContent = {
   headline: "LionBot Might Shut Down",
   body: [
     "I’m Ari, LionBot’s founder. I can no longer afford to keep Leo running on my own.",
-    "Without enough support, I may have to take Leo offline at the end of 2026.",
+    // (2026-12-22) The second sentence, about the end of 2026, is gone: it is not true any more.
   ],
   ctaLabel: "Read how you can help",
   ctaUrl: FUNDRAISER_URL,

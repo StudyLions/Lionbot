@@ -68,7 +68,11 @@ export default async function handler(
 
   // ─── Sent: LionHeart gifts ─────────────────────────────────
   const sentLionheart = await prisma.lionheart_gifts.findMany({
-    where: { sender_userid: userIdBig },
+    // --- AI-MODIFIED (2026-12-22) ---
+    // Purpose: a gift is on this list once it is paid (the payment webhook
+    //          writes the subscription id)
+    where: { sender_userid: userIdBig, NOT: { stripe_subscription_id: "" } },
+    // --- END AI-MODIFIED ---
     orderBy: { created_at: "desc" },
     take: 50,
   })

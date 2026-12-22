@@ -7,7 +7,7 @@
 // ============================================================
 import type { NextApiRequest, NextApiResponse } from "next"
 import Stripe from "stripe"
-import { requireAdmin } from "@/utils/adminAuth"
+import { requireAdmin, requireAuth } from "@/utils/adminAuth"
 import { prisma } from "@/utils/prisma"
 
 const stripe = new Stripe(`${process.env.STRIPE_SECRET_KEY}`, {
@@ -37,18 +37,40 @@ export default async function handler(
       return res.status(400).json({ error: "Invalid guildId format" })
     }
 
-    const auth = await requireAdmin(req, res, guildIdBig)
+    // --- AI-REPLACED (2026-12-22) ---
+    // Reason: the billing page belongs to the person who pays.
+    // What the new code does better: the signed-in person gets only their own
+    //         payment for this server, also when they are no admin there (any
+    //         more). Another admin reads who can open it and what to do.
+    // --- Original code: this file at commit b9288b5 ---
+    const auth = await requireAuth(req, res)
     if (!auth) return
 
-    // --- AI-MODIFIED (2026-03-23) ---
-    // Purpose: Use findFirst with status filter (PK changed from guildid to auto-increment id)
+    const running = {
+      guildid: guildIdBig,
+      status: { in: ["ACTIVE", "CANCELLING", "PAST_DUE"] },
+    }
     const sub = await prisma.server_premium_subscriptions.findFirst({
-      where: {
-        guildid: guildIdBig,
-        status: { in: ["ACTIVE", "CANCELLING", "PAST_DUE"] },
-      },
+      where: { ...running, userid: BigInt(auth.discordId) },
+      orderBy: { id: "desc" },
     })
-    // --- END AI-MODIFIED ---
+
+    if (!sub) {
+      // Only an admin of the server learns anything about its payment.
+      if (!(await requireAdmin(req, res, guildIdBig))) return
+      const paidBySomeoneElse = await prisma.server_premium_subscriptions.findFirst({
+        where: running,
+        select: { id: true },
+      })
+      if (paidBySomeoneElse) {
+        return res.status(403).json({
+          error:
+            "Only the person who pays for this server's premium can open its billing page. Ask them to open Subscriptions in their dashboard and press Billing.",
+          code: "BILLING_NOT_PAYER",
+        })
+      }
+    }
+    // --- END AI-REPLACED ---
 
     if (!sub?.stripe_customer_id) {
       return res.status(404).json({
@@ -84,10 +106,18 @@ export default async function handler(
       .replace(/\\n/g, "")
       .trim()
 
+    // --- AI-MODIFIED (2026-12-22) ---
+    // Purpose: back to the page they came from. The settings of the server open
+    //          for its admins only, Subscriptions opens for everybody who pays.
+    const backTo = (req.headers.referer ?? "").includes("/dashboard/subscriptions")
+      ? "/dashboard/subscriptions"
+      : `/dashboard/servers/${guildId}/settings`
+
     const sessionParams: Stripe.BillingPortal.SessionCreateParams = {
       customer: sub.stripe_customer_id,
-      return_url: `${baseUrl}/dashboard/servers/${guildId}/settings?portal=returned`,
+      return_url: `${baseUrl}${backTo}?portal=returned`,
     }
+    // --- END AI-MODIFIED ---
     if (portalConfigId) {
       sessionParams.configuration = portalConfigId
     }

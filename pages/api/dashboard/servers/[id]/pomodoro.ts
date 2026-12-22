@@ -7,6 +7,9 @@ import type { NextApiRequest, NextApiResponse } from "next"
 import { prisma } from "@/utils/prisma"
 import { requireModerator, requireAdmin } from "@/utils/adminAuth"
 import { apiHandler, parseBigInt } from "@/utils/apiHandler"
+// --- AI-MODIFIED (2026-12-22) ---
+import { requireOwnChannels } from "@/utils/guildChannels"
+// --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-13) ---
 // Purpose: added pretty_name, channel_name to patchable fields; added unit conversion (seconds <-> minutes)
@@ -145,6 +148,13 @@ export default apiHandler({
       where: { channelid: channelId, guildid: guildId },
     })
     if (!existing) return res.status(404).json({ error: "Timer not found" })
+    // --- AI-MODIFIED (2026-12-22) ---
+    await requireOwnChannels(
+      guildId,
+      [updates.notification_channelid as bigint | null | undefined],
+      [existing.notification_channelid]
+    )
+    // --- END AI-MODIFIED ---
 
     const updated = await prisma.timers.update({
       where: { channelid: channelId },
@@ -183,6 +193,12 @@ export default apiHandler({
 
     const existing = await prisma.timers.findUnique({ where: { channelid: channelId } })
     if (existing) return res.status(409).json({ error: "A timer already exists for this channel" })
+    // --- AI-MODIFIED (2026-12-22) ---
+    await requireOwnChannels(guildId, [
+      channelId,
+      notification_channelid ? parseBigInt(notification_channelid, "notification_channelid") : null,
+    ])
+    // --- END AI-MODIFIED ---
 
     // --- AI-MODIFIED (2026-03-13) ---
     // Purpose: store focus/break in SECONDS (bot expects seconds), validate inactivity_threshold

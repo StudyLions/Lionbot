@@ -18,7 +18,7 @@
 //          Portal -- we link there rather than building a duplicate
 //          billing UI.
 // ============================================================
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/router"
 import Head from "next/head"
 import Link from "next/link"
@@ -93,19 +93,24 @@ export default function GiftsPage() {
   const [sent, setSent] = useState<SentGift[] | null>(null)
   const [received, setReceived] = useState<ReceivedGift[] | null>(null)
   const [showRibbon, setShowRibbon] = useState(false)
+  const [waiting, setWaiting] = useState(false) // AI-MODIFIED (2026-12-22): for the link of a new gift
+
+  // --- AI-MODIFIED (2026-12-22) ---
+  // Purpose: the same loading as before, as a function that can run again
+  //          (see the success state below)
+  const loadGifts = useCallback(async (): Promise<SentGift[]> => {
+    const data = await fetch("/api/dashboard/gifts")
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+    setSent((old) => data?.sent ?? old ?? [])
+    setReceived((old) => data?.received ?? old ?? [])
+    return data?.sent ?? []
+  }, [])
 
   useEffect(() => {
-    fetch("/api/dashboard/gifts")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        setSent(data?.sent ?? [])
-        setReceived(data?.received ?? [])
-      })
-      .catch(() => {
-        setSent([])
-        setReceived([])
-      })
-  }, [])
+    loadGifts()
+  }, [loadGifts])
+  // --- END AI-MODIFIED ---
 
   // Post-checkout success state: ribbon reveal + toast.
   useEffect(() => {
@@ -113,22 +118,48 @@ export default function GiftsPage() {
     if (router.query.gift !== "sent") return
     const kind = router.query.kind
     setShowRibbon(true)
-    const token = typeof router.query.token === "string" ? router.query.token : null
-    if (kind === "lionheart" && token) {
-      const claimUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/gift/claim/${token}`
-      toast.success("Your gift is ready to share")
-      // Copy to clipboard after a short delay; users often expect it.
-      navigator.clipboard?.writeText(claimUrl).catch(() => {})
-    } else {
-      toast.success("Your gift is on its way")
+    // --- AI-REPLACED (2026-12-22) ---
+    // Reason: this page shows the link once the payment is in.
+    // What the new code does better: it comes from the list. Most cards take a few seconds, some banks a
+    //         few minutes, so the page looks every 3 seconds for half a
+    //         minute, then every 10 seconds up to 10 minutes (the email has
+    //         the link too).
+    // --- Original code: this file at commit b9288b5 ---
+    toast.success("Your gift is on its way")
+    const giftId = Number(router.query.id)
+    let left = false
+    const lookForLink = async (tries: number) => {
+      const gift = (await loadGifts()).find(
+        (g) => g.kind === "lionheart" && g.claimUrl && (!giftId || g.giftId === giftId)
+      )
+      if (left) return
+      const justPaid = tries < 10
+      if (gift?.claimUrl) {
+        toast.success("Your gift is ready to share")
+        // Later on, the clipboard may hold something else already.
+        if (justPaid) navigator.clipboard?.writeText(gift.claimUrl).catch(() => {})
+      } else if (tries < 67) {
+        setTimeout(() => { if (!left) lookForLink(tries + 1) }, justPaid ? 3000 : 10000)
+        return
+      }
+      setWaiting(false)
     }
+    if (kind === "lionheart") {
+      setWaiting(true)
+      lookForLink(0)
+    }
+    // --- END AI-REPLACED ---
     // Strip the success params from the URL so refresh doesn't replay
     const url = new URL(window.location.href)
     url.searchParams.delete("gift")
     url.searchParams.delete("kind")
     url.searchParams.delete("token")
+    // --- AI-MODIFIED (2026-12-22) ---
+    url.searchParams.delete("id")
     window.history.replaceState({}, "", url.pathname + url.search)
-  }, [router.isReady, router.query.gift, router.query.kind, router.query.token])
+    return () => { left = true }
+  }, [router.isReady, router.query.gift, router.query.kind, router.query.id, loadGifts])
+  // --- END AI-MODIFIED ---
 
   return (
     <Layout
@@ -177,7 +208,7 @@ export default function GiftsPage() {
         </div>
 
         {tab === "sent" && (
-          <SentList items={sent} />
+          <SentList items={sent} waiting={waiting} />
         )}
         {tab === "received" && (
           <ReceivedList items={received} />
@@ -212,7 +243,7 @@ function TabButton({
   )
 }
 
-function SentList({ items }: { items: SentGift[] | null }) {
+function SentList({ items, waiting }: { items: SentGift[] | null; waiting: boolean }) {
   if (items === null) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground py-12">
@@ -221,6 +252,16 @@ function SentList({ items }: { items: SentGift[] | null }) {
       </div>
     )
   }
+  // --- AI-MODIFIED (2026-12-22) ---
+  if (items.length === 0 && waiting) {
+    return (
+      <div className="flex items-center gap-2 text-sm text-muted-foreground py-12">
+        <Loader2 size={14} className="animate-spin shrink-0" />
+        Your gift is on its way. The link shows up here and in your email as soon as the payment is in.
+      </div>
+    )
+  }
+  // --- END AI-MODIFIED ---
   if (items.length === 0) {
     return <EmptyState ctaLabel="Gift to a server" ctaHref="/donate#server-premium">
       You haven't gifted anyone yet.

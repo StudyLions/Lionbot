@@ -15,6 +15,74 @@ import {
   rollRarity, tryItemDrop,
 } from "@/utils/farmHelpers"
 // --- END AI-MODIFIED ---
+// --- AI-MODIFIED (2026-12-22) ---
+// Purpose: a plot and the treasury are one step. A plot is written as it was
+//          read or not at all, and the treasury moves for what was written.
+//          Used by plant, plantAll, harvest, harvestAll and uproot; their
+//          original code: this file at commit b9288b5.
+import { ValidationError } from "@/utils/apiHandler"
+import type { lg_family_farm_plots, Prisma } from "@prisma/client"
+
+const EMPTY_PLOT = {
+  seed_id: null, planted_at: null, planted_by: null, last_watered: null,
+  growth_stage: 0, dead: false, growth_points: 0, gold_invested: 0, rarity: "COMMON",
+}
+/** Like the rest of the site it waits up to 10 seconds for its turn, and 15 plots go one after the other. */
+const FARM_STEP = { maxWait: 10000, timeout: 20000 }
+
+/** Empties a plot that still holds the crop that was read. The crop may have grown since. */
+async function takeCrop(tx: Prisma.TransactionClient, plot: lg_family_farm_plots): Promise<boolean> {
+  const { count } = await tx.lg_family_farm_plots.updateMany({
+    where: {
+      family_id: plot.family_id,
+      farm_index: plot.farm_index,
+      plot_id: plot.plot_id,
+      seed_id: plot.seed_id,
+      dead: plot.dead,
+      rarity: plot.rarity,
+      gold_invested: plot.gold_invested,
+      growth_points: plot.growth_points === null ? null : { gte: plot.growth_points },
+    },
+    data: EMPTY_PLOT,
+  })
+  return count === 1
+}
+
+/** Plants in a plot that is still empty. */
+async function plantSeed(
+  tx: Prisma.TransactionClient,
+  plot: { family_id: number; farm_index: number; plot_id: number },
+  seed: { seed_id: number; plant_cost: number },
+  userId: bigint,
+  rarity: string
+): Promise<boolean> {
+  const now = new Date()
+  const { count } = await tx.lg_family_farm_plots.updateMany({
+    where: { ...plot, seed_id: null },
+    data: {
+      seed_id: seed.seed_id,
+      planted_at: now,
+      planted_by: userId,
+      last_watered: now,
+      growth_stage: 1,
+      dead: false,
+      growth_points: 0,
+      gold_invested: seed.plant_cost,
+      rarity,
+    },
+  })
+  return count === 1
+}
+
+/** Takes gold out of the treasury, if there is enough. */
+async function spendGold(tx: Prisma.TransactionClient, familyId: number, cost: number): Promise<boolean> {
+  const { count } = await tx.lg_families.updateMany({
+    where: { family_id: familyId, gold: { gte: cost } },
+    data: { gold: { decrement: cost } },
+  })
+  return count === 1
+}
+// --- END AI-MODIFIED ---
 
 function computeProgress(growthPoints: number, growthPointsNeeded: number) {
   if (growthPointsNeeded <= 0) return { stage: 1, progress: 0, readyToHarvest: false }
@@ -283,6 +351,7 @@ export default apiHandler({
       const allPlots = await prisma.lg_family_farm_plots.findMany({
         where: { family_id: family.family_id, farm_index: farmIndex, seed_id: { not: null }, dead: false },
         include: { lg_farm_seeds: true },
+        orderBy: { plot_id: "asc" }, // AI-MODIFIED (2026-12-22)
       })
       const harvestable = allPlots.filter((p) => {
         if (!p.lg_farm_seeds) return false
@@ -291,41 +360,38 @@ export default apiHandler({
       })
       if (harvestable.length === 0) return res.status(200).json({ success: true, count: 0, totalGold: 0 })
 
+      // --- AI-MODIFIED (2026-12-22) --- see takeCrop
       let totalGold = 0
-      const ops: any[] = []
-      for (const p of harvestable) {
-        const rarity = p.rarity || "COMMON"
-        const multiplier = RARITY_GOLD_MULTIPLIER[rarity] || 1.0
-        const goldReward = Math.round(p.lg_farm_seeds!.harvest_gold * multiplier)
-        totalGold += goldReward
-        ops.push(
-          prisma.lg_family_farm_plots.update({
-            where: { family_id_farm_index_plot_id: { family_id: family.family_id, farm_index: farmIndex, plot_id: p.plot_id } },
-            data: { seed_id: null, planted_at: null, planted_by: null, last_watered: null, growth_stage: 0, dead: false, growth_points: 0, gold_invested: 0, rarity: "COMMON" },
-          })
-        )
-      }
-      ops.push(
-        prisma.lg_families.update({
+      const harvested: typeof harvestable = []
+      await prisma.$transaction(async (tx) => {
+        for (const p of harvestable) {
+          if (!(await takeCrop(tx, p))) continue
+          const multiplier = RARITY_GOLD_MULTIPLIER[p.rarity || "COMMON"] || 1.0
+          totalGold += Math.round(p.lg_farm_seeds!.harvest_gold * multiplier)
+          harvested.push(p)
+        }
+        if (harvested.length === 0) return
+        await tx.lg_families.update({
           where: { family_id: family.family_id },
           data: { gold: { increment: totalGold } },
-        }),
-        prisma.lg_family_gold_log.create({
-          data: { family_id: family.family_id, userid: userId, amount: totalGold, action: "FARM_HARVEST", description: `Bulk harvest ${harvestable.length} crops +${totalGold}G` },
         })
-      )
-      await prisma.$transaction(ops)
+        await tx.lg_family_gold_log.create({
+          data: { family_id: family.family_id, userid: userId, amount: totalGold, action: "FARM_HARVEST", description: `Bulk harvest ${harvested.length} crops +${totalGold}G` },
+        })
+      }, FARM_STEP)
+      if (harvested.length === 0) return res.status(200).json({ success: true, count: 0, totalGold: 0 })
+      // --- END AI-MODIFIED ---
 
       // --- AI-MODIFIED (2026-03-30) ---
       // Purpose: Roll item drops for each harvested crop (items go to harvesting user's inventory)
       const allDrops: Array<{ itemId: number; name: string; rarity: string; category: string }> = []
-      for (const p of harvestable) {
+      for (const p of harvested) { // AI-MODIFIED (2026-12-22): was harvestable
         const rarity = p.rarity || "COMMON"
         const rarityMult = RARITY_DROP_MULTIPLIER[rarity] || 1.0
         const drops = await tryItemDrop(userId, ITEM_DROP_CHANCE_HARVEST, rarityMult)
         if (drops) allDrops.push(...drops)
       }
-      return res.status(200).json({ success: true, count: harvestable.length, totalGold, drops: allDrops.length > 0 ? allDrops : null })
+      return res.status(200).json({ success: true, count: harvested.length, totalGold, drops: allDrops.length > 0 ? allDrops : null })
       // --- END AI-MODIFIED ---
     }
 
@@ -344,6 +410,7 @@ export default apiHandler({
         prisma.lg_family_farm_plots.findMany({
           where: { family_id: family.family_id, farm_index: farmIndex },
           select: { plot_id: true, seed_id: true, dead: true },
+          orderBy: { plot_id: "asc" }, // AI-MODIFIED (2026-12-22)
         }),
         prisma.lg_farm_seeds.findUnique({ where: { seed_id: seedId } }),
       ])
@@ -355,61 +422,43 @@ export default apiHandler({
         return res.status(400).json({ error: "No empty plots to plant in" })
       }
 
-      const totalCost = seed.plant_cost * emptyPlots.length
-      if (family.gold < BigInt(totalCost)) {
-        return res.status(400).json({
-          error: `Not enough gold in treasury. Need ${totalCost}G for ${emptyPlots.length} plots`,
-        })
+      // --- AI-MODIFIED (2026-12-22) --- see plantSeed and spendGold
+      const notEnough = (plots: number) =>
+        `Not enough gold in treasury. Need ${seed.plant_cost * plots}G for ${plots} plots`
+      if (family.gold < BigInt(seed.plant_cost * emptyPlots.length)) {
+        return res.status(400).json({ error: notEnough(emptyPlots.length) })
       }
 
-      const now = new Date()
+      let count = 0
       const rarityCounts: Record<string, number> = {}
-      const ops: any[] = emptyPlots.map((p) => {
-        const rarity = rollRarity()
-        rarityCounts[rarity] = (rarityCounts[rarity] ?? 0) + 1
-        return prisma.lg_family_farm_plots.update({
-          where: {
-            family_id_farm_index_plot_id: {
-              family_id: family.family_id,
-              farm_index: farmIndex,
-              plot_id: p.plot_id,
-            },
-          },
-          data: {
-            seed_id: seedId,
-            planted_at: now,
-            planted_by: userId,
-            last_watered: now,
-            growth_stage: 1,
-            dead: false,
-            growth_points: 0,
-            gold_invested: seed.plant_cost,
-            rarity,
-          },
-        })
-      })
-
-      ops.push(
-        prisma.lg_families.update({
-          where: { family_id: family.family_id },
-          data: { gold: { decrement: totalCost } },
-        }),
-        prisma.lg_family_gold_log.create({
+      await prisma.$transaction(async (tx) => {
+        for (const p of emptyPlots) {
+          const rarity = rollRarity()
+          const plot = { family_id: family.family_id, farm_index: farmIndex, plot_id: p.plot_id }
+          if (!(await plantSeed(tx, plot, seed, userId, rarity))) continue
+          rarityCounts[rarity] = (rarityCounts[rarity] ?? 0) + 1
+          count++
+        }
+        if (count === 0) throw new ValidationError("No empty plots to plant in")
+        const cost = seed.plant_cost * count
+        if (!(await spendGold(tx, family.family_id, cost))) throw new ValidationError(notEnough(count))
+        await tx.lg_family_gold_log.create({
           data: {
             family_id: family.family_id,
             userid: userId,
-            amount: -totalCost,
+            amount: -cost,
             action: "FARM_PLANT",
-            description: `Bulk planted ${emptyPlots.length} x ${seed.name}`,
+            description: `Bulk planted ${count} x ${seed.name}`,
           },
         })
-      )
-      await prisma.$transaction(ops)
+      }, FARM_STEP)
+      const totalCost = seed.plant_cost * count
+      // --- END AI-MODIFIED ---
 
       return res.status(200).json({
         success: true,
         action: "plantedAll",
-        count: emptyPlots.length,
+        count, // AI-MODIFIED (2026-12-22): was emptyPlots.length
         totalCost,
         seedName: seed.name,
         rarityCounts,
@@ -470,26 +519,14 @@ export default apiHandler({
       const rarity = rollRarity()
       // --- END AI-MODIFIED ---
 
-      await prisma.$transaction([
-        prisma.lg_family_farm_plots.update({
-          where: { family_id_farm_index_plot_id: { family_id: family.family_id, farm_index: farmIndex, plot_id: plotId } },
-          data: {
-            seed_id: seedId,
-            planted_at: new Date(),
-            planted_by: userId,
-            last_watered: new Date(),
-            growth_stage: 1,
-            dead: false,
-            growth_points: 0,
-            gold_invested: seed.plant_cost,
-            rarity,
-          },
-        }),
-        prisma.lg_families.update({
-          where: { family_id: family.family_id },
-          data: { gold: { decrement: seed.plant_cost } },
-        }),
-        prisma.lg_family_gold_log.create({
+      // --- AI-MODIFIED (2026-12-22) --- see plantSeed and spendGold
+      const place = { family_id: plot.family_id, farm_index: plot.farm_index, plot_id: plot.plot_id }
+      await prisma.$transaction(async (tx) => {
+        if (!(await plantSeed(tx, place, seed, userId, rarity))) throw new ValidationError("Plot is not empty")
+        if (!(await spendGold(tx, family.family_id, seed.plant_cost))) {
+          throw new ValidationError(`Not enough gold in treasury. Need ${seed.plant_cost}`)
+        }
+        await tx.lg_family_gold_log.create({
           data: {
             family_id: family.family_id,
             userid: userId,
@@ -497,8 +534,9 @@ export default apiHandler({
             action: "FARM_PLANT",
             description: `Planted ${seed.name} (${rarity})`,
           },
-        }),
-      ])
+        })
+      }, FARM_STEP)
+      // --- END AI-MODIFIED ---
 
       return res.status(200).json({ success: true, action: "planted", seedName: seed.name, rarity, cost: seed.plant_cost })
     }
@@ -540,29 +578,24 @@ export default apiHandler({
       const multiplier = RARITY_GOLD_MULTIPLIER[rarity] || 1.0
       const goldReward = Math.round(plot.lg_farm_seeds.harvest_gold * multiplier)
 
-      await prisma.$transaction([
-        prisma.lg_family_farm_plots.update({
-          where: { family_id_farm_index_plot_id: { family_id: family.family_id, farm_index: farmIndex, plot_id: plotId } },
-          data: {
-            seed_id: null, planted_at: null, planted_by: null,
-            last_watered: null, growth_stage: 0, dead: false,
-            growth_points: 0, gold_invested: 0, rarity: "COMMON",
-          },
-        }),
-        prisma.lg_families.update({
+      // --- AI-MODIFIED (2026-12-22) --- see takeCrop
+      await prisma.$transaction(async (tx) => {
+        if (!(await takeCrop(tx, plot))) throw new ValidationError("Nothing to harvest")
+        await tx.lg_families.update({
           where: { family_id: family.family_id },
           data: { gold: { increment: goldReward } },
-        }),
-        prisma.lg_family_gold_log.create({
+        })
+        await tx.lg_family_gold_log.create({
           data: {
             family_id: family.family_id,
             userid: userId,
             amount: goldReward,
             action: "FARM_HARVEST",
-            description: `Harvested ${plot.lg_farm_seeds.name} (${rarity}) +${goldReward}G`,
+            description: `Harvested ${plot.lg_farm_seeds!.name} (${rarity}) +${goldReward}G`,
           },
-        }),
-      ])
+        })
+      }, FARM_STEP)
+      // --- END AI-MODIFIED ---
 
       // --- AI-MODIFIED (2026-03-30) ---
       // Purpose: Roll item drops on single harvest (items go to harvesting user's inventory)
@@ -590,25 +623,17 @@ export default apiHandler({
       if (!plot.seed_id) return res.status(400).json({ error: "Plot is empty" })
 
       const refund = Math.floor((plot.gold_invested ?? 0) * 0.5)
-      const ops: any[] = [
-        prisma.lg_family_farm_plots.update({
-          where: { family_id_farm_index_plot_id: { family_id: family.family_id, farm_index: farmIndex, plot_id: plotId } },
-          data: {
-            seed_id: null, planted_at: null, planted_by: null,
-            last_watered: null, growth_stage: 0, dead: false,
-            growth_points: 0, gold_invested: 0, rarity: "COMMON",
-          },
-        }),
-      ]
-      // --- AI-MODIFIED (2026-03-30) ---
-      // Purpose: Log uproot gold refund in family gold log (was invisible before)
-      if (refund > 0) {
-        ops.push(
-          prisma.lg_families.update({
+      // --- AI-MODIFIED (2026-12-22) --- see takeCrop
+      await prisma.$transaction(async (tx) => {
+        if (!(await takeCrop(tx, plot))) throw new ValidationError("Plot is empty")
+        // --- AI-MODIFIED (2026-03-30) ---
+        // Purpose: Log uproot gold refund in family gold log (was invisible before)
+        if (refund > 0) {
+          await tx.lg_families.update({
             where: { family_id: family.family_id },
             data: { gold: { increment: refund } },
-          }),
-          prisma.lg_family_gold_log.create({
+          })
+          await tx.lg_family_gold_log.create({
             data: {
               family_id: family.family_id,
               userid: userId,
@@ -617,10 +642,10 @@ export default apiHandler({
               description: `Uprooted plant, refunded ${refund}G`,
             },
           })
-        )
-      }
+        }
+        // --- END AI-MODIFIED ---
+      }, FARM_STEP)
       // --- END AI-MODIFIED ---
-      await prisma.$transaction(ops)
       return res.status(200).json({ success: true, action: "uprooted", refund })
     }
 

@@ -9,6 +9,9 @@ import { requireAdmin, requireAuth, isModerator } from "@/utils/adminAuth"
 // Purpose: Use parseBigInt for 400 instead of 500 on invalid guild IDs
 import { apiHandler, parseBigInt, ValidationError } from "@/utils/apiHandler"
 // --- END AI-MODIFIED ---
+// --- AI-MODIFIED (2026-12-22) ---
+import { requireOwnChannels } from "@/utils/guildChannels"
+// --- END AI-MODIFIED ---
 
 const LG_FIELDS = [
   'lg_enabled',
@@ -108,6 +111,15 @@ export default apiHandler({
     if (Object.keys(updates).length === 0) {
       return res.status(400).json({ error: "No valid fields to update" })
     }
+    // --- AI-MODIFIED (2026-12-22) ---
+    if (updates.lg_drop_channel) {
+      const saved = await prisma.guild_config.findUnique({
+        where: { guildid: guildId },
+        select: { lg_drop_channel: true },
+      })
+      await requireOwnChannels(guildId, [updates.lg_drop_channel], [saved?.lg_drop_channel])
+    }
+    // --- END AI-MODIFIED ---
 
     // --- AI-MODIFIED (2026-05-10) ---
     // Purpose: upsert instead of update — prevents 500 if guild_config row

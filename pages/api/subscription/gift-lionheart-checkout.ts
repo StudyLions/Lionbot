@@ -165,14 +165,17 @@ export default async function handler(
       // forward session.metadata to the underlying Subscription).
       subscription_data: { metadata: giftMetadata },
       automatic_tax: { enabled: false },
-      success_url: `${baseUrl}/dashboard/gifts?gift=sent&kind=lionheart&token=${claimToken}`,
+      // --- AI-REPLACED (2026-12-22) ---
+      // Reason: the gifts page shows the link once the payment is in.
+      // --- Original code: this file at commit b9288b5 ---
+      success_url: `${baseUrl}/dashboard/gifts?gift=sent&kind=lionheart&id=${gift.id}`,
+      // --- END AI-REPLACED ---
       cancel_url: `${baseUrl}/donate?gift=cancelled`,
     })
 
     return res.status(200).json({
       sessionId: session.id,
       url: session.url,
-      claimToken,
     })
   } catch (err: unknown) {
     console.error("Gift LionHeart checkout error:", err)

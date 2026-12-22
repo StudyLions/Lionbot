@@ -18,6 +18,11 @@ const stripe = new Stripe(`${process.env.STRIPE_SECRET_KEY}`, {
 
 const TRANSFER_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
 
+// --- AI-MODIFIED (2026-12-22) ---
+/** The plan is on another server by now. */
+class PlanMovedError extends Error {}
+// --- END AI-MODIFIED ---
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
@@ -98,14 +103,19 @@ export default async function handler(
     const oldGuildId = sub.guildid
 
     await prisma.$transaction(async (tx) => {
-      await tx.server_premium_subscriptions.update({
-        where: { id: sub.id },
+      // --- AI-MODIFIED (2026-12-22) ---
+      // Purpose: the plan moves from the server this request saw, or it stays
+      //          where it is
+      const moved = await tx.server_premium_subscriptions.updateMany({
+        where: { id: sub.id, guildid: oldGuildId },
         data: {
           guildid: newGuildIdBig,
           transferred_at: new Date(),
           updated_at: new Date(),
         },
       })
+      if (moved.count === 0) throw new PlanMovedError()
+      // --- END AI-MODIFIED ---
 
       await recalculateGuildPremium(oldGuildId, tx)
 
@@ -152,6 +162,14 @@ export default async function handler(
       newGuildId,
     })
   } catch (err: unknown) {
+    // --- AI-MODIFIED (2026-12-22) ---
+    if (err instanceof PlanMovedError) {
+      return res.status(409).json({
+        error: "This plan was just moved. Load the page again to see where it is.",
+        code: "PLAN_MOVED",
+      })
+    }
+    // --- END AI-MODIFIED ---
     console.error("Server premium transfer error:", err)
     return res.status(500).json({ error: "Failed to transfer server premium" })
   }

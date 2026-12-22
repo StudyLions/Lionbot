@@ -12,6 +12,9 @@ import { requireModerator, requireAdmin } from "@/utils/adminAuth"
 // Purpose: parseBigInt for guild ID, schedule bigint fields, and channel IDs from body
 import { apiHandler, parseBigInt } from "@/utils/apiHandler"
 // --- END AI-MODIFIED ---
+// --- AI-MODIFIED (2026-12-22) ---
+import { requireOwnChannels } from "@/utils/guildChannels"
+// --- END AI-MODIFIED ---
 
 const EDITABLE_FIELDS = [
   "lobby_channel",
@@ -118,6 +121,37 @@ export default apiHandler({
       return res.status(400).json({ error: "No valid fields to update" })
     }
 
+    // --- AI-MODIFIED (2026-12-22) ---
+    // Purpose: read and check the whole list first, then save (it was read
+    //          after the old list was gone)
+    const newChannels: Array<{ guildid: bigint; channelid: bigint }> | null =
+      hasScheduleChannels && Array.isArray(body.schedule_channels)
+        ? body.schedule_channels
+            .filter((ch: any) => ch && ch.channelid)
+            .map((ch: any) => ({
+              guildid: guildId,
+              channelid: parseBigInt(ch.channelid, "channel ID"),
+            }))
+        : null
+    const saved = await prisma.schedule_guild_config.findUnique({
+      where: { guildid: guildId },
+      include: { schedule_channels: true },
+    })
+    await requireOwnChannels(
+      guildId,
+      [
+        updates.lobby_channel as bigint | null | undefined,
+        updates.room_channel as bigint | null | undefined,
+        ...(newChannels ?? []).map((ch) => ch.channelid),
+      ],
+      [
+        saved?.lobby_channel,
+        saved?.room_channel,
+        ...(saved?.schedule_channels ?? []).map((ch) => ch.channelid),
+      ]
+    )
+    // --- END AI-MODIFIED ---
+
     const config = await prisma.schedule_guild_config.upsert({
       where: { guildid: guildId },
       create: { guildid: guildId, ...updates },
@@ -125,18 +159,30 @@ export default apiHandler({
       include: { schedule_channels: true },
     })
 
-    if (hasScheduleChannels && Array.isArray(body.schedule_channels)) {
-      await prisma.schedule_channels.deleteMany({ where: { guildid: guildId } })
-      const newChannels = body.schedule_channels
-        .filter((ch: any) => ch && ch.channelid)
-        .map((ch: any) => ({
-          guildid: guildId,
-          channelid: parseBigInt(ch.channelid, "channel ID"),
-        }))
-      if (newChannels.length > 0) {
-        await prisma.schedule_channels.createMany({ data: newChannels })
-      }
+    // --- AI-REPLACED (2026-12-22) ---
+    // What the new code does better: the old list goes and the new one comes in
+    //         one step, or nothing changes.
+    // --- Original code (commented out for rollback) ---
+    // if (hasScheduleChannels && Array.isArray(body.schedule_channels)) {
+    //   await prisma.schedule_channels.deleteMany({ where: { guildid: guildId } })
+    //   const newChannels = body.schedule_channels
+    //     .filter((ch: any) => ch && ch.channelid)
+    //     .map((ch: any) => ({
+    //       guildid: guildId,
+    //       channelid: parseBigInt(ch.channelid, "channel ID"),
+    //     }))
+    //   if (newChannels.length > 0) {
+    //     await prisma.schedule_channels.createMany({ data: newChannels })
+    //   }
+    // }
+    // --- End original code ---
+    if (newChannels) {
+      await prisma.$transaction([
+        prisma.schedule_channels.deleteMany({ where: { guildid: guildId } }),
+        prisma.schedule_channels.createMany({ data: newChannels }),
+      ])
     }
+    // --- END AI-REPLACED ---
 
     const updated = await prisma.schedule_guild_config.findUnique({
       where: { guildid: guildId },

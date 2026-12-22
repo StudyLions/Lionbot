@@ -22,6 +22,11 @@ import { prisma } from "@/utils/prisma"
 import { notifyUser } from "@/utils/notifyQueue"
 import { sendEmail } from "@/utils/email/send"
 import GiftReceived from "../../../emails/GiftReceived"
+// --- AI-MODIFIED (2026-12-22) ---
+// Purpose: a gift is claimed only after it is paid (giftPaidUntil below)
+import Stripe from "stripe"
+import { getTierByPriceId } from "@/constants/SubscriptionData"
+// --- END AI-MODIFIED ---
 
 const TIER_PERK_LINE: Record<string, { label: string; perks: string }> = {
   LIONHEART: {
@@ -43,6 +48,42 @@ const MONTHLY_GEM_ALLOWANCE: Record<string, number> = {
   LIONHEART_PLUS: 1200,
   LIONHEART_PLUS_PLUS: 3000,
 }
+
+// --- AI-MODIFIED (2026-12-22) ---
+// Purpose: Stripe says whether a gift is paid, and until when: its
+//          subscription runs, belongs to this gift, its last bill is paid,
+//          and it bills the plan of the gift.
+const stripe = new Stripe(`${process.env.STRIPE_SECRET_KEY}`, {
+  apiVersion: "2020-08-27",
+})
+
+/** The date the gift is paid until, null while it is not paid, or "PLAN_CHANGED" when it bills another plan now. */
+async function giftPaidUntil(gift: {
+  id: number
+  tier: string
+  stripe_subscription_id: string
+}): Promise<Date | "PLAN_CHANGED" | null> {
+  // The payment webhook writes this id.
+  if (!gift.stripe_subscription_id) return null
+
+  const sub = await stripe.subscriptions.retrieve(gift.stripe_subscription_id, {
+    expand: ["latest_invoice.charge"],
+  })
+  const bill = sub.latest_invoice as Stripe.Invoice | null
+  const charge = (bill?.charge ?? null) as Stripe.Charge | null
+  const items = sub.items?.data ?? []
+  const paid =
+    sub.status === "active" &&
+    sub.metadata?.giftId === String(gift.id) &&
+    items.length === 1 &&
+    bill?.paid === true &&
+    !charge?.refunded &&
+    !charge?.disputed
+  if (!paid) return null
+  if (getTierByPriceId(items[0].price?.id ?? "")?.id !== gift.tier) return "PLAN_CHANGED"
+  return new Date(sub.current_period_end * 1000)
+}
+// --- END AI-MODIFIED ---
 
 export default async function handler(
   req: NextApiRequest,
@@ -72,6 +113,17 @@ export default async function handler(
         code: "NOT_FOUND",
       })
     }
+
+    // --- AI-MODIFIED (2026-12-22) ---
+    // Purpose: a claimed gift stays claimed, whatever a late payment message
+    //          writes into its status
+    if (gift.claimed_at || gift.recipient_userid) {
+      return res.status(409).json({
+        error: "This gift has already been claimed.",
+        code: "ALREADY_CLAIMED",
+      })
+    }
+    // --- END AI-MODIFIED ---
 
     if (gift.status !== "PENDING_CLAIM") {
       return res.status(409).json({
@@ -119,7 +171,34 @@ export default async function handler(
       })
     }
 
-    const periodEnd = gift.current_period_end ?? new Date(Date.now() + 30 * 86400000)
+    // --- AI-REPLACED (2026-12-22) ---
+    // Reason: Stripe knows whether a gift is paid, and until when.
+    // What the new code does better: the claim and its date follow the payment.
+    // --- Original code: this file at commit b9288b5 ---
+    let paidUntil: Awaited<ReturnType<typeof giftPaidUntil>>
+    try {
+      paidUntil = await giftPaidUntil(gift)
+    } catch (err: unknown) {
+      console.error(`gift-claim: could not check the payment of gift ${gift.id}:`, err)
+      return res.status(503).json({
+        error: "We couldn't check the payment just now. Try again in a few minutes.",
+        code: "PAYMENT_UNCHECKED",
+      })
+    }
+    if (!paidUntil) {
+      return res.status(409).json({
+        error: "This gift isn't paid yet. Try again once the payment has gone through.",
+        code: "NOT_PAID",
+      })
+    }
+    if (paidUntil === "PLAN_CHANGED") {
+      return res.status(409).json({
+        error: "The plan of this gift was changed. Ask the person who gave it to change it back.",
+        code: "PLAN_CHANGED",
+      })
+    }
+    const periodEnd = paidUntil
+    // --- END AI-REPLACED ---
     const gemAmount = MONTHLY_GEM_ALLOWANCE[gift.tier] || 0
 
     // --- AI-MODIFIED (2026-05-15 v2) ---
@@ -128,39 +207,48 @@ export default async function handler(
     // two parallel requests both passed the PENDING_CLAIM check above. Use
     // updateMany with a status filter so the database itself enforces the
     // single-claim invariant -- count=0 means another request beat us to it.
-    const claimed = await prisma.lionheart_gifts.updateMany({
-      where: { id: gift.id, status: "PENDING_CLAIM" },
-      data: {
-        recipient_userid: claimantIdBig,
-        claimed_at: new Date(),
-        status: "ACTIVE",
-        updated_at: new Date(),
-      },
-    })
-    if (claimed.count === 0) {
-      return res.status(409).json({
-        error: "This gift was just claimed by someone else.",
-        code: "RACE_LOST",
+    // --- AI-MODIFIED (2026-12-22) ---
+    // Purpose: the claim is step 1 of the transaction that gives the perks.
+    //          If a perk cannot be saved, the gift is still there and can be
+    //          claimed again.
+    const won = await prisma.$transaction(async (tx) => {
+      // 1. Claim the gift.
+      const claimed = await tx.lionheart_gifts.updateMany({
+        where: {
+          id: gift.id,
+          status: "PENDING_CLAIM",
+          recipient_userid: null,
+          claimed_at: null,
+        },
+        data: {
+          recipient_userid: claimantIdBig,
+          claimed_at: new Date(),
+          status: "ACTIVE",
+          updated_at: new Date(),
+        },
       })
-    }
-    // --- END AI-MODIFIED ---
+      if (claimed.count === 0) return false
+      // --- END AI-MODIFIED ---
+      // --- END AI-MODIFIED ---
 
-    await prisma.$transaction(async (tx) => {
-      // 1. (Gift row already moved to ACTIVE above.)
-
-      // 2. Upsert recipient's user_subscriptions, linked to sender's Stripe IDs
+      // 2. Upsert recipient's user_subscriptions, linked to the gift's subscription
+      // --- AI-MODIFIED (2026-12-22) ---
+      // Purpose: the billing account stays with the sender (the gift row keeps
+      //          it). "" = no billing account; a row that is there already
+      //          keeps its own.
+      // --- Original code: this file at commit b9288b5 ---
+      // --- END AI-MODIFIED ---
       await tx.user_subscriptions.upsert({
         where: { userid: claimantIdBig },
         create: {
           userid: claimantIdBig,
-          stripe_customer_id: gift.stripe_customer_id,
+          stripe_customer_id: "",
           stripe_subscription_id: gift.stripe_subscription_id,
           tier: gift.tier,
           status: "ACTIVE",
           current_period_end: periodEnd,
         },
         update: {
-          stripe_customer_id: gift.stripe_customer_id,
           stripe_subscription_id: gift.stripe_subscription_id,
           tier: gift.tier,
           status: "ACTIVE",
@@ -209,12 +297,24 @@ export default async function handler(
               amount: gemAmount,
               description: `LionHeart gift claim: ${gemAmount} LionGems (${gift.tier})`,
               reference,
-              note: `Gift id ${gift.id} from user ${gift.sender_userid}`,
+              // --- AI-MODIFIED (2026-12-22) ---
+              // Purpose: the note of an anonymous gift names no sender
+              note: `Gift id ${gift.id}${gift.gift_is_anonymous ? "" : ` from user ${gift.sender_userid}`}`,
+              // --- END AI-MODIFIED ---
             },
           })
         }
       }
+      // --- AI-MODIFIED (2026-12-22) ---
+      return true
     })
+    if (!won) {
+      return res.status(409).json({
+        error: "This gift was just claimed by someone else.",
+        code: "RACE_LOST",
+      })
+    }
+    // --- END AI-MODIFIED ---
 
     console.log(
       `Gift claim: user ${auth.discordId} claimed gift id=${gift.id} (tier ${gift.tier}) from sender ${gift.sender_userid}`

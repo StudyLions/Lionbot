@@ -12,6 +12,11 @@ import { recalculateGuildPremium } from "@/utils/premiumUtils"
 
 const TRANSFER_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
 
+// --- AI-MODIFIED (2026-12-22) ---
+/** The slot is on another server by now. */
+class SlotMovedError extends Error {}
+// --- END AI-MODIFIED ---
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
@@ -94,23 +99,31 @@ export default async function handler(
     const periodEnd = userSub.current_period_end || new Date(Date.now() + 30 * 86400000)
 
     await prisma.$transaction(async (tx) => {
-      await tx.lionheart_server_premium.upsert({
-        where: { userid: userIdBig },
-        create: {
-          userid: userIdBig,
-          guildid: guildIdBig,
-          last_transferred_at: isTransfer ? new Date() : null,
-        },
-        update: {
-          guildid: guildIdBig,
-          last_transferred_at: isTransfer ? new Date() : undefined,
-          updated_at: new Date(),
-        },
-      })
+      // --- AI-REPLACED (2026-12-22) ---
+      // Reason: one slot, one server.
+      // What the new code does better: the slot moves from the server this
+      //         request saw, or it stays where it is.
+      // --- Original code: this file at commit b9288b5 ---
+      if (existing) {
+        const moved = await tx.lionheart_server_premium.updateMany({
+          where: { userid: userIdBig, guildid: oldGuildId },
+          data: {
+            guildid: guildIdBig,
+            last_transferred_at: isTransfer ? new Date() : undefined,
+            updated_at: new Date(),
+          },
+        })
+        if (moved.count === 0) throw new SlotMovedError()
+      } else {
+        await tx.lionheart_server_premium.create({
+          data: { userid: userIdBig, guildid: guildIdBig, last_transferred_at: null },
+        })
+      }
 
       if (oldGuildId) {
-        await recalculateGuildPremium(oldGuildId, tx)
+        await recalculateGuildPremium(oldGuildId, tx, periodEnd)
       }
+      // --- END AI-REPLACED ---
 
       const existingTarget = await tx.premium_guilds.findUnique({
         where: { guildid: guildIdBig },
@@ -145,6 +158,15 @@ export default async function handler(
       isTransfer,
     })
   } catch (err: unknown) {
+    // --- AI-MODIFIED (2026-12-22) ---
+    // Purpose: P2002 = the slot is in use by now
+    if (err instanceof SlotMovedError || (err as { code?: string })?.code === "P2002") {
+      return res.status(409).json({
+        error: "Your server slot was just used. Load the page again to see where it is.",
+        code: "SLOT_MOVED",
+      })
+    }
+    // --- END AI-MODIFIED ---
     console.error("LionHeart server premium apply error:", err)
     return res.status(500).json({ error: "Failed to apply server premium" })
   }

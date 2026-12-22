@@ -13,10 +13,15 @@ import { prisma } from "@/utils/prisma"
  * LionHeart++ included grants). Sets premium_until to the latest
  * expiry among all sources, or to NOW() if no active sources remain.
  */
+// --- AI-MODIFIED (2026-12-22) ---
+// Purpose: + slotEnd, for a slot that leaves the server: premium that lasts
+//          longer than the slot came from somewhere else, and stays.
 export async function recalculateGuildPremium(
   guildId: bigint,
-  tx?: Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
+  tx?: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+  slotEnd?: Date
 ): Promise<void> {
+  // --- END AI-MODIFIED ---
   const db = tx || prisma
 
   const [paidSubs, lhGrant] = await Promise.all([
@@ -71,6 +76,7 @@ export async function recalculateGuildPremium(
       },
     })
   } else if (existing) {
+    if (slotEnd && existing.premium_until > slotEnd) return // AI-MODIFIED (2026-12-22)
     await db.premium_guilds.update({
       where: { guildid: guildId },
       data: { premium_until: latestExpiry || new Date() },

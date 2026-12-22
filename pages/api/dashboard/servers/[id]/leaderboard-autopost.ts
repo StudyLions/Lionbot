@@ -6,6 +6,9 @@
 import { prisma } from "@/utils/prisma"
 import { requireAdmin } from "@/utils/adminAuth"
 import { apiHandler, parseBigInt, ValidationError } from "@/utils/apiHandler"
+// --- AI-MODIFIED (2026-12-22) ---
+import { requireOwnChannels } from "@/utils/guildChannels"
+// --- END AI-MODIFIED ---
 
 const MAX_CONFIGS_PER_GUILD = 10
 
@@ -17,6 +20,17 @@ async function isPremiumGuild(guildId: bigint): Promise<boolean> {
     select: { premium_until: true },
   })
   return !!row && row.premium_until > new Date()
+}
+// --- END AI-MODIFIED ---
+
+// --- AI-MODIFIED (2026-12-22) ---
+// Purpose: a monthly post needs a day from 1 to 31. Leo posts 29 to 31 on the
+//          last day of a shorter month. Day 0 is right for a weekly post only
+//          (the first day of the week). Without a day it is the 28th: Leo counts
+//          from the 1st to the day of the post, so an early day sees very little.
+function monthDay(day: unknown): number {
+  const chosen = Math.round(Number(day))
+  return chosen >= 1 ? Math.min(chosen, 31) : 28
 }
 // --- END AI-MODIFIED ---
 
@@ -187,6 +201,12 @@ export default apiHandler({
     if (!body.post_channel) {
       throw new ValidationError("post_channel is required")
     }
+    // --- AI-MODIFIED (2026-12-22) ---
+    await requireOwnChannels(guildId, [
+      parseBigInt(body.post_channel, "post_channel"),
+      body.mod_log_channel ? parseBigInt(body.mod_log_channel, "mod_log_channel") : null,
+    ])
+    // --- END AI-MODIFIED ---
 
     const config = await prisma.leaderboard_autopost_config.create({
       data: {
@@ -200,7 +220,9 @@ export default apiHandler({
         week_starts_on: body.week_starts_on || "monday",
         top_count: Math.min(Math.max(body.top_count || 10, 1), 25),
         post_channel: parseBigInt(body.post_channel, "post_channel"),
-        post_day: body.post_day ?? 0,
+        // --- AI-MODIFIED (2026-12-22) --- was: body.post_day ?? 0
+        post_day: body.frequency === "monthly" ? monthDay(body.post_day) : body.post_day ?? 0,
+        // --- END AI-MODIFIED ---
         post_hour: Math.min(Math.max(body.post_hour ?? 20, 0), 23),
         post_minute: Math.min(Math.max(body.post_minute ?? 0, 0), 59),
         top1_roles: body.top1_roles ?? [],
@@ -328,6 +350,12 @@ export default apiHandler({
     for (const f of intFields) {
       if (updates[f] !== undefined) data[f] = updates[f]
     }
+    // --- AI-MODIFIED (2026-12-22) ---
+    // Purpose: also when only the rhythm changes from weekly to monthly
+    if ((data.frequency ?? existing.frequency) === "monthly") {
+      data.post_day = monthDay(data.post_day ?? existing.post_day)
+    }
+    // --- END AI-MODIFIED ---
 
     if (updates.top1_roles !== undefined) data.top1_roles = updates.top1_roles
     if (updates.topn_roles !== undefined) data.topn_roles = updates.topn_roles
@@ -338,6 +366,13 @@ export default apiHandler({
         data[f] = updates[f] ? parseBigInt(updates[f], f) : null
       }
     }
+    // --- AI-MODIFIED (2026-12-22) ---
+    await requireOwnChannels(
+      guildId,
+      [data.post_channel, data.mod_log_channel],
+      [existing.post_channel, existing.mod_log_channel]
+    )
+    // --- END AI-MODIFIED ---
 
     if (updates.reward_tiers !== undefined) data.reward_tiers = updates.reward_tiers
     if (updates.embed_fields !== undefined) data.embed_fields = updates.embed_fields

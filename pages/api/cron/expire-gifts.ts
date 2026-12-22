@@ -70,6 +70,11 @@ export default async function handler(
     where: {
       status: "PENDING_CLAIM",
       claim_expires_at: { lt: now },
+      // --- AI-MODIFIED (2026-12-22) ---
+      // Purpose: a gift someone has claimed is never cancelled here, whatever
+      //          a late event did to its status
+      recipient_userid: null,
+      // --- END AI-MODIFIED ---
     },
     select: {
       id: true,

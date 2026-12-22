@@ -10,6 +10,9 @@ import { requireAdmin } from "@/utils/adminAuth"
 // Purpose: parseBigInt for guild ID and PATCH id list entries
 import { apiHandler, parseBigInt } from "@/utils/apiHandler"
 // --- END AI-MODIFIED ---
+// --- AI-MODIFIED (2026-12-22) ---
+import { foreignChannels } from "@/utils/guildChannels"
+// --- END AI-MODIFIED ---
 
 const LIST_TABLE_MAP: Record<string, { table: string; idCol: string; useRawAll: boolean }> = {
   untrackedVoiceChannels: { table: "untracked_channels", idCol: "channelid", useRawAll: true },
@@ -79,7 +82,16 @@ export default apiHandler({
     }
 
     const { table, idCol } = mapping
-    const bigIds = ids.map((id) => parseBigInt(id, "list ID"))
+    // --- AI-MODIFIED (2026-12-22) ---
+    // Purpose: a channel of another server is left out, the others are saved.
+    //          `skipped` tells the page about it. (was: const bigIds)
+    let bigIds = ids.map((id) => parseBigInt(id, "list ID"))
+    let skipped: bigint[] = []
+    if (action === "add" && idCol === "channelid") {
+      skipped = await foreignChannels(guildId, bigIds)
+      bigIds = bigIds.filter((id) => !skipped.includes(id))
+    }
+    // --- END AI-MODIFIED ---
 
     if (action === "add") {
       for (const bid of bigIds) {
@@ -87,7 +99,8 @@ export default apiHandler({
           await prisma.untracked_text_channels.upsert({
             where: { channelid: bid },
             create: { channelid: bid, guildid: guildId },
-            update: {},
+            // AI-MODIFIED (2026-12-22): was {}. The channel is one of this server (checked above).
+            update: { guildid: guildId },
           })
         } else {
           await prisma.$executeRawUnsafe(
@@ -115,6 +128,8 @@ export default apiHandler({
       return res.status(400).json({ error: "action must be 'add' or 'remove'" })
     }
 
-    return res.status(200).json({ success: true, list, action, count: ids.length })
+    // --- AI-MODIFIED (2026-12-22) --- was: count: ids.length
+    return res.status(200).json({ success: true, list, action, count: bigIds.length, skipped: skipped.map(String) })
+    // --- END AI-MODIFIED ---
   },
 })

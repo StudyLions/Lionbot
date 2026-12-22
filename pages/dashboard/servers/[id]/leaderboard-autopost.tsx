@@ -831,7 +831,7 @@ function ConfigEditor({
         {form.frequency === "monthly" && (
           <SettingRow label="Post Day" description="Day of month (clamped to last day when needed)">
             <NumberInput
-              value={form.post_day ?? 1}
+              value={form.post_day || 28} // AI-MODIFIED (2026-12-22): was 1, see monthDay in the API route
               onChange={(v) => update("post_day", v)}
               min={1} max={31}
             />

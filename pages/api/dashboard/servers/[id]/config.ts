@@ -11,6 +11,9 @@ import { requireAdmin, requireAuth, isModerator, getUserGuilds } from "@/utils/a
 // Purpose: parseBigInt for guild ID and bigint fields/IDs from import body
 import { apiHandler, parseBigInt } from "@/utils/apiHandler"
 // --- END AI-MODIFIED ---
+// --- AI-MODIFIED (2026-12-22) ---
+import { foreignChannels, requireOwnChannels } from "@/utils/guildChannels"
+// --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-13) ---
 // Purpose: added missing settings fields (channels, roles, season, rooms, XP per word)
@@ -97,6 +100,55 @@ const SCHEDULE_CONFIG_FIELDS: Record<string, string> = {
 // schedule_guild_config bigint columns -- converted from string IDs on write
 const SCHEDULE_BIGINT_FIELDS = new Set(['lobby_channel', 'room_channel'])
 // --- END AI-MODIFIED ---
+// --- END AI-MODIFIED ---
+
+// --- AI-MODIFIED (2026-12-22) ---
+// Purpose: the channels in both tables. One that changes has to be a channel
+//          of this server.
+const CHANNEL_FIELDS = [
+  'event_log_channel', 'mod_log_channel', 'alert_channel', 'greeting_channel',
+  'rank_channel', 'pomodoro_channel', 'renting_category',
+] as const
+
+/**
+ * Stops the request when a new channel is not one of this server. With
+ * `leaveOut` those channels are taken out of the updates instead, and the names
+ * of their settings come back: settings from a file can belong to another
+ * server or name a channel deleted since, and the rest should still be saved.
+ */
+async function checkChannels(
+  guildId: bigint,
+  config: Record<string, any>,
+  schedule: Record<string, any>,
+  leaveOut: boolean
+): Promise<string[]> {
+  const changed = [
+    ...CHANNEL_FIELDS.map((field) => ({ setting: field as string, updates: config, column: field as string })),
+    { setting: 'accountability_lobby', updates: schedule, column: 'lobby_channel' },
+    { setting: 'accountability_category', updates: schedule, column: 'room_channel' },
+  ].filter(({ updates, column }) => updates[column])
+  if (changed.length === 0) return []
+
+  const where = { guildid: guildId }
+  const [savedConfig, savedSchedule] = await Promise.all([
+    prisma.guild_config.findUnique({ where }),
+    prisma.schedule_guild_config.findUnique({ where }),
+  ])
+  const wanted: bigint[] = changed.map(({ updates, column }) => updates[column])
+  const saved = [
+    ...CHANNEL_FIELDS.map((field) => savedConfig?.[field]),
+    savedSchedule?.lobby_channel,
+    savedSchedule?.room_channel,
+  ]
+  if (!leaveOut) {
+    await requireOwnChannels(guildId, wanted, saved)
+    return []
+  }
+  const foreign = await foreignChannels(guildId, wanted, saved)
+  const left = changed.filter(({ updates, column }) => foreign.includes(updates[column]))
+  for (const { updates, column } of left) delete updates[column]
+  return left.map(({ setting }) => setting)
+}
 // --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-13) ---
@@ -259,6 +311,9 @@ export default apiHandler({
     if (Object.keys(updates).length === 0 && Object.keys(scheduleUpdates).length === 0) {
       return res.status(400).json({ error: "No valid fields to update" })
     }
+    // --- AI-MODIFIED (2026-12-22) ---
+    const skipped = await checkChannels(guildId, updates, scheduleUpdates, req.query.leaveOut === "1")
+    // --- END AI-MODIFIED ---
 
     // --- AI-MODIFIED (2026-05-10) ---
     // Purpose: upsert so new guilds with no guild_config row don't 500
@@ -281,21 +336,16 @@ export default apiHandler({
     }
     // --- END AI-MODIFIED ---
 
-    // --- AI-MODIFIED (2026-05-19) ---
-    // Purpose: Mirror the bot's on_guildset_role_persistence listener
-    // (StudyLion/src/modules/member_admin/cog.py:407-413) which clears stored
-    // roles when a guild explicitly disables persistence. The bot's listener
-    // only fires from its own dispatch_update() — which dashboard writes don't
-    // trigger — so without this, dashboard-disabled guilds accumulate stale
-    // past_member_roles forever. Idempotent on empty tables; fires only on
-    // explicit `false` (not null/undefined). Investigated in ticket #0092.
-    // past_member_roles is @@ignored in Prisma schema so we use raw SQL.
-    if (updates.persist_roles === false) {
-      await prisma.$executeRaw`DELETE FROM past_member_roles WHERE guildid = ${guildId}`
-    }
-    // --- END AI-MODIFIED ---
+    // --- AI-REPLACED (2026-12-22) ---
+    // Reason: switching saved roles off is no wish to lose them.
+    // What the new code does better: they stay when the switch goes off, and
+    //         are there again when it goes back on.
+    // --- Original comment and code: this file at commit b9288b5 ---
+    // --- END AI-REPLACED ---
 
-    return res.status(200).json({ success: true, updated: [...Object.keys(updates), ...Object.keys(scheduleUpdates)] })
+    // --- AI-MODIFIED (2026-12-22) --- + skipped, the settings that were left out
+    return res.status(200).json({ success: true, updated: [...Object.keys(updates), ...Object.keys(scheduleUpdates)], skipped })
+    // --- END AI-MODIFIED ---
   },
 
   // --- AI-MODIFIED (2026-03-14) ---
@@ -351,6 +401,10 @@ export default apiHandler({
       }
     }
 
+    // --- AI-MODIFIED (2026-12-22) ---
+    const skipped = await checkChannels(guildId, configUpdates, scheduleImports, true)
+    // --- END AI-MODIFIED ---
+
     const listOps: Array<() => Promise<void>> = []
     const LIST_TABLES: Record<string, { table: string; idCol: string; usePrisma: boolean }> = {
       untrackedVoiceChannels: { table: "untracked_channels", idCol: "channelid", usePrisma: false },
@@ -362,7 +416,15 @@ export default apiHandler({
 
     for (const [key, { table, idCol, usePrisma }] of Object.entries(LIST_TABLES)) {
       if (key in body && Array.isArray(body[key])) {
-        const ids = body[key].map((id: string) => parseBigInt(id, `${key} entry`))
+        // --- AI-MODIFIED (2026-12-22) --- the same for the channel lists (was: const ids)
+        let ids: bigint[] = body[key].map((id: string) => parseBigInt(id, `${key} entry`))
+        if (idCol === "channelid") {
+          const foreign = await foreignChannels(guildId, ids)
+          if (foreign.length > 0) skipped.push(key)
+          ids = ids.filter((channelId) => !foreign.includes(channelId))
+          if (foreign.length > 0 && ids.length === 0) continue // nothing of it is in this server: the old list stays
+        }
+        // --- END AI-MODIFIED ---
         listOps.push(async () => {
           if (usePrisma) {
             await prisma.untracked_text_channels.deleteMany({ where: { guildid: guildId } })
@@ -398,18 +460,15 @@ export default apiHandler({
       })
     }
     // --- END AI-MODIFIED ---
-    // --- AI-MODIFIED (2026-05-19) ---
-    // Purpose: Same role-persistence cleanup as PATCH. If the imported config
-    // sets persist_roles=false, clear stored roles to match the bot's listener.
-    if (configUpdates.persist_roles === false) {
-      await prisma.$executeRaw`DELETE FROM past_member_roles WHERE guildid = ${guildId}`
-    }
-    // --- END AI-MODIFIED ---
+    // --- AI-REPLACED (2026-12-22) ---
+    // Reason: as in PATCH above, saved roles stay when the switch goes off.
+    // --- Original comment and code: this file at commit b9288b5 ---
+    // --- END AI-REPLACED ---
     for (const op of listOps) {
       await op()
     }
 
-    return res.status(200).json({ success: true, imported: true })
+    return res.status(200).json({ success: true, imported: true, skipped }) // AI-MODIFIED (2026-12-22): + skipped
   },
   // --- END AI-MODIFIED ---
 })

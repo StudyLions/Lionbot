@@ -55,6 +55,13 @@ const fetcher = async (url: string) => {
   return res.json()
 }
 
+// --- AI-MODIFIED (2026-12-22) ---
+// Purpose: loading a form again only when the page asks for it, so an edit that
+//          is not saved yet is not replaced when the window gets the focus back
+//          or the connection returns
+export const KEEP_EDITS: SWRConfiguration = { revalidateOnFocus: false, revalidateOnReconnect: false }
+// --- END AI-MODIFIED ---
+
 export function useDashboard<T = any>(
   key: string | null,
   config?: SWRConfiguration
@@ -104,6 +111,17 @@ export async function dashboardMutate(
   }
   const text = await res.text()
   return text ? JSON.parse(text) : {}
+}
+// --- END AI-MODIFIED ---
+
+// --- AI-MODIFIED (2026-12-22) ---
+// Purpose: what a save button says when it did not work: the line the route
+//          wrote for people ("That channel isn't in this server. ..."), or
+//          `otherwise` when there is none (no connection, a crash).
+//          `failed` is the answer of fetch or the error of dashboardMutate.
+export async function saveError(failed: any, otherwise: string): Promise<string> {
+  const body = typeof failed?.json === "function" ? await failed.json().catch(() => null) : failed?.body
+  return (failed?.status !== 500 && body?.error) || otherwise
 }
 // --- END AI-MODIFIED ---
 

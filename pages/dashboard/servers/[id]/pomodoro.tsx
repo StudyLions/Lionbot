@@ -24,7 +24,7 @@ import {
 } from "@/components/dashboard/ui"
 import MemberDetailPanel from "@/components/dashboard/MemberDetailPanel"
 import CountdownRing from "@/components/dashboard/CountdownRing"
-import { useDashboard } from "@/hooks/useDashboard"
+import { useDashboard, saveError } from "@/hooks/useDashboard"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/router"
 import Link from "next/link"
@@ -395,6 +395,7 @@ export default function PomodoroPage() {
   }
 
   const handleSetPomodoroChannel = async (channelId: string | null) => {
+    const before = pomodoroChannel // AI-MODIFIED (2026-12-22)
     setPomodoroChannel(channelId)
     try {
       const res = await fetch(`/api/dashboard/servers/${id}/config`, {
@@ -402,9 +403,16 @@ export default function PomodoroPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pomodoro_channel: channelId }),
       })
-      if (res.ok) { toast.success("Default notification channel updated — allow 1-2 min to take effect"); mutate() }
-      else toast.error("Failed to update")
-    } catch { toast.error("Failed to update") }
+      // --- AI-MODIFIED (2026-12-22) ---
+      // Purpose: when it is not saved, show why and put the old channel back
+      if (!res.ok) throw res
+      toast.success("Default notification channel updated — allow 1-2 min to take effect")
+      mutate()
+    } catch (failed) {
+      setPomodoroChannel(before)
+      toast.error(await saveError(failed, "Failed to update"))
+    }
+    // --- END AI-MODIFIED ---
   }
 
   // --- AI-MODIFIED (2026-03-25) ---
@@ -448,11 +456,13 @@ export default function PomodoroPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ timerId: timer.timerid, ...edit }),
       })
-      if (!res.ok) throw new Error("Save failed")
+      if (!res.ok) throw res // AI-MODIFIED (2026-12-22)
       setEditingTimers((prev) => { const next = { ...prev }; delete next[timer.timerid]; return next })
       mutate()
       toast.success("Timer settings saved — allow 1-2 min to take effect")
-    } catch { toast.error("Failed to save. Check your permissions.") }
+      // --- AI-MODIFIED (2026-12-22) --- show the line of the route
+    } catch (failed) { toast.error(await saveError(failed, "Failed to save. Check your permissions.")) }
+    // --- END AI-MODIFIED ---
     setSaving((prev) => ({ ...prev, [timer.timerid]: false }))
   }
 

@@ -22,7 +22,7 @@ import {
 } from "@/components/dashboard/ui"
 import Pagination from "@/components/dashboard/ui/Pagination"
 import MemberDetailPanel from "@/components/dashboard/MemberDetailPanel"
-import { useDashboard } from "@/hooks/useDashboard"
+import { useDashboard, saveError, KEEP_EDITS } from "@/hooks/useDashboard"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/router"
 import { useState, useCallback, useEffect, useMemo } from "react"
@@ -258,7 +258,7 @@ export default function SchedulePage() {
   )
 
   const { data: configData, isLoading: configLoading, mutate: mutateConfig } = useDashboard<ScheduleConfig>(
-    id && session ? `/api/dashboard/servers/${id}/schedule` : null
+    id && session ? `/api/dashboard/servers/${id}/schedule` : null, KEEP_EDITS // AI-MODIFIED (2026-12-22)
   )
 
   const { data: panelData, isLoading: panelLoading, error: panelError } = useDashboard(
@@ -325,14 +325,14 @@ export default function SchedulePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(changes),
       })
-      if (!res.ok) throw new Error("Save failed")
+      if (!res.ok) throw res // AI-MODIFIED (2026-12-22)
       const updated = await res.json()
       setConfig(updated)
       setOrigConfig({ ...updated })
       mutateConfig()
       toast.success("Schedule settings saved — allow 1-2 min for changes to take effect")
-    } catch {
-      toast.error("Failed to save settings")
+    } catch (failed) { // AI-MODIFIED (2026-12-22): the line of the route
+      toast.error(await saveError(failed, "Failed to save settings"))
     }
     setSaving(false)
   }

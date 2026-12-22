@@ -138,6 +138,14 @@ export default async function handler(
         type: "SERVER_PREMIUM",
         plan,
       },
+      // --- AI-MODIFIED (2026-12-22) ---
+      // Purpose: the subscription itself says what it is (as the gift
+      //          checkouts do), so the webhook knows it before the checkout
+      //          event arrives and never touches the buyer's LionHeart plan
+      subscription_data: {
+        metadata: { type: "SERVER_PREMIUM", discordId: auth.discordId, guildId, plan },
+      },
+      // --- END AI-MODIFIED ---
       // Ari files taxes manually; lock automatic tax off at the API layer.
       automatic_tax: { enabled: false },
       success_url: `${baseUrl}/dashboard/servers/${guildId}/settings?premium=success`,

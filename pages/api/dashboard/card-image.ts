@@ -38,7 +38,7 @@ export default apiHandler({
     const cached = imageCache.get(cacheKey)
     if (cached && Date.now() < cached.expiresAt) {
       res.setHeader("Content-Type", "image/png")
-      res.setHeader("Cache-Control", "public, max-age=300")
+      res.setHeader("Cache-Control", "private, max-age=300") // AI-MODIFIED (2026-12-22): a personal card, only the browser of its owner keeps it
       return res.send(cached.data)
     }
 
@@ -83,7 +83,7 @@ export default apiHandler({
       })
 
       res.setHeader("Content-Type", "image/png")
-      res.setHeader("Cache-Control", "public, max-age=300")
+      res.setHeader("Cache-Control", "private, max-age=300") // AI-MODIFIED (2026-12-22): a personal card, only the browser of its owner keeps it
       return res.send(buffer)
     } catch (err: any) {
       return res.status(503).json({

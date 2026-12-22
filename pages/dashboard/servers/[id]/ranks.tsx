@@ -17,7 +17,7 @@ import {
   PageHeader, ConfirmModal, RoleSelect, EmptyState, toast,
   clearRoleCache, SearchSelect, ChannelSelect, Toggle, NumberInput,
 } from "@/components/dashboard/ui"
-import { useDashboard } from "@/hooks/useDashboard"
+import { useDashboard, saveError } from "@/hooks/useDashboard"
 import { useRoles } from "@/hooks/useRoles"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/router"
@@ -290,7 +290,7 @@ export default function RanksPage() {
         toast.success("Setting updated — allow 1-2 min for changes to take effect")
         mutate()
         mutateStats()
-      } else toast.error("Failed to update")
+      } else toast.error(await saveError(res, "Failed to update")) // AI-MODIFIED (2026-12-22)
     } catch { toast.error("Error updating setting") }
   }, [id, mutate, mutateStats])
 
@@ -379,14 +379,26 @@ export default function RanksPage() {
     const tab = currentTab
     const scaledTiers = scalePresetForTab(presetConfirm.tiers, tab)
     try {
-      for (const rank of currentRanks) {
-        await fetch(`/api/dashboard/servers/${id}/ranks`, {
-          method: "DELETE",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ rankType: tab, rankId: rank.rankId }),
-        })
-      }
+      // --- AI-REPLACED (2026-12-22) ---
+      // Reason: the ranks of the server went first, before the roles were
+      //         checked, and hours were saved as seconds.
+      // What the new code does better: check the roles first, then one request
+      //         that saves all new ranks and removes the old ones at the very
+      //         end, or changes nothing (replaceRanks in the API route).
+      // --- Original code (commented out for rollback) ---
+      // for (const rank of currentRanks) {
+      //   await fetch(`/api/dashboard/servers/${id}/ranks`, {
+      //     method: "DELETE",
+      //     headers: { "Content-Type": "application/json" },
+      //     body: JSON.stringify({ rankType: tab, rankId: rank.rankId }),
+      //   })
+      // }
+      // --- End original code ---
       const roles = Object.entries(roleMap).filter(([, r]) => !r.managed && r.name !== "@everyone")
+      // Two roles with one name: the one that has a rank already is taken. (The
+      // last one of a name stays in the Map.)
+      const ranked = new Set(currentRanks.map((rank) => rank.roleId))
+      roles.sort(([a], [b]) => Number(ranked.has(a)) - Number(ranked.has(b)))
       const roleByName = new Map(roles.map(([rid, r]) => [r.name.toLowerCase(), rid]))
       const missing = scaledTiers.filter((t) => !roleByName.has(t.name.toLowerCase())).map((t) => t.name)
       if (missing.length > 0) {
@@ -395,15 +407,31 @@ export default function RanksPage() {
         setPresetConfirm(null)
         return
       }
-      for (const tier of scaledTiers) {
-        const roleId = roleByName.get(tier.name.toLowerCase())
-        if (!roleId) continue
-        await fetch(`/api/dashboard/servers/${id}/ranks`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ rankType: tab, roleId, required: tier.required, reward: tier.reward, message: null }),
-        })
-      }
+      // --- Original code (commented out for rollback) ---
+      // for (const tier of scaledTiers) {
+      //   const roleId = roleByName.get(tier.name.toLowerCase())
+      //   if (!roleId) continue
+      //   await fetch(`/api/dashboard/servers/${id}/ranks`, {
+      //     method: "POST",
+      //     headers: { "Content-Type": "application/json" },
+      //     body: JSON.stringify({ rankType: tab, roleId, required: tier.required, reward: tier.reward, message: null }),
+      //   })
+      // }
+      // --- End original code ---
+      const res = await fetch(`/api/dashboard/servers/${id}/ranks`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          rankType: tab,
+          ranks: scaledTiers.map((tier) => ({
+            roleId: roleByName.get(tier.name.toLowerCase()),
+            required: outputRequiredValue(tier.required, tab),
+            reward: tier.reward,
+          })),
+        }),
+      })
+      if (!res.ok) throw new Error(await saveError(res, "That didn't work, so your ranks stay as they were. Please try again."))
+      // --- END AI-REPLACED ---
       clearRoleCache(guildId)
       mutate()
       mutateStats()

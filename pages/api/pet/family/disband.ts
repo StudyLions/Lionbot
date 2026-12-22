@@ -6,6 +6,7 @@
 import { prisma } from "@/utils/prisma"
 import { requireAuth } from "@/utils/adminAuth"
 import { apiHandler } from "@/utils/apiHandler"
+import { familyBankGold } from "@/lib/pet/familyBank" // AI-MODIFIED (2026-12-22)
 
 export default apiHandler({
   async POST(req, res) {
@@ -27,6 +28,7 @@ export default apiHandler({
     const family = membership.lg_families
 
     await prisma.$transaction(async (tx) => {
+      const gold = await familyBankGold(tx, family.family_id) // AI-MODIFIED (2026-12-22)
       const bankItems = await tx.lg_family_bank.findMany({
         where: { family_id: family.family_id },
       })
@@ -59,12 +61,14 @@ export default apiHandler({
       }
       // --- END AI-MODIFIED ---
 
-      if (family.gold > BigInt(0)) {
+      // --- AI-MODIFIED (2026-12-22) --- see familyBankGold (was family.gold)
+      if (gold > BigInt(0)) {
         await tx.user_config.update({
           where: { userid: userId },
-          data: { gold: { increment: family.gold } },
+          data: { gold: { increment: gold } },
         })
       }
+      // --- END AI-MODIFIED ---
 
       await tx.lg_families.delete({
         where: { family_id: family.family_id },

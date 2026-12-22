@@ -56,6 +56,19 @@ export default async function handler(
     const customerId = await findStripeCustomerByDiscordId(discordId);
 
     if (!customerId) {
+      // --- AI-MODIFIED (2026-12-22) ---
+      // Purpose: a plan that runs without a billing account of its own is a gift
+      const plan = await prisma.user_subscriptions.findUnique({
+        where: { userid: BigInt(discordId) },
+        select: { tier: true, status: true },
+      });
+      if (plan && plan.tier !== "NONE" && ["ACTIVE", "CANCELLING", "PAST_DUE"].includes(plan.status)) {
+        return res.status(403).json({
+          error: "This plan was a gift. The person who gave it manages the payment.",
+          code: "GIFTED_SUBSCRIPTION",
+        });
+      }
+      // --- END AI-MODIFIED ---
       return res.status(404).json({
         error: "No subscription found. Subscribe to a LionHeart plan first.",
         code: "NO_CUSTOMER",

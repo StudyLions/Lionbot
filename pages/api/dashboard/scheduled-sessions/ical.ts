@@ -10,16 +10,34 @@ import type { NextApiRequest, NextApiResponse } from "next"
 import crypto from "crypto"
 import { prisma } from "@/utils/prisma"
 
-const ICAL_SECRET = process.env.ICAL_SECRET || process.env.SECRET || "lionbot-ical-fallback"
+// --- AI-REPLACED (2026-12-22) ---
+// Reason: a calendar link is signed with a secret from the environment.
+// What the new code does better: the first secret that is set signs new links,
+//         and a link signed with either one opens, so nobody's calendar stops
+//         when ICAL_SECRET is added later. With no secret there is no link and
+//         no feed.
+function icalSecrets(): string[] {
+  return [process.env.ICAL_SECRET, process.env.SECRET].filter(
+    (secret): secret is string => Boolean(secret)
+  )
+}
 
-function generateIcalToken(userId: string): string {
-  return crypto.createHmac("sha256", ICAL_SECRET).update(userId).digest("hex")
+function sign(userId: string, secret: string): string {
+  return crypto.createHmac("sha256", secret).update(userId).digest("hex")
+}
+
+/** The signature of a member's calendar link, or null when no secret is set. */
+function generateIcalToken(userId: string): string | null {
+  const [secret] = icalSecrets()
+  return secret ? sign(userId, secret) : null
 }
 
 function validateIcalToken(userId: string, token: string): boolean {
-  const expected = generateIcalToken(userId)
-  return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(token))
+  return icalSecrets().some((secret) =>
+    crypto.timingSafeEqual(Buffer.from(sign(userId, secret)), Buffer.from(token))
+  )
 }
+// --- END AI-REPLACED ---
 
 export { generateIcalToken }
 
@@ -36,6 +54,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader("Allow", "GET")
     return res.status(405).json({ error: "Method not allowed" })
   }
+
+  // --- AI-MODIFIED (2026-12-22) ---
+  if (icalSecrets().length === 0) {
+    console.error("[iCal] No secret is set in the environment, the calendar feed is off")
+    return res.status(503).json({ error: "Calendar links are not available right now." })
+  }
+  // --- END AI-MODIFIED ---
 
   const { token, userId } = req.query
 

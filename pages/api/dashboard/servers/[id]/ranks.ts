@@ -11,6 +11,9 @@ import { requireModerator, requireAdmin } from "@/utils/adminAuth"
 // Purpose: parseBigInt for guild/role IDs from query/body so invalid input returns 400
 import { apiHandler, parseBigInt } from "@/utils/apiHandler"
 // --- END AI-MODIFIED ---
+// --- AI-MODIFIED (2026-12-22) ---
+import { requireOwnRoles } from "@/utils/guildChannels"
+// --- END AI-MODIFIED ---
 
 type RankType = "XP" | "VOICE" | "MESSAGE"
 
@@ -32,6 +35,69 @@ function serializeRank(r: any) {
     message: r.message,
   }
 }
+
+// --- AI-MODIFIED (2026-12-22) ---
+// Purpose: ready ranks replace all ranks of one type in a single step: every
+//          new rank is saved and the old ones go at the very end, or nothing
+//          changes at all. A role can have one rank only (unique in the
+//          database), so a rank whose role stays is updated: it keeps its
+//          members and its message.
+const MAX_READY_RANKS = 50
+
+async function replaceRanks(guildId: bigint, body: any, res: NextApiResponse) {
+  const model = getRankModel(body.rankType) as any
+  if (!model) return res.status(400).json({ error: "Invalid rankType (XP, VOICE, or MESSAGE)" })
+
+  const isCount = (n: unknown) => Number.isInteger(n) && (n as number) >= 0
+  const list = body.ranks as Array<{ roleId: string; required: number; reward: number }>
+  if (
+    list.length === 0 ||
+    list.length > MAX_READY_RANKS ||
+    !list.every((r) => isCount(r?.required) && isCount(r?.reward))
+  ) {
+    return res.status(400).json({ error: "ranks needs 1 to 50 entries with roleId, required and reward" })
+  }
+  const next = list.map((r) => ({
+    roleid: parseBigInt(r.roleId, "role ID"),
+    required: r.required,
+    reward: r.reward,
+  }))
+  const nextRoles = new Set(next.map((r) => r.roleid))
+  if (nextRoles.size !== next.length) {
+    return res.status(400).json({ error: "Each rank needs a role of its own" })
+  }
+
+  const old: Array<{ rankid: number; roleid: bigint }> = await model.findMany({
+    where: { guildid: guildId },
+    select: { rankid: true, roleid: true },
+  })
+  const rankOfRole = new Map(old.map((r) => [r.roleid, r.rankid]))
+  await requireOwnRoles(guildId, next.map((r) => r.roleid).filter((role) => !rankOfRole.has(role)))
+
+  await prisma.$transaction([
+    ...next
+      .filter((r) => rankOfRole.has(r.roleid))
+      .map((r) =>
+        model.update({
+          where: { rankid: rankOfRole.get(r.roleid) },
+          data: { required: r.required, reward: r.reward },
+        })
+      ),
+    model.createMany({
+      data: next
+        .filter((r) => !rankOfRole.has(r.roleid))
+        .map((r) => ({ guildid: guildId, ...r, message: null })),
+    }),
+    model.deleteMany({
+      where: {
+        guildid: guildId,
+        rankid: { in: old.filter((r) => !nextRoles.has(r.roleid)).map((r) => r.rankid) },
+      },
+    }),
+  ])
+  return res.status(200).json({ success: true, saved: next.length })
+}
+// --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-13) ---
 // Purpose: wrapped with apiHandler for error handling and method validation
@@ -145,6 +211,11 @@ export default apiHandler({
     const auth = await requireAdmin(req, res, guildId)
     if (!auth) return
 
+    // --- AI-MODIFIED (2026-12-22) ---
+    // Purpose: a whole list = the ready ranks (replaceRanks above)
+    if (Array.isArray(req.body?.ranks)) return replaceRanks(guildId, req.body, res)
+    // --- END AI-MODIFIED ---
+
     // --- AI-MODIFIED (2026-03-20) ---
     // Purpose: Add non-negative validation for required/reward, message length limit
     const { rankType, roleId, required, reward, message } = req.body
@@ -155,6 +226,9 @@ export default apiHandler({
     }
     if (required < 0) return res.status(400).json({ error: "required must be non-negative" })
     if (reward < 0) return res.status(400).json({ error: "reward must be non-negative" })
+    // --- AI-MODIFIED (2026-12-22) ---
+    await requireOwnRoles(guildId, [parseBigInt(roleId, "role ID")])
+    // --- END AI-MODIFIED ---
 
     const rank = await (model as any).create({
       data: {

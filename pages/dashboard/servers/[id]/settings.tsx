@@ -22,7 +22,7 @@ import {
   clearRoleCache, clearChannelCache, ConfirmModal, SettingsNav, DiscordEmbedPreview,
 } from "@/components/dashboard/ui"
 import type { NavSection } from "@/components/dashboard/ui"
-import { useDashboard, dashboardMutate } from "@/hooks/useDashboard"
+import { useDashboard, dashboardMutate, saveError, KEEP_EDITS } from "@/hooks/useDashboard"
 // --- AI-MODIFIED (2026-03-25) ---
 // Purpose: Import currency hook + price helpers for dynamic pricing
 import { useCurrency } from "@/hooks/useCurrency"
@@ -206,6 +206,23 @@ const SETTING_LABELS: Record<string, string> = {
   returning_message: "Returning Message",
   season_start: "Season Start",
 }
+// --- AI-MODIFIED (2026-12-22) ---
+// Purpose: names for the line about channels that were left out when settings
+//          from a file are saved
+const CHANNEL_LABELS: Record<string, string> = {
+  renting_category: "Room Category",
+  rank_channel: "Rank-Up Channel",
+  greeting_channel: "Greeting Channel",
+  event_log_channel: "Event Log Channel",
+  mod_log_channel: "Moderation Log Channel",
+  alert_channel: "Alert Channel",
+  pomodoro_channel: "Pomodoro Channel",
+  accountability_lobby: "Lobby Channel",
+  accountability_category: "Session Room",
+  untrackedVoiceChannels: "Untracked Voice Channels",
+  untrackedTextChannels: "Untracked Text Channels",
+}
+// --- END AI-MODIFIED ---
 
 // --- AI-MODIFIED (2026-03-21) ---
 // Purpose: Add listKeys to SectionDef so list-only sections (tracking, autoroles, etc.)
@@ -415,12 +432,16 @@ export default function ServerSettings() {
   const guildId = id as string
 
   // Data fetching
+  // --- AI-MODIFIED (2026-12-22) ---
+  // Purpose: + KEEP_EDITS. Loading again when the window gets the focus back
+  //          replaced what an admin had typed but not saved yet.
   const { data: configData, error, isLoading: loading, mutate } = useDashboard<Record<string, any>>(
-    id && session ? `/api/dashboard/servers/${id}/config` : null
+    id && session ? `/api/dashboard/servers/${id}/config` : null, KEEP_EDITS
   )
   const { data: listsData, mutate: mutateLists } = useDashboard<Record<string, string[]>>(
-    id && session ? `/api/dashboard/servers/${id}/config-lists` : null
+    id && session ? `/api/dashboard/servers/${id}/config-lists` : null, KEEP_EDITS
   )
+  // --- END AI-MODIFIED ---
   const { data: contextData } = useDashboard<Record<string, number>>(
     id && session ? `/api/dashboard/servers/${id}/settings-context` : null,
     { revalidateOnFocus: false }
@@ -610,6 +631,13 @@ export default function ServerSettings() {
   const handleSave = async () => {
     if (!config || !original || !hasChanges || !id) return
     setSaving(true)
+    // --- AI-MODIFIED (2026-12-22) ---
+    // Purpose: what is saved in the end, and the names of the settings the
+    //          routes left out because their channel is not in this server
+    let nextConfig = config
+    let nextLists = lists
+    const left: string[] = []
+    // --- END AI-MODIFIED ---
 
     try {
       // Save config changes
@@ -621,7 +649,13 @@ export default function ServerSettings() {
             changes[key] = config[key]
           }
         }
-        await dashboardMutate("PATCH", `/api/dashboard/servers/${id}/config`, changes)
+        // --- AI-MODIFIED (2026-12-22) --- + leaveOut
+        const { skipped = [] } = await dashboardMutate("PATCH", `/api/dashboard/servers/${id}/config?leaveOut=1`, changes)
+        for (const key of skipped) {
+          nextConfig = { ...nextConfig, [key]: original[key] }
+          left.push(key)
+        }
+        // --- END AI-MODIFIED ---
       }
 
       // Save list changes
@@ -629,9 +663,18 @@ export default function ServerSettings() {
         for (const key of Object.keys(lists)) {
           if (JSON.stringify(lists[key]) !== JSON.stringify(originalLists[key])) {
             const added = lists[key].filter((v) => !originalLists[key]?.includes(v))
-            const removed = (originalLists[key] || []).filter((v) => !lists[key].includes(v))
+            let removed = (originalLists[key] || []).filter((v) => !lists[key].includes(v)) // AI-MODIFIED (2026-12-22): was const
             if (added.length > 0) {
-              await dashboardMutate("PATCH", `/api/dashboard/servers/${id}/config-lists`, { list: key, action: "add", ids: added })
+              // --- AI-MODIFIED (2026-12-22) --- + skipped
+              const { skipped = [] } = await dashboardMutate("PATCH", `/api/dashboard/servers/${id}/config-lists`, { list: key, action: "add", ids: added })
+              if (skipped.length > 0) {
+                const kept = lists[key].filter((v) => !skipped.includes(v))
+                // Nothing of the new list is in this server: the old list stays.
+                if (kept.length === 0) removed = []
+                nextLists = { ...nextLists, [key]: kept.length > 0 ? kept : originalLists[key] || [] }
+                left.push(key)
+              }
+              // --- END AI-MODIFIED ---
             }
             if (removed.length > 0) {
               await dashboardMutate("PATCH", `/api/dashboard/servers/${id}/config-lists`, { list: key, action: "remove", ids: removed })
@@ -640,8 +683,14 @@ export default function ServerSettings() {
         }
       }
 
-      setOriginal({ ...config })
-      setOriginalLists({ ...lists })
+      // --- AI-MODIFIED (2026-12-22) --- was: config and lists
+      if (left.length > 0) {
+        setConfig(nextConfig)
+        setLists(nextLists)
+      }
+      setOriginal({ ...nextConfig })
+      setOriginalLists({ ...nextLists })
+      // --- END AI-MODIFIED ---
       mutate()
       mutateLists()
       clearRoleCache(guildId)
@@ -655,10 +704,17 @@ export default function ServerSettings() {
         (key) => JSON.stringify(lists[key]) !== JSON.stringify(originalLists[key])
       ).length
       const changeCount = changeDiff.length + listChangeCount
-      toast.success(`Saved ${changeCount} setting${changeCount !== 1 ? "s" : ""} — allow 1-2 min for changes to take effect`)
+      // --- AI-MODIFIED (2026-12-22) --- + the line about left out settings
+      if (left.length > 0) {
+        const names = left.map((key) => CHANNEL_LABELS[key] || key).join(", ")
+        toast.error(`Left out, because the channel isn't in this server: ${names}. Everything else is saved.`)
+      } else {
+        toast.success(`Saved ${changeCount} setting${changeCount !== 1 ? "s" : ""} — allow 1-2 min for changes to take effect`)
+      }
       // --- END AI-MODIFIED ---
-    } catch {
-      toast.error("Failed to save. Check your permissions.")
+      // --- END AI-MODIFIED ---
+    } catch (err) { // AI-MODIFIED (2026-12-22): the line of the route
+      toast.error(await saveError(err, "Failed to save. Check your permissions."))
     }
     setSaving(false)
   }

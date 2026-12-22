@@ -14,7 +14,7 @@ import { NextSeo } from "next-seo"
 
 import AdminGuard from "@/components/dashboard/AdminGuard"
 import ServerGuard from "@/components/dashboard/ServerGuard"
-import { useDashboard } from "@/hooks/useDashboard"
+import { useDashboard, saveError, KEEP_EDITS } from "@/hooks/useDashboard"
 // --- AI-MODIFIED (2026-04-25) ---
 // Purpose: Replace native confirm() with in-app ConfirmModal for skip-wizard
 import { toast, ConfirmModal } from "@/components/dashboard/ui"
@@ -81,10 +81,10 @@ function SetupWizardInner() {
   // --- END AI-MODIFIED ---
 
   const { data: configData, mutate } = useDashboard<Record<string, any>>(
-    id ? `/api/dashboard/servers/${id}/config` : null
+    id ? `/api/dashboard/servers/${id}/config` : null, KEEP_EDITS // AI-MODIFIED (2026-12-22)
   )
   const { data: lgData, mutate: lgMutate } = useDashboard<Record<string, any>>(
-    id ? `/api/dashboard/servers/${id}/liongotchi-config` : null
+    id ? `/api/dashboard/servers/${id}/liongotchi-config` : null, KEEP_EDITS // AI-MODIFIED (2026-12-22)
   )
 
   useEffect(() => {
@@ -161,11 +161,13 @@ function SetupWizardInner() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updates),
       })
-      if (!res.ok) throw new Error()
+      // --- AI-MODIFIED (2026-12-22) --- show the line of the route
+      if (!res.ok) throw res
       mutate()
       return true
-    } catch {
-      toast.error("Failed to save settings. Check your admin permissions.")
+    } catch (failed) {
+      toast.error(await saveError(failed, "Failed to save settings. Check your admin permissions."))
+      // --- END AI-MODIFIED ---
       return false
     } finally {
       setSaving(false)
@@ -181,11 +183,13 @@ function SetupWizardInner() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(lgConfig),
       })
-      if (!res.ok) throw new Error()
+      // --- AI-MODIFIED (2026-12-22) --- show the line of the route
+      if (!res.ok) throw res
       lgMutate()
       return true
-    } catch {
-      toast.error("Failed to save LionGotchi settings.")
+    } catch (failed) {
+      toast.error(await saveError(failed, "Failed to save LionGotchi settings."))
+      // --- END AI-MODIFIED ---
       return false
     } finally {
       setSaving(false)
